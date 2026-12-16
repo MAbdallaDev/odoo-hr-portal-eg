@@ -7,7 +7,7 @@ Signatures are final; later specs call them exactly like this.
 | Method | Signature | Behaviour |
 |---|---|---|
 | `_hpe_get_portal_employee` | `(self) -> hr.employee` | Employee of `env.user` in `env.company` with `hpe_portal_enabled`, requires `group_hpe_employee`; empty recordset otherwise; never raises; result in the caller's env (not sudo) |
-| `_hpe_today` | `(self) -> datetime.date` | `fields.Date.context_today(self.with_context(tz=self._get_tz()))`; `self.ensure_one()` |
+| `_hpe_today` | `(self) -> datetime.date` | `fields.Date.context_today(self.with_context(tz=tz))` with `tz = self.sudo()._get_tz()` (`# sudo:` comment, G-L1-111); `self.ensure_one()` |
 | `_hpe_portal_header_values` | `(self) -> dict` | `{"name": str, "job_title": str, "department": str, "company": str}`; plain strings, empty string when missing; reads under `sudo()` with a `# sudo:` comment, restricted to those four fields |
 | `_hpe_service_tiles` | `(self) -> list[dict]` | `[]`; tile dict `{key, sequence, title, url, icon, badge}` |
 | `_hpe_dashboard_cards` | `(self) -> list[dict]` | `[]`; card dict `{key, sequence, title, value, subtitle, url, tone}` |

@@ -107,8 +107,11 @@ Two employees for one user in one company is prevented by `_user_uniq` per compa
 | Location | Why | Guard |
 |---|---|---|
 | `hr.employee._hpe_get_portal_employee` | portal user cannot read `hr.employee` | domain fixed to `env.user`, `env.company`; result re-bound to the caller's env |
+| `hr.employee._hpe_today` | portal user cannot read the working calendar (G-L1-111) | only the timezone name is used |
+| `hr.employee._hpe_portal_header_values` | portal user cannot read `hr.employee` | four fields, returned as plain strings |
 
 No other `sudo()` in this spec (tests excepted).
+The last two methods are only called on the employee returned by the first one.
 
 ### Controller (`controllers/portal.py`) - see `contracts/methods.md` §2
 

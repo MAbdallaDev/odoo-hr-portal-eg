@@ -56,7 +56,7 @@ Anything not read is marked `UNVERIFIED` and has a gap.
 - **Decision**: `portal_hpe_layout` sets `breadcrumbs_searchbar` and renders `portal_hpe_breadcrumbs`. **Rationale**: F11.
 
 ### D7. `_hpe_today` uses the employee timezone
-- **Decision**: `fields.Date.context_today(self.with_context(tz=self._get_tz()))` (F3, F20). **Rationale**: brief §9. Falls back to UTC when the tz is empty (`context_today` behaviour; UNVERIFIED for an empty string, test `test_today_empty_tz` T006).
+- **Decision**: `fields.Date.context_today(self.with_context(tz=tz))` with `tz = self.sudo()._get_tz()` (F3, F20; sudo: G-L1-111). **Rationale**: brief §9. `_get_tz()` always ends with `'UTC'` (`hr_employee.py:1580-1585`). An empty context tz would fall back to the user's tz, then UTC (`odoo/orm/environments.py:286-294`), covered by `test_today_empty_tz`.
 
 ### D8. Validation messages are lazy
 - **Decision**: `LazyTranslate(__name__)` named `_lt` locally (F15) and exceptions `odoo.exceptions.UserError`; controllers call `request.env._(...)` (F14). **Rationale**: the module has no env. G-L1-005.
@@ -78,4 +78,4 @@ Anything not read is marked `UNVERIFIED` and has a gap.
 
 ## UNVERIFIED summary
 
-D7 (empty tz), D10 (portal user creation in data), CI run (G-L1-004).
+D10 (portal user creation in data), CI run (G-L1-004).

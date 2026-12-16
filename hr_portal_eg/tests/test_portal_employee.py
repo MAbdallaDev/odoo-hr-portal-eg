@@ -38,6 +38,9 @@ class TestPortalEmployee(TransactionCase):
         )
 
     def _resolve(self, user):
+        # Start with an empty cache, like a real request: values cached by the
+        # test setup would otherwise be readable without any access check.
+        self.env.invalidate_all()
         return self.env(user=user)["hr.employee"]._hpe_get_portal_employee()
 
     def test_resolves_own_employee(self):
@@ -98,14 +101,22 @@ class TestPortalEmployee(TransactionCase):
 
     @freeze_time("2026-03-10 23:30:00")
     def test_today_uses_employee_tz(self):
-        self.employee_a.resource_calendar_id = False
-        self.employee_a.tz = "Pacific/Kiritimati"
-
+        calendar = self.env["resource.calendar"].create(
+            {"name": "HPE Kiritimati", "tz": "Pacific/Kiritimati"}
+        )
+        # The working calendar's timezone wins; portal users cannot read it.
+        self.employee_a.resource_calendar_id = calendar
         self.assertEqual(self._resolve(self.user_a)._hpe_today(), date(2026, 3, 11))
+
+        # Without a calendar, the employee's own timezone is used.
+        self.employee_b.resource_calendar_id = False
+        self.employee_b.tz = "Pacific/Kiritimati"
+        self.assertEqual(self._resolve(self.user_b)._hpe_today(), date(2026, 3, 11))
 
     @freeze_time("2026-03-10 23:30:00")
     def test_today_empty_tz(self):
-        self.user_a.tz = False
+        # Written on the partner: writing on the user would sync to the employee.
+        self.user_a.partner_id.tz = False
         employee = self._resolve(self.user_a)
 
         with patch.object(type(employee), "_get_tz", return_value=False):

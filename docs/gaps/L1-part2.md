@@ -110,3 +110,16 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A. The glossary (`docs/translation-glossary.md`) fixes the word; the native Arabic reviewer decides (G-L1-085).
 - Blocking: no
 - Resolve when: the Arabic review of release 1.0.
+
+## G-L1-111: `_hpe_today` as written in the contract fails for portal users
+- Spec: 001
+- Context: `contracts/methods.md` gave `context_today(self.with_context(tz=self._get_tz()))`. `_get_tz()`
+  (`hr_employee.py:1580-1585`) reads `resource_calendar_id.tz`, and a portal user has no read access on
+  `resource.calendar` or `hr.employee.public`, so the call raised `AccessError`. A test hides this unless it
+  clears the cache first, because values cached by the test setup are read without an access check.
+- Options: A) read the timezone only under `sudo()`; B) every caller passes a sudo recordset.
+- Default chosen in the docs: A, one `sudo()` in `_hpe_today` that returns only the timezone name.
+- Blocking: no.
+- Status: resolved (2026-12-16).
+- Decision: option A. `plan.md`, `contracts/methods.md` and `research.md` D7 updated; `TestPortalEmployee`
+  covers an employee with and without a working calendar.
