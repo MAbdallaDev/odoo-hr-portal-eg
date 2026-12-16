@@ -10,7 +10,7 @@ Format: `- [ ] Txxx [P] [US#] Description with exact file path`. `[P]` = can run
   Test: run `make help` and `make -n test ADDON=hr_portal_eg TEST_TAGS=hpe_security`; the printed command contains `-i hr_portal_eg` and `--test-tags hpe_security`.
 - [X] T002 [P] [US1] Create `scripts/check_odoo_log.sh` with fixtures `scripts/tests/log_clean.txt`, `log_warning.txt`, `log_no_tests.txt` with a shell test `scripts/tests/test_check_odoo_log.sh`.
   Test: `bash scripts/tests/test_check_odoo_log.sh` exits 0 (clean log passes, warning log fails with the line, `no hr_portal_eg test ran` fails).
-- [ ] T003 [P] [US1] Create `.ruff.toml`, `.pylintrc`, `prettier.config.cjs`, `.pre-commit-config.yaml`, `.gitignore` (extend the existing one; keep `docs/private/`), `.gitattributes`, `CHANGELOG.md`, `LICENSE`.
+- [X] T003 [P] [US1] Create `.ruff.toml`, `.pylintrc`, `prettier.config.cjs`, `.pre-commit-config.yaml`, `.gitignore` (extend the existing one; keep `docs/private/`), `.gitattributes`, `CHANGELOG.md`, `LICENSE`.
   Test: `make lint` passes on the empty skeleton after T006-T008.
 - [ ] T004 [P] [US4] Create `docker/Dockerfile.ci`, `docker/docker-compose.ci.yml`, `.github/workflows/ci.yml` (job `test`, Postgres 16, three addons, runs `check_odoo_log.sh`).
   Test: `python -c "import yaml,sys; yaml.safe_load(open('.github/workflows/ci.yml'))"` inside `venv` exits 0; first real run recorded in G-L1-004.
