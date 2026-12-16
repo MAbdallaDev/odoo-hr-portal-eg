@@ -21,7 +21,7 @@ Format: `- [ ] Txxx [P] [US#] Description with exact file path`. `[P]` = can run
 
 - [X] T006 [US1] Create `hr_portal_eg/__init__.py`, `__manifest__.py` (plan manifest), `README.rst`, empty packages `models/`, `controllers/`, `tools/`, `tests/` with `__init__.py`.
   Test: `make test ADDON=hr_portal_eg` installs without warning and the checker passes with `--no-tests`.
-- [ ] T007 [P] [US1] Create `hr_portal_eg_attendance/` skeleton (manifest depends `hr_portal_eg`, `hr_attendance`; `controllers/ models/ tools/ tests/` empty packages; `README.rst`).
+- [X] T007 [P] [US1] Create `hr_portal_eg_attendance/` skeleton (manifest depends `hr_portal_eg`, `hr_attendance`; `controllers/ models/ tools/ tests/` empty packages; `README.rst`).
   Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance` installs; the checker is called with `--no-tests` for this addon until spec 004.
 - [ ] T008 [P] [US1] Create `hr_portal_eg_leave/` skeleton (depends `hr_portal_eg`, `hr_holidays`).
   Test: same as T007 for `hr_portal_eg_leave`.
