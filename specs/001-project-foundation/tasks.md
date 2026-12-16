@@ -54,7 +54,7 @@ Format: `- [ ] Txxx [P] [US#] Description with exact file path`. `[P]` = can run
 
 ## Phase 5: US4 Test base (P2)
 
-- [ ] T019 [US4] Write failing tests `tests/test_common_base.py` class `TestCommonBase`: `test_fixtures_exist` (logins, companies, flags), `test_setup_idempotent`, `test_login_helper_roundtrip` (HttpCase subclass: `_hpe_login("hpe_emp_a")` then GET `/my/ess` 200), `test_assert_not_found_helper`, `test_assert_call_kw_denied_helper` (customer on `hr.employee` `search_read`).
+- [X] T019 [US4] Write failing tests `tests/test_common_base.py` class `TestCommonBase`: `test_fixtures_exist` (logins, companies, flags), `test_setup_idempotent`, `test_login_helper_roundtrip` (HttpCase subclass: `_hpe_login("hpe_emp_a")` then GET `/my/ess` 200), `test_assert_not_found_helper`, `test_assert_call_kw_denied_helper` (customer on `hr.employee` `search_read`).
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestCommonBase`.
 - [ ] T020 [US4] Create `hr_portal_eg/tests/common.py` per `contracts/methods.md` §4 and `tests/__init__.py` imports.
   Test: `TestCommonBase` passes.
