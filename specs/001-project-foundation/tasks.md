@@ -32,7 +32,7 @@ Format: `- [ ] Txxx [P] [US#] Description with exact file path`. `[P]` = can run
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestGroups` (fails before T010).
 - [X] T010 [US2] [STRONG] Create `hr_portal_eg/security/hr_portal_eg_security.xml` (privilege, three groups per data-model §2) and register it in the manifest; no `ir.model.access.csv`.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestGroups`: all pass except `test_flag_default_false_and_hr_only` (needs T011); D4 form-rendering check recorded in research.
-- [ ] T011 [US2] Create `hr_portal_eg/models/hr_employee.py` with field `hpe_portal_enabled` (data-model §1) and import it in `models/__init__.py`.
+- [X] T011 [US2] Create `hr_portal_eg/models/hr_employee.py` with field `hpe_portal_enabled` (data-model §1) and import it in `models/__init__.py`.
   Test: `TestGroups.test_flag_default_false_and_hr_only` passes.
 
 ## Phase 4: US3 Extension points (P1)
