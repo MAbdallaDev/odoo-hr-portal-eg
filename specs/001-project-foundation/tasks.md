@@ -43,7 +43,7 @@ Format: `- [ ] Txxx [P] [US#] Description with exact file path`. `[P]` = can run
   Test: `TestPortalEmployee` all pass.
 - [X] T014 [P] [US3] Write failing tests `tests/test_validation.py` class `TestValidation`: `test_parse_float_ok_comma_dot`, `test_parse_float_rejects_nan_inf_empty`, `test_parse_float_range_message`, `test_parse_int_rejects_float_text`, `test_parse_date_rejects_feb_30`, `test_parse_datetime_local_tz`, `test_clean_text_limits`, `test_upload_empty`, `test_upload_too_large`, `test_upload_html_named_pdf_rejected`, `test_upload_svg_rejected`, `test_upload_pdf_png_jpeg_webp_ok` (small valid byte headers), `test_upload_filename_basename`.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestValidation`.
-- [ ] T015 [US3] Implement `hr_portal_eg/tools/validation.py` and `tools/__init__.py` (messages exactly as `contracts/methods.md` §3; MIME via `guess_mimetype`).
+- [X] T015 [US3] Implement `hr_portal_eg/tools/validation.py` and `tools/__init__.py` (messages exactly as `contracts/methods.md` §3; MIME via `guess_mimetype`).
   Test: `TestValidation` passes.
 - [ ] T016 [US3] [STRONG] Write failing HTTP tests `tests/test_portal_controller.py` class `TestPortalController(HpeHttpCommon)`: `test_dashboard_ok_for_employee`, `test_dashboard_redirects_customer_with_notice`, `test_dashboard_redirects_user_without_flag`, `test_anonymous_goes_to_login`, `test_home_shows_known_notice`, `test_home_ignores_unknown_notice` (script text not echoed), `test_no_store_header`, `test_breadcrumb_items`, `test_redirect_rejects_external_path` (`//evil.com`), `test_sort_items_stable`, `test_error_message_generic_for_access_error`.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestPortalController`.
