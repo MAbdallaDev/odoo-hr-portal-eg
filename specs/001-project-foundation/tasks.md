@@ -37,7 +37,7 @@ Format: `- [ ] Txxx [P] [US#] Description with exact file path`. `[P]` = can run
 
 ## Phase 4: US3 Extension points (P1)
 
-- [ ] T012 [US3] [STRONG] Write failing tests `tests/test_portal_employee.py` class `TestPortalEmployee` (`hpe_security`): `test_resolves_own_employee`, `test_result_not_sudo` (`not record.env.su`), `test_customer_gets_empty`, `test_without_group_empty`, `test_flag_off_empty`, `test_archived_employee_empty`, `test_other_company_empty`, `test_public_user_empty`, `test_never_raises`, `test_today_uses_employee_tz` (employee tz `Pacific/Kiritimati` at 23:30 UTC gives next date), `test_today_empty_tz`, `test_header_values_plain`, `test_hooks_return_empty_lists`.
+- [X] T012 [US3] [STRONG] Write failing tests `tests/test_portal_employee.py` class `TestPortalEmployee` (`hpe_security`): `test_resolves_own_employee`, `test_result_not_sudo` (`not record.env.su`), `test_customer_gets_empty`, `test_without_group_empty`, `test_flag_off_empty`, `test_archived_employee_empty`, `test_other_company_empty`, `test_public_user_empty`, `test_never_raises`, `test_today_uses_employee_tz` (employee tz `Pacific/Kiritimati` at 23:30 UTC gives next date), `test_today_empty_tz`, `test_header_values_plain`, `test_hooks_return_empty_lists`.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestPortalEmployee`.
 - [ ] T013 [US3] [STRONG] Implement `_hpe_get_portal_employee`, `_hpe_today`, `_hpe_portal_header_values`, `_hpe_service_tiles`, `_hpe_dashboard_cards` in `hr_portal_eg/models/hr_employee.py` exactly as `plan.md` / `contracts/methods.md` (sudo comment `# sudo: portal users have no read access on hr.employee`).
   Test: `TestPortalEmployee` all pass.
