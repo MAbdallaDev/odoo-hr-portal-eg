@@ -12,7 +12,7 @@ Format: `- [ ] Txxx [P] [US#] Description with exact file path`. `[P]` = can run
   Test: `bash scripts/tests/test_check_odoo_log.sh` exits 0 (clean log passes, warning log fails with the line, `no hr_portal_eg test ran` fails).
 - [X] T003 [P] [US1] Create `.ruff.toml`, `.pylintrc`, `prettier.config.cjs`, `.pre-commit-config.yaml`, `.gitignore` (extend the existing one; keep `docs/private/`), `.gitattributes`, `CHANGELOG.md`, `LICENSE`.
   Test: `make lint` passes on the empty skeleton after T006-T008.
-- [ ] T004 [P] [US4] Create `docker/Dockerfile.ci`, `docker/docker-compose.ci.yml`, `.github/workflows/ci.yml` (job `test`, Postgres 16, three addons, runs `check_odoo_log.sh`).
+- [X] T004 [P] [US4] Create `docker/Dockerfile.ci`, `docker/docker-compose.ci.yml`, `.github/workflows/ci.yml` (job `test`, Postgres 16, three addons, runs `check_odoo_log.sh`).
   Test: `python -c "import yaml,sys; yaml.safe_load(open('.github/workflows/ci.yml'))"` inside `venv` exits 0; first real run recorded in G-L1-004.
 - [ ] T005 [P] [US6] Create `scripts/release_apps.sh` listing the three addons.
   Test: `DRY_RUN=1 bash scripts/release_apps.sh | grep -c hr_portal_eg` prints 3 or more lines and exits 0.
