@@ -33,6 +33,10 @@ expect "--no-tests accepts it" 0 "OK - clean log" \
     "$here/log_no_tests.txt" --no-tests
 expect "--no-tests still fails on a warning" 1 "sample warning line" \
     "$here/log_warning.txt" --no-tests
+expect "--no-tests allows the 0 tests warning" 0 "OK - clean log" \
+    "$here/log_zero_tests.txt" --no-tests
+expect "0 tests warning fails when tests are expected" 1 "of 0 tests" \
+    "$here/log_zero_tests.txt" hr_portal_eg
 expect "missing log file" 2 "log file not found" "$here/absent.txt" --no-tests
 expect "missing addon list" 2 "usage:" "$here/log_clean.txt"
 

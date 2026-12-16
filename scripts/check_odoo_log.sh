@@ -21,7 +21,14 @@ fi
 
 status=0
 
-if grep -E ' (WARNING|ERROR|CRITICAL) |^Traceback ' "$log"; then
+# Odoo 19 logs a warning when the test tags match nothing. That is expected only
+# for a run that has no tests (--no-tests); any other line still fails.
+allowed='^$'
+if [ "$1" = "--no-tests" ]; then
+    allowed=' WARNING [^ ]+ odoo\.tests\.result: 0 failed, 0 error\(s\) of 0 tests '
+fi
+
+if grep -E ' (WARNING|ERROR|CRITICAL) |^Traceback ' "$log" | grep -Ev "$allowed"; then
     echo "check_odoo_log: FAIL - WARNING/ERROR/CRITICAL lines above" >&2
     status=1
 fi
