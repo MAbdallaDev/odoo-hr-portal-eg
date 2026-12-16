@@ -1,0 +1,3 @@
+2026-12-16 10:00:00,000 100 INFO hrp_test odoo.modules.loading: Modules loaded.
+2026-12-16 10:00:01,000 100 INFO hrp_test odoo.addons.hr_portal_eg_leave.tests.test_leave: Starting TestLeave.test_sample ...
+2026-12-16 10:00:02,000 100 INFO hrp_test odoo.modules.registry: Registry loaded in 1.000s
