@@ -1,0 +1,84 @@
+# Gaps: open decisions
+
+A **gap** is anything the documents could not decide alone: a missing fact, a choice that belongs
+to the author, or something that could not be verified in the Odoo 19
+source. Gaps are never left as silent guesswork (constitution, brief section 11). Every gap names
+the **default chosen in the documents**, so implementation can continue unless the gap is marked
+`Blocking: yes`.
+
+## Files and ids
+
+| File | Id scheme | Scope | Written by |
+|---|---|---|---|
+| `general.md` | `G-GEN-nnn` | Project-wide: ownership, hosting, upgrade, tooling, privacy, future levels | Foundation documents |
+| `L1.md` | `G-L1-nnn` | Specs 001-006 | Level 1 spec writers and implementers |
+| `L2.md` | `G-L2-nnn` | Specs 007-011 | Level 2 |
+| `L3.md` | `G-L3-nnn` | Specs 012-017 | Level 3 |
+
+Ids are three digits, assigned in order of creation inside the file and never reused. A resolved
+gap stays in its file with `Status: resolved`, the decision and the date; it is not deleted, so
+references from specs remain valid.
+
+## Format
+
+```markdown
+## G-L1-012: <short title>
+- Spec: 004
+- Context: what is unknown and why it matters
+- Options: A ..., B ...
+- Default chosen in the docs: what the specs assume
+- Blocking: yes/no (does it block implementation?)
+- Resolve when: the event or person that settles it
+```
+
+When resolved, add `- Status: resolved (YYYY-MM-DD)` and `- Decision: ...`, then update the specs
+that cite it.
+
+## Rules
+
+1. Before starting a spec, read its gaps. Do not start a task that depends on a gap marked
+   `Blocking: yes` and still open; ask the author.
+2. Found something undecided while implementing? Add a gap in the right file (see
+   [AGENTS.md](../../AGENTS.md)), add its row below, mention the id in your report, continue with the
+   default.
+3. A spec cites gaps in its "Related gaps" section; a gap names the spec number.
+4. Installing a tool or choosing between Windows and WSL is always a gap for the author, never a
+   silent step (see `docs/dev-environment.md`).
+
+## Index
+
+| File | Content | Status |
+|---|---|---|
+| [general.md](general.md) | G-GEN-001 to G-GEN-017 | Written with the foundation documents |
+| [L1.md](L1.md) | `G-L1-nnn`, specs 001-006 | Written by the level 1 agent |
+| [L2.md](L2.md) | `G-L2-nnn`, specs 007-011 | Written by the level 2 agent |
+| [L3.md](L3.md) | `G-L3-nnn`, specs 012-017 | Written by the level 3 agent |
+
+### General gaps (`general.md`)
+
+| Id | Title | Blocking |
+|---|---|---|
+| G-GEN-001 | Rights to publish | yes, for publication |
+| G-GEN-002 | Odoo.sh access and a version 19 development branch | no |
+| G-GEN-003 | Pilot timing | no |
+| G-GEN-004 | Other custom modules in a pilot database | no |
+| G-GEN-005 | Company selector for users with employees in several companies | no |
+| G-GEN-006 | Testing geolocation on a real phone: HTTPS tunnel tool | no |
+| G-GEN-007 | Apps Store publishing approval | yes, for publication |
+| G-GEN-008 | Whether to show the wage at all | no |
+| G-GEN-009 | Retention period for location data | no |
+| G-GEN-010 | Levels 4 and 5 specification | no |
+| G-GEN-011 | Odoo source commit cited in the brief | no |
+| G-GEN-012 | Node.js and `rtlcss` in WSL | no |
+| G-GEN-013 | `hr_homeworking` per-weekday locations | no |
+| G-GEN-014 | Dashboard cards of level 1 (no documents counter) | no |
+| G-GEN-015 | Contact data on the My Department page | no |
+| G-GEN-016 | Forgotten check-out safeguard beyond native auto check-out | no |
+| G-GEN-017 | Local mail catcher | no |
+
+### Level gaps
+
+Add one row per gap here when the level files are written:
+
+| Id | File | Title | Spec | Blocking |
+|---|---|---|---|---|

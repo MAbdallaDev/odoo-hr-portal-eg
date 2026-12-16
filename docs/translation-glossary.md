@@ -1,0 +1,199 @@
+# Arabic translation glossary
+
+The words the Arabic translation (`i18n/ar.po`) of every `hr_portal_eg*` addon must use, so that
+every screen, message and PDF says the same thing the same way. Written before the translation
+itself, which waits for a local Odoo: Odoo exports the exact terms (`.pot`), and the `ar.po` files
+are then written from this glossary. Same approach as the author's `odoo-real-estate-eg` glossary.
+
+## Rules
+
+1. **Words of the Egyptian workplace** as HR departments and staff say them (إجازة، حضور، انصراف،
+   عهدة), not literal translations.
+2. **One English term, one Arabic term**, everywhere: a field, its column, its filter and the
+   messages that name it.
+3. **Employees and staff read the same words.** The portal may phrase a sentence more simply, but
+   it names things as the Odoo backend screens do. Where Odoo's own Arabic translation of a native
+   term is already good (Time Off: الإجازات), keep it.
+4. **Formal and short**: Modern Standard Arabic for labels and messages, no dialect; buttons are
+   imperative verbs (سجّل، أرسل، وافق، ارفض).
+5. **Numbers and dates** follow the user's Odoo language settings; translations never write
+   amounts, dates or distances into a sentence by hand (use placeholders `%s`/`%(name)s`).
+6. **Direction**: templates use logical classes (`ms-*`, `me-*`, `text-start`); never put
+   `left`/`right` in a translated string.
+7. A term with several good translations is fixed here; the choice is final unless this file
+   changes.
+
+## Core terms
+
+| English | Arabic | Notes |
+|---|---|---|
+| Employee Portal / ESS | بوابة الموظف | Menu and page title. "Self-service" alone: الخدمة الذاتية |
+| Employee | الموظف | Screens stay gender-neutral |
+| My Profile | ملفي الشخصي | |
+| Department | القسم | |
+| Job position | الوظيفة | Job title shown to colleagues: المسمى الوظيفي |
+| Manager / Direct manager | المدير / المدير المباشر | |
+| HR officer / HR manager | مسؤول الموارد البشرية / مدير الموارد البشرية | |
+| Company | الشركة | |
+| Contract | العقد | Summary page: ملخص العقد |
+| Contract start / end date | تاريخ بداية العقد / تاريخ نهاية العقد | |
+| Contract type | نوع العقد | |
+| Working schedule | جدول العمل | |
+| Wage | الأجر | Shown only with the company setting; never on the dashboard |
+| Portal access | الدخول إلى البوابة | "Grant access": منح الدخول، "Revoke access": سحب الدخول |
+| Dashboard | الرئيسية | Chosen over لوحة المعلومات: short, mobile tile |
+| Service tile | خدمة | |
+
+## Attendance and location
+
+| English | Arabic | Notes |
+|---|---|---|
+| Attendance | الحضور والانصراف | The app/page name. Single record: سجل حضور |
+| Check in | تسجيل الحضور | Button: سجّل حضورك |
+| Check out | تسجيل الانصراف | Button: سجّل انصرافك |
+| Checked in at | حضور الساعة | |
+| Checked out at | انصراف الساعة | |
+| Worked hours | ساعات العمل | |
+| This week / This month | هذا الأسبوع / هذا الشهر | |
+| Work location | موقع العمل | |
+| Extra work locations | مواقع عمل إضافية | |
+| Geofence | النطاق الجغرافي | Short: النطاق. Chosen over السياج الجغرافي (literal) |
+| Radius (m) | نصف القطر (م) | |
+| Maximum accuracy (m) | أقصى دقة مسموحة (م) | |
+| Latitude / Longitude | خط العرض / خط الطول | |
+| Accuracy | دقة الموقع | |
+| Distance | المسافة | Placeholder: `%s` م |
+| Current location | الموقع الحالي | |
+| Allow location access | اسمح بالوصول إلى الموقع | Browser prompt; the page explains why |
+| Outside the allowed area | خارج النطاق المسموح | |
+| Location is not accurate enough | دقة الموقع غير كافية | |
+| Location is out of date | الموقع قديم، حاول مرة أخرى | Stale position (over 120 s) |
+| No work location is configured for you | لم يتم تحديد موقع عمل لك | |
+| Home / Remote | المنزل / عن بُعد | `location_type = 'home'` |
+| Office | المكتب | |
+| Open attendance | حضور مفتوح | No check-out yet |
+
+## Time off
+
+| English | Arabic | Notes |
+|---|---|---|
+| Time Off | الإجازات | Native Arabic term |
+| Time off type | نوع الإجازة | |
+| Time off request | طلب إجازة | |
+| Annual leave | إجازة اعتيادية | Egyptian labour usage |
+| Casual leave | إجازة عارضة | |
+| Sick leave | إجازة مرضية | |
+| Unpaid leave | إجازة بدون أجر | |
+| Allocation | رصيد الإجازات | Chosen over التخصيص: what employees say. "Allocation request": طلب رصيد |
+| Balance / Remaining | الرصيد / المتبقي | |
+| Taken | المستخدم | |
+| From / To | من / إلى | |
+| Duration (days / hours) | المدة (أيام / ساعات) | |
+| Half day | نصف يوم | |
+| Reason | السبب | |
+| Supporting document | مستند داعم | |
+| Cancel request | إلغاء الطلب | |
+
+## Expenses
+
+| English | Arabic | Notes |
+|---|---|---|
+| Expense | مصروف | Plural: المصروفات |
+| Expense report | تقرير المصروفات | |
+| Expense category / product | بند المصروف | |
+| Amount / Total | المبلغ / الإجمالي | |
+| Receipt | الإيصال | |
+| Paid by employee | مدفوع من الموظف | Reimbursable |
+| Paid by company | مدفوع من الشركة | |
+| Reimbursed | تم الصرف | |
+| Submit | أرسل | |
+
+## Equipment, custody and maintenance
+
+| English | Arabic | Notes |
+|---|---|---|
+| Equipment | المعدات | Single item: جهاز / معدة |
+| Assets in custody / Custody | العهدة | Egyptian usage; "My custody": عهدتي |
+| Serial number | الرقم التسلسلي | |
+| Assigned on | تاريخ الاستلام | |
+| Acknowledge receipt | تأكيد الاستلام | Custody acknowledgement: إقرار استلام العهدة |
+| Acknowledged | تم التأكيد | |
+| Return the item | إرجاع العهدة | |
+| Maintenance request | طلب صيانة | |
+| Problem description | وصف المشكلة | |
+| Priority | الأولوية | |
+| Borrow item | استعارة جهاز | Level 3 request type |
+| Return date | تاريخ الإرجاع | |
+
+## Requests, approvals and fulfilment
+
+| English | Arabic | Notes |
+|---|---|---|
+| My Requests | طلباتي | |
+| Request | الطلب | |
+| Request catalog | كتالوج الطلبات | |
+| Request type | نوع الطلب | |
+| New request | طلب جديد | |
+| Reference | الرقم المرجعي | |
+| Status | الحالة | |
+| Draft | مسودة | |
+| Submitted | تم الإرسال | |
+| Pending / Awaiting approval | قيد الموافقة | `portal_status = pending`; "In approval" uses the same word |
+| Returned for correction | مُعاد للتعديل | `portal_status = returned`; button: أعد للتعديل. Message: "Returned for correction: please edit and send again" = تمت إعادة الطلب للتعديل، عدّله ثم أرسله مرة أخرى |
+| Approved | تمت الموافقة | |
+| Refused | مرفوض | |
+| Cancelled | ملغي | |
+| Done / Completed | مكتمل | |
+| Approval | الموافقة | |
+| Approval step | مرحلة الموافقة | |
+| Approver | المسؤول عن الموافقة | |
+| Approve / Refuse | وافق / ارفض | Buttons |
+| Return to employee | أعد إلى الموظف | |
+| Refusal reason | سبب الرفض | |
+| Fulfilment | التنفيذ | "In fulfilment": قيد التنفيذ; chosen over الاستيفاء |
+| Fulfilment team | فريق التنفيذ | |
+| Mark as done | تم التنفيذ | |
+| Attendance correction | تصحيح الحضور | Level 3 |
+| Original / Requested time | الوقت الأصلي / الوقت المطلوب | |
+| Overtime | عمل إضافي | Hours: ساعات العمل الإضافي |
+| Attachment | مرفق | |
+| Conversation | المحادثة | "Conversation with HR": المحادثة مع الموارد البشرية |
+| Send message | أرسل الرسالة | |
+| Message | رسالة | |
+| Activity | نشاط | Native term |
+
+## Settings and configuration (staff)
+
+| English | Arabic | Notes |
+|---|---|---|
+| Employee Portal settings | إعدادات بوابة الموظف | |
+| Show wage on the contract page | إظهار الأجر في صفحة العقد | |
+| Location data retention (days) | مدة الاحتفاظ ببيانات الموقع (أيام) | |
+| Maximum upload size | الحد الأقصى لحجم الملف | |
+| Eligibility | الفئات المسموح لها | Request type: all employees, departments, job positions |
+| All employees | كل الموظفين | |
+| Request type field: Required / Optional / Hidden | مطلوب / اختياري / مخفي | |
+
+## Messages (style)
+
+Error messages are full sentences that say what is wrong and what to do. Examples of the style:
+
+| English | Arabic |
+|---|---|
+| You are outside the allowed area for check-in. | أنت خارج النطاق المسموح لتسجيل الحضور. |
+| Your location is not accurate enough. Move to an open area and try again. | دقة موقعك غير كافية. انتقل إلى مكان مفتوح وحاول مرة أخرى. |
+| This request was not found. | لم يتم العثور على هذا الطلب. |
+| You do not have a portal employee profile. Contact HR. | ليس لديك ملف موظف على البوابة. تواصل مع الموارد البشرية. |
+| The file is too large or its type is not allowed. | الملف كبير جدًا أو نوعه غير مسموح. |
+| Your session expired: reload the page and try again. | انتهت صلاحية الصفحة: أعد تحميلها وحاول مرة أخرى. |
+| Request sent. | تم إرسال الطلب. |
+
+A missing or foreign record always gives the same "not found" page (HTTP 404), never a message that
+reveals the record exists.
+
+## Not translated
+
+- Codes and references (request numbers, serial numbers).
+- Names of people, departments, work locations and companies (they are data).
+- Technical names: model and field names, route paths (`/my/ess/...`), error codes.
+- Brand names: Odoo.

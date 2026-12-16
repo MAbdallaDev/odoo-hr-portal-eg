@@ -1,0 +1,112 @@
+# Gaps: level 1, part 2 (specs 005 and 006)
+
+Continuation of `L1.md` (ids `G-L1-001` to `G-L1-099` belong to that file). These gaps were found while completing the
+documents of specs 005 (time off) and 006 (dashboard and release 1.0). Format and rules: [README.md](README.md). Ids start
+at `G-L1-101` so they never collide with `L1.md`.
+
+## G-L1-101: Which spec owns the dashboard card code of the leave addon
+- Spec: 005, 006
+- Context: `docs/architecture.md` §4.4 shows the `leave_balance` card inside `hr_portal_eg_leave/models/hr_employee.py`
+  (spec 005 territory). Spec 005's first draft also listed both leave cards in its methods contract, and spec 006 plans the
+  same cards in `models/hr_employee_dashboard.py`. Two owners would produce two `_hpe_dashboard_cards` overrides and
+  duplicate cards.
+- Options: A. 005 writes the data methods only, 006 writes all card dicts. B. 005 writes the cards, 006 only tests them.
+- Default chosen in the docs: A. 005 provides `_hpe_annual_leave_balance()`, `_hpe_annual_leave_remaining_days()` and
+  `_hpe_pending_leave_count()`; 006 writes `_hpe_dashboard_cards`, `_hpe_leave_balance_card`,
+  `_hpe_pending_requests_card` in `models/hr_employee_dashboard.py`. Architecture §4.4 stays as an illustration.
+- Blocking: no
+- Resolve when: the author reviews the two specs; if option B is chosen, move 006 tasks T005 into 005 and delete the card
+  methods from 006.
+
+## G-L1-102: HR officers cannot edit "Available on Employee Portal"
+- Spec: 005
+- Context: the new checkbox lives on the native time off type form. Native access to `hr.leave.type` lets only the Time Off
+  "Administrator" group write it and open "Time Off Types" (`hr_holidays/security/ir.model.access.csv:8-10`,
+  `hr_holidays/views/hr_holidays_views.xml:99-105`). Hala (HR officer, Time Off officer) can read but not change it. The
+  security model (`docs/security-model.md`) gives her no Time Off administrator role.
+- Options: A. keep native access (administrator only). B. give `group_hpe_manager` the Time Off administrator role
+  (a change of spec 002). C. add an ACL row for `group_hpe_officer` on `hr.leave.type` (opens a native model, against brief §6).
+- Default chosen in the docs: A. User story 4 and the quickstart use the administrator.
+- Blocking: no
+- Resolve when: HR confirms who maintains time off types at the company.
+
+## G-L1-103: Types that allow requests on top of existing time off
+- Spec: 005
+- Context: a type with `allow_request_on_top` skips the native overlap constraint
+  (`hr_holidays/models/hr_leave_type.py:118`). The portal pre-check follows the same flag, so an employee may submit overlapping
+  requests of such a type.
+- Options: A. follow the native flag. B. always refuse overlaps from the portal.
+- Default chosen in the docs: A (`contracts/methods.md` 1.10 step 7).
+- Blocking: no
+- Resolve when: HR uses such a type and wants a stricter portal.
+
+## G-L1-104: Types that need no validation are approved at submission
+- Spec: 005, 006
+- Context: for `leave_validation_type == 'no_validation'` the native `create()` approves the request at once
+  (`hr_holidays/models/hr_leave.py:925-967`). The portal then shows "Approved" immediately, the pending card does not count it,
+  and the employee may cancel it (state `validate`).
+- Options: A. accept the native behaviour. B. hide such types from the portal.
+- Default chosen in the docs: A; the success notice stays "Your time off request was submitted."
+- Blocking: no
+- Resolve when: the company defines its time off types.
+
+## G-L1-105: Company context inside the sudo methods
+- Spec: 005
+- Context: native helpers such as `_get_mandatory_days` filter by `self.env.companies`
+  (`hr_holidays/models/hr_employee.py:380-392`). In a portal request `env.companies` is the user's current company. An employee
+  with employees in several companies (G-GEN-005) is served in the current company only, which is consistent with brief §6.4, but
+  a mandatory day of another company is ignored.
+- Options: A. current company only. B. pass `allowed_company_ids` explicitly from the employee's company in every sudo method.
+- Default chosen in the docs: A, with the explicit company domain of `_hpe_offered_leave_types`.
+- Blocking: no
+- Resolve when: G-GEN-005 (company selector) is decided.
+
+## G-L1-106: The duration preview is a POST route with CSRF, not a JSON-RPC route
+- Spec: 005
+- Context: the preview could be `type='jsonrpc'` (Odoo 19) or `type='http'` returning JSON. The project rule is POST plus CSRF
+  for everything that is not a plain page (brief §6.6), and spec 004 uses the same style for its check-in route.
+- Options: A. `type='http'`, `methods=['POST']`, CSRF on, JSON body. B. `type='jsonrpc'`.
+- Default chosen in the docs: A (`contracts/routes.md` 2.4).
+- Blocking: no
+- Resolve when: spec 002 fixes a project-wide pattern for JSON routes; then align 004 and 005.
+
+## G-L1-107: Demo approvers change a native demo record
+- Spec: 005, 006
+- Context: "Paid Time Off" (`hr_holidays.leave_type_paid_time_off`) needs a first approver (the employee's approver, Karim) and a
+  second approver (`responsible_ids`, natively only the admin user, `hr_holidays/data/hr_leave_type_data.xml:4-18`). The demo file
+  adds Hala to `responsible_ids` of that native record and gives her `hr_holidays.group_hr_holidays_user`, so the quickstart can
+  show the two-step flow with the personas.
+- Options: A. add Hala from the demo file of 005. B. create a project-owned demo type and leave the native one alone.
+- Default chosen in the docs: A; the record is the annual leave type of both demo companies.
+- Blocking: no
+- Resolve when: the demo file is reviewed in spec 005 task T028.
+
+## G-L1-108: Demo dates age
+- Spec: 005, 006
+- Context: demo requests and attendances use dates relative to the day the demo database was created. After some days the "future"
+  request becomes past, so withdraw and cancel buttons disappear and screenshots show old dates. The quickstarts therefore require a
+  fresh `make demo` for every run.
+- Options: A. document it (done). B. add a `make demo-refresh` target that re-dates the records.
+- Default chosen in the docs: A.
+- Blocking: no
+- Resolve when: the demo is used for a presentation longer than a few days.
+
+## G-L1-109: Password of the administrator in the demo database
+- Spec: 006
+- Context: brief §13 fixes the persona passwords (`demo`) but not the administrator login used for settings and for the Time Off
+  Types menu. The quickstarts of 005 and 006 need that account.
+- Options: A. `admin` / `admin` set by `make demo`. B. a random password printed at the end of `make demo`.
+- Default chosen in the docs: the quickstarts say "login `admin`, password as set by `make demo`"; spec 001 decides.
+- Blocking: no
+- Resolve when: spec 001 implements `make demo`.
+
+## G-L1-110: Arabic plural forms of "days" and "hours" on cards and balances
+- Spec: 005, 006
+- Context: card and balance texts are built as "%(amount)s days" / "%(amount)s hours". Arabic uses different noun forms for
+  1, 2, 3-10 and 11+ ("يوم", "يومان", "أيام", "يوماً"), but a Python `_()` string has one translation. A single form is grammatically
+  wrong for some numbers.
+- Options: A. one neutral form, for example "الأيام: 19" / "%(amount)s يوم". B. separate strings for singular, dual and plural chosen in
+  code. C. write the unit as a separate label next to the number.
+- Default chosen in the docs: A. The glossary (`docs/translation-glossary.md`) fixes the word; the native Arabic reviewer decides (G-L1-085).
+- Blocking: no
+- Resolve when: the Arabic review of release 1.0.

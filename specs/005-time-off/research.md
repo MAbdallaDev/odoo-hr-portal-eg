@@ -1,0 +1,189 @@
+# Research: Time off
+
+Odoo source: Odoo 19.0 Community, commit `64caf95d` (see `docs/odoo19-reference.md` §6, gap G-GEN-011).
+Paths are relative to `odoo-src/odoo/addons/` unless they start with `odoo/` (framework, relative to
+`odoo-src/odoo/`). Facts already in `docs/odoo19-reference.md` §6 are repeated when this spec depends on them.
+
+## Decisions
+
+### D1. Create the leave with the native `create()` under `sudo()`, pinned to the session employee
+
+- **Decision**: `hr.employee._hpe_leave_create(values, upload)` builds the vals itself (`employee_id = self.id`,
+  `holiday_status_id`, `request_date_from`, `request_date_to`, periods or hours, `private_name`) and calls
+  `self.env['hr.leave'].sudo().create(vals)` inside a savepoint.
+- **Rationale**: the employee has no ACL on `hr.leave` (security-model §1.1). Native `create()` keeps every native
+  computation, constraint, follower, activity and notification. `sudo()` keeps `env.user` = the portal user
+  (`odoo/orm/models.py:5973-5997`), so the native check `has_group('hr_holidays.group_hr_holidays_user')` is false and the
+  **mandatory day rule applies** (`hr_holidays/models/hr_leave.py:848-849`).
+- **Alternatives**: give `group_hpe_employee` an ACL on `hr.leave` with the native rules (rejected: opens `call_kw`,
+  `/web/content`, chatter routes; security-model §1.1); create with `with_user(manager)` (rejected: wrong author, wrong
+  checks).
+
+### D2. Half-day and hour inputs are driven by the type, not by a flag
+
+- **Decision**: the form has no "half day" or "hours" checkbox. `request_unit_half` and `request_unit_hours` are
+  computed from the type (`leave_type_request_unit == 'half_day' / 'hour'`, `hr_leave.py:501-508`) and must not be
+  written. For a `half_day` type the form shows the two period selects (`request_date_from_period`,
+  `request_date_to_period`, values `am`/`pm`); for an `hour` type it shows `request_hour_from`/`request_hour_to`
+  and the end date is forced to the start date; for a `day` type periods and hours are ignored.
+- **Rationale**: writing computed stored fields is silently overwritten or raises; the native form works the same way.
+  This corrects the wording "half-day flag" of FR-006 (clarified there).
+- **Alternatives**: a user-controlled flag (rejected: contradicts the type configuration).
+
+### D3. The duration preview uses a transient `hr.leave` built with `new()`
+
+- **Decision**: `_hpe_leave_preview(values)` builds `self.env['hr.leave'].sudo().new({...})` with the same vals as the
+  create and reads `number_of_days`, `number_of_hours`, `duration_display`, `has_mandatory_day`,
+  `dashboard_warning_message` from it. Nothing is written.
+- **Rationale**: these are the computed fields the form onchange uses (`_compute_date_from_to` `hr_leave.py:464`,
+  `_compute_duration` `:688`, `_get_durations` `:585`), so preview equals the stored duration (SC-004).
+- **Alternatives**: calling `_get_durations()` directly (needs date_from/date_to computed first, duplicates logic);
+  computing days by hand (wrong for calendars, public holidays).
+
+### D4. Pre-checks mirror the native constraints but show only fixed messages
+
+- **Decision**: the order of FR-008 is implemented in `_hpe_leave_check(values, full)`. Overlap uses the truthiness of
+  the native `dashboard_warning_message` of the `new()` record (`hr_leave.py:298-346`, raised as `ValidationError` by
+  `_check_date` `:791-798`); mandatory day uses `has_mandatory_day` (`:540-570`); balance compares the duration with
+  `virtual_remaining_leaves` from `get_allocation_data` plus `max_allowed_negative` when `allows_negative`
+  (`hr_leave.py:808-846` is the native rule). The native error text is never shown (it contains employee names).
+  After the pre-checks, the real `create()` still runs the native constraints; any `ValidationError`/`UserError` from it
+  becomes the fixed submit-failure message and is logged.
+- **Rationale**: FR-009, SC-005, constitution S-12.
+- **Alternatives**: only rely on the native exception and map by text (rejected: translated, fragile).
+
+### D5. One choke point for ownership
+
+- **Decision**: `hr.employee._hpe_find_own_leave(leave_id)` searches
+  `[('id', '=', leave_id), ('employee_id', '=', self.id)]` on `hr.leave` with `sudo()` and `limit=1`. Detail, withdraw and
+  cancel all call it. Missing and foreign both return an empty recordset, the controller answers `request.not_found()`.
+- **Rationale**: security-model §1.3, T1. One place to review.
+
+### D6. Withdraw deletes; cancel is for second approval and approved requests
+
+- **Decision**: withdraw allowed when `state == 'confirm'` and `request_date_from >= employee today`; cancel allowed when
+  `state in ('validate1', 'validate')` and `request_date_from >= employee today`. Refused and cancelled: nothing.
+- **Rationale**: native `_get_next_states_by_state` lets the owner cancel from `validate1`, `validate`, `refuse` but not
+  from `confirm` (`hr_leave.py:1421-1465`); native `_unlink_if_correct_states` lets a non-officer delete `confirm`,
+  `validate1`, `cancel` leaves that are not in the past (`:1020-1034`). `_check_approval_update` returns `True` under
+  `sudo()` (`:1467-1470`), so the portal repeats the owner/state/date checks itself (security-model §4.3).
+- **Alternatives**: delete also `validate1` (rejected: second-approval requests have a manager trail; cancelling keeps it;
+  gap G-L1-063).
+
+### D7. Types offered: explicit domain plus Python filter
+
+- **Decision**: `_hpe_offered_leave_types()` runs a sudo search with the explicit multi-company domain (the record rule is
+  bypassed by sudo) and `hpe_portal_available = True` and `active = True`, with context `employee_id` and
+  `default_employee_id` = the employee, then keeps in Python the types with `not requires_allocation or
+  has_valid_allocation`.
+- **Rationale**: the native `_search_valid` only returns types that have validated allocations; it does not add types that
+  need none (`hr_leave_type.py:136-155`), so a search on `has_valid_allocation = True` would hide the free types. The
+  computed `has_valid_allocation` (`:213-241`) is batch-computed and reads the employee from the context.
+- **Alternatives**: `('has_valid_allocation', '=', True)` in the domain (rejected, as above).
+
+### D8. Balances through `get_allocation_data` in one call
+
+- **Decision**: balances come from `leave_types.get_allocation_data(employee, today)[employee]` once for all offered
+  allocation types; each tuple `(name, data, requires_allocation, type_id)` gives `virtual_remaining_leaves` and
+  `request_unit` (`hr_leave_type.py:497-531`). This is the same source as the native Time Off dashboard (SC-003).
+- **Rationale**: constant query count (SC-006). `virtual_remaining_leaves` already subtracts pending requests.
+- **Alternatives**: reading `leave_type.virtual_remaining_leaves` per type with the employee context (works,
+  `_compute_leaves` `:289-301`, but one `get_allocation_data` call per type).
+
+### D9. Employee row lock on create
+
+- **Decision**: `_hpe_leave_create` takes `SELECT id FROM hr_employee WHERE id = %s FOR UPDATE` (waiting lock, same
+  technique as spec 004 D7) before the overlap pre-check and the create.
+- **Rationale**: two simultaneous submits (double tap, two tabs) could both pass the overlap check. The lock serialises
+  them; the second sees the first request and gets the overlap message. The retry mechanism of the HTTP layer covers
+  serialization failures (`odoo/service/model.py:28-30`, `160-174`).
+- **Alternatives**: rely only on native `_check_date` (it also runs in the second transaction but cannot see the
+  uncommitted first one).
+
+### D10. Supporting document: required by the portal, optional natively
+
+- **Decision**: when `support_document` is true the portal requires one valid file at submission and links it as an
+  `ir.attachment` (`res_model='hr.leave'`, `res_id=leave.id`, created under `sudo()`). Natively the flag only shows an
+  upload widget; no constraint enforces it (grep of `support_document` in `hr_leave.py` finds only the related field
+  `:207`). Gap G-L1-060.
+- **Rationale**: the flag's label is "Require Supporting Document" (`hr_leave_type_views.xml:96`).
+
+### D11. Settings and annual leave type
+
+- **Decision**: `res.company.hpe_annual_leave_type_id` (Many2one `hr.leave.type`, no default) edited in the core settings
+  app block `hpe_time_off_block`; a Python constraint refuses a type that has a company different from the company
+  (`company_id` empty or equal). The dashboard method returns "no value" when the type is empty, archived, of another
+  company, or does not require an allocation (no balance exists).
+- **Rationale**: spec 006 FR-003; `models.Constraint` cannot express a cross-record check, so `@api.constrains` is used.
+
+### D12. Messages and notices are fixed
+
+- **Decision**: every message is a literal translated string of `contracts/routes.md`; success and "locked" outcomes
+  travel as notice codes (`?hpe_notice=<code>`), form errors are shown inside the form page.
+- **Rationale**: constitution S-12, architecture §11.
+
+## Verified Odoo 19 facts
+
+| Fact | Source |
+|---|---|
+| `hr.leave.state` selection `confirm`, `refuse`, `validate1`, `validate`, `cancel`; default `confirm` | `hr_holidays/models/hr_leave.py:129-135` |
+| `name` is computed from `private_name` only for officer, the leave user or the leave manager, otherwise `'*****'`; under `sudo()` the user is still the portal user, so the portal reads `private_name` directly; `private_name` has `groups='hr_holidays.group_hr_holidays_responsible'` (irrelevant under `sudo()`) | `hr_leave.py:127-128`, `356-372` |
+| `attachment_ids` is a One2many on `ir.attachment.res_id`; `supported_attachment_ids` mirrors it; `leave_type_support_document` is related to `support_document` | `hr_leave.py:199-207`, `765-787` |
+| No constraint enforces the supporting document | `hr_holidays/models/hr_leave.py` (only `:207`, `:765`) |
+| `date_from`, `date_to` computed from `request_date_*` (and hours) | `hr_leave.py:170-175`, `464-480` |
+| `request_date_from`, `request_date_to` (Date); `request_hour_from`, `request_hour_to` (Float, computed stored, writable) | `hr_leave.py:212-216` |
+| `request_date_from_period` (default `am`), `request_date_to_period` (default `pm`), selection `am`/`pm` | `hr_leave.py:218-223` |
+| `request_unit_half`, `request_unit_hours` are computed stored from the type's `request_unit` | `hr_leave.py:225-226`, `501-508` |
+| `_get_hour_from_to` falls back to `(0, 24)` without calendar | `hr_leave.py:1668-1682` |
+| `has_mandatory_day` computed from `employee._get_mandatory_days(from, to)` with department and calendar domain | `hr_leave.py:230`, `540-570`; `hr_holidays/models/hr_employee.py:380` |
+| `_check_validity`: allocation rules per type (`requires_allocation`, `allows_negative`, `max_allowed_negative`), raises `ValidationError` with messages containing the employee name; mandatory day refused unless the user is a time off officer | `hr_leave.py:808-849` |
+| `_check_date` raises `ValidationError(dashboard_warning_message)` for overlapping leaves (states not `refuse`/`cancel`, types without `allow_request_on_top`) | `hr_leave.py:291-298`, `791-798`; `hr_leave_type.py:118` |
+| `dashboard_warning_message` is the overlap text, listing employee names | `hr_leave.py:298-346` |
+| `create()` checks double validation, requires an employee, runs `_compute_duration`, `_check_validity`, adds follower, subscribes the leave manager, auto-approves `no_validation` types, schedules the approval activity (all under `holiday.sudo()`) | `hr_leave.py:925-967` |
+| `write()` for non-officers restricts changes (only attachments) when the leave already began | `hr_leave.py:969-975` |
+| `_unlink_if_correct_states`: non-officers may delete only `confirm`, `validate1`, `cancel`, and not when `date_from.date() < today (UTC)` | `hr_leave.py:1020-1034` |
+| `_action_user_cancel(reason)` raises `ValidationError('This time off cannot be cancelled.')` when `not can_cancel`, then `_force_cancel(reason, 'mail.mt_note')`; the reason is escaped through `Markup(...).format` and posted as an internal note and notified to responsibles | `hr_leave.py:1351-1400` |
+| `can_cancel` computed with `_check_approval_update('cancel', raise_if_not_possible=False)`; `_check_approval_update` returns `True` for `env.is_superuser()` | `hr_leave.py:752-758`, `1467-1470` |
+| `action_approve(check_state=False)` validates in one step only types whose `validation_type != 'both'`; `_action_validate(check_state=False)` validates any leave (used by demo data) | `hr_leave.py:1193-1207`, `1285-1306` |
+| Allocation `action_approve()` exists (demo data calls it) | `hr_holidays/models/hr_leave_allocation.py:910`; `hr_holidays/data/hr_holidays_demo.xml:122-124` |
+| `hr.leave.type` fields: `company_id` (domain on companies), `country_id` (default company country), `has_valid_allocation` (compute `_compute_valid`, search `_search_valid`), `support_document`, `allow_request_on_top`, `allows_negative`, `max_allowed_negative`, `hide_on_dashboard`, `employee_requests`, `request_unit` | `hr_leave_type.py:73-80`, `106`, `117-118`, `125-131`, `56`, `93`, `109-112` |
+| `_search_valid` returns only types having a `validate` allocation overlapping the period (employee from context `default_employee_id` / `employee_id`), not types without allocation | `hr_leave_type.py:136-155` |
+| `_compute_valid` reads context `default_date_from`, `default_date_to`, `default_employee_id` / `employee_id`; `requires_allocation` false means valid | `hr_leave_type.py:213-241` |
+| `_compute_leaves` (balance fields) reads the employee through `hr.employee._get_contextual_employee()` (context `employee_id`, `default_employee_id`, else `env.user.employee_id`) and calls `get_allocation_data` | `hr_leave_type.py:289-301`; `hr_holidays/models/hr_employee.py:407-413` |
+| `get_allocation_data(employees, target_date=None)` returns per employee a list of `(name, data, requires_allocation, type_id)`; `data` has `virtual_remaining_leaves`, `max_leaves`, `leaves_taken`, `request_unit`, `virtual_excess_data` | `hr_leave_type.py:497-531` |
+| `_search_virtual_remaining_leaves` compares `requires_allocation != "yes"` (a Boolean in 19): do not search on `virtual_remaining_leaves` | `hr_leave_type.py:278-281` |
+| Multi-company rule of `hr.leave.type`: `company_id in company_ids`, or no company and country in the user's companies' countries or empty | `hr_holidays/security/hr_holidays_security.xml:255-266` |
+| Rules `hr_leave_rule_employee` (own read), `hr_leave_rule_employee_update` | `hr_holidays/security/hr_holidays_security.xml:34-52` |
+| Paid Time Off type `hr_holidays.leave_type_paid_time_off`: requires allocation, validation `both`, company and country empty; in `data`, not demo | `hr_holidays/data/hr_leave_type_data.xml:4-18` |
+| Time off type form `hr_holidays.edit_holiday_status_form` with `<group name="configuration">` | `hr_holidays/views/hr_leave_type_views.xml:18`, `91` |
+| `hr.leave.type.leave_validation_type` selection `no_validation`, `hr`, `manager`, `both`; `requires_allocation` is a Boolean; `request_unit` selection `day`, `half_day`, `hour` | `hr_holidays/models/hr_leave_type.py:87-92`, `109-112` |
+| `responsible_ids` of the type (second approvers) | `hr_holidays/models/hr_leave_type.py:81` |
+| `_get_responsible_for_approval`: first approver is `leave_manager_id`, else the employee's manager user, else the type's responsibles; second approval goes to the type's `responsible_ids` | `hr_holidays/models/hr_leave.py:1548-1562` |
+| `_get_next_states_by_state`: the owner may cancel from `validate1`, `validate`, `refuse` when not in the past; Time Off officers may do every transition | `hr_holidays/models/hr_leave.py:1421-1465` |
+| `_force_cancel(reason, msg_subtype)` posts the escaped reason with the subtype and notifies responsibles | `hr_holidays/models/hr_leave.py:1358-1400` |
+| `hr.employee.create` sets `leave_manager_id` from the manager's user and adds it to `hr_holidays.group_hr_holidays_responsible` | `hr_holidays/models/hr_employee.py:194-210` |
+| Groups `group_hr_holidays_responsible` ("Time Off Responsible"), `group_hr_holidays_user` ("Officer: Manage all requests", implies responsible and `hr.group_hr_user`), `group_hr_holidays_manager` ("Administrator") | `hr_holidays/security/hr_holidays_security.xml:9-30` |
+| ACL on `hr.leave.type`: write only for `group_hr_holidays_manager`; read for `group_hr_holidays_user` and `base.group_user` | `hr_holidays/security/ir.model.access.csv:8-10` |
+| Menus: "Time Off > Management > Time Off" (`menu_open_department_leave_approve`, visible to the responsible group); "Time Off > Configuration > Time Off Types" (manager only) | `hr_holidays/views/hr_holidays_views.xml:44-56`, `99-105` |
+| Form buttons "Approve", "Validate", "Refuse", "Cancel" (`action_approve`, `action_refuse`, `action_cancel`) | `hr_holidays/views/hr_leave_views.xml:336-340` |
+| `hr.leave.mandatory.day` fields `name`, `start_date`, `end_date`, `department_ids`, `job_ids`; read for `base.group_user`, write for the manager | `hr_holidays/models/hr_leave_mandatory_day.py:8-21`; `ir.model.access.csv:25-26` |
+| `_get_mandatory_days` filters by `self.env.companies` and the employee calendar | `hr_holidays/models/hr_employee.py:380-392` |
+| `hr.employee.resource_calendar_id` is related to the version (writable through it); `_get_tz()` falls back employee calendar, employee `tz`, company calendar, UTC | `hr/models/hr_employee.py:87`, `1580-1585` |
+| Paid Time Off type: `leave_validation_type` `both`, `responsible_ids` = admin | `hr_holidays/data/hr_leave_type_data.xml:4-18` |
+| `<function>` tag calls the method with `getattr` (private names allowed) and skips when `noupdate` and not init mode | `odoo/tools/convert.py:185-200`, `272-275` |
+| `_action_validate(check_state=False)` writes state `validate` and sets the second approver for `both` types | `hr_holidays/models/hr_leave.py:1285-1309` |
+| `hr.leave.allocation` demo creation pattern: fields `name`, `holiday_status_id`, `number_of_days`, `employee_id`, `state='confirm'`, `date_from`, `date_to`, then `action_approve` | `hr_holidays/data/hr_holidays_demo.xml:83-91`, `122-124` |
+| `hr.employee.leave_manager_id` | `hr_holidays/models/hr_employee.py:19` |
+| `formatLang(env, value, digits=2, ...)` | `odoo/tools/misc.py:1347` |
+| `format_date(env, value)` | `odoo/tools/misc.py:1417` |
+| Settings `<app name=... groups=...>`, `<block>`, `<setting>`; attendance example with `company_dependent="1"` | `hr_attendance/views/res_config_settings_views.xml:10-30` |
+| `Request.csrf_token(self)` pattern in HttpCase | `portal/tests/test_addresses.py:85` |
+| `/my/counters` and portal routes use `readonly=True` for GET | `portal/controllers/portal.py:175` |
+| Interaction API, `waitFor`, `debounced`, `locked` | `web/static/src/public/interaction.js:192`, `253`, `345` |
+| `pager(url, total, page=1, step=30, scope=5, url_args=None)` | `portal/controllers/portal.py:22` |
+| `HttpCase.make_jsonrpc_request(route, params)` raises `JsonRpcException` on error | `odoo/tests/common.py:2643-2662` |
+| `request.make_json_response`, `request.not_found`, `request.redirect` | `odoo/http.py:2150`, `2169`, `2176` |
+
+UNVERIFIED items (see gaps): the unit (days or hours) of `virtual_remaining_leaves` for `hour` types is assumed to be
+hours (G-L1-062); behaviour of `new()` computed fields for `number_of_days` on a transient leave is expected from the
+native form onchange but must be confirmed by task T017's test (G-L1-062).
