@@ -30,8 +30,8 @@ Format: `- [ ] Txxx [P] [US#] Description with exact file path`. `[P]` = can run
 
 - [X] T009 [US2] [STRONG] Write failing tests `hr_portal_eg/tests/test_groups.py` class `TestGroups` (`@tagged("post_install", "-at_install", "hpe_security")`): `test_implied_groups` (exact implied sets), `test_employee_group_implies_nothing`, `test_no_access_rows_for_portal_or_employee_group` (scan `ir.model.access` and `ir.rule` records whose `ir.model.data` module is `hr_portal_eg*`), `test_flag_default_false_and_hr_only`.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestGroups` (fails before T010).
-- [ ] T010 [US2] [STRONG] Create `hr_portal_eg/security/hr_portal_eg_security.xml` (privilege, three groups per data-model §2) and register it in the manifest; no `ir.model.access.csv`.
-  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestGroups` passes; D4 form-rendering check recorded in research.
+- [X] T010 [US2] [STRONG] Create `hr_portal_eg/security/hr_portal_eg_security.xml` (privilege, three groups per data-model §2) and register it in the manifest; no `ir.model.access.csv`.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestGroups`: all pass except `test_flag_default_false_and_hr_only` (needs T011); D4 form-rendering check recorded in research.
 - [ ] T011 [US2] Create `hr_portal_eg/models/hr_employee.py` with field `hpe_portal_enabled` (data-model §1) and import it in `models/__init__.py`.
   Test: `TestGroups.test_flag_default_false_and_hr_only` passes.
 

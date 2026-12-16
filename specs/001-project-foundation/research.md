@@ -47,7 +47,7 @@ Anything not read is marked `UNVERIFIED` and has a gap.
 - **Alternatives**: `hr.employee.public` (no `user_id` flag, cannot check `hpe_portal_enabled`).
 
 ### D4. Employee group not in the privilege selection
-- **Decision**: privilege `res_groups_privilege_hpe` holds officer and manager only. **Rationale**: privilege groups render as a mutually exclusive selection in the user form; the employee group is a separate checkbox set by the grant action (spec 002). `privilege_id` field exists (F6). UNVERIFIED: how the user form renders a group with no privilege in 19 (checked at install in T010; G-L1-006 covers demo, not this); acceptable either way.
+- **Decision**: privilege `res_groups_privilege_hpe` holds officer and manager only. **Rationale**: privilege groups render as a mutually exclusive selection in the user form; the employee group is a separate checkbox set by the grant action (spec 002). `privilege_id` field exists (F6). Verified in T010 (source, not clicked in the browser): a group without a privilege is a checkbox in the "Extra Rights" section (`web/static/src/webclient/res_user_group_ids_field/res_user_group_ids_field.js`, `this.extraCategory`), and that section is drawn only in developer mode (`odoo.debug`, same file). Officer and manager form one selection under Human Resources.
 
 ### D5. Notice codes in the query string
 - **Decision**: redirects carry `?hpe_notice=<code>`; the text is looked up in `_hpe_notice_messages()`, unknown codes ignored. **Rationale**: no flash storage in Odoo portal; user text never echoed (XSS, T-class). Home override injects into `response.qcontext` (F13: `Response` `:1744`, `qcontext` `:1795`).
@@ -78,4 +78,4 @@ Anything not read is marked `UNVERIFIED` and has a gap.
 
 ## UNVERIFIED summary
 
-D4 (form rendering), D7 (empty tz), D10 (portal user creation in data), CI run (G-L1-004).
+D7 (empty tz), D10 (portal user creation in data), CI run (G-L1-004).
