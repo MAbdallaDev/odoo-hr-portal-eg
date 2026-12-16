@@ -74,7 +74,7 @@ Anything not read is marked `UNVERIFIED` and has a gap.
 - **Decision**: copy and adapt (plan table). Venv `venv` (G-L1-001); no auto-reload (F25, G-L1-003).
 
 ### D13. Log checker
-- **Decision**: unchanged script: fails on lines containing ` WARNING `, ` ERROR `, ` CRITICAL ` and when an addon ran no test. **Rationale**: it is the quality gate of every spec.
+- **Decision**: the script takes the addon names as arguments and fails on lines containing ` WARNING `, ` ERROR `, ` CRITICAL ` and when an addon ran no test. **Rationale**: it is the quality gate of every spec. Odoo logs `0 failed, 0 error(s) of 0 tests` as a WARNING when no test matches (message: `odoo/odoo/tests/result.py:198`, seen 2026-12-16); that one line is allowed only with `--no-tests`.
 
 ## UNVERIFIED summary
 
