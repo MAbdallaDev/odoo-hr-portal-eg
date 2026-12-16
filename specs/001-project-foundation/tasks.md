@@ -23,7 +23,7 @@ Format: `- [ ] Txxx [P] [US#] Description with exact file path`. `[P]` = can run
   Test: `make test ADDON=hr_portal_eg` installs without warning and the checker passes with `--no-tests`.
 - [X] T007 [P] [US1] Create `hr_portal_eg_attendance/` skeleton (manifest depends `hr_portal_eg`, `hr_attendance`; `controllers/ models/ tools/ tests/` empty packages; `README.rst`).
   Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance` installs; the checker is called with `--no-tests` for this addon until spec 004.
-- [ ] T008 [P] [US1] Create `hr_portal_eg_leave/` skeleton (depends `hr_portal_eg`, `hr_holidays`).
+- [X] T008 [P] [US1] Create `hr_portal_eg_leave/` skeleton (depends `hr_portal_eg`, `hr_holidays`).
   Test: same as T007 for `hr_portal_eg_leave`.
 
 ## Phase 3: US2 Groups (P1)
