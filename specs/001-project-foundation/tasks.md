@@ -58,6 +58,8 @@ Format: `- [ ] Txxx [P] [US#] Description with exact file path`. `[P]` = can run
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestCommonBase`.
 - [ ] T020 [US4] Create `hr_portal_eg/tests/common.py` per `contracts/methods.md` §4 and `tests/__init__.py` imports.
   Test: `TestCommonBase` passes.
+  State (2026-12-16): `common.py` is written; 5 of 6 `TestCommonBase` tests pass. `test_login_helper_roundtrip`
+  fails with `404 != 200` because `/my/ess` comes with T017/T018. Rerun after T018, then tick.
 
 ## Phase 6: US5 Demo data (P2)
 

@@ -56,7 +56,7 @@ Filenames are reduced to their basename and truncated to 100 characters.
 | `_hpe_csrf` | `(self) -> str` (HttpCase) | `odoo.http.Request.csrf_token(self)` |
 | `assertHpeNotFound` | `(self, url, method="GET", data=None)` (HttpCase) | asserts status 404 for the logged-in session; POST adds the CSRF token |
 | `assertRedirectsToLogin` | `(self, url)` (HttpCase) | anonymous request: status 303 or 302 with `/web/login` in `Location` |
-| `assertCallKwDenied` | `(self, login, model, method, args)` (HttpCase) | logs in, posts JSON-RPC `/web/dataset/call_kw/<model>/<method>`, asserts an access error (`odoo.tests.common.JsonRpcException` or response error) |
+| `assertCallKwDenied` | `(self, login, model, method, args)` (HttpCase) | logs in, posts JSON-RPC `/web/dataset/call_kw/<model>/<method>`, asserts an access error (`odoo.tests.common.JsonRpcException`), with the `odoo.http` logger muted so the expected refusal does not fail the log check |
 | `_hpe_env_as` | `(self, user) -> Environment` (HpeTestCommon) | `self.env(user=user)` |
 
 ## 5. Scripts
