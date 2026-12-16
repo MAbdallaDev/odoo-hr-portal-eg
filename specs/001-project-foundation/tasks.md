@@ -6,7 +6,7 @@ Format: `- [ ] Txxx [P] [US#] Description with exact file path`. `[P]` = can run
 
 ## Phase 1: Tooling
 
-- [ ] T001 [P] [US1] Create `Makefile`, `odoo.conf.example`, `requirements-dev.txt`, `.coveragerc` adapted from the sister project (plan table; port 8020, `venv`, three addons).
+- [X] T001 [P] [US1] Create `Makefile`, `odoo.conf.example`, `requirements-dev.txt`, `.coveragerc` adapted from the sister project (plan table; port 8020, `venv`, three addons).
   Test: run `make help` and `make -n test ADDON=hr_portal_eg TEST_TAGS=hpe_security`; the printed command contains `-i hr_portal_eg` and `--test-tags hpe_security`.
 - [ ] T002 [P] [US1] Create `scripts/check_odoo_log.sh` with fixtures `scripts/tests/log_clean.txt`, `log_warning.txt`, `log_no_tests.txt` with a shell test `scripts/tests/test_check_odoo_log.sh`.
   Test: `bash scripts/tests/test_check_odoo_log.sh` exits 0 (clean log passes, warning log fails with the line, `no hr_portal_eg test ran` fails).
