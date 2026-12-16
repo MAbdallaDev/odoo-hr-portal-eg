@@ -123,3 +123,18 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Status: resolved (2026-12-16).
 - Decision: option A. `plan.md`, `contracts/methods.md` and `research.md` D7 updated; `TestPortalEmployee`
   covers an employee with and without a working calendar.
+
+## G-L1-112: Validation helper signatures in the 001 contract differ from the brief
+- Spec: 001
+- Context: brief §12 and specs 005 and 013 use `parse_float(value, minimum, maximum)` and
+  `validate_upload(file_storage, max_bytes, allowed_mimetypes) -> (filename, mimetype, raw_bytes)`.
+  `specs/001-project-foundation/contracts/methods.md` had `min_value`/`max_value`, no `allowed_mimetypes` and
+  the order `(filename, content, mimetype)`. It also asked for `message % params` on a lazy string, which
+  `LazyGettext` does not support (`odoo/tools/translate.py:589-660`), and gave no message for a single bound.
+- Options: A) follow the brief; B) change the brief and specs 005 and 013.
+- Default chosen in the docs: A (the brief is binding). One bound only: "Please enter a valid number.".
+  With a narrowed `allowed_mimetypes` the wrong-type message still lists all four types.
+- Blocking: no.
+- Status: resolved (2026-12-16).
+- Decision: option A; the 001 contract is updated.
+- Resolve when: spec 013 narrows the types; decide then whether its message needs the narrowed list.

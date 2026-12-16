@@ -34,16 +34,16 @@ called remotely.
 
 | Function | Signature | Result / errors |
 |---|---|---|
-| `parse_float` | `(value, min_value=None, max_value=None) -> float` | strips; accepts `,` or `.` as decimal separator; rejects `nan`, `inf`, empty, non-numbers: `UserError("Please enter a valid number.")`; out of range: `UserError("Please enter a number between %(min)s and %(max)s.")` |
-| `parse_int` | `(value, min_value=None, max_value=None) -> int` | same messages; `"1.5"` is invalid |
+| `parse_float` | `(value, minimum=None, maximum=None) -> float` | strips; accepts `,` or `.` as decimal separator; rejects `nan`, `inf`, empty, non-numbers: `UserError("Please enter a valid number.")`; out of range: `UserError("Please enter a number between %(min)s and %(max)s.")`, or "Please enter a valid number." when only one bound is given |
+| `parse_int` | `(value, minimum=None, maximum=None) -> int` | same messages; `"1.5"` is invalid |
 | `parse_date` | `(value) -> datetime.date` | ISO `YYYY-MM-DD` only: `UserError("Please enter a valid date.")` |
 | `parse_datetime_local` | `(value, tz_name) -> datetime.datetime` | `YYYY-MM-DDTHH:MM` in the employee tz, returns naive UTC datetime; invalid: "Please enter a valid date." |
 | `clean_text` | `(value, max_len, required=False) -> str` | strips, collapses `\r\n`, removes control characters; too long: `UserError("The text is too long. The maximum is %(max)s characters.")`; empty and required: `UserError("This field is required.")` |
-| `validate_upload` | `(file_storage, max_bytes=HPE_DEFAULT_MAX_BYTES) -> tuple[str, bytes, str]` | returns `(filename, content, mimetype)`; empty: "The file is empty."; too large: "The file is too large. The maximum size is %(max_mb)s MB."; wrong type: "This file type is not allowed. Allowed types: PDF, JPEG, PNG, WEBP." |
+| `validate_upload` | `(file_storage, max_bytes=HPE_DEFAULT_MAX_BYTES, allowed_mimetypes=HPE_ALLOWED_MIMES) -> tuple[str, str, bytes]` | returns `(filename, mimetype, content)` (brief §12); empty: "The file is empty."; too large: "The file is too large. The maximum size is %(max_mb)s MB."; wrong type: "This file type is not allowed. Allowed types: PDF, JPEG, PNG, WEBP." |
 
-All messages are `LazyTranslate(__name__)` objects with `%` formatting done by the caller or
-with `%` on the lazy string result: functions raise `UserError(message % params)` through a small
-helper `_raise(message, **params)`. Filenames are reduced to their basename and truncated to 100 characters.
+All messages are built with `LazyTranslate(__name__)`; values are passed to it as keyword arguments at the
+`raise` line, because a lazy string does not support `%` (G-L1-112).
+Filenames are reduced to their basename and truncated to 100 characters.
 
 ## 4. `HpeTestCommon` and `HpeHttpCommon` (`hr_portal_eg/tests/common.py`)
 
