@@ -17,7 +17,7 @@ request id and cancel after approval."
 
 ### User Story 1 - See my balances and my requests (Priority: P1)
 
-Mona (portal employee of Nile Tech) opens "Time Off" from the Employee Self-Service dashboard. She
+Mona (portal employee of Nile Heights Developments) opens "Time Off" from the Employee Self-Service dashboard. She
 sees, for each time off type she may request that needs an allocation, how many days (or hours)
 are still available, and below it the list of her own time off requests, newest first, with type,
 dates, duration and a status in plain words (Pending, Approved, Refused, Cancelled). She opens one
@@ -49,10 +49,11 @@ this spec is needed.
 
 ### User Story 2 - Request time off (Priority: P1)
 
-Mona presses "Request time off", chooses a type from the types she is allowed to use, picks the
-start and end dates (or a half day, or hours when the type is counted that way), optionally writes
-a description, attaches a supporting document when the type requires one, and sees the computed
-duration before she sends. After sending she lands on the request's detail page with the message
+Mona presses "Request time off", chooses a type from the types she is allowed to use, sees
+the available balance of that type, picks the start and end dates (or, for a type counted in half
+days, one date and its morning or afternoon), optionally writes a description and attaches a
+supporting document (required when the type requires one), and sees the computed duration before she
+sends. After sending she lands on the request's detail page with the message
 "Your time off request was submitted." and the request is waiting for approval in the backend.
 
 **Why this priority**: Submitting a request is the main value of the page and the reason the
@@ -79,14 +80,48 @@ Mona with the same dates and that Karim got the native approval activity.
    type."
 5. **Given** the chosen dates include a mandatory day of her company, **When** she submits,
    **Then** nothing is created and she sees "These dates include a mandatory working day."
-6. **Given** the type requires a supporting document, **When** she submits without a file or with
-   a file that is too large or of a forbidden type, **Then** nothing is created and she sees the
-   fixed upload message.
+6. **Given** the type requires a supporting document, **When** she submits without a file, **Then**
+   nothing is created and she sees the fixed message; **Given** any type, **When** she attaches a file
+   that is too large or of a forbidden type, **Then** nothing is created and she sees the fixed
+   upload message.
 7. **Given** a type that HR has hidden from the portal, a type of another company, or a type that
    needs an allocation she does not have, **When** she posts its id in the form (manipulated
    request), **Then** nothing is created and she sees "This time off type is not available."
 8. **Given** the end date is before the start date, **When** she submits, **Then** she sees "The end
    date must be on or after the start date."
+9. **Given** a type counted in half days, **When** she chooses "Half day", one date and "Morning",
+   **Then** the request is 0.5 day, with the same period as first and last day; **Given** a type counted
+   in full days, **Then** the choice is not shown and a forged half day is refused.
+
+---
+
+### User Story 5 - Request an authorization (Priority: P2)
+
+Mona needs to leave for two hours. On the Time Off page she presses "Request authorization" (إذن),
+chooses a date, a start time and an end time between 1 and 3 hours later, optionally writes a reason
+and sends. The request is a native time off request of the company's authorization type, so it
+appears in the same list and follows the same approval.
+
+**Why this priority**: short absences are frequent, but the employee can work with the time off form
+alone.
+
+**Independent Test**: With the demo type "Authorization" set in the settings, as Mona request a working
+day from 08:00 to 10:00 and check in the backend a request of 2 hours in state "To Approve".
+
+**Acceptance Scenarios**:
+
+1. **Given** the company has an authorization type, **When** Mona requests 08:00 to 10:00 on a working
+   day, **Then** a native request of 2 hours is created and she lands on its detail page.
+2. **Given** limits of 1 and 3 hours, **When** she posts 0.5 or 3.5 hours, **Then** nothing is created and
+   she sees "An authorization must be from 1 to 3 hours."
+3. **Given** a schedule of 08:00 - 16:00 with a second allowed time of 10:00 - 18:00 that day, **When** she
+   posts 15:00 to 17:00 or 16:00 to 18:00, **Then** nothing is created and she sees "Please choose a
+   working day and a time inside your working hours. For another time, please contact HR."
+4. **Given** no authorization type is set, **When** she opens the Time Off page, **Then** there is no
+   "Request authorization" button and the form's URL redirects to the Time Off page.
+5. **Given** HR made the authorization type need an allocation with a monthly plan of 4 hours, **When**
+   Mona has used them, **Then** the form shows "0 hours" and a new request is refused with the balance
+   message; **Given** a type without allocation, **Then** no balance is shown and there is no monthly limit.
 
 ---
 
@@ -131,7 +166,8 @@ request; check in the backend that the first no longer exists and the second is 
 A Time Off administrator (the native Time Off "Administrator" role, which opens the Time Off Types
 menu; in the demo the Odoo administrator) can hide a time off type from the portal (for example
 "Compensatory Days" that HR records itself) with one checkbox on the native time off type form, and an administrator
-chooses which type is the company's "annual leave" type shown on the dashboard balance card.
+chooses which type is the company's "annual leave" type shown on the dashboard balance card, which type
+is the "authorization" type, and the shortest and longest authorization.
 
 **Why this priority**: Defaults (all natively requestable types, Paid Time Off as annual type in the
 demo) work without configuration.
@@ -159,15 +195,17 @@ disappears from the form and that the balance method returns the chosen type's b
   dates contain no working time."
 - Requests for past dates are allowed only if Odoo allows them for an employee (native behaviour is
   kept; the employee's manager decides); the portal adds no extra rule (gap G-L1-064).
-- Hour-based types: hours are chosen from a list of half-hour steps between 00:00 and 23:30; the
-  end must be after the start.
-- Half-day: only for types counted in half days; the period of each end is "Morning" or "Afternoon".
+- Types counted in hours other than the authorization type (for example Odoo's own "Unpaid") are not
+  offered: HR sets them to "Day" or "Half-Day" to show them in the form (gap G-L1-113).
+- Authorization times are half-hour steps inside the main working schedule. A time across an unpaid
+  break is refused, because Odoo would count fewer hours than the employee asked for.
+- Half day: only for types counted in half days; several half days in a row are separate requests.
 - Types with "Allows negative cap": the balance pre-check uses the native allowed excess.
 - Double submission of the same form (double tap): the second submission meets the first request
   and is refused as an overlap; no duplicate is created.
 - Archived employee or revoked portal access between two pages: every route redirects to `/my`
   with the "no access" notice.
-- Ahmed (Nile Tech KSA) sees only types shared with all companies or belonging to Nile Tech KSA,
+- Ahmed (Nile Heights KSA) sees only types shared with all companies or belonging to Nile Heights KSA,
   and only his own requests.
 - Uploaded file name contains path parts or non-Latin characters: only the base name is kept; the
   content type is detected from the bytes.
@@ -183,6 +221,18 @@ disappears from the form and that the balance method returns the chosen type's b
 - **FR-001**: The system MUST add a service tile "Time Off" (key `time_off`, sequence 50, icon
   `fa-calendar`, URL `/my/ess/time-off`) for every portal employee when `hr_portal_eg_leave` is
   installed.
+- **FR-025**: On the portal, time off MUST be one or more full days, or one half day. Any absence in hours is an
+  authorization: a separate request with its own type, which MUST NOT reduce the balance of any other type.
+- **FR-022**: When the company has an authorization type that is offered to the employee (FR-005), the Time
+  Off page MUST show a second button "Request authorization" that opens its own form: date, start time, end
+  time, reason. The type comes from the company setting, never from the request, and MUST NOT appear in the
+  time off form.
+- **FR-023**: An authorization MUST be one date, in half-hour steps, not shorter than the company's minimum
+  and not longer than its maximum (defaults 1 and 3 hours), and fully inside the employee's main working
+  schedule: the hours Odoo counts MUST equal the hours requested. A second allowed time (spec 003 FR-024) is
+  not considered (gap G-L1-114).
+- **FR-024**: The monthly balance of authorizations MUST stay native: HR may make the type need an allocation
+  with an accrual plan; the addon adds no monthly limit of its own.
 - **FR-002**: The Time Off page MUST show, for each offered type that requires an allocation, the
   available amount (`virtual_remaining_leaves`) and its unit (days or hours), computed by Odoo for
   the acting employee only.
@@ -194,26 +244,28 @@ disappears from the form and that the balance method returns the chosen type's b
   the native state label.
 - **FR-005**: The types offered in the form MUST be the intersection of: types Odoo lets the
   employee select (no allocation required, or a valid allocation for that employee), types with
-  "Available on Employee Portal" ticked, and types visible to the employee's company under the
-  native multi-company rule (company is the employee's company, or no company and a country that is
+  "Available on Employee Portal" ticked, and types counted in days or half days plus the company's authorization type, and
+  types visible to the employee's company under the native multi-company rule (company is the employee's company, or no company and a country that is
   empty or the employee company's country).
-- **FR-006**: The request form MUST accept only: type, start date, end date, the morning/afternoon
-  period of the first and last day (used only when the chosen type is counted in half days), the
-  start and end hour (used only when the chosen type is counted in hours), description (maximum
-  1000 characters) and one file. There is no half-day or hour checkbox: the type decides which inputs
-  apply (research D2). Any other submitted parameter MUST be ignored.
+- **FR-006**: The time off form MUST accept only: type, leave length (full or half day, offered only for types
+  counted in half days), start and end date (full days), one date and morning or afternoon (half day),
+  description (maximum 1000 characters) and one file. A full day is `am` to `pm`; a half day is one date with
+  the same period twice (research D2). The authorization form MUST accept only: date, start hour, end hour and
+  description. Any other submitted parameter MUST be ignored. The available balance of the chosen type MUST be
+  a read-only field, not part of the type's label.
 - **FR-007**: The system MUST show a duration preview computed on the server from the same values
   and the employee's working schedule, without creating any record.
 - **FR-008**: On submission the system MUST check, in this order, and stop at the first failure
-  with its fixed message: type offered; dates valid and ordered; periods and hours are read only if the
-  type's unit allows them; duration greater than zero; no overlap with the employee's pending or
+  with its fixed message: type offered; dates valid and ordered; half day allowed by the type, or
+  authorization length and working hours (FR-023); duration greater than zero; no overlap with the employee's pending or
   approved requests; enough balance for allocation types; no mandatory day; supporting document
-  present and valid when the type requires one.
+  present when the type requires one, and valid whenever one is attached (time off form only).
 - **FR-009**: The system MUST create the request as a native time off record for the acting
   employee only, keeping Odoo's own computations, constraints, approval activities and
   notifications; any native validation error MUST be shown as the fixed message "Your time off
   request could not be submitted. Please check the dates and try again."
-- **FR-010**: The supporting document MUST be validated (maximum 10 MB, PDF, JPEG, PNG or WEBP
+- **FR-010**: The time off form MUST offer the supporting document for every type and mark it required only when
+  the type requires it. An attached document MUST be validated (maximum 10 MB, PDF, JPEG, PNG or WEBP
   detected from the content) and stored as an attachment of the new request, linked by the server.
 - **FR-011**: The employee MUST be able to withdraw (delete) her own request only when it is in
   state `confirm` and its start date is today or later in her timezone.
@@ -230,7 +282,9 @@ disappears from the form and that the balance method returns the chosen type's b
   Employee Portal" (default ticked) on the native time off type form (the field follows the native
   access of the type: HR officers can read it but not change it, gap G-L1-102).
 - **FR-017**: An administrator MUST be able to set one annual leave type per company in the
-  "Employee Portal" settings; the type MUST be shared or belong to that company.
+  "Employee Portal" settings; the type MUST be shared or belong to that company. In
+  the same place the administrator MUST be able to set the authorization type (counted in hours, same company
+  rule) and the minimum and maximum hours of an authorization.
 - **FR-018**: The addon MUST provide the annual leave remaining days and the number of pending
   requests of the acting employee as model methods for the dashboard (spec 006).
 - **FR-019**: A portal user without the employee group, an anonymous visitor, an archived
@@ -241,7 +295,9 @@ disappears from the form and that the balance method returns the chosen type's b
   texts of `contracts/routes.md`.
 - **FR-021**: Demo data MUST give Mona, Youssef and Ahmed an approved 21-day "Paid Time Off"
   allocation for the current year, give Mona one approved and one pending request, give Hala the
-  Time Off officer role and the second approval of "Paid Time Off", and set "Paid Time Off" as annual leave type of both demo companies.
+  Time Off officer role and the second approval of "Paid Time Off", and set "Paid Time Off" as annual leave type of both demo companies. It MUST also create an
+  "Authorization" type counted in hours without allocation, set it as authorization type of both companies, and
+  set "Unpaid" to half days.
 
 ### Key Entities
 
@@ -253,7 +309,7 @@ disappears from the form and that the balance method returns the chosen type's b
   on Employee Portal".
 - **Allocation** (native `hr.leave.allocation`): days or hours granted to an employee for a type;
   read only through Odoo's balance computation.
-- **Company setting**: annual leave type per company (`res.company`), shown in the "Employee
+- **Company settings**: annual leave type, authorization type, minimum and maximum authorization hours per company (`res.company`), shown in the "Employee
   Portal" settings block.
 
 ## Success Criteria *(mandatory)*
@@ -269,7 +325,7 @@ disappears from the form and that the balance method returns the chosen type's b
   dashboard for the same employee and type in 100 % of the tested cases (allocation only, allocation
   with approved and pending requests).
 - **SC-004**: The duration preview equals the duration stored on the created request in 100 % of
-  the tested cases (full days, half day, hours, non-working days inside the range).
+  the tested cases (full days, half day, authorization, non-working days inside the range).
 - **SC-005**: No portal response ever contains a native error text or exception text (tested by
   forcing a native validation error).
 - **SC-006**: The time off page with 20 requests renders in under 1 second on the development
@@ -310,4 +366,4 @@ deletes instead of cancel), G-L1-064 (requests in the past), G-L1-065 (timezone 
 G-L1-066 (documents after submission and download), G-L1-067 (allocation requests), G-L1-068
 (notification links to backend), G-L1-069 (internal users with both native and portal time off).
 See [docs/gaps/L1.md](../../docs/gaps/L1.md). Gaps found while completing the documents: G-L1-101 to
-G-L1-110 in [docs/gaps/L1-part2.md](../../docs/gaps/L1-part2.md).
+G-L1-110, G-L1-113 (hour types that are not authorizations) and G-L1-114 (second allowed time) in [docs/gaps/L1-part2.md](../../docs/gaps/L1-part2.md).

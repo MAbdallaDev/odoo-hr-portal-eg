@@ -110,3 +110,70 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A. The glossary (`docs/translation-glossary.md`) fixes the word; the native Arabic reviewer decides (G-L1-085).
 - Blocking: no
 - Resolve when: the Arabic review of release 1.0.
+
+## G-L1-111: `_hpe_today` as written in the contract fails for portal users
+- Spec: 001
+- Context: `contracts/methods.md` gave `context_today(self.with_context(tz=self._get_tz()))`. `_get_tz()`
+  (`hr_employee.py:1580-1585`) reads `resource_calendar_id.tz`, and a portal user has no read access on
+  `resource.calendar` or `hr.employee.public`, so the call raised `AccessError`. A test hides this unless it
+  clears the cache first, because values cached by the test setup are read without an access check.
+- Options: A) read the timezone only under `sudo()`; B) every caller passes a sudo recordset.
+- Default chosen in the docs: A, one `sudo()` in `_hpe_today` that returns only the timezone name.
+- Blocking: no.
+- Status: resolved (2026-12-16).
+- Decision: option A. `plan.md`, `contracts/methods.md` and `research.md` D7 updated; `TestPortalEmployee`
+  covers an employee with and without a working calendar.
+
+## G-L1-112: Validation helper signatures in the 001 contract differ from the brief
+- Spec: 001
+- Context: brief §12 and specs 005 and 013 use `parse_float(value, minimum, maximum)` and
+  `validate_upload(file_storage, max_bytes, allowed_mimetypes) -> (filename, mimetype, raw_bytes)`.
+  `specs/001-project-foundation/contracts/methods.md` had `min_value`/`max_value`, no `allowed_mimetypes` and
+  the order `(filename, content, mimetype)`. It also asked for `message % params` on a lazy string, which
+  `LazyGettext` does not support (`odoo/tools/translate.py:589-660`), and gave no message for a single bound.
+- Options: A) follow the brief; B) change the brief and specs 005 and 013.
+- Default chosen in the docs: A (the brief is binding). One bound only: "Please enter a valid number.".
+  With a narrowed `allowed_mimetypes` the wrong-type message still lists all four types.
+- Blocking: no.
+- Status: resolved (2026-12-16).
+- Decision: option A; the 001 contract is updated.
+- Resolve when: spec 013 narrows the types; decide then whether its message needs the narrowed list.
+
+## G-L1-113: Hour types that are not authorizations are not offered
+- Spec: 005
+- Context: the time off form no longer asks for hours, and the authorization form uses one type per company. Odoo's
+  own "Unpaid" and "Extra Hours" types are counted in hours (`hr_holidays/data/hr_leave_type_data.xml:55,83`), so
+  employees do not see them on the portal.
+- Options: A) HR sets the type to "Day" or "Half-Day"; B) offer such types in the authorization form too; C) keep
+  hours in the time off form.
+- Default chosen in the docs: A. The demo data sets "Unpaid" to half days; the README tells HR (spec 006).
+- Blocking: no.
+- Status: resolved (2026-12-17).
+- Decision: option A, by the maintainer. On the portal, leave is taken in days or half days only; any absence in
+  hours is an authorization, with its own type, and never reduces the balance of a leave type.
+
+## G-L1-114: The second allowed time is information only
+- Spec: 003, 005
+- Context: some days allow 08:00 - 16:00 or 10:00 - 18:00. Odoo counts attendance, time off and overtime from one
+  schedule per employee, so on a 10:00 - 18:00 day an authorization from 16:00 to 18:00 counts 0 hours.
+- Options: A) show the second time, count everything from the main schedule, contact HR for a later time; B) the
+  employee chooses the time in advance and the native hour computation is changed.
+- Default chosen in the docs: A (decided by the maintainer on 2026-12-17).
+- Blocking: no.
+- Note: the overtime rule "Outside of a specific schedule" would count 16:00 - 18:00 as overtime on such a day;
+  the README warns HR (spec 006).
+- Resolve when: spec 016 (overtime) starts, or users ask to choose the time.
+
+## G-L1-115: Native error text could pass through `_hpe_error_message`
+- Spec: 001 (finding); 002 to 005 and later specs use it
+- Context: the 001 contract returned the text of every `UserError` and `ValidationError`. Odoo raises the same classes
+  with its own text, which may name employees (`addons/hr_attendance/models/hr_attendance.py:224,236,248`), and brief
+  §6.12 allows fixed messages only. Found in the review of 2026-12-17; nothing called the method yet.
+- Options: A) a subclass `HpeUserError` for our own messages, every other error gives the generic text; B) always the
+  generic text, and each controller maps its own messages.
+- Default chosen in the docs: A, in `tools/validation.py`; the 001 contract and architecture §4.7 and §11 are updated.
+- Blocking: no for 001.
+- Note: the contracts of later specs still write `raise UserError(...)` for messages shown on the portal. With a plain
+  `UserError` the employee sees only the generic text, so those must become `HpeUserError`. Messages shown only in the
+  backend may stay `UserError`.
+- Resolve when: each later spec is aligned before its first task.

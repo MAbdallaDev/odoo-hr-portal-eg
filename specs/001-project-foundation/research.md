@@ -47,7 +47,7 @@ Anything not read is marked `UNVERIFIED` and has a gap.
 - **Alternatives**: `hr.employee.public` (no `user_id` flag, cannot check `hpe_portal_enabled`).
 
 ### D4. Employee group not in the privilege selection
-- **Decision**: privilege `res_groups_privilege_hpe` holds officer and manager only. **Rationale**: privilege groups render as a mutually exclusive selection in the user form; the employee group is a separate checkbox set by the grant action (spec 002). `privilege_id` field exists (F6). UNVERIFIED: how the user form renders a group with no privilege in 19 (checked at install in T010; G-L1-006 covers demo, not this); acceptable either way.
+- **Decision**: privilege `res_groups_privilege_hpe` holds officer and manager only. **Rationale**: privilege groups render as a mutually exclusive selection in the user form; the employee group is a separate checkbox set by the grant action (spec 002). `privilege_id` field exists (F6). Verified in T010 (source, not clicked in the browser): a group without a privilege is a checkbox in the "Extra Rights" section (`web/static/src/webclient/res_user_group_ids_field/res_user_group_ids_field.js`, `this.extraCategory`), and that section is drawn only in developer mode (`odoo.debug`, same file). Officer and manager form one selection under Human Resources.
 
 ### D5. Notice codes in the query string
 - **Decision**: redirects carry `?hpe_notice=<code>`; the text is looked up in `_hpe_notice_messages()`, unknown codes ignored. **Rationale**: no flash storage in Odoo portal; user text never echoed (XSS, T-class). Home override injects into `response.qcontext` (F13: `Response` `:1744`, `qcontext` `:1795`).
@@ -56,16 +56,16 @@ Anything not read is marked `UNVERIFIED` and has a gap.
 - **Decision**: `portal_hpe_layout` sets `breadcrumbs_searchbar` and renders `portal_hpe_breadcrumbs`. **Rationale**: F11.
 
 ### D7. `_hpe_today` uses the employee timezone
-- **Decision**: `fields.Date.context_today(self.with_context(tz=self._get_tz()))` (F3, F20). **Rationale**: brief §9. Falls back to UTC when the tz is empty (`context_today` behaviour; UNVERIFIED for an empty string, test `test_today_empty_tz` T006).
+- **Decision**: `fields.Date.context_today(self.with_context(tz=tz))` with `tz = self.sudo()._get_tz()` (F3, F20; sudo: G-L1-111). **Rationale**: brief §9. `_get_tz()` always ends with `'UTC'` (`hr_employee.py:1580-1585`). An empty context tz would fall back to the user's tz, then UTC (`odoo/orm/environments.py:286-294`), covered by `test_today_empty_tz`.
 
 ### D8. Validation messages are lazy
-- **Decision**: `LazyTranslate(__name__)` named `_lt` locally (F15) and exceptions `odoo.exceptions.UserError`; controllers call `request.env._(...)` (F14). **Rationale**: the module has no env. G-L1-005.
+- **Decision**: `LazyTranslate(__name__)` named `_lt` locally (F15) and exceptions `HpeUserError`, our subclass of `odoo.exceptions.UserError` (G-L1-115); controllers call `request.env._(...)` (F14). **Rationale**: the module has no env. G-L1-005.
 
 ### D9. MIME sniffing
 - **Decision**: `guess_mimetype(content)` (F16) must be in `{application/pdf, image/jpeg, image/png, image/webp}`; the filename and the browser MIME are ignored; SVG is rejected because it sniffs as `image/svg+xml`.
 
 ### D10. Demo users use explicit groups
-- **Decision**: `group_ids` explicit; internal demo users get `Command.set([base.group_user, ...])`; portal users `Command.set([base.group_portal])` is not allowed in an internal/portal exclusive scheme without care, so portal users are created through `res.users` with `group_ids = [Command.set([ref('base.group_portal'), ref('hr_portal_eg.group_hpe_employee')])]` and the post-install test checks `_is_portal()`. UNVERIFIED: the exact create behaviour of `group_ids` for portal users in a data file (T040 checks and adjusts, gap G-L1-006). **Rationale**: F21.
+- **Decision**: `group_ids` explicit; internal demo users get `Command.set([base.group_user, ...])`; portal users `Command.set([base.group_portal])` is not allowed in an internal/portal exclusive scheme without care, so portal users are created through `res.users` with `group_ids = [Command.set([ref('base.group_portal'), ref('hr_portal_eg.group_hpe_employee')])]` and the post-install test checks `_is_portal()`. VERIFIED in T023 (2026-12-17): a data file creates portal users with `Command.set([base.group_portal, hr_portal_eg.group_hpe_employee])`. An explicit `group_ids` replaces the default (`res.users._default_groups`, `odoo-src/odoo/odoo/addons/base/models/res_users.py:203`, and `base.default_user_group` which `hr` makes imply `hr.group_hr_manager`, `odoo-src/odoo/addons/hr/data/hr_demo.xml:10`); `_check_disjoint_groups` (`res_users.py:541`) accepts portal plus `group_hpe_employee` because that group implies nothing; `hr` creates no employee for a user created without `create_employee` (`addons/hr/models/res_users.py:162-177`). `TestDemoData.test_personas_groups` passes on `hrp_demo` (G-L1-006). **Rationale**: F21.
 
 ### D11. Demo companies activate currencies
 - **Decision**: the companies file sets `active` on `base.EGP` and `base.SAR` first (F22). **Alternatives**: USD companies (wrong for the personas).
@@ -74,8 +74,8 @@ Anything not read is marked `UNVERIFIED` and has a gap.
 - **Decision**: copy and adapt (plan table). Venv `venv` (G-L1-001); no auto-reload (F25, G-L1-003).
 
 ### D13. Log checker
-- **Decision**: unchanged script: fails on lines containing ` WARNING `, ` ERROR `, ` CRITICAL ` and when an addon ran no test. **Rationale**: it is the quality gate of every spec.
+- **Decision**: the script takes the addon names as arguments and fails on lines containing ` WARNING `, ` ERROR `, ` CRITICAL ` and when an addon ran no test. **Rationale**: it is the quality gate of every spec. Odoo logs `0 failed, 0 error(s) of 0 tests` as a WARNING when no test matches (message: `odoo/odoo/tests/result.py:198`, seen 2026-12-16); that one line is allowed only with `--no-tests`.
 
 ## UNVERIFIED summary
 
-D4 (form rendering), D7 (empty tz), D10 (portal user creation in data), CI run (G-L1-004).
+CI run (G-L1-004).

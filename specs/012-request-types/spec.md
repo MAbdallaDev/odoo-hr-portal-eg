@@ -20,7 +20,7 @@ engine), 015 (fulfilment), 016 and 017 (behaviour types). Gaps: `docs/gaps/L3.md
 
 ### User Story 1 - Define a request type and its form (Priority: P1)
 
-Hala, an HR officer of Nile Tech, opens *Requests > Configuration > Request Types* in the backend
+Hala, an HR officer of Nile Heights Developments, opens *Requests > Configuration > Request Types* in the backend
 and creates "Business trip" in the category "Travel". She writes a one-line card text, picks an
 icon, and sets which of the eight standard fields the employee form shows: the date range and the
 location are required, the description is required with the label "Purpose of the trip", the other
@@ -102,7 +102,7 @@ outside the department, job and company.
    sub-department) is checked, **Then** the employee is eligible; an employee of "Finance" is not.
 3. **Given** a type restricted to "Sales" and to the job "Account Manager", **When** an employee of
    Sales with another job is checked, **Then** the employee is not eligible (both conditions apply).
-4. **Given** a type of Nile Tech (Demo), **When** Ahmed, an employee of Nile Tech KSA (Demo), is
+4. **Given** a type of Nile Heights Developments, **When** Ahmed, an employee of Nile Heights KSA, is
    checked, **Then** he is not eligible, whatever the department and job.
 5. **Given** an archived type, **When** the catalog for Mona is built, **Then** the type does not
    appear.
@@ -183,7 +183,7 @@ exist with the configuration above.
 **Acceptance Scenarios**:
 
 1. **Given** `make demo`, **When** Hala opens Request Types, **Then** the four core types exist in
-   Nile Tech (Demo), each with the steps and fulfilment listed above.
+   Nile Heights Developments, each with the steps and fulfilment listed above.
 2. **Given** the demo data, **When** the installation log is checked, **Then** it has no warning
    or error.
 

@@ -132,7 +132,7 @@ Copied from `odoo-real-estate-eg` and adapted. `make help` lists them.
 | `make help` | Lists the targets with one line each |
 | `make setup` | Creates `venv`, installs Odoo's Python requirements into it, clones Odoo 19.0 into `odoo-src/odoo` (shallow), copies `odoo.conf.example` to `odoo.conf` if missing, installs the pre-commit hooks |
 | `make rtlcss` | Installs `rtlcss` locally with `npm` if it is missing |
-| `make run` | Starts Odoo on `http://localhost:8020` with `hrp_dev` and `--dev=xml,reload` |
+| `make run` | Starts Odoo on `http://localhost:8020` with `hrp_dev` and `--dev=xml` (no auto-reload, G-L1-003) |
 | `make demo` | Recreates `hrp_demo` with demo data, installs all addons of the current level, loads Arabic (`--load-language=ar_001`) |
 | `make test` | Recreates `hrp_test`, installs `ADDON` (default: all addons), runs tests filtered by `TEST_TAGS`, then runs `scripts/check_odoo_log.sh` which fails on `WARNING`, `ERROR`, `CRITICAL` or a traceback |
 | `make coverage` | Same as `make test` under `coverage run`, prints the per-addon report (target ≥ 90 %) |

@@ -276,13 +276,14 @@ Demo data is loaded only with demo data enabled. Passwords are `demo` in the dem
 |---|---|---|---|
 | `mona` | Mona Adel | Portal | Employee, Cairo HQ, manager Karim, department Sales |
 | `youssef` | Youssef Hassan | Portal | Employee, Alexandria branch, manager Karim, department Sales |
-| `karim` | Karim Fathy | Internal | Sales department manager, direct manager of Mona and Youssef |
+| `mostafa` | Mostafa Abdalla | Portal | Employee, Cairo HQ, manager Karim, department Sales |
+| `karim` | Karim Fathy | Internal | Sales department manager, direct manager of Mona, Youssef and Mostafa |
 | `hala` | Hala Samir | Internal | HR officer (`group_hpe_officer`) |
 | `omar` | Omar Nabil | Internal | IT fulfilment team (level 3) |
 | `ahmed` | Ahmed Saleh | Portal | Employee of the second company (multi-company tests) |
 | `sara.customer` | Sara Customer | Portal | A customer, **not** an employee (negative security tests) |
 
-Companies: "Nile Tech (Demo)" (Cairo, EGP) and "Nile Tech KSA (Demo)" (Riyadh, SAR).
+Companies: "Nile Heights Developments" (Cairo, EGP) and "Nile Heights KSA" (Riyadh, SAR).
 Work locations (`hr.work.location`, geofence enabled unless noted):
 Cairo HQ `30.0712, 31.0175` radius 150 m; Alexandria Branch `31.2001, 29.9187` radius 200 m;
 Riyadh Office `24.7136, 46.6753` radius 150 m; Home (`location_type = 'home'`, geofence disabled).

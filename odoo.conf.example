@@ -1,0 +1,25 @@
+; Local Odoo configuration template.
+; Copy it to odoo.conf (gitignored) and edit there; `make setup` does the copy.
+; Paths are relative to the current directory: run Odoo from the repo root (the Makefile does).
+
+[options]
+; Odoo core addons first, then this repo's addons (at the repository root).
+addons_path = odoo-src/odoo/addons,odoo-src/odoo/odoo/addons,.
+
+; PostgreSQL: dedicated non-superuser role with CREATEDB.
+; db_password is NOT set here: libpq reads ~/.pgpass (mode 600).
+db_host = localhost
+db_port = 5432
+db_user = odoo19_hr_portal
+
+; Master password of the database manager page. Change it in your odoo.conf.
+admin_passwd = change-me
+
+; Listen on this machine only.
+http_interface = 127.0.0.1
+http_port = 8020
+
+; No demo data in new databases (tests never rely on demo data).
+with_demo = False
+list_db = True
+log_level = info

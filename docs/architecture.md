@@ -479,14 +479,18 @@ DEFAULT_MAX_BYTES = 10 * 1024 * 1024
 DEFAULT_MIMETYPES = ("application/pdf", "image/jpeg", "image/png", "image/webp")
 
 
+class HpeUserError(UserError):
+    """Our own fixed text, safe to show to an employee."""
+
+
 def parse_float(value, minimum, maximum):
-    """Return a finite float in [minimum, maximum] or raise UserError (fixed message)."""
+    """Return a finite float in [minimum, maximum] or raise HpeUserError (fixed message)."""
     try:
         number = float(value)
     except (TypeError, ValueError):
-        raise UserError(_lt("Please enter a valid number.")) from None
+        raise HpeUserError(_lt("Please enter a valid number.")) from None
     if not math.isfinite(number) or not minimum <= number <= maximum:
-        raise UserError(_lt("Please enter a number between %(min)s and %(max)s.", min=minimum, max=maximum))
+        raise HpeUserError(_lt("Please enter a number between %(min)s and %(max)s.", min=minimum, max=maximum))
     return number
 
 
@@ -502,8 +506,9 @@ def validate_upload(file_storage, max_bytes=DEFAULT_MAX_BYTES, allowed_mimetypes
 
 `_lt` (lazy translation, `odoo/odoo/tools/translate.py:685`) is used because the module has no
 `env`; models use `self.env._()` (`odoo/odoo/orm/environments.py:315`). Spec 002 fixes the exact
-messages. Callers catch `UserError` and show its fixed message; any other exception is logged
-and replaced by a generic fixed message (constitution S-12).
+messages. The helpers raise `HpeUserError`, our subclass of `UserError` in the same module. Callers show
+the text of `HpeUserError` only; any other exception, a native `UserError` included, is logged and
+replaced by a generic fixed message (constitution S-12).
 
 ### 4.8 Company settings (each spec)
 
@@ -708,7 +713,7 @@ sequenceDiagram
     actor Karim as Karim (manager, backend)
     Mona->>Ctl: GET /my/ess/time-off/new
     Ctl->>Emp: _hpe_leave_form_values() (types for the employee's company, balances)
-    Ctl-->>Mona: form (type, dates, half day / hours if the type allows, reason, attachment)
+    Ctl-->>Mona: form (type, balance, dates or half day, reason, attachment)
     Mona->>Ctl: POST /my/ess/time-off/new (csrf_token + allow-listed fields)
     Ctl->>Ctl: parse_date / parse_int, validate_upload
     Ctl->>Emp: _hpe_leave_create(values)
@@ -824,12 +829,12 @@ Mobile-first, one column on phones, centred and wider on desktop:
 │ Employee Self-Service                    │  header (h1), page title
 │ Welcome, Mona Adel                       │  welcome line: name, job title, department
 ├────────────────────┬─────────────────────┤
-│ Annual leave       │ Attendance          │  2 x 2 summary cards
-│ 12.5 days          │ Checked in 08:57    │  (_hpe_dashboard_cards)
-├────────────────────┼─────────────────────┤
-│ Pending requests   │ Assets in custody   │
-│ 2                  │ 1                   │
-├────────────┬───────┴─────┬───────────────┤
+│ Annual leave       │ Pending requests    │  summary cards, two per row
+│ 12.5 days          │ 2                   │  (_hpe_dashboard_cards)
+├────────────────────┴─────────────────────┤
+│ Attendance                               │  a last odd card takes the full row
+│ Checked in since 08:57                   │  (level 2 adds "Assets in custody":
+├────────────┬─────────────┬───────────────┤   gap G-GEN-018)
 │ My Contract│ My Department│ My Profile    │  3-column grid of service tiles
 ├────────────┼─────────────┼───────────────┤  (_hpe_service_tiles): icon + label
 │ Attendance │ Time Off    │ My Assets     │
@@ -841,6 +846,7 @@ Mobile-first, one column on phones, centred and wider on desktop:
    (bottom navigation bar: level 5, not built in levels 1-3)
 ```
 
+- The look (colours, sizes, card tones) is in `docs/design/design-guide.md`.
 - Cards: `row g-2` with `col-6` per card; tiles: `row g-2` with `col-4` per tile (three columns
   also on phones, icon above label). Logical spacing classes only.
 - The mockup's "documents" counter needs the Enterprise Documents app (level 4); levels 1-3 show
@@ -863,8 +869,8 @@ Mobile-first, one column on phones, centred and wider on desktop:
 | Card | `key` | Addon | Spec | Level | Value |
 |---|---|---|---|---|---|
 | Annual leave balance | `leave_balance` | `hr_portal_eg_leave` | 005/006 | 1 | Remaining days of the company's annual leave type |
-| Attendance status | `attendance_status` | `hr_portal_eg_attendance` | 004/006 | 1 | "Checked in since HH:MM" (tone `success`) or "Not checked in" (`neutral`) |
 | Pending requests | `pending_requests` | `hr_portal_eg_leave` (L1), then `hr_portal_eg` from 007 | 006/007 | 1 | Count of `pending` + `returned` rows |
+| Attendance status | `attendance_status` | `hr_portal_eg_attendance` | 004/006 | 1 | "Checked in since HH:MM" (tone `success`) or "Not checked in" (`neutral`) |
 | Assets in custody | `assets` | `hr_portal_eg_equipment` | 010 | 2 | Count of equipment assigned to the employee |
 
 The My Department page shows only the department name, its manager's name and the colleagues'
@@ -886,7 +892,7 @@ G-GEN-015).
   belongs to one company). Configuration lists (leave types, request types, expense categories,
   work locations) are filtered on the employee's company (`company_id in (employee company,
   False)` where the native model allows shared records).
-- Demo: Ahmed (Nile Tech KSA) must never see Nile Tech (Cairo) work locations, request types or
+- Demo: Ahmed (Nile Heights KSA) must never see Nile Heights Developments (Cairo) work locations, request types or
   colleagues; every spec's security tests include one cross-company case.
 
 ## 9. Timezone handling
@@ -925,9 +931,10 @@ G-GEN-015).
 
 ## 11. Errors and messages
 
-- Controllers catch `UserError`/`ValidationError` raised by the narrow model methods and show
-  their fixed, translated message. Every other exception is logged with `_logger.exception` and
-  replaced by "Something went wrong. Please try again or contact HR." (exact text per spec).
+- Controllers catch `HpeUserError` (`tools/validation.py`) raised by the narrow model methods and show
+  its fixed, translated message. Every other exception, native `UserError` and `ValidationError`
+  included, is logged with `_logger.exception` and replaced by "Something went wrong. Please try again or contact HR." (exact text per spec).
 - Not found and not owned are the same `request.not_found()` (HTTP 404).
 - Redirect notices use fixed codes in the URL (`?hpe_notice=<code>`), mapped to translated text in
-  the template; free text never travels in a URL.
+  the template; free text never travels in a URL. `_hpe_notice_tones()` gives the alert tone of a
+  code (`warning` by default, `success` for a finished action).

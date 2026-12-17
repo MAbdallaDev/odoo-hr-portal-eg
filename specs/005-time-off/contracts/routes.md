@@ -19,7 +19,7 @@ Anonymous visitors are redirected to `/web/login` by `auth='user'`.
 | Parameters | `page` (query, optional): `parse_int(page, 1, 100000)`; on `UserError` use `1` |
 | Calls | `employee._hpe_time_off_page_values(page=page)`; `pager = portal_pager(url="/my/ess/time-off", total=values["total"], page=page, step=20)` (import `pager as portal_pager` from `odoo.addons.portal.controllers.portal`) |
 | Render | `self._hpe_render("hr_portal_eg_leave.portal_hpe_time_off", {"employee": employee, **values, "pager": pager}, "time_off")` |
-| Template content | balances block (empty -> no block), request list (table on `md+`, cards below), button "Request time off" (`/my/ess/time-off/new`), empty state "You have no time off requests yet." with the button, pager (`portal.pager`) |
+| Template content | balances block (empty -> no block), request list (table on `md+`, cards below), button "Request time off" (`/my/ess/time-off/new`), button "Request authorization" (`/my/ess/time-off/authorization`, `btn-outline-primary`) when `can_request_authorization`, empty state "You have no time off requests yet." with the button, pager (`portal.pager`) |
 | Success | HTTP 200 |
 | Errors | no employee -> redirect `/my?hpe_notice=no_access` |
 
@@ -31,6 +31,15 @@ Anonymous visitors are redirected to `/web/login` by `auth='user'`.
 | Calls | `employee._hpe_leave_form_values()` |
 | Render | `portal_hpe_time_off_new` with `{"employee", **form_values, "hpe_error": False, "form": {}}` (`form` = the posted values to refill after an error), page key `time_off` |
 | Content | form `POST /my/ess/time-off/new`, `enctype="multipart/form-data"`, hidden `csrf_token`; fields in §2.1; a `.o_hpe_duration` area |
+
+### 1.2b `GET /my/ess/time-off/authorization` (method `hpe_time_off_authorization`)
+
+| Item | Value |
+|---|---|
+| Parameters | none |
+| Calls | `employee._hpe_authorization_form_values()`; `None` -> `self._hpe_redirect("/my/ess/time-off")` |
+| Render | `portal_hpe_time_off_authorization`, page key `time_off`, title "Request authorization" |
+| Content | form `POST /my/ess/time-off/authorization` with `csrf_token` and the fields of §2.1b; the hint "Working hours: 08:00 to 16:00. For another time, please contact HR." (values from the form values), "From 1 to 3 hours."; read-only "Available balance" only when `remaining_text` |
 
 ### 1.3 `GET /my/ess/time-off/<int:leave_id>` (method `hpe_time_off_detail`)
 
@@ -53,10 +62,10 @@ Parameters (allow-list; all strings; missing = `None`):
 | `csrf_token` | form | framework; failure = HTTP 400, nothing created |
 | `holiday_status_id` | form | integer, must be in the offered types |
 | `request_date_from`, `request_date_to` | form | ISO date `YYYY-MM-DD`, end >= start |
-| `request_date_from_period`, `request_date_to_period` | form | `am` or `pm`; used only for half-day types |
-| `request_hour_from`, `request_hour_to` | form | float 0..23.5, multiple of 0.5, end > start; used only for hour types |
+| `leave_length` | form | `full` (default) or `half`; `half` only for half-day types |
+| `half_day_date`, `half_day_period` | form | ISO date; `am` or `pm`; used only with `half` |
 | `name` | form | text, stripped, maximum 1000 characters |
-| `attachment` | multipart file (`request.httprequest.files.get("attachment")`) | empty file name = no file; validated by `validate_upload` (10 MB, PDF/JPEG/PNG/WEBP sniffed) only when the type requires a document |
+| `attachment` | multipart file (`request.httprequest.files.get("attachment")`) | empty file name = no file; validated by `validate_upload` (10 MB, PDF/JPEG/PNG/WEBP sniffed) for every type; required only when the type requires a document |
 
 Flow: `values = {key: request.params.get(key) for key in ALLOWED_KEYS}`; `upload = files.get("attachment")` (treated as
 `None` when `not upload or not upload.filename`); `try: leave_id = employee._hpe_leave_create(values, upload)`;
@@ -71,6 +80,13 @@ translated string, never built from `str(exception)`) and `form = values`;
 | Validation failure | HTTP 200, form page with the fixed message in an alert and the values refilled; no record created |
 | Unexpected error | HTTP 200, form page with "Something went wrong. Please try again or contact HR." |
 | No employee | redirect `/my?hpe_notice=no_access` |
+
+### 2.1b `POST /my/ess/time-off/authorization` (method `hpe_time_off_authorization_submit`)
+
+Parameters: `csrf_token`, `request_date_from` (ISO date), `request_hour_from`, `request_hour_to` (float 0..23.5, multiple of
+0.5, end > start), `name`. A posted `holiday_status_id` or `attachment` is ignored. Same flow, outcomes and notice as §2.1 with
+`_hpe_leave_create(values, authorization=True)`; a validation failure renders the authorization form again. Without an
+authorization type: redirect to `/my/ess/time-off`, nothing created.
 
 ### 2.2 `POST /my/ess/time-off/<int:leave_id>/withdraw` (method `hpe_time_off_withdraw`)
 
@@ -98,12 +114,13 @@ redirect to the detail page with notice `time_off_reason_too_long`).
 ### 2.4 `POST /my/ess/time-off/preview` (method `hpe_time_off_preview`) - JSON
 
 Route declared before the `<int:leave_id>` routes (no clash: `preview` is not an int). Parameters: `csrf_token` and the same
-allow-listed fields as 2.1 except `attachment` and `name`. Returns `request.make_json_response(result)`.
+allow-listed fields as 2.1 and 2.1b except `attachment` and `name`, plus `form`: `authorization` uses
+`authorization=True`, any other value or none is the time off form. Returns `request.make_json_response(result)`.
 
 | Outcome | Body | Status |
 |---|---|---|
 | Duration computed | `{"ok": true, "display": "2 days", "days": 2.0, "hours": 16.0}` | 200 |
-| Fixed validation message (type, dates, period, hours, no working time) | `{"ok": false, "message": "<fixed text>"}` | 200 |
+| Fixed validation message (type, dates, half day, hours, authorization length, no working time) | `{"ok": false, "message": "<fixed text>"}` | 200 |
 | Unexpected error | `{"ok": false, "message": "The duration could not be calculated."}` | 200 |
 | No employee | `{"ok": false, "message": "Your account does not have access to Employee Self-Service. Please contact HR."}` | 403 |
 | Missing CSRF | framework error | 400 |
@@ -120,6 +137,9 @@ The preview never runs the overlap, balance, mandatory-day or document checks (`
 | date format | "Please enter a valid date." |
 | date order | "The end date must be on or after the start date." |
 | period | "The selected period is not valid." |
+| half day not allowed | "This time off type cannot be taken as a half day." |
+| authorization length | "An authorization must be from %(min)s to %(max)s hours." |
+| authorization hours | "Please choose a working day and a time inside your working hours. For another time, please contact HR." |
 | hours | "Please choose a start and end time. The end must be after the start." |
 | description length | "The description is too long. The maximum is 1000 characters." |
 | no working time | "The selected dates contain no working time." |
@@ -142,19 +162,22 @@ The preview never runs the overlap, balance, mandatory-day or document checks (`
 
 ### 3.3 Notice codes added to `_hpe_notice_messages()` (override with `super()`)
 
-| Code | Text |
-|---|---|
-| `time_off_submitted` | "Your time off request was submitted." |
-| `time_off_withdrawn` | "Your time off request was withdrawn." |
-| `time_off_cancelled` | "Your time off request was cancelled." |
-| `time_off_locked` | "This request can no longer be changed from the portal. Please contact HR." |
-| `time_off_reason_too_long` | "The reason is too long. The maximum is 500 characters." |
+| Code | Text | Tone |
+|---|---|---|
+| `time_off_submitted` | "Your time off request was submitted." | `success` |
+| `time_off_withdrawn` | "Your time off request was withdrawn." | `success` |
+| `time_off_cancelled` | "Your time off request was cancelled." | `success` |
+| `time_off_locked` | "This request can no longer be changed from the portal. Please contact HR." | `warning` |
+| `time_off_reason_too_long` | "The reason is too long. The maximum is 500 characters." | `warning` |
 
 Only these codes are accepted from `?hpe_notice=`; anything else is ignored. No free text ever travels in a URL.
 
+The three `success` codes are added to `_hpe_notice_tones()` (spec 001, override with `super()`); a code without a tone is a `warning`.
+
 ### 3.4 Labels
 
-Portal statuses: "Pending", "Approved", "Refused", "Cancelled". Period labels: "Morning", "Afternoon". Page texts: see the
+Portal statuses: "Pending", "Approved", "Refused", "Cancelled". Period labels: "Morning", "Afternoon". Length labels: "Full day", "Half day". The
+row and detail of an authorization show the native type name, "Date" and "Time" ("08:00 to 10:00"). Page texts: see the
 templates (tasks T016, T022), all in English in source and translated in spec 006.
 
 ## 4. Route-level security matrix (to be proven by `TestTimeOffSecurity`)

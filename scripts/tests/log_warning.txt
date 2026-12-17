@@ -1,0 +1,3 @@
+2026-12-16 10:00:00,000 100 INFO hrp_test odoo.modules.loading: Modules loaded.
+2026-12-16 10:00:01,000 100 WARNING hrp_test odoo.models: sample warning line for the checker
+2026-12-16 10:00:02,000 100 INFO hrp_test odoo.addons.hr_portal_eg.tests.test_groups: Starting TestGroups.test_implied_groups ...

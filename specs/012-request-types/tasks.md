@@ -37,7 +37,7 @@ Test fixtures (T002), all users created with `new_test_user(self.env, login=...,
 | `user_karim`, `user_omar`, `user_finance` | `base.group_user` | `company` |
 | `user_hala` | `hr_portal_eg.group_hpe_officer` | `company` + `company_ksa` |
 
-`company = self.env.company`; `company_ksa = res.company` "Nile Tech KSA (Test)" with
+`company = self.env.company`; `company_ksa = res.company` "Nile Heights KSA (Test)" with
 `currency_id = base.SAR`. Employees `emp_mona`, `emp_youssef`, `emp_karim`, `emp_hala`, `emp_omar`,
 `emp_ahmed` (`user_id` set, portal ones with `hpe_portal_enabled=True`); department `dept_sales`
 (manager `emp_karim`) and sub-department `dept_sales_cairo` (parent `dept_sales`);

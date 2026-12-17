@@ -1,0 +1,18 @@
+// Employee Self-Service pages. Mobile first; logical properties only, so that
+// right-to-left languages need no extra rules.
+.o_hpe_page {
+  min-block-size: 50vh;
+
+  .o_hpe_breadcrumbs {
+    flex-wrap: wrap;
+  }
+
+  .o_hpe_empty {
+    padding-inline: 1rem;
+  }
+
+  // Easy to tap with a thumb.
+  .btn {
+    min-block-size: 44px;
+  }
+}

@@ -153,12 +153,13 @@ Facts about specs 001 and 002 come from their own `research.md` and contracts.
   `current_version_id` makes the search a plain join.
 
 ### D9. Working schedule display (G-L1-038)
-- **Decision**: name, `hours_per_week` and, for fixed one-week calendars, one row per day joining the non-lunch periods
+- **Decision**: `hours_per_week` and, for fixed one-week calendars, one row per day joining the non-lunch periods
   as `HH:MM - HH:MM`; flexible and two-week calendars show no rows. **Rationale**: F24; keeps the page short and avoids a
-  misleading flattening of alternating weeks. The float to `HH:MM` conversion is a small pure function (`float_to_hhmm`).
+  misleading flattening of alternating weeks. The name is shown only when there are no rows (design review of
+  2026-12-17): with rows it repeats them. The float to `HH:MM` conversion is a small pure function (`float_to_hhmm`).
 
-### D10. No ACL, no rule, no new field
-- **Decision**: nothing is added to `ir.model.access.csv` or `ir_rules.xml`; no field on any model. **Rationale**: brief
+### D10. No ACL, no rule, one new field
+- **Decision**: nothing is added to `ir.model.access.csv` or `ir_rules.xml`; the only new field is the second schedule (D17). **Rationale**: brief
   section 6 rules 2 and 3; spec 002's scan test (one row, two rules) must keep passing.
 
 ### D11. Server-side formatting
@@ -190,6 +191,14 @@ Facts about specs 001 and 002 come from their own `research.md` and contracts.
 ### D16. Sentinel tests prove the never-exposed list
 - **Decision**: every field of `data-model.md` section 6 gets a unique marker in a fixture and the four pages are searched
   for each marker. **Rationale**: it proves absence without relying on reading the templates.
+
+### D17. Second allowed time of a day
+- **Decision**: one optional Many2one on `resource.calendar`, `hpe_second_calendar_id` ("Second Schedule"), pointing to a
+  normal schedule that holds only the days with a second time. Used for display only. **Rationale**: no new model or
+  access row; HR edits it with the native form. Odoo computes attendance, leave and overtime from one schedule per
+  employee, so a second schedule cannot change those numbers (decided with the maintainer on 2026-12-17, gap G-L1-114).
+- **Alternatives**: the employee chooses the time in advance (much larger: stored choices and changes to the native
+  hour computation); a native flexible schedule (loses the fixed day hours the page shows).
 
 ## UNVERIFIED summary
 

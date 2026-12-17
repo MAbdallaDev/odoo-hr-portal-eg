@@ -120,12 +120,15 @@ the user's language):
     "today_rows": [row],
     "today_total": str,            # format_duration of the sum of worked_hours dated today
     "week_total": str,             # sum from the week start (res.lang.week_start of the user's language) to today
-    "history": [{"date": str, "total": str, "rows": [row]}],   # last 30 days (date >= today - 29), newest first, days without attendance omitted
+    "weeks": [{"label": str, "dates": str, "total": str, "days": [{"date": str, "total": str, "rows": [row]}]}],
+    # always four: this week first; labels "This week", "Last week", "2 weeks ago", "3 weeks ago";
+    # dates = first to last day of the week, this week ends today; days newest first, days without attendance omitted;
+    # weeks[0]["total"] == week_total
 }
 row = {"check_in": "08:57", "check_out": "17:03" | False, "hours": "8:06", "location": str | False}
 ```
 
-- Source: `hr.attendance` of `employee_id = self.id`, `date >= today - 29`, `order="check_in desc, id desc"`, `limit=300`, read
+- Source: `hr.attendance` of `employee_id = self.id`, `date >= week_start - 21 days`, `order="check_in desc, id desc"`, `limit=300`, read
   under sudo (`# sudo: no ACL for portal employees; domain pinned to self.id`). `today = self._hpe_today()`. Grouping by
   the native stored `date`. Hours = native `worked_hours` (open attendance = 0).
 - Never raises for an employee without attendances (empty lists, totals `"0:00"`).
@@ -135,7 +138,7 @@ row = {"check_in": "08:57", "check_out": "17:03" | False, "hours": "8:06", "loca
 Returns the dashboard card dict (spec 006 contract), never raises, never contains money:
 
 ```python
-{"key": "attendance_status", "sequence": 20, "title": <"Attendance">, "value": <str>, "subtitle": <str|"">,
+{"key": "attendance_status", "sequence": 30, "title": <"Attendance">, "value": <str>, "subtitle": <str|"">,
  "url": "/my/ess/attendance", "tone": "success" | "neutral"}
 ```
 
@@ -158,7 +161,7 @@ def _hpe_dashboard_cards(self):
     return cards
 ```
 
-Spec 006 relies on the card key `attendance_status`, sequence 20.
+Spec 006 relies on the card key `attendance_status`, sequence 30.
 
 ## 4. `hr.attendance` (`models/hr_attendance.py`)
 

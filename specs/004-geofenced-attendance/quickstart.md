@@ -24,7 +24,7 @@ Demo note: the native hr demo data gives new internal demo users HR manager righ
    Click "Open in map": a new tab opens at that point.
 3. Open "Home": geofence is disabled and the coordinate fields are hidden.
 4. Try latitude 95, radius 5, radius 6000, accuracy 2, accuracy 800: each save is refused with the range message.
-5. Open an employee form (Settings of Mona): the field "Extra allowed work locations" lists only Nile Tech locations.
+5. Open an employee form (Settings of Mona): the field "Extra allowed work locations" lists only Nile Heights Developments locations.
 6. Settings > Employee Portal: block "Attendance" shows "Location retention" 0 (log in as an HR administrator if Hala has no
    settings access).
 
@@ -59,7 +59,7 @@ locations (then accepted). Ahmed (`ahmed`): only Riyadh Office `24.7136, 46.6753
 
 ## 4. History
 
-As Mona: the page shows Today, This week and the last 30 days with totals; demo attendances of earlier days are listed;
+As Mona: the page shows Today, This week and four week tabs (this week first) with dates and totals; demo attendances of earlier days are listed;
 nothing of Youssef is visible.
 
 ## 5. Negative security checks

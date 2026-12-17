@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="1">
+    <!-- Currencies first: a company can only use an active currency. -->
+    <record id="base.EGP" model="res.currency">
+        <field name="active" eval="True" />
+    </record>
+    <record id="base.SAR" model="res.currency">
+        <field name="active" eval="True" />
+    </record>
+
+    <record id="hpe_company_nile_heights" model="res.company">
+        <field name="name">Nile Heights Developments</field>
+        <field name="currency_id" ref="base.EGP" />
+        <field name="country_id" ref="base.eg" />
+    </record>
+    <record id="hpe_company_nile_heights_ksa" model="res.company">
+        <field name="name">Nile Heights KSA</field>
+        <field name="currency_id" ref="base.SAR" />
+        <field name="country_id" ref="base.sa" />
+    </record>
+
+    <!-- Sunday to Thursday, 08:00-16:00 (dayofweek: 0 = Monday, 6 = Sunday) -->
+    <record id="hpe_calendar_cairo" model="resource.calendar">
+        <field name="name">Cairo Sun-Thu 08:00-16:00</field>
+        <field name="company_id" ref="hpe_company_nile_heights" />
+        <field name="tz">Africa/Cairo</field>
+        <field
+      name="attendance_ids"
+      eval="[(5, 0, 0)] + [
+            (0, 0, {'name': '%s %s' % (day[1], period[0]), 'dayofweek': day[0], 'hour_from': period[1], 'hour_to': period[2], 'day_period': period[0].lower()})
+            for day in [('6', 'Sunday'), ('0', 'Monday'), ('1', 'Tuesday'), ('2', 'Wednesday'), ('3', 'Thursday')]
+            for period in [('Morning', 8.0, 12.0), ('Afternoon', 12.0, 16.0)]
+        ]"
+    />
+    </record>
+    <record id="hpe_calendar_riyadh" model="resource.calendar">
+        <field name="name">Riyadh Sun-Thu 08:00-16:00</field>
+        <field name="company_id" ref="hpe_company_nile_heights_ksa" />
+        <field name="tz">Asia/Riyadh</field>
+        <field
+      name="attendance_ids"
+      eval="[(5, 0, 0)] + [
+            (0, 0, {'name': '%s %s' % (day[1], period[0]), 'dayofweek': day[0], 'hour_from': period[1], 'hour_to': period[2], 'day_period': period[0].lower()})
+            for day in [('6', 'Sunday'), ('0', 'Monday'), ('1', 'Tuesday'), ('2', 'Wednesday'), ('3', 'Thursday')]
+            for period in [('Morning', 8.0, 12.0), ('Afternoon', 12.0, 16.0)]
+        ]"
+    />
+    </record>
+
+    <record id="hpe_department_sales" model="hr.department">
+        <field name="name">Sales</field>
+        <field name="company_id" ref="hpe_company_nile_heights" />
+    </record>
+    <record id="hpe_department_hr" model="hr.department">
+        <field name="name">Human Resources</field>
+        <field name="company_id" ref="hpe_company_nile_heights" />
+    </record>
+    <record id="hpe_department_it" model="hr.department">
+        <field name="name">IT</field>
+        <field name="company_id" ref="hpe_company_nile_heights" />
+    </record>
+
+    <record id="hpe_job_sales_rep" model="hr.job">
+        <field name="name">Sales Representative</field>
+        <field name="company_id" ref="hpe_company_nile_heights" />
+    </record>
+    <record id="hpe_job_sales_manager" model="hr.job">
+        <field name="name">Sales Manager</field>
+        <field name="company_id" ref="hpe_company_nile_heights" />
+    </record>
+    <record id="hpe_job_hr_officer" model="hr.job">
+        <field name="name">HR Officer</field>
+        <field name="company_id" ref="hpe_company_nile_heights" />
+    </record>
+    <record id="hpe_job_it_support" model="hr.job">
+        <field name="name">IT Support</field>
+        <field name="company_id" ref="hpe_company_nile_heights" />
+    </record>
+
+    <!-- A work location needs an address: the main demo partner is used. -->
+    <record id="hpe_work_location_cairo_hq" model="hr.work.location">
+        <field name="name">Cairo HQ</field>
+        <field name="location_type">office</field>
+        <field name="company_id" ref="hpe_company_nile_heights" />
+        <field name="address_id" ref="base.main_partner" />
+    </record>
+    <record id="hpe_work_location_alexandria" model="hr.work.location">
+        <field name="name">Alexandria Branch</field>
+        <field name="location_type">office</field>
+        <field name="company_id" ref="hpe_company_nile_heights" />
+        <field name="address_id" ref="base.main_partner" />
+    </record>
+    <record id="hpe_work_location_riyadh" model="hr.work.location">
+        <field name="name">Riyadh Office</field>
+        <field name="location_type">office</field>
+        <field name="company_id" ref="hpe_company_nile_heights_ksa" />
+        <field name="address_id" ref="base.main_partner" />
+    </record>
+    <record id="hpe_work_location_home" model="hr.work.location">
+        <field name="name">Home</field>
+        <field name="location_type">home</field>
+        <field name="company_id" ref="hpe_company_nile_heights" />
+        <field name="address_id" ref="base.main_partner" />
+    </record>
+</odoo>

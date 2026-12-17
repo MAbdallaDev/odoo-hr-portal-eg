@@ -328,6 +328,10 @@ under the same menu.
 - **FR-025**: `/my` MUST show an "Employee Self-Service" entry card (id `portal_hpe_category`) only when the
   current user resolves to an employee, decided on the server for that request, not through Odoo's portal
   counters.
+- **FR-027**: On the pages rendered by `_hpe_render`, Odoo's own portal header MUST be white with a bottom
+  border, as wide as the page content, with the company logo and the user's photo (Odoo's `_avatar` option),
+  each 32 px high. The user's name MUST be hidden visually on phones and stay readable for screen readers.
+  Other portal pages keep Odoo's header unchanged.
 - **FR-026**: All templates MUST use logical Bootstrap classes only and output values with escaping.
 
 **Security model**

@@ -1,0 +1,22 @@
+# coverage.py settings for `make coverage`.
+[run]
+source =
+    hr_portal_eg
+    hr_portal_eg_attendance
+    hr_portal_eg_leave
+omit =
+    # the tests themselves
+    */tests/*
+    # read by Odoo as data, never imported
+    */__manifest__.py
+
+[report]
+# The same list again: [run] omit only stops measuring, and an unimported
+# file inside "source" would still be reported as 0%.
+omit =
+    */tests/*
+    */__manifest__.py
+# `make coverage` fails below this total (spec 001, T025)
+fail_under = 90
+skip_empty = true
+show_missing = false

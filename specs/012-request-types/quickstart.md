@@ -74,5 +74,5 @@ Open `http://localhost:8020/web/login`.
 3. Repeat step 2 as **sara.customer**: same access error.
 4. As **mona**, open `/web/image/hr.portal.request.type/<id of Business trip>/image_128` after
    uploading an image as Hala: the placeholder image is returned, not the uploaded image.
-5. As **hala** with only Nile Tech (Demo) selected in the company switcher, a type created in Nile
-   Tech KSA (Demo) by an administrator is not listed.
+5. As **hala** with only Nile Heights Developments selected in the company switcher, a type created in Nile
+   Heights KSA by an administrator is not listed.

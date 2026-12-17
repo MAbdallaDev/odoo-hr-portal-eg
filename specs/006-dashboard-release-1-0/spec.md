@@ -85,7 +85,7 @@ from these addons and no layout break; run the translation completeness test.
 A reviewer (the author or an Apps Store visitor) runs `make demo` and logs in as each
 persona of brief §13. Every persona works end to end without manual setup: Mona and Youssef can check
 in at their office and request time off, Karim approves time off in the backend, Hala grants and
-revokes portal access, Ahmed sees only Nile Tech KSA data, Sara Customer sees no Employee
+revokes portal access, Ahmed sees only Nile Heights KSA data, Sara Customer sees no Employee
 Self-Service entry.
 
 **Why this priority**: demo data is how the product is reviewed and how screenshots are made; it

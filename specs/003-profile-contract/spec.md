@@ -22,7 +22,7 @@ the `HrPortal` base and its helpers, the layout, the tile and card hooks, the `/
 ### User Story 1 - An employee reads the summary of her job and contract (Priority: P1)
 
 Mona opens "My Contract" from the dashboard. She sees her job title, department, direct manager, work location,
-working schedule (name, hours per week and the hours of each working day), contract type, contract start date, end
+working schedule (hours per week and the hours of each working day, with a second allowed time when there is one), contract type, contract start date, end
 date (or "Open-ended"), the end of the trial period when there is one, and a status (Active, Not started yet, Ended,
 or No contract recorded). The data is that of her **current** version in the native `hr.version` model; nothing of
 older or future versions appears.
@@ -46,7 +46,8 @@ open the page as that employee and compare each value.
    date at all, **Then** the status is "No contract recorded" and the contract rows other than the job rows show "Not set".
 4. **Given** a working schedule with two working periods on a day, **When** the page renders, **Then** that day shows
    both periods ("08:00 - 12:00, 13:00 - 17:00"); **Given** a flexible schedule, **Then** only the name and the hours per
-   week are shown.
+   week are shown; **Given** a schedule whose "Second Schedule" has 10:00 - 18:00 on Sunday, **Then** Sunday shows
+   "08:00 - 16:00 or 10:00 - 18:00" and a day without a second time shows one time.
 5. **Given** an employee without a manager, without a work location or without a department, **When** the page
    renders, **Then** the page still renders and each missing value shows "Not set".
 6. **Given** any request to the page that carries `employee_id`, `version_id` or `id` in the query string, **When** it
@@ -266,9 +267,14 @@ and, for Mona, an older and a future-dated version so that every rule above can 
 
 **Contract**
 
+- **FR-024**: A working schedule MAY name one "Second Schedule" (optional, set by HR on the native schedule form) that
+  holds only the days with a second allowed time. A day of the main schedule that also exists there MUST show both times
+  with "or" between them; a day that exists only in the second schedule is ignored. The second time is information only:
+  attendance, time off and overtime keep using the main schedule (gap G-L1-114). The schedule name MUST be hidden when
+  day rows are shown.
 - **FR-020**: The contract page MUST show, from the employee's current `hr.version` only: job title (the version's job
-  title, else the job position name), department, manager name, work location name, working schedule name, hours per
-  week and daily hours, contract type name, contract status, contract start date, contract end date ("Open-ended"
+  title, else the job position name), department, manager name, work location name, hours per week and daily hours
+  (the schedule name only when there are no day rows, FR-024), contract type name, contract status, contract start date, contract end date ("Open-ended"
   when empty and a start date exists), trial period end date when set, and the wage only under FR-030.
 - **FR-021**: The current version MUST be `employee.current_version_id` (the latest active version whose
   `date_version` is not after today, else the earliest one); the code MUST NOT use `employee.version_id`, a context key

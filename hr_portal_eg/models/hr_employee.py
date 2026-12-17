@@ -1,0 +1,70 @@
+from odoo import api, fields, models
+
+
+class HrEmployee(models.Model):
+    _inherit = "hr.employee"
+
+    hpe_portal_enabled = fields.Boolean(
+        string="Employee Portal Access",
+        default=False,
+        copy=False,
+        readonly=True,
+        groups="hr.group_hr_user",
+        tracking=False,
+    )
+
+    @api.model
+    def _hpe_get_portal_employee(self):
+        """Return the employee of the logged-in portal user, or an empty recordset.
+
+        It takes no argument on purpose: the employee always comes from the session.
+        The result is in the caller's environment, never in superuser mode.
+        """
+        user = self.env.user
+        if user._is_public() or not user.has_group("hr_portal_eg.group_hpe_employee"):
+            return self.browse()
+        # sudo: portal users have no read access on hr.employee
+        employees = (
+            self.sudo()
+            .with_context(active_test=True)
+            .search(
+                [
+                    ("user_id", "=", user.id),
+                    ("company_id", "=", self.env.company.id),
+                    ("hpe_portal_enabled", "=", True),
+                ],
+                limit=2,
+            )
+        )
+        if len(employees) != 1:
+            return self.browse()
+        return employees.with_env(self.env)
+
+    def _hpe_today(self):
+        """Return today's date in the employee's timezone."""
+        self.ensure_one()
+        # sudo: portal users cannot read the working calendar; only its timezone is used
+        tz = self.sudo()._get_tz()
+        return fields.Date.context_today(self.with_context(tz=tz))
+
+    def _hpe_portal_header_values(self):
+        """Return the plain strings shown in the portal page header."""
+        self.ensure_one()
+        # sudo: portal users have no read access on hr.employee; four fields only
+        employee = self.sudo()
+        return {
+            "name": employee.name or "",
+            "job_title": employee.job_title or "",
+            "department": employee.department_id.name or "",
+            "company": employee.company_id.name or "",
+        }
+
+    @api.model
+    def _hpe_service_tiles(self):
+        """Hook: later addons add service tiles with super()."""
+        return []
+
+    @api.model
+    def _hpe_dashboard_cards(self):
+        """Hook: later addons add dashboard cards with super()."""
+        return []

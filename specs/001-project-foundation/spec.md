@@ -95,7 +95,7 @@ helpers, and never writes this plumbing again.
    breadcrumb Home > Employee Self-Service > page title, and a notice only for a known
    `hpe_notice` code.
 5. **Given** `parse_float("nan", 0, 10)`, `parse_float("11", 0, 10)`, `parse_int("1.5", 0, 5)`,
-   `parse_date("2026-02-30")`, **When** called, **Then** each raises `UserError` with a fixed
+   `parse_date("2026-02-30")`, **When** called, **Then** each raises `HpeUserError` with a fixed
    message.
 6. **Given** a file whose bytes are HTML but whose name is `a.pdf`, **When**
    `validate_upload` runs, **Then** it raises "This file type is not allowed. Allowed types: PDF,
@@ -124,7 +124,7 @@ to log in, post with CSRF, and assert 404, login redirect and refused JSON-RPC c
 
 ### User Story 5 - Demo database with the personas (Priority: P2)
 
-A tester runs `make demo` and logs in as `mona`, `youssef`, `karim`, `hala`, `omar`, `ahmed`,
+A tester runs `make demo` and logs in as `mona`, `youssef`, `mostafa`, `karim`, `hala`, `omar`, `ahmed`,
 `sara.customer` (password `demo`) in database `hrp_demo`, with Arabic loaded.
 
 **Independent Test**: Install with demo data; check the records by XML id (task test
@@ -132,9 +132,9 @@ A tester runs `make demo` and logs in as `mona`, `youssef`, `karim`, `hala`, `om
 
 **Acceptance Scenarios**:
 
-1. **Given** demo data is loaded, **When** the personas are read, **Then** Mona and Youssef are
-   portal employees of Nile Tech (Cairo HQ and Alexandria Branch), Karim is their manager,
-   Hala has `group_hpe_officer`, Ahmed is a portal employee of Nile Tech KSA, Sara is a portal
+1. **Given** demo data is loaded, **When** the personas are read, **Then** Mona, Youssef and Mostafa are
+   portal employees of Nile Heights Developments (Mona and Mostafa at Cairo HQ, Youssef at Alexandria Branch), Karim is their manager,
+   Hala has `group_hpe_officer`, Ahmed is a portal employee of Nile Heights KSA, Sara is a portal
    user without employee.
 2. **Given** a database without demo data, **When** the addons install, **Then** no demo user or
    company exists.
@@ -217,7 +217,7 @@ available), and `make coverage` reports per addon.
 - **Groups**: employee, officer, manager (see brief §6).
 - **Test fixtures**: two companies, employees A and B (company A), C (company B), a customer, an
   officer, a manager, a plain internal user.
-- **Demo personas**: Mona, Youssef, Karim, Hala, Omar, Ahmed, Sara and two demo companies.
+- **Demo personas**: Mona, Youssef, Mostafa, Karim, Hala, Omar, Ahmed, Sara and two demo companies.
 
 ## Success Criteria *(mandatory)*
 
@@ -230,7 +230,7 @@ available), and `make coverage` reports per addon.
   expected employee, with no exception.
 - **SC-004**: 0 rows in `ir.model.access` or `ir.rule` of the three addons name `base.group_portal`
   or `group_hpe_employee`.
-- **SC-005**: `make demo` creates all seven personas and the log is clean.
+- **SC-005**: `make demo` creates all eight personas and the log is clean.
 - **SC-006**: Coverage of `hr_portal_eg` code written by this spec is at least 90%.
 
 ## Assumptions

@@ -12,15 +12,16 @@ make run DB=hrp_demo   # http://localhost:8020
 ```
 
 Use two browser profiles (or a normal and a private window) so two personas can be logged in at once. Personas (brief
-section 13): Mona and Youssef (portal employees of Nile Tech), Karim (their manager, internal), Hala (HR officer), Omar (user
-and group, portal flag off), Ahmed (portal employee of Nile Tech KSA), Sara (portal customer, not an employee).
+section 13): Mona and Youssef (portal employees of Nile Heights Developments), Karim (their manager, internal), Hala (HR officer), Omar (user
+and group, portal flag off), Ahmed (portal employee of Nile Heights KSA), Sara (portal customer, not an employee).
 
 ## 2. Mona reads her contract (User Story 1)
 
 1. Log in at `/web/login` as `mona` / `demo`, open `/my/ess`. The first three tiles are **My Contract**, **My Department**,
    **My Profile**.
 2. Open **My Contract** (`/my/ess/contract`). Expected: Job block (job title Sales Representative, department Sales, manager Karim
-   Fathy, work location Cairo HQ), Working schedule block (name, hours per week, one row per working day), Contract block (type
+   Fathy, work location Cairo HQ), Working schedule block ("40 hours per week", one row per working day; Sunday and Thursday show "08:00 - 16:00 or
+   10:00 - 18:00"; no schedule name), Contract block (type
    "Permanent", status "Active", start date, end "Open-ended").
 3. Check that nothing of her older version appears: the text "Junior Sales Representative" is **not** on the page (it is her
    2020 version, `hpe_version_mona_old`). There is no wage row.
@@ -30,10 +31,10 @@ and group, portal flag off), Ahmed (portal employee of Nile Tech KSA), Sara (por
 ## 3. The wage (User Story 3)
 
 1. As the Odoo administrator (a second window, `/web`, login `admin`, password as set by `make demo`): Settings > Employee Portal:
-   switch **Show Wage** on for "Nile Tech (Demo)" and save (an administrator must save, gap G-L1-021).
+   switch **Show Wage** on for "Nile Heights Developments" and save (an administrator must save, gap G-L1-021).
 2. Reload Mona's contract page: a row **Monthly gross wage** appears in the Contract block with the amount of her current
    version (her 2020 value 7,311.00 is never shown). Open `/my/ess`, `/my/ess/profile`, `/my/ess/department`, `/my`: no amount anywhere.
-3. Log in as `ahmed` (Nile Tech KSA): his contract page has no wage row (the setting is per company).
+3. Log in as `ahmed` (Nile Heights KSA): his contract page has no wage row (the setting is per company).
 4. Switch the setting off again and reload Mona's page without logging in again: the row is gone.
 
 ## 4. Profile (User Story 2)

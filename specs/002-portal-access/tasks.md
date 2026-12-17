@@ -150,16 +150,19 @@ Fixtures added by T002: `_hpe_make_employee(name, email, company=None, **vals)`,
   `test_cache_header_no_store`, `test_post_not_allowed` (POST with CSRF is not 200). Test: `TestPortalShellSecurity` (fails until T024).
 - [ ] T024 [US2] Implement the route `hpe_dashboard` (decorator of `contracts/routes.md` §2) in `controllers/portal.py` replacing spec 001's minimal method, and the dashboard in
   `addons/hr_portal_eg/views/portal_templates.xml`: template `portal_hpe_dashboard` per `contracts/routes.md` §2 (welcome with `header` values, `t-out` everywhere, card and tile loops,
-  empty state through `portal_hpe_empty_state` with the texts of `data-model.md` §5.6). Add to the same test file class `TestPortalShell(HpeAccessHttpCommon)` first: `test_welcome_values`,
+  replacing the simple `o_hpe_welcome` block of spec 001; empty state through `portal_hpe_empty_state` with the texts of `data-model.md` §5.6). Add to the same test file class `TestPortalShell(HpeAccessHttpCommon)` first: `test_welcome_values`,
   `test_tiles_order_and_links`, `test_badge_only_when_truthy`, `test_cards_two_per_row_and_tone_class`, `test_no_card_container_without_cards`, `test_empty_state_texts`, `test_title_html_escaped`,
   `test_company_b_header`. Test: `TestPortalShell`, `TestPortalShellSecurity`.
-- [ ] T025 [P] [US2] Create `addons/hr_portal_eg/static/src/scss/hpe_portal.scss`: rules for `.o_hpe_card`, `.o_hpe_card_neutral|good|warning|danger`, `.o_hpe_tile` (block, centred, icon `fs-2`),
-  `.o_hpe_nav`, using logical properties only (`margin-inline-*`, `padding-inline-*`, `text-align: center`), no hard-coded left/right, no colours outside Bootstrap variables.
+- [ ] T025 [P] [US2] Extend `addons/hr_portal_eg/static/src/scss/hpe_portal.scss` (file created by 001) with the look of `docs/design/design-guide.md`: rules for `.o_hpe_card`,
+  `.o_hpe_card_neutral|success|warning|danger`, `.o_hpe_tile` (block, centred, icon sizes of section 3 of the guide),
+  `.o_hpe_nav`, and Odoo's header (`body:has(.o_hpe_page) header .navbar`, FR-027, copied from `docs/design/portal-level-1.html`), using logical properties only (`margin-inline-*`, `padding-inline-*`, `text-align: center`), no hard-coded left/right, no colours outside Bootstrap variables (Odoo 19 has no `bs-` prefix: `--border-color`).
   Test: `TestPortalShell.test_assets_compile` (GET `/my/ess` as Mona is 200 and `ir.asset` bundle `web.assets_frontend` builds: `self.env["ir.qweb"]._get_asset_bundle("web.assets_frontend").css()` does not raise).
 - [ ] T026 [US2] Add class `TestPortalNav(HpeAccessHttpCommon)` to `tests/test_portal_shell.py`: patch tiles with three items; a stub page rendered through `_hpe_render` with `page_key="b"` shows the nav with the same
   order as the grid and `active` only on key `b`; the dashboard page shows no nav; nav hidden when there are no tiles; tiles of `_hpe_render` pass through `_hpe_clean_tiles`. Test: `TestPortalNav` (fails until T027).
 - [ ] T027 [US2] Add template `portal_hpe_nav` to `views/portal_templates.xml` and inherit spec 001's `portal_hpe_layout` (xpath before `<t t-out="0"/>`, `t-if="hpe_page_key != 'dashboard' and hpe_nav_items"`); change
-  `_hpe_render` in `controllers/portal.py` so `hpe_nav_items = self._hpe_sort_items(self._hpe_clean_tiles(employee._hpe_service_tiles()))` per `contracts/methods.md` §5.5. Test: `TestPortalNav`.
+  `_hpe_render` in `controllers/portal.py` so `hpe_nav_items = self._hpe_sort_items(self._hpe_clean_tiles(employee._hpe_service_tiles()))` per `contracts/methods.md` §5.5.
+  Header (FR-027): template `portal_hpe_header_avatar` inherits `portal.frontend_layout` and adds `<t t-set="_avatar" t-value="bool(hpe_page_key)"/>` inside the `portal.user_dropdown` call. Tests first, in `TestPortalNav`:
+  `test_header_photo_on_our_pages` (`/my/ess` header has the `rounded-circle` image), `test_header_unchanged_elsewhere` (`/my` as `hpe_customer` has none). Test: `TestPortalNav`.
 - [ ] T028 [STRONG] [US3] Add class `TestMyHomeEntry(HpeAccessHttpCommon)` to `tests/test_portal_shell.py` tagged `hpe_security`: `test_card_for_employee` (id `portal_hpe_category`, link `/my/ess`, title "Employee Self-Service"),
   `test_no_card_for_customer`, `test_no_card_for_internal_without_flag`, `test_no_card_after_revoke_same_session` (card present, revoke, `/my` again without it, with the session counters cache populated by a first
   `/my/counters` call), `test_counters_route_unchanged` (JSON call `/my/counters` with `counters: []` returns no key of ours and does not error), `test_notice_still_shown`. Test: `TestMyHomeEntry` (fails until T029).
