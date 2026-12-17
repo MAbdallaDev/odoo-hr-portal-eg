@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Layout of every Employee Self-Service page: breadcrumbs, notice, header, then the page. -->
+    <template id="portal_hpe_layout" name="ESS Portal Layout">
+        <t t-call="portal.portal_layout">
+            <t t-set="no_breadcrumbs" t-value="True" />
+            <div class="o_hpe_page">
+                <t t-call="hr_portal_eg.portal_hpe_breadcrumbs" />
+                <t t-call="hr_portal_eg.portal_hpe_notice" />
+                <div t-if="hpe_employee" class="o_hpe_header mb-3">
+                    <h1 class="h4 mb-1" t-out="hpe_employee['name']" />
+                    <p class="text-muted mb-0">
+                        <t
+              t-out="' · '.join(v for v in (hpe_employee['job_title'], hpe_employee['department'], hpe_employee['company']) if v)"
+            />
+                    </p>
+                </div>
+                <t t-out="0" />
+            </div>
+        </t>
+    </template>
+
+    <!-- Our own breadcrumbs: portal.portal_breadcrumbs only knows the page names of the portal itself. -->
+    <template id="portal_hpe_breadcrumbs" name="ESS Portal Breadcrumbs">
+        <ol t-if="hpe_breadcrumbs" class="breadcrumb o_hpe_breadcrumbs px-0 mb-2">
+            <t t-foreach="hpe_breadcrumbs" t-as="crumb">
+                <li
+          t-if="crumb_last or not crumb['url']"
+          class="breadcrumb-item active"
+          aria-current="page"
+        >
+                    <span t-out="crumb['name']" />
+                </li>
+                <li t-else="" class="breadcrumb-item">
+                    <a t-att-href="crumb['url']" t-out="crumb['name']" />
+                </li>
+            </t>
+        </ol>
+    </template>
+
+    <template id="portal_hpe_notice" name="ESS Portal Notice">
+        <div
+      t-if="hpe_notice"
+      class="alert alert-warning o_hpe_notice"
+      role="alert"
+      t-out="hpe_notice"
+    />
+    </template>
+
+    <template id="portal_hpe_empty_state" name="ESS Portal Empty State">
+        <div class="o_hpe_empty text-center py-5">
+            <i
+        class="fa fa-inbox fa-2x text-muted mb-3"
+        role="img"
+        aria-label="Empty"
+        title="Empty"
+      />
+            <p class="text-muted mb-0">
+                <t t-if="empty_message" t-out="empty_message" />
+                <t t-else="">Nothing here yet.</t>
+            </p>
+        </div>
+    </template>
+
+    <template id="portal_hpe_dashboard" name="ESS Portal Dashboard">
+        <t t-call="hr_portal_eg.portal_hpe_layout">
+            <t t-call="hr_portal_eg.portal_hpe_empty_state" />
+        </t>
+    </template>
+
+    <!-- Show the notice on /my (the target of the "no access" redirect). -->
+    <template id="portal_my_home_hpe_notice" inherit_id="portal.portal_my_home">
+        <xpath expr="//div[@id='oe_structure_portal_my_home_1']" position="before">
+            <t t-call="hr_portal_eg.portal_hpe_notice" />
+        </xpath>
+    </template>
+</odoo>

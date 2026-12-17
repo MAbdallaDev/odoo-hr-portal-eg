@@ -7,7 +7,13 @@
     "author": "Mostafa Abdallah",
     "website": "https://github.com/MAbdallaDev/odoo-hr-portal-eg",
     "depends": ["hr", "portal"],
-    "data": ["security/hr_portal_eg_security.xml"],
+    "data": [
+        "security/hr_portal_eg_security.xml",
+        "views/portal_templates.xml",
+    ],
+    "assets": {
+        "web.assets_frontend": ["hr_portal_eg/static/src/scss/hpe_portal.scss"],
+    },
     "installable": True,
     "auto_install": False,
 }

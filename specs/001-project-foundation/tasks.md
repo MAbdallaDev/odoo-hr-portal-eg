@@ -49,18 +49,15 @@ Format: `- [ ] Txxx [P] [US#] Description with exact file path`. `[P]` = can run
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestPortalController`.
 - [X] T017 [US3] Create `hr_portal_eg/controllers/portal.py` (`HrPortal`, route `/my/ess`, `home` override) and `controllers/__init__.py` per `contracts/methods.md` §2.
   Test: `TestPortalController` controller-method tests pass.
-  State (2026-12-16): the 9 method-level tests pass; the 5 that render a page (dashboard, notice, breadcrumb HTML, header) need T018.
-- [ ] T018 [US3] Create `hr_portal_eg/views/portal_templates.xml` (`portal_hpe_layout`, `portal_hpe_breadcrumbs`, `portal_hpe_notice`, `portal_hpe_empty_state`, `portal_hpe_dashboard`, inherit of `portal.portal_my_home`) and `static/src/scss/hpe_portal.scss` (class `o_hpe_page`, logical properties only); register in the manifest.
+- [X] T018 [US3] Create `hr_portal_eg/views/portal_templates.xml` (`portal_hpe_layout`, `portal_hpe_breadcrumbs`, `portal_hpe_notice`, `portal_hpe_empty_state`, `portal_hpe_dashboard`, inherit of `portal.portal_my_home`) and `static/src/scss/hpe_portal.scss` (class `o_hpe_page`, logical properties only); register in the manifest.
   Test: `TestPortalController.test_breadcrumb_items`, `test_home_shows_known_notice` pass; `grep -nE "(margin|padding)-(left|right)|text-(left|right)|\b(ml|mr|pl|pr)-" hr_portal_eg/views hr_portal_eg/static` finds nothing.
 
 ## Phase 5: US4 Test base (P2)
 
 - [X] T019 [US4] Write failing tests `tests/test_common_base.py` class `TestCommonBase`: `test_fixtures_exist` (logins, companies, flags), `test_setup_idempotent`, `test_login_helper_roundtrip` (HttpCase subclass: `_hpe_login("hpe_emp_a")` then GET `/my/ess` 200), `test_assert_not_found_helper`, `test_assert_call_kw_denied_helper` (customer on `hr.employee` `search_read`).
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestCommonBase`.
-- [ ] T020 [US4] Create `hr_portal_eg/tests/common.py` per `contracts/methods.md` §4 and `tests/__init__.py` imports.
+- [X] T020 [US4] Create `hr_portal_eg/tests/common.py` per `contracts/methods.md` §4 and `tests/__init__.py` imports.
   Test: `TestCommonBase` passes.
-  State (2026-12-16): `common.py` is written; 5 of 6 `TestCommonBase` tests pass. `test_login_helper_roundtrip`
-  fails with `404 != 200` because `/my/ess` comes with T017/T018. Rerun after T018, then tick.
 
 ## Phase 6: US5 Demo data (P2)
 
