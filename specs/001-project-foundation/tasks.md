@@ -61,7 +61,7 @@ Format: `- [ ] Txxx [P] [US#] Description with exact file path`. `[P]` = can run
 
 ## Phase 6: US5 Demo data (P2)
 
-- [ ] T021 [US5] Write `tests/test_demo_data.py` class `TestDemoData` (skip unless `loaded_demo_data(self.env)`): `test_companies_and_currencies`, `test_personas_groups` (Karim `base.group_user` only and not HR manager, Hala officer), `test_portal_flags`, `test_manager_links`, `test_work_locations`, `test_sara_has_no_employee`, `test_xml_ids_stable` (list from data-model §4).
+- [X] T021 [US5] Write `tests/test_demo_data.py` class `TestDemoData` (skip unless `loaded_demo_data(self.env)`): `test_companies_and_currencies`, `test_personas_groups` (Karim `base.group_user` only and not HR manager, Hala officer), `test_portal_flags`, `test_manager_links`, `test_work_locations`, `test_sara_has_no_employee`, `test_xml_ids_stable` (list from data-model §4).
   Test: `make demo-ci` runs this class (`TEST_TAGS=/hr_portal_eg:TestDemoData`).
 - [ ] T022 [US5] Create `data/hpe_demo_companies.xml` (companies, currency activation, calendars, work locations, departments, jobs).
   Test: `TestDemoData.test_companies_and_currencies`.
