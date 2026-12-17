@@ -16,8 +16,8 @@ date helpers of T001 (`_hpe_monday`, `_hpe_day`), never from literals. Every `su
 
 Fixture names used below (created by T001): `employee_a`, `employee_b` (company A), `employee_c` (company B), users
 `hpe_emp_a`, `hpe_emp_b`, `hpe_emp_c`, `hpe_customer` (portal customer, not an employee) from `HpeTestCommon` (002);
-types `type_paid` (allocation, 10 days for a and b), `type_noalloc`, `type_free`, `type_half`, `type_hours`, `type_doc`,
-`type_hidden`, `type_other_company`, `type_auto`.
+types `type_paid` (allocation, 10 days for a and b), `type_noalloc`, `type_free`, `type_half`, `type_hours` (the authorization
+type of company A), `type_hours_other`, `type_doc`, `type_hidden`, `type_other_company`, `type_auto`.
 
 ## Phase 1: Setup and shared test base
 
@@ -27,7 +27,7 @@ types `type_paid` (allocation, 10 days for a and b), `type_noalloc`, `type_free`
   `odoo.http.Request.csrf_token(self)` (pattern of `portal/tests/test_addresses.py:85`) and `_hpe_post(self, path, data=None,
   files=None)` = `self.url_open(path, data={**(data or {}), "csrf_token": self._hpe_csrf()}, files=files,
   allow_redirects=False)`. Add `from . import common` to `tests/__init__.py`. Smoke test in `tests/test_leave_type_field.py` class
-  `TestLeaveFixtures` method `test_fixtures_exist` (the nine types exist, `employee_a` has `type_paid` allocation of 10 days:
+  `TestLeaveFixtures` method `test_fixtures_exist` (the ten types exist, `employee_a` has `type_paid` allocation of 10 days:
   `type_paid.with_context(employee_id=employee_a.id).virtual_remaining_leaves == 10`); it passes after T003.
   Test: `TestLeaveFixtures`
 - [ ] T002 [P] Update `addons/hr_portal_eg_leave/__manifest__.py` with the `data`, `demo` and `assets` lists of plan.md
@@ -51,10 +51,12 @@ types `type_paid` (allocation, 10 days for a and b), `type_noalloc`, `type_free`
   `ValidationError` with the text "The annual leave type must be shared or belong to this company."), `test_ondelete_set_null`
   (unlink the type: the field is empty), `test_settings_related_field` (`res.config.settings` `create({"hpe_annual_leave_type_id":
   type_paid.id}).execute()` writes the current company), `test_settings_view_has_block` (arch of
-  `res.config.settings` contains `hpe_time_off_block`). Implement `models/res_company.py`, `models/res_config_settings.py`,
+  `res.config.settings` contains `hpe_time_off_block`). Class `TestAuthorizationSetting(HpeLeaveCommon)`: `test_default_hours` (1.0 and 3.0), `test_day_type_refused`,
+  `test_other_company_type_refused`, `test_shared_hour_type_accepted`, `test_invalid_hours_refused` (minimum 0, maximum below minimum, maximum 25: the
+  constraint, with `mute_logger("odoo.sql_db")`), `test_settings_write_company`. Then set `company_a.hpe_authorization_type_id = type_hours` in `_hpe_leave_setup`. Implement `models/res_company.py`, `models/res_config_settings.py`,
   `views/res_config_settings_views.xml` (id `res_config_settings_view_form_hpe_leave`) per `data-model.md` §1.2-1.3. The `sudo()` of
-  the constraint has its `# sudo:` comment.
-  Test: `TestAnnualLeaveSetting`
+  both constraints has its `# sudo:` comment.
+  Test: `TestAnnualLeaveSetting`, `TestAuthorizationSetting`
 
 ## Phase 3: User Story 1 (P1): see my balances and my requests
 
@@ -65,13 +67,13 @@ types `type_paid` (allocation, 10 days for a and b), `type_noalloc`, `type_free`
   `employee_c`), `test_shared_type_visible_to_both_companies` (type without company and without country present for both),
   `test_country_rule` (shared type whose `country_id` differs from the employee company's country is absent), `test_archived_type_absent`,
   `test_no_allocation_for_other_employee` (`employee_b` allocation does not make `type_noalloc` appear for `employee_c`),
-  `test_result_is_ordered_by_sequence`. Implement `hr.employee._hpe_offered_leave_types()` in `models/hr_employee.py` exactly as
+  `test_result_is_ordered_by_sequence`, `test_hour_type_only_when_authorization` (`type_hours_other` absent; `type_hours` absent after the setting is cleared). Implement `hr.employee._hpe_offered_leave_types()` in `models/hr_employee.py` exactly as
   `contracts/methods.md` §1.4 (`_inherit = "hr.employee"`; `@api.model` is NOT used, the method uses `self.ensure_one()`).
   Test: `TestOfferedTypes`
 - [ ] T006 [US1] Balances. Tests in `tests/test_balances.py` class `TestBalances(HpeLeaveCommon)`: `test_only_allocation_types`
   (result has one dict, `type_id == type_paid.id`, `name`, `remaining == 10.0`, `unit == "days"`, `remaining_text == "10 days"`),
   `test_pending_request_reduces_balance` (a `confirm` request of 2 days -> 8.0), `test_approved_request_reduces_balance`,
-  `test_refused_request_does_not_reduce`, `test_hour_type_balance_unit` (type `requires_allocation=True`, `request_unit="hour"`, allocation
+  `test_refused_request_does_not_reduce`, `test_hour_type_balance_unit` (type `requires_allocation=True`, `request_unit="hour"`, set as authorization type of company A, allocation
   of 40 hours -> `unit == "hours"`, `remaining == 40.0`; if the native value is in days, record the difference as gap G-L1-062 and
   adapt the unit text, never the number), `test_equals_native_dashboard_value` (`remaining` equals
   `type_paid.get_allocation_data(employee_a, today)[employee_a][0][1]["virtual_remaining_leaves"]`, SC-003), `test_other_employee_not_included`
@@ -101,25 +103,25 @@ types `type_paid` (allocation, 10 days for a and b), `type_noalloc`, `type_free`
   Test: `TestPageValues`
 - [ ] T010 [US1] [STRONG] Detail values and the two guards. Tests in `tests/test_detail_values.py` class `TestDetailValues(HpeLeaveCommon)`:
   `test_foreign_leave_returns_none`, `test_shape` (keys of `contracts/methods.md` §1.8), `test_description_returned` (`private_name`), `test_attachment_names_only`
-  (an attachment on the leave: list of `{"name": ...}` only, no id, no url), `test_period_text_half_day` ("Morning" / "Afternoon" text), `test_period_text_hours`
-  ("08:00 - 12:00"), `test_can_withdraw_matrix` and `test_can_cancel_matrix` (table-driven over states `confirm`, `validate1`, `validate`, `refuse`, `cancel` x start
+  (an attachment on the leave: list of `{"name": ...}` only, no id, no url), `test_period_text_half_day` ("Morning" / "Afternoon" text, "" for a full day of a half-day type), `test_period_text_hours`
+  ("08:00 to 10:00", `is_authorization` True), `test_can_withdraw_matrix` and `test_can_cancel_matrix` (table-driven over states `confirm`, `validate1`, `validate`, `refuse`, `cancel` x start
   tomorrow / today / yesterday: withdraw only `confirm` with start >= today; cancel only `validate1` and `validate` with start >= today), `test_today_is_employee_timezone`
   (patch `hr.employee._hpe_today` to return the day after the start: both guards False). Implement `_hpe_leave_detail_values(leave_id)` and the private guards
   `_hpe_leave_can_withdraw(leave)` / `_hpe_leave_can_cancel(leave)` in `models/hr_employee.py` (`contracts/methods.md` §1.8).
   Test: `TestDetailValues`
 - [ ] T011 [US2] Form values. Tests in `tests/test_form_values.py` class `TestFormValues(HpeLeaveCommon)`: `test_types_are_offered_types_only`, `test_type_dict_shape` (`id`, `name`,
-  `request_unit` in `day`/`half_day`/`hour`, `support_document`, `requires_allocation`, `remaining_text`), `test_remaining_text_only_for_allocation_types`, `test_hour_options`
-  (48 entries, first `{"value": "0.0", "label": "00:00"}`, last `{"value": "23.5", "label": "23:30"}`), `test_today_is_iso_date_of_employee_timezone`, `test_description_max` (1000).
-  Implement `_hpe_leave_form_values()` per `contracts/methods.md` §1.9.
+  `request_unit` in `day`/`half_day`, `support_document`, `requires_allocation`, `remaining_text`), `test_authorization_type_absent`, `test_remaining_text_only_for_allocation_types`,
+  `test_half_day_hours` (standard calendar: "08:00 - 12:00" and "13:00 - 17:00"), `test_half_day_hours_empty_when_days_differ`, `test_today_is_iso_date_of_employee_timezone`, `test_description_max` (1000).
+  Implement `_hpe_half_day_hours()` and `_hpe_leave_form_values()` per `contracts/methods.md` §1.4c and §1.9.
   Test: `TestFormValues`
 - [ ] T016 [US1] List page: template and route. HTTP tests first in `tests/test_time_off_controller.py` class `TestTimeOffPages(HpeLeaveHttpCommon)`: `test_list_renders_for_employee`
   (login `hpe_emp_a`, GET `/my/ess/time-off` 200, contains "Time Off" and "Request time off"), `test_list_shows_balance_and_status` (`type_paid` name, "10 days", a `confirm` leave shows "Pending"),
   `test_list_empty_state` (text "You have no time off requests yet."), `test_list_shows_only_own_requests` (a leave of `employee_b` with a unique description-free type name is absent),
   `test_pager_second_page` (25 leaves: `?page=2` shows 5 rows; `?page=abc` and `?page=0` and `?page=-3` render page 1), `test_notice_code_rendered` (`?hpe_notice=time_off_submitted`
-  shows the text; `?hpe_notice=<script>` shows nothing), `test_list_get_creates_no_records` (count of `hr.leave` and `mail.message` unchanged), `test_status_badge_classes`. Implement
+  shows the text in an `alert-success`, `time_off_locked` in an `alert-warning`; `?hpe_notice=<script>` shows nothing), `test_list_get_creates_no_records` (count of `hr.leave` and `mail.message` unchanged), `test_status_badge_classes`. Implement
   `controllers/portal.py` (`HrPortalLeave(HrPortal)`, `_logger`, route `hpe_time_off` of `contracts/routes.md` §1.1, `from odoo.addons.portal.controllers.portal import pager as portal_pager`),
   `controllers/__init__.py`, template `portal_hpe_time_off` (plan.md) in `views/portal_templates.xml`, and the notice codes of routes.md §3.3 through an override of
-  `_hpe_notice_messages` (call `super()`, add the five codes). `__init__.py` imports `controllers`.
+  `_hpe_notice_messages` (call `super()`, add the five codes) and `_hpe_notice_tones` (call `super()`, add the three `success` codes). `__init__.py` imports `controllers`.
   Test: `TestTimeOffPages`
 
 ## Phase 4: User Story 2 (P1): request time off
@@ -127,25 +129,25 @@ types `type_paid` (allocation, 10 days for a and b), `type_noalloc`, `type_free`
 - [ ] T012 [US2] [STRONG] `_hpe_leave_check` part 1: input validation. Tests in `tests/test_leave_check.py` class `TestLeaveCheckInput(HpeLeaveCommon)`, each calling
   `employee_a._hpe_leave_check(values, full=False)` with `assertRaises(UserError)` and comparing `exception.args[0]` with the fixed text: `test_type_missing_or_not_numeric` (None, "", "abc", "1; drop", "0", "-5", "99999999999"
   -> "This time off type is not available."), `test_type_not_offered` (`type_hidden`, `type_other_company`, `type_noalloc` -> same message), `test_bad_date_format` ("2026-13-01", "01/02/2026", "", None ->
-  "Please enter a valid date."), `test_end_before_start`, `test_half_day_periods` (half-day type, period "xx" -> "The selected period is not valid."; periods absent -> defaults `am`/`pm` accepted), `test_hour_type_rules`
-  (end date is forced to the start date; hours "-1", "24", "abc", "9.25", end <= start -> "Please choose a start and end time. The end must be after the start."), `test_day_type_ignores_periods_and_hours`
-  (garbage periods and hours on a day type are accepted and ignored), `test_description_too_long` (1001 characters), `test_unknown_keys_ignored` (`employee_id`, `state` in the dict change nothing).
+  "Please enter a valid date."), `test_end_before_start`, `test_full_day_on_half_day_type` (periods `am` and `pm`), `test_half_day` (one date,
+  the same period twice; period "xx" or absent -> "The selected period is not valid."; bad date), `test_leave_length_invalid` ("xx"), `test_leave_length_absent_is_full`, `test_half_day_refused_on_day_type` ("This time off type cannot be taken as a half day."),
+  `test_authorization_type_refused_in_time_off_form`, `test_hours_ignored` (posted hours and native period keys change nothing), `test_description_too_long` (1001 characters), `test_unknown_keys_ignored` (`employee_id`, `state` in the dict change nothing).
   Implement steps 1-4 of `contracts/methods.md` §1.10 in `hr.employee._hpe_leave_check` (returns after step 4 for now with the vals dict; T013 completes it).
   Test: `TestLeaveCheckInput`
 - [ ] T013 [US2] [STRONG] `_hpe_leave_check` part 2: duration, overlap, balance, mandatory day, document. Tests in `tests/test_leave_check.py` class `TestLeaveCheckRules(HpeLeaveCommon)`:
   `test_no_working_time` (Saturday and Sunday only -> "The selected dates contain no working time."), `test_overlap_with_pending` (`confirm` leave on the same days -> "You already have time off on some of these days."),
   `test_overlap_with_approved`, `test_no_overlap_with_refused_or_cancelled`, `test_overlap_not_checked_when_full_false`, `test_balance_enough`, `test_balance_not_enough` (11 days of `type_paid` -> "You do not have enough balance for this time off type."),
-  `test_balance_counts_pending` (8 pending days + 3 new -> refused), `test_balance_negative_cap` (type with `allows_negative=True`, `max_allowed_negative=2`: 12 days accepted, 13 refused), `test_hours_type_balance_uses_hours`,
+  `test_balance_counts_pending` (8 pending days + 3 new -> refused), `test_balance_negative_cap` (type with `allows_negative=True`, `max_allowed_negative=2`: 12 days accepted, 13 refused),
   `test_mandatory_day` (create `hr.leave.mandatory.day` with `name`, `start_date`, `end_date` covering one requested day, company A -> "These dates include a mandatory working day."),
   `test_mandatory_day_other_company_ignored`, `test_document_required_missing` (`type_doc`, `upload=None` -> "Please attach a supporting document for this time off type."), `test_document_valid_pdf_accepted`
-  (a werkzeug `FileStorage` with bytes `b"%PDF-1.4 ..."`), `test_document_too_large` (10 MB + 1), `test_document_wrong_type` (bytes of a `.exe` named `a.pdf`), `test_order_of_checks` (a request that is both overlapping and over balance reports the overlap),
+  (a werkzeug `FileStorage` with bytes `b"%PDF-1.4 ..."`), `test_document_too_large` (10 MB + 1), `test_document_wrong_type` (bytes of a `.exe` named `a.pdf`), `test_optional_document_checked_for_every_type` (the same two files on `type_free` are refused; no file is accepted), `test_order_of_checks` (a request that is both overlapping and over balance reports the overlap),
   `test_returns_transient_record` (third return value is an unsaved `hr.leave`: `not new_leave.id`; `hr.leave` row count unchanged). Implement steps 5-10 of `contracts/methods.md` §1.10 (`new()` record, durations, `dashboard_warning_message`,
   balance from `get_allocation_data`, `has_mandatory_day`, `validate_upload` of 002).
   Test: `TestLeaveCheckRules`
 - [ ] T014 [US2] [STRONG] `_hpe_leave_create`. Tests in `tests/test_leave_create.py` class `TestLeaveCreate(HpeLeaveCommon)`: `test_creates_confirm_leave_for_session_employee` (`hr.leave` exists with `employee_id == employee_a`, `state == "confirm"`, type, dates, `number_of_days == 2.0`),
-  `test_employee_id_in_values_is_ignored` (`values["employee_id"] = employee_b.id` -> leave still belongs to `employee_a`), `test_state_in_values_is_ignored`, `test_description_stored` (`private_name`), `test_half_day_leave_created` (`request_date_from_period == "pm"`),
-  `test_hour_leave_created` (`request_hour_from == 9.0`, `request_hour_to == 12.0`, `number_of_hours == 3.0`), `test_attachment_linked_server_side` (`ir.attachment` with `res_model == "hr.leave"`, `res_id`, safe `name`, mimetype `application/pdf`),
-  `test_attachment_name_is_basename` (upload named `../../etc/passwd.pdf` -> `passwd.pdf`), `test_attachment_not_created_when_type_has_no_document_flag` (optional upload on `type_free` is ignored), `test_approver_activity_created` (a `mail.activity` for the
+  `test_employee_id_in_values_is_ignored` (`values["employee_id"] = employee_b.id` -> leave still belongs to `employee_a`), `test_state_in_values_is_ignored`, `test_description_stored` (`private_name`), `test_half_day_leave_created` (both periods `"pm"`, `number_of_days == 0.5`),
+  `test_attachment_linked_server_side` (`ir.attachment` with `res_model == "hr.leave"`, `res_id`, safe `name`, mimetype `application/pdf`),
+  `test_attachment_name_is_basename` (upload named `../../etc/passwd.pdf` -> `passwd.pdf`), `test_optional_attachment_linked` (upload on `type_free` is linked too), `test_no_attachment_without_upload`, `test_approver_activity_created` (a `mail.activity` for the
   employee's time off approver exists: `leave.activity_ids`), `test_no_validation_type_is_auto_approved` (`type_auto` -> `state == "validate"`), `test_returns_int_id`, `test_check_failure_creates_nothing`. Implement `_hpe_leave_create(values, upload=None)` per `contracts/methods.md` §1.12
   steps 1-5 (row lock `SELECT id FROM hr_employee WHERE id = %s FOR UPDATE` with `odoo.tools.SQL`, `check`, savepoint, native `create`, attachment, id).
   Test: `TestLeaveCreate`
@@ -156,13 +158,13 @@ types `type_paid` (allocation, 10 days for a and b), `type_noalloc`, `type_free`
   `test_unexpected_exception_propagates` (a `RuntimeError` from native create is not converted). Complete step 3-4 of `_hpe_leave_create` (log with `_logger.info("time off create refused: %s", exception)`; only `ValidationError` and `UserError` are mapped). Note in the pull request that real two-process concurrency is proven only by the manual two-tab step of `quickstart.md` §6.
   Test: `TestLeaveCreateRobustness`
 - [ ] T017 [US2] Duration preview and SC-004. Tests in `tests/test_preview.py` class `TestLeavePreview(HpeLeaveCommon)`: `test_full_days` (Monday-Tuesday: `{"ok": True, "display": "2 days", "days": 2.0, "hours": 16.0}`), `test_range_with_weekend_counts_working_days_only` (Friday to Monday -> 2 days),
-  `test_half_day` (half-day type, start `am`, end `am` -> 0.5 day), `test_hours` (09:00-12:00 -> `hours == 3.0`), `test_no_working_time_message` (`ok` False, message of the spec), `test_invalid_input_returns_message_not_exception` (bad date -> `{"ok": False, "message": "Please enter a valid date."}`),
-  `test_preview_creates_nothing` (counts of `hr.leave`, `mail.message`, `mail.activity` unchanged), `test_preview_skips_overlap_balance_mandatory` (overlapping and over-balance request still `ok` True), `test_preview_equals_created_duration` (SC-004: for full days, half day, hours and a range with a weekend inside, preview `days`/`hours` equal `number_of_days`/`number_of_hours` of the leave created with `_hpe_leave_create`
+  `test_half_day` (`leave_length=half`, `am` -> 0.5 day), `test_no_working_time_message` (`ok` False, message of the spec), `test_invalid_input_returns_message_not_exception` (bad date -> `{"ok": False, "message": "Please enter a valid date."}`),
+  `test_preview_creates_nothing` (counts of `hr.leave`, `mail.message`, `mail.activity` unchanged), `test_preview_skips_overlap_balance_mandatory` (overlapping and over-balance request still `ok` True), `test_preview_equals_created_duration` (SC-004: for full days, half day and a range with a weekend inside; T031 adds the authorization, preview `days`/`hours` equal `number_of_days`/`number_of_hours` of the leave created with `_hpe_leave_create`
   with the same values; this test also confirms research fact "UNVERIFIED: `new()` computes durations" - when it fails, record the finding as a gap and fix `_hpe_leave_check` step 5), `test_unexpected_error_returns_fixed_message` (patch `_hpe_leave_check` to raise `RuntimeError`: `{"ok": False, "message": "The duration could not be calculated."}` and one ERROR log).
   Implement `_hpe_leave_preview(values)` per `contracts/methods.md` §1.11.
   Test: `TestLeavePreview`
 - [ ] T022 [US2] Form and detail templates. Extend `tests/test_time_off_controller.py` with class `TestTimeOffTemplates(HpeLeaveHttpCommon)` (these tests use the routes of T023, so write the tests now and run them after T023): `test_form_lists_only_offered_types`
-  (hidden and other-company type names absent), `test_form_has_csrf_and_enctype` (`enctype="multipart/form-data"` and a `csrf_token` input), `test_form_has_no_employee_or_state_field` (no input named `employee_id`, `state`, `company_id`, `user_id`), `test_detail_shows_fields` (type, dates, duration, "Pending", native label "To Approve"),
+  (hidden and other-company type names absent), `test_form_has_csrf_and_enctype` (`enctype="multipart/form-data"` and a `csrf_token` input), `test_form_has_length_choice_and_document` (both `leave_length` radios and the file input exist), `test_balance_not_in_type_label`, `test_form_has_no_employee_or_state_field` (no input named `employee_id`, `state`, `company_id`, `user_id`), `test_detail_shows_fields` (type, dates, duration, "Pending", native label "To Approve"),
   `test_detail_buttons_for_confirm_future` (withdraw form present, cancel form absent), `test_detail_buttons_for_validate_future` (cancel present, withdraw absent), `test_detail_no_buttons_for_past_or_refused`, `test_templates_use_logical_classes` (body of form and detail has no `text-left`, `text-right`, `ml-`, `mr-`, `float-left`, `float-right`).
   Implement templates `portal_hpe_time_off_new` and `portal_hpe_time_off_detail` in `views/portal_templates.xml` exactly as plan.md (collapse confirmations, no inline JavaScript, `t-out` only, no `t-raw`).
   Test: `TestTimeOffTemplates` (after T023)
@@ -199,9 +201,9 @@ types `type_paid` (allocation, 10 days for a and b), `type_noalloc`, `type_free`
 - [ ] T021 [US1] Service tile. Tests in `tests/test_tiles.py` class `TestTimeOffTile(HpeLeaveCommon)`: `test_tile_appended_to_super` (patch the core hook to return one tile: the result has it plus the time off tile), `test_tile_shape` (exact dict of `contracts/methods.md` §1.1: key `time_off`, sequence 50, url `/my/ess/time-off`, icon `fa-calendar`, `badge` False), `test_tile_title_translated_string`,
   `test_dashboard_page_links_to_time_off` (HTTP: `/my/ess` as `hpe_emp_a` contains `href="/my/ess/time-off"`). Implement `_hpe_service_tiles` in `models/hr_employee.py`.
   Test: `TestTimeOffTile`
-- [ ] T025 [P] [US2] Interaction `static/src/interactions/time_off_preview.js` per plan.md (class `HpeTimeOffPreview`, selector `.o_hpe_time_off_form`, registry `public.interactions`, key `hr_portal_eg_leave.time_off_preview`): on start and on change of type or dates it applies the selected type's `data-unit` (shows `.o_hpe_half` for `half_day`, `.o_hpe_hours` for `hour`, hides both for `day`; shows `.o_hpe_support` when `data-support == "1"`),
+- [ ] T025 [P] [US2] Interaction `static/src/interactions/time_off_preview.js` per plan.md (class `HpeTimeOffPreview`, selector `.o_hpe_time_off_form`, registry `public.interactions`, key `hr_portal_eg_leave.time_off_preview`): on start and on change of type or dates it applies the selected type's `data-unit` (shows `.o_hpe_choice` for `half_day`, then `.o_hpe_full` or `.o_hpe_half` by the chosen length; fills "Available balance"; makes the document required when `data-support == "1"`),
   collects only the preview fields into `FormData` with `odoo.csrf_token`, POSTs `/my/ess/time-off/preview` and writes `display` or `message` into `.o_hpe_duration` with `textContent`; `waitFor` on every `fetch`; debounce 300 ms; no `_t`, no `console.log`, no `innerHTML`. Test: Odoo tour is out of scope (spec 006); instead a static test in `tests/test_time_off_controller.py` class `TestPreviewAssets(TransactionCase)`: `test_js_has_no_forbidden_calls` (the file text contains none of `innerHTML`, `console.log`, `publicWidget`, `_t(`),
-  `test_js_registered_in_manifest_assets` (manifest assets list contains the interactions glob), and the manual step of `quickstart.md` §3. Also fill `static/src/scss/hpe_time_off.scss` per plan.md.
+  `test_js_registered_in_manifest_assets` (manifest assets list contains the interactions glob), and the manual step of `quickstart.md` §3. On the authorization form (T032) it limits the end times to the company's minimum and maximum. Also fill `static/src/scss/hpe_time_off.scss` per plan.md.
   Test: `TestPreviewAssets`
 - [ ] T026 [STRONG] Security test suite. `tests/test_time_off_security.py` class `TestTimeOffSecurity(HpeLeaveHttpCommon)` tagged `hpe_security`: `test_anonymous_redirected_to_login` (every route of `contracts/routes.md` §4: GET pages `assertRedirectsToLogin`; POST routes redirect, nothing created),
   `test_customer_get_redirects_to_my_with_notice` (login `hpe_customer`: list, new, detail -> 303 to `/my?hpe_notice=no_access`), `test_customer_preview_is_403_json`, `test_customer_post_creates_nothing`, `test_employee_a_cannot_open_b_leave` (detail 404, withdraw 404, cancel 404, records unchanged), `test_company_b_employee_cannot_open_company_a_leave`,
@@ -217,16 +219,29 @@ types `type_paid` (allocation, 10 days for a and b), `type_noalloc`, `type_free`
   employee refs `hr_portal_eg.hpe_employee_mona` etc., `state` `confirm`, `date_from` `time.strftime('%Y-01-01')`, `date_to` `time.strftime('%Y-12-31')`, followed by one `<function model="hr.leave.allocation" name="action_approve">` per record (pattern `hr_holidays/data/hr_holidays_demo.xml:83-91,122-124`);
   (2) `hr.leave` `hpe_leave_mona_approved` (Paid Time Off, for Mona, two consecutive days in the past: `request_date_from` = today minus 21 days and `request_date_to` = today minus 20 days, written as `eval="(DateTime.today() + relativedelta(days=-21)).strftime('%Y-%m-%d')"`; if either day is not a working day of the Cairo calendar the implementer shifts both by whole weeks (-28 / -27) until both are working days),
   then validated by `<function model="hr.leave" name="_action_validate" eval="[[ref('hpe_leave_mona_approved')], False]"/>` (second argument `check_state=False`; the `function` tag calls the method with `getattr`, so a private name is allowed, `odoo/tools/convert.py:185-200`); `hpe_leave_mona_pending` (Paid Time Off, two weekdays about 10 and 11 days ahead chosen the same way, state stays `confirm`); (3) Hala: `res.groups` record `hr_holidays.group_hr_holidays_user` with `users` `Command.link(ref('hr_portal_eg.hpe_user_hala'))`
-  and Hala added to `responsible_ids` of `hr_holidays.leave_type_paid_time_off` (second approver, gap G-L1-107); (4) both companies: `<function model="res.company" name="write">` setting `hpe_annual_leave_type_id` to `ref('hr_holidays.leave_type_paid_time_off')` for `hr_portal_eg.hpe_company_nile_tech` and `hr_portal_eg.hpe_company_nile_tech_ksa`. Karim needs nothing: native `hr.employee.create` makes the manager of an employee its `leave_manager_id` and adds the user to
+  and Hala added to `responsible_ids` of `hr_holidays.leave_type_paid_time_off` (second approver, gap G-L1-107); (4) both companies: `<function model="res.company" name="write">` setting `hpe_annual_leave_type_id` to `ref('hr_holidays.leave_type_paid_time_off')` for `hr_portal_eg.hpe_company_nile_heights` and `hr_portal_eg.hpe_company_nile_heights_ksa`;
+  (5) `hr.leave.type` `hpe_leave_type_authorization` "Authorization" (`request_unit` `hour`, `requires_allocation` False, `leave_validation_type` `manager`, no company), set as `hpe_authorization_type_id` in the same `write` calls, and `hr_holidays.leave_type_unpaid` written to `request_unit` `half_day` so it stays requestable (gap G-L1-113). Karim needs nothing: native `hr.employee.create` makes the manager of an employee its `leave_manager_id` and adds the user to
   `hr_holidays.group_hr_holidays_responsible` (`hr_holidays/models/hr_employee.py:194-210`). Because demo dates age (gap G-L1-108), the file header comment says "reload with make demo".
   Test: `make demo` finishes with a clean log (`scripts/check_odoo_log.sh`), and spec 006 `TestDemoData.test_mona_has_pending_and_approved_leave` passes.
 - [ ] T029 Run the quickstart (`quickstart.md`) on a fresh `make demo` database in English and Arabic (Arabic RTL check manual while `rtlcss` is missing, G-GEN-012); fix findings with tests, not by editing expectations; record the result in the pull request.
 - [ ] T030 Coverage and lint: `make coverage ADDON=hr_portal_eg_leave` (>= 90 %), `make lint`, `make test ADDON=hr_portal_eg_leave` with a clean log (no WARNING, ERROR, CRITICAL), `make test ADDON=hr_portal_eg_leave TEST_TAGS=hpe_security`. Add tests for uncovered lines; never exclude files. Check `grep -rn "sudo(" addons/hr_portal_eg_leave` against the sudo inventory of plan.md.
 
+## Phase 7: User Story 5 (P2): authorization
+
+- [ ] T031 [US5] [STRONG] Authorization in the model. Tests first in `tests/test_authorization.py` class `TestAuthorization(HpeLeaveCommon)` (standard calendar: 08:00 - 12:00 and 13:00 - 17:00): `test_type_from_setting` (empty when the setting is empty, the type is archived, hidden, of another company, or changed to days),
+  `test_form_values` (first option 08:00, last 17:00, `min_hours` 1.0, `max_hours` 3.0, `work_start`, `work_end`; `None` without a type), `test_create_two_hours` (09:00 to 11:00: `state == "confirm"`, `number_of_hours == 2.0`, `employee_id == employee_a`), `test_length_limits` (1 and 3 hours accepted, 0.5 and 3.5 refused with the fixed text),
+  `test_company_limits_used` (maximum 2 in the settings: 3 hours refused), `test_bad_hours` ("-1", "24", "abc", "9.25", end <= start), `test_outside_schedule_refused` (07:00 to 09:00, 16:00 to 18:00, 17:00 to 18:00), `test_across_break_refused` (11:00 to 14:00), `test_non_working_day_refused`,
+  `test_second_schedule_not_considered` (main schedule 08:00 - 16:00, `hpe_second_calendar_id` 10:00 - 18:00: 15:00 to 17:00 refused), `test_posted_type_ignored` (`holiday_status_id` of `type_paid` still creates `type_hours`), `test_upload_ignored`, `test_overlap_refused`,
+  `test_no_allocation_no_limit` (four requests of 3 hours accepted), `test_balance_with_allocation` (type needs an allocation, 4 hours allocated: 3 accepted, then 2 refused with the balance text; `remaining_text == "4 hours"` before), `test_preview_equals_created_hours`. Implement `_hpe_authorization_type`, `_hpe_working_hours`, `_hpe_authorization_form_values`
+  and the `authorization=True` path of `_hpe_leave_check`, `_hpe_leave_preview`, `_hpe_leave_create` (`contracts/methods.md` §1.4b, 1.4c, 1.9b to 1.12). Test: `TestAuthorization`
+- [ ] T032 [US5] [STRONG] Authorization page, routes and button. HTTP tests first in `tests/test_time_off_controller.py` class `TestAuthorizationRoutes(HpeLeaveHttpCommon)`: `test_button_only_with_type`, `test_form_200` (date, two time lists, hint with the working hours, no type, employee or file input), `test_form_without_type_redirects`, `test_post_success_redirects_to_detail`
+  (detail shows "Date" and "Time"), `test_post_without_type_creates_nothing`, `test_post_invalid_refills_form`, `test_post_extra_parameters_ignored`, `test_post_without_csrf_is_400`, `test_preview_authorization`; add both routes to the route lists of `TestTimeOffSecurity` (anonymous, customer, revoked). Implement `contracts/routes.md` §1.2b, §2.1b and the `form` key
+  of §2.4, template `portal_hpe_time_off_authorization`, the button on the list page, and the end times in the Interaction. Test: `TestAuthorizationRoutes`, `TestTimeOffSecurity`
+
 ## Dependencies and order
 
 T001 -> T002 -> T003 -> T004. T003 -> T005 -> T006 -> T007 -> T008 -> T009 -> T010 -> T011. T016 after T009 (template and list route; needs `_hpe_notice_messages` from 002). T012 -> T013 after T005, T006, T007. T013 -> T014 -> T015. T017 after T013 and T014. T018, T019 after T010 and T007. T020 after T006. T021 after T002.
-T022 and T023 together after T011, T014, T017 (write the T022 tests first, T023 makes them pass). T024 after T018, T019, T022. T025 after T023. T026 after T023, T024. T027 after T016. T028 after T020 and spec 001 demo base. T029 after T028. T030 last.
+T022 and T023 together after T011, T014, T017 (write the T022 tests first, T023 makes them pass). T024 after T018, T019, T022. T025 after T023. T026 after T023, T024. T027 after T016. T028 after T020 and spec 001 demo base. T031 after T014, T017; `test_second_schedule_not_considered` needs spec 003 T030. T032 after T023, T025, T026, T031. T029 and T030 after T032. T029 after T028. T030 last.
 
 ## Definition of done (spec 005)
 

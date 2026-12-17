@@ -34,11 +34,11 @@ types of each.
 **Acceptance Scenarios**:
 
 1. **Given** the demo catalog, **When** Mona opens `/my/ess/catalog`, **Then** she sees the four
-   Nile Tech types grouped under their categories in the configured order, each with a "New
+   Nile Heights Developments types grouped under their categories in the configured order, each with a "New
    request" button.
 2. **Given** a type restricted to the Finance department, **When** Mona (Sales) opens the catalog,
    **Then** that type is not shown and opening its form URL directly returns "page not found".
-3. **Given** Ahmed (Nile Tech KSA), **When** he opens the catalog, **Then** he sees no Nile Tech
+3. **Given** Ahmed (Nile Heights KSA), **When** he opens the catalog, **Then** he sees no Nile Heights Developments
    type.
 4. **Given** no type is available to an employee, **When** the catalog opens, **Then** the page
    says "No request types are available to you yet."

@@ -27,7 +27,7 @@ caller resolved the employee through `_hpe_get_portal_employee()`. `employee` be
 | contract | `job_title`, `department` | as above | | |
 | contract | `manager` | `employee.parent_id.name` | none | same |
 | contract | `work_location` | `version.work_location_id.name` | `hr.work.location` read: `base.group_user` | same |
-| contract | `schedule_*` | `version.resource_calendar_id` (`name`, `hours_per_week`, `schedule_type`, `flexible_hours`, `two_weeks_calendar`, `attendance_ids.dayofweek/hour_from/hour_to/day_period/display_type`) | calendar: HR users | same |
+| contract | `schedule_*` | `version.resource_calendar_id` (`name`, `hours_per_week`, `schedule_type`, `flexible_hours`, `two_weeks_calendar`, `hpe_second_calendar_id`, `attendance_ids.dayofweek/hour_from/hour_to/day_period/display_type`) | calendar: HR users | same |
 | contract | `contract_type` | `version.contract_type_id.name` | field `groups="hr.group_hr_manager"` | needs manager group |
 | contract | `contract_start`, `contract_end`, `trial_end` | `version.contract_date_start`, `contract_date_end`, `trial_date_end` | field `groups="hr.group_hr_manager"` | same |
 | contract | `wage` | `version.wage` formatted with `version.currency_id` | field `groups="hr.group_hr_manager"` **and** company switch `hpe_show_wage` | only when the switch is on |
@@ -63,10 +63,10 @@ The template prints `Not set` (translated) for every empty string.
 | `department` | str | department name | `""` |
 | `manager` | str | manager's name | `""` |
 | `work_location` | str | work location name | `""` |
-| `schedule_name` | str | calendar name | `""` |
+| `schedule_name` | str | calendar name; the template shows it only when `schedule_rows` is empty | `""` |
 | `schedule_hours_per_week` | str | `format_hours(hours_per_week)`, for example `"40"`, `"37.5"` | `""` when 0 |
 | `schedule_flexible` | bool | `schedule_type == 'flexible'` or `flexible_hours` | `False` |
-| `schedule_rows` | list of `{"day": str, "hours": str}` | one per working day Monday to Sunday, periods joined by `", "`; empty for flexible, two-week or no calendar | `[]` |
+| `schedule_rows` | list of `{"day": str, "hours": str, "second_hours": str}` | one per working day Monday to Sunday, periods joined by `", "`; `second_hours` from `hpe_second_calendar_id`, `""` when the day has no second time; empty for flexible, two-week or no calendar | `[]` |
 | `contract_type` | str | contract type name | `""` |
 | `contract_status` | str | `none`, `upcoming`, `active`, `ended` (section 4) | `"none"` |
 | `contract_status_label` | str | translated label of the status | |
@@ -217,14 +217,28 @@ not shown because the methods read an explicit list; the test list is the docume
 | Department truncated line | "Showing %(shown)s of %(total)s colleagues." |
 | Notice `contact_managed` and JSON refusal | "Your contact details are managed by HR. Please contact HR to change them." |
 | Notice `account_managed` | "Your account is linked to your employee record, so it cannot be deleted here. Please contact HR." |
+| Between two allowed times of a day | "or" |
+| Hours per week | "%(hours)s hours per week" |
 | Section headings | "Job", "Working schedule", "Contract", "Colleagues" |
+
+### Field added to `resource.calendar` (file `models/resource_calendar.py`)
+
+| Field | Type | Attributes |
+|---|---|---|
+| `hpe_second_calendar_id` | Many2one `resource.calendar` | `string="Second Schedule"`, `ondelete="set null"`, `copy=False`, `help="Optional schedule that holds only the days with a second allowed time. Shown on the Employee Portal; attendance and time off keep using the main schedule."` |
+
+Constraint `_check_hpe_second_calendar` (`@api.constrains("hpe_second_calendar_id", "company_id")`): the second schedule is
+not the schedule itself ("A schedule cannot be its own second schedule.") and is shared or belongs to the same company
+("The second schedule must be shared or belong to the same company."). Access follows the native access of schedules.
+View `resource_calendar_view_form_hpe` inherits `resource.resource_calendar_form`: the field after `company_id` in
+`<group name="resource_company">`, `invisible="flexible_hours or two_weeks_calendar"`.
 
 ## 9. Views (QWeb) of `views/portal_profile_templates.xml`
 
 | XML id | Content |
 |---|---|
-| `portal_hpe_profile` | calls `hr_portal_eg.portal_hpe_layout`; `<section class="o_hpe_page o_hpe_profile" id="hpe_profile">`: heading, avatar `<img class="o_hpe_avatar rounded-circle">`, a `<dl class="o_hpe_info row">` of rows, the profile note; no form control |
-| `portal_hpe_contract` | `<section class="o_hpe_page o_hpe_contract" id="hpe_contract">`: blocks "Job", "Working schedule", "Contract" as `<div class="card mb-3">`; status badge `badge text-bg-success` (active), `text-bg-warning` (upcoming), `text-bg-secondary` (ended, none); wage row only `t-if="contract.get('wage')"`; empty state `portal_hpe_empty_state` when `not contract['has_version']` |
+| `portal_hpe_profile` | calls `hr_portal_eg.portal_hpe_layout`; `<section class="o_hpe_page o_hpe_profile" id="hpe_profile">`: heading, one card with `.o_hpe_identity` (avatar `<img class="o_hpe_avatar rounded-circle">` beside a `<dl>` with name and job title, whose `<dt>` are `visually-hidden`) and a second `<dl class="o_hpe_info row">` with the other rows, the profile note; no form control |
+| `portal_hpe_contract` | `<section class="o_hpe_page o_hpe_contract" id="hpe_contract">`: blocks "Job", "Working schedule", "Contract" as `<div class="card mb-3">`; status badge `badge text-bg-success` (active), `text-bg-warning` (upcoming), `text-bg-secondary` (ended, none); schedule rows `<ul class="list-unstyled o_hpe_rows o_hpe_week">`, the second time after "or"; wage row only `t-if="contract.get('wage')"`; empty state `portal_hpe_empty_state` when `not contract['has_version']` |
 | `portal_hpe_department` | `<section class="o_hpe_page o_hpe_department" id="hpe_department">`: department, manager, list `<ul class="list-group">` of members, truncated line; empty state when no department |
 | `portal_hpe_info_row` | helper `<t t-call>` with `label`, `value`: `<dt class="col-sm-4 text-muted">` and `<dd class="col-sm-8">`, `Not set` when `value` is falsy |
 

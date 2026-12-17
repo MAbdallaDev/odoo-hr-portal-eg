@@ -1,6 +1,6 @@
 # Data model: Time off
 
-Addon `hr_portal_eg_leave`. No new model, no new table. Three fields on native models, module constants, and
+Addon `hr_portal_eg_leave`. No new model, no new table. Five fields on native models (and their settings), module constants, and
 **no ACL row and no record rule** (security-model §1.1: `group_hpe_employee` gets no model access).
 
 ## 1. Fields added to native models
@@ -20,6 +20,14 @@ Visible to everyone who can open the type form (native: Time Off managers).
 | Field | Type | Attributes |
 |---|---|---|
 | `hpe_annual_leave_type_id` | Many2one `hr.leave.type` | `string="Annual Leave Type"`, `ondelete='set null'`, `help="Time off type whose remaining balance is shown on the Employee Portal dashboard."`, `copy=False`, `check_company=False` |
+| `hpe_authorization_type_id` | Many2one `hr.leave.type` | `string="Authorization Type"`, `ondelete='set null'`, `help="Time off type counted in hours that employees use to request an authorization on the portal. Empty: no authorization button."`, `copy=False`, `check_company=False` |
+| `hpe_authorization_min_hours` | Float | `string="Shortest Authorization (hours)"`, `default=1.0` |
+| `hpe_authorization_max_hours` | Float | `string="Longest Authorization (hours)"`, `default=3.0` |
+
+`_hpe_authorization_hours_check = models.Constraint("CHECK(hpe_authorization_min_hours > 0 AND hpe_authorization_max_hours >= hpe_authorization_min_hours AND hpe_authorization_max_hours <= 24)", "The authorization hours are not valid.")`.
+`_check_hpe_authorization_type`: same company rule as below ("The authorization type must be shared or belong to this company.")
+and `request_unit == "hour"` ("The authorization type must be counted in hours."); same `sudo()` and comment. If HR changes the
+type's unit later, `_hpe_authorization_type()` returns nothing and the button disappears.
 
 Constraint (Python, because it is cross-record):
 
@@ -38,7 +46,8 @@ def _check_hpe_annual_leave_type_company(self):
 
 ### 1.3 `res.config.settings` (file `models/res_config_settings.py`)
 
-`hpe_annual_leave_type_id = fields.Many2one(related="company_id.hpe_annual_leave_type_id", readonly=False)`.
+`hpe_annual_leave_type_id = fields.Many2one(related="company_id.hpe_annual_leave_type_id", readonly=False)`, and the same for
+`hpe_authorization_type_id`, `hpe_authorization_min_hours`, `hpe_authorization_max_hours`.
 View `views/res_config_settings_views.xml` inherits `hr_portal_eg.res_config_settings_view_form` (spec 002) and adds with
 `xpath //app[@name='hr_portal_eg']` position `inside`:
 
@@ -48,6 +57,12 @@ View `views/res_config_settings_views.xml` inherits `hr_portal_eg.res_config_set
              help="The balance of this time off type is shown on the portal dashboard.">
         <field name="hpe_annual_leave_type_id"
                domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]"/>
+    </setting>
+    <setting id="hpe_authorization_setting" string="Authorization" company_dependent="1"
+             help="Short absence in hours. For a monthly balance, use an allocation with an accrual plan in Time Off.">
+        <field name="hpe_authorization_type_id"
+               domain="[('request_unit', '=', 'hour'), '|', ('company_id', '=', False), ('company_id', '=', company_id)]"/>
+        <div>From <field name="hpe_authorization_min_hours"/> to <field name="hpe_authorization_max_hours"/> hours</div>
     </setting>
 </block>
 ```
@@ -60,7 +75,7 @@ View `views/res_config_settings_views.xml` inherits `hr_portal_eg.res_config_set
 | `HPE_LEAVE_PAGE_SIZE` | `20` |
 | `HPE_LEAVE_DESCRIPTION_MAX` | `1000` |
 | `HPE_LEAVE_REASON_MAX` | `500` |
-| `HPE_LEAVE_HOUR_STEPS` | `[i / 2 for i in range(0, 48)]` (0.0, 0.5 ... 23.5) |
+| `HPE_LEAVE_HOUR_STEPS` | `[i / 2 for i in range(0, 48)]` (0.0, 0.5 ... 23.5); the form offers only those inside the working hours |
 | `HPE_LEAVE_ACTIVE_STATES` | `('confirm', 'validate1', 'validate')` (states that block overlapping requests) |
 
 ## 3. Selection fields and state machine (native, not changed)
@@ -82,11 +97,11 @@ Approval, refusal, second approval stay native.
 | `ir.model.access.csv` | **not created** by this addon (`group_hpe_employee` and `base.group_portal` get nothing). The manifest `data` list has no csv. |
 | `ir_rules.xml` | **not created** |
 | Native ACL used | none by the employee. Officers and managers use the native Time Off app with native groups. |
-| New field visibility | `hpe_portal_available` and `hpe_annual_leave_type_id` follow the native ACL of their models (no `groups=` attribute). Only the settings app (`group_hpe_manager`) edits the company field. |
+| New field visibility | `hpe_portal_available`, `hpe_annual_leave_type_id` and the `hpe_authorization_*` fields follow the native ACL of their models (no `groups=` attribute). Only the settings app (`group_hpe_manager`) edits the company fields. |
 
 ## 5. Data written by the portal (summary for review)
 
 | Record | Fields set by `_hpe_leave_create` | Forced by the server |
 |---|---|---|
-| `hr.leave` | `holiday_status_id`, `request_date_from`, `request_date_to`, `request_date_from_period`, `request_date_to_period` (half-day types), `request_hour_from`, `request_hour_to` (hour types), `private_name` (description, may be empty) | `employee_id = self.id`, nothing else (state, company, user, dates computed natively) |
+| `hr.leave` | `holiday_status_id`, `request_date_from`, `request_date_to`, `request_date_from_period`, `request_date_to_period` (half-day types), `request_hour_from`, `request_hour_to` (authorization), `private_name` (description, may be empty) | `employee_id = self.id`, nothing else (state, company, user, dates computed natively) |
 | `ir.attachment` | `name` (safe base name), `raw`, `mimetype` (sniffed), `res_model='hr.leave'`, `res_id` | created under `sudo()` after the leave exists |

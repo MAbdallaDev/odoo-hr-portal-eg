@@ -51,24 +51,29 @@ Common behaviour (processing steps, in this order):
 ```html
 <section class="o_hpe_page o_hpe_profile" id="hpe_profile">
   <h2 class="h4 mb-3">My Profile</h2>
-  <img class="o_hpe_avatar rounded-circle" src="data:image/...">           <!-- present when avatar is not empty -->
-  <dl class="o_hpe_info row"> <dt class="col-sm-4 text-muted">Name</dt><dd class="col-sm-8">...</dd> ... </dl>
+  <div class="card mb-3"><div class="card-body">
+    <div class="o_hpe_identity">
+      <img class="o_hpe_avatar rounded-circle" src="data:image/..." alt="">  <!-- present when avatar is not empty -->
+      <dl class="o_hpe_info mb-0"> <dt class="visually-hidden">Name</dt><dd>...</dd> <dt class="visually-hidden">Job title</dt><dd>...</dd> </dl>
+    </div>
+    <dl class="o_hpe_info row mb-0"> <dt class="col-sm-4 text-muted">Company</dt><dd class="col-sm-8">...</dd> ... </dl>
+  </div></div>
   <p class="text-muted small">These details are managed by HR. To change them, please contact HR.</p>
 </section>
 ```
 
-Rows on the profile page, in order: Name, Job title, Company, Department, Work email, Work phone, Work mobile.
+Beside the photo: Name, Job title (labels only for screen readers). Rows below, in order: Company, Department, Work email, Work phone, Work mobile.
 
 ```html
 <section class="o_hpe_page o_hpe_contract" id="hpe_contract">
   <h2 class="h4 mb-3">My Contract</h2>
   <div class="card mb-3" id="hpe_contract_job">       <!-- Job: Job title, Department, Manager, Work location -->
-  <div class="card mb-3" id="hpe_contract_schedule">  <!-- Working schedule: name, hours per week, rows "Monday  08:00 - 16:00" -->
+  <div class="card mb-3" id="hpe_contract_schedule">  <!-- Working schedule: hours per week, rows "Monday  08:00 - 16:00 or 10:00 - 18:00"; the name only without rows -->
   <div class="card mb-3" id="hpe_contract_contract">  <!-- Contract: Type, Status badge, Start, End, Trial period end, [Monthly gross wage] -->
 </section>
 ```
 
-The wage row exists only when `contract` has the key `wage` and has the attribute `id="hpe_contract_wage"`; the
+The wage row's `<div>` uses `display: contents` from 576 px, so it keeps the label column. The wage row exists only when `contract` has the key `wage` and has the attribute `id="hpe_contract_wage"`; the
 test uses that id. With the switch off the id is absent and so is the label.
 
 ```html

@@ -100,11 +100,10 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   (`<dt class="col-sm-4 text-muted"><t t-out="label"/></dt><dd class="col-sm-8"><t t-if="value" t-out="value"/><span t-else=""
   class="text-muted">Not set</span></dd>`) and template `portal_hpe_profile` per `data-model.md` section 9 and `routes.md` 1.1 (calls
   `hr_portal_eg.portal_hpe_layout`; first read the real `portal_hpe_layout` of spec 001/002 to see how content is inserted; avatar `<img
-  t-if="profile['avatar']" class="o_hpe_avatar rounded-circle" t-att-src="profile['avatar']" alt=""/>`; rows Name, Job title, Company,
-  Department, Work email, Work phone, Work mobile; the note). (2) In `controllers/profile.py` add `hpe_profile` exactly as
+  t-if="profile['avatar']" class="o_hpe_avatar rounded-circle" t-att-src="profile['avatar']" alt=""/>`; name and job title beside the
+  photo in `.o_hpe_identity`; rows Company, Department, Work email, Work phone, Work mobile; the note). (2) In `controllers/profile.py` add `hpe_profile` exactly as
   `routes.md` section 1 (decorator with `readonly=True`, `isinstance(employee, models.BaseModel)` guard). (3) Add to
-  `static/src/scss/hpe_portal.scss`: `.o_hpe_avatar { width: 5rem; height: 5rem; object-fit: cover; }` and `.o_hpe_info dd { word-break:
-  break-word; }`. Logical Bootstrap classes only. Test: `TestProfilePages` passes; `make lint` passes.
+  `static/src/scss/hpe_portal.scss`: `.o_hpe_avatar`, `.o_hpe_identity`, `.o_hpe_info`, `.o_hpe_profile_body` and `.o_hpe_week` copied from `docs/design/portal-level-1.html`. Logical Bootstrap classes only. Test: `TestProfilePages` passes; `make lint` passes.
 
 ## Phase 4: US1 and US3 My Contract and the wage (P1)
 
@@ -117,7 +116,8 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   (`employee_a.with_context(version_id=cls.old_version.id)._hpe_contract_values()` equals the plain call), `test_future_only_version`
   (employee with only a future version: that version is shown, status `upcoming` when its contract starts later), `test_status_ended`
   and `test_status_none` (write dates / clear `contract_date_start` and `contract_date_end`), `test_schedule_rows` (rows Monday..Sunday
-  order: Monday `"08:00 - 12:00, 13:00 - 17:00"` ... five rows; day labels `Monday`, `Tuesday`, `Wednesday`, `Thursday`, `Sunday`),
+  order: Monday `"08:00 - 12:00, 13:00 - 17:00"` ... five rows with `second_hours == ""`; day labels `Monday`, `Tuesday`, `Wednesday`,
+  `Thursday`, `Sunday`), `test_touching_periods_are_merged` (08-12 and 12-16 give `"08:00 - 16:00"`),
   `test_lunch_line_not_listed` (add a `lunch` line 12.0-13.0: rows unchanged), `test_flexible_calendar_has_no_rows` (`flexible_hours`
   True: `schedule_rows == []`, `schedule_flexible` True, hours per week still shown), `test_two_weeks_calendar_has_no_rows`,
   `test_no_calendar_no_manager_no_location` (all `""`, no exception), `test_employee_without_version` (`has_version` False,
@@ -145,7 +145,8 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   wage, version.currency_id)`. No other statement may read `wage` or `contract_wage`. Test: `TestWageRule` and `TestContractValues` pass.
 - [ ] T013 [US1] Write failing tests in `addons/hr_portal_eg/tests/test_profile_pages.py` class `TestContractPage(HpeProfileHttpCommon)`:
   `test_contract_200_no_store`, `test_shows_job_values` (job title, department, manager name "HPE Manager Mia", location "HPE Cairo HQ"),
-  `test_shows_schedule` ("HPE 40h", "08:00 - 12:00, 13:00 - 17:00", "Sunday"), `test_shows_contract_values` ("Permanent", the formatted start
+  `test_shows_schedule` ("08:00 - 12:00, 13:00 - 17:00", "Sunday", and the name "HPE 40h" absent), `test_shows_schedule_name_without_rows` (flexible schedule),
+  `test_shows_second_time` ("or" and "10:00 - 18:00" once, after T030), `test_shows_contract_values` ("Permanent", the formatted start
   date, "Open-ended", the formatted trial end, "Active" badge), `test_other_versions_absent` (no `MARK-OLDTITLE-06`, `MARK-FUTURETITLE-07`,
   `7,311`, `9,477`), `test_wage_row_absent_by_default` (no `id="hpe_contract_wage"`, no "Monthly gross wage", no "5,233"),
   `test_wage_row_present_when_on` (switch on, exactly one `id="hpe_contract_wage"` containing `5,233.00`, label "Monthly gross wage"),
@@ -281,11 +282,19 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   `make test ADDON=hr_portal_eg TEST_TAGS=hpe_security` and `make coverage` (coverage of this spec's files at least 90%; record the number in the pull request description). Re-run spec 001 and 002 tests and,
   when spec 006 is implemented, its `test_every_dashboard_link_returns_200`. Test: the commands above all pass.
 
+- [ ] T030 [US1] Second schedule (FR-024). Write failing tests `addons/hr_portal_eg/tests/test_second_schedule.py` class `TestSecondSchedule(HpeProfileCommon)`: `test_second_time_on_matching_day` (second
+  schedule with Sunday 10:00 - 18:00: the Sunday row has `second_hours == "10:00 - 18:00"`, the others `""`), `test_day_only_in_second_schedule_ignored`, `test_no_second_schedule`, `test_archived_flexible_or_two_week_second_ignored`,
+  `test_second_of_second_not_followed`, `test_cannot_be_itself`, `test_other_company_refused`, `test_shared_schedule_accepted`, `test_form_view_has_field`, `test_hours_per_week_from_main_schedule`. Then implement
+  `models/resource_calendar.py`, `views/resource_calendar_views.xml` (`data-model.md`, "Field added to `resource.calendar`") and the `second_hours` part of `_hpe_schedule_rows` (`contracts/methods.md` 1.4).
+  Demo, in `data/hpe_demo_contracts.xml`: schedule `hpe_calendar_cairo_second` "Cairo late start Sun, Thu 10:00-18:00" (company `hpe_company_nile_heights`, tz `Africa/Cairo`, only Sunday and Thursday 10:00 - 14:00 and
+  14:00 - 18:00) set as second schedule of `hpe_calendar_cairo`; add `test_mona_second_time` to `TestProfileDemo`.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestSecondSchedule`.
+
 ## Dependencies and order
 
 T001 first. T002 and T003 can run in parallel; T003 -> T004. T002 -> T005 -> T006 -> T007 -> T008. T002 -> T009 -> T010 -> T011 -> T012 -> T013 -> T014 (T013 needs T008 for the helper template and T012 for the wage row).
 T002 -> T015 -> T016 -> T017 -> T018. T019 after T004 and T018. T020 to T023 after T008, T014, T018 (T020 may start earlier with skipped pages only if they do not exist; run it after Phase 5).
-T024 after T018. T025 -> T026 after T001 (independent of the pages). T027 after T014. T028 after T018. T029 last.
+T024 after T018. T025 -> T026 after T001 (independent of the pages). T027 after T014. T028 after T018. T030 after T010, its page test after T014, its demo part after T027. T029 last.
 
 ## Definition of done
 

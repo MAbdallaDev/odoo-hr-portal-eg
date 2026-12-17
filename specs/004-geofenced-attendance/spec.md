@@ -12,7 +12,7 @@ employee checks in and out from the portal page `/my/ess/attendance`; the browse
 position only when the button is pressed; the server validates the position, its accuracy and its
 age, measures the distance to the employee's allowed locations and creates or closes a native
 attendance only when the employee is inside a geofence. The page shows the current status, today,
-this week and the last 30 days with worked hours."
+this week and the last four calendar weeks with worked hours."
 
 Addon: `hr_portal_eg_attendance` (depends on `hr_portal_eg`, `hr_attendance`).
 
@@ -20,7 +20,7 @@ Addon: `hr_portal_eg_attendance` (depends on `hr_portal_eg`, `hr_attendance`).
 
 ### User Story 1 - Check in and out inside the geofence (Priority: P1)
 
-Mona, a portal employee of Nile Tech whose work location is Cairo HQ, opens "Attendance" from the
+Mona, a portal employee of Nile Heights Developments whose work location is Cairo HQ, opens "Attendance" from the
 Employee Self-Service dashboard on her phone. She presses "Check in". The browser asks once for
 location permission, reads her position, and sends it to the server. She is 40 m from the Cairo HQ
 centre with 15 m accuracy, so the server records a native attendance and the page now shows
@@ -122,7 +122,7 @@ the geofence disabled by default and that the map link points to the coordinates
    allowed range.
 4. **Given** coordinates are set, **When** Hala clicks "Open in map", **Then** a map opens at those
    coordinates in a new tab.
-5. **Given** an employee of Nile Tech, **When** Hala adds extra allowed work locations, **Then**
+5. **Given** an employee of Nile Heights Developments, **When** Hala adds extra allowed work locations, **Then**
    only locations of the employee's company can be selected.
 6. **Given** a backend attendance created from the portal, **When** Hala opens it, **Then** she
    sees the mode "Employee Portal", the matched location, distance and accuracy for check-in and
@@ -133,7 +133,8 @@ the geofence disabled by default and that the map link points to the coordinates
 ### User Story 4 - Attendance history and worked hours (Priority: P2)
 
 Mona sees on the attendance page her current status, her attendances of today, the total worked
-hours of today and of this week, and a list of her attendances of the last 30 days.
+hours of today and of this week, and her attendances of the last four calendar weeks, one tab per
+week with its dates and total, this week first.
 
 **Why this priority**: Gives the employee confidence that the punch was recorded and reduces
 questions to HR, but the check-in itself works without it.
@@ -148,8 +149,9 @@ the employee's local date and sums the worked hours.
    listed under "Today" with check-in and check-out times in her timezone and the total of today.
 2. **Given** an attendance started at 00:30 Cairo time (22:30 UTC the day before), **When** she
    opens the page, **Then** it is counted under today, not yesterday.
-3. **Given** Mona has attendances older than 30 days, **When** she opens the page, **Then** they
-   are not listed.
+3. **Given** Mona has attendances older than the first day of the week three weeks ago, **When** she
+   opens the page, **Then** they are not listed; a week without attendance keeps its tab with the
+   total "0:00".
 4. **Given** Mona has no attendance yet, **When** she opens the page, **Then** she sees an empty
    state explaining how to check in.
 5. **Given** Youssef has attendances, **When** Mona opens her page, **Then** none of Youssef's
@@ -173,8 +175,8 @@ remain.
 **Acceptance Scenarios**:
 
 1. **Given** retention is 0, **When** the daily cleanup runs, **Then** nothing changes.
-2. **Given** retention is 30 days in Nile Tech and 0 in Nile Tech KSA, **When** the cleanup runs,
-   **Then** only Nile Tech attendances older than 30 days are cleared.
+2. **Given** retention is 30 days in Nile Heights Developments and 0 in Nile Heights KSA, **When** the cleanup runs,
+   **Then** only Nile Heights Developments attendances older than 30 days are cleared.
 3. **Given** a negative or too large value (above 3650), **When** the HR manager saves the
    settings, **Then** the value is refused.
 
@@ -218,7 +220,8 @@ remain.
   locations, keeping only active locations of the employee's company.
 - **FR-006**: The portal page `/my/ess/attendance` MUST show the current status (checked in since
   a local time at a location, or checked out), one button for the next action, today's
-  attendances with total worked hours, the total of this week and the list of the last 30 days,
+  attendances with total worked hours, the total of this week and the last four calendar weeks (four
+  tabs: "This week", "Last week", "2 weeks ago", "3 weeks ago", each with its dates and total),
   all in the employee's timezone.
 - **FR-007**: The browser MUST read the position only after the employee presses the button, with
   high accuracy, a 15 second timeout and no cached position, and MUST send latitude, longitude,

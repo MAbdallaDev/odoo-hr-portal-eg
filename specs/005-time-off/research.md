@@ -21,14 +21,14 @@ Paths are relative to `odoo-src/odoo/addons/` unless they start with `odoo/` (fr
 
 ### D2. Half-day and hour inputs are driven by the type, not by a flag
 
-- **Decision**: the form has no "half day" or "hours" checkbox. `request_unit_half` and `request_unit_hours` are
+- **Decision** (changed by the design review of 2026-12-17): for a `half_day` type the employee chooses full or half day.
+  This is a portal choice, not the native flag: full day = periods `am` to `pm`; half day = one date with the same period
+  twice. Hours are only in the separate authorization form (D13). `request_unit_half` and `request_unit_hours` are
   computed from the type (`leave_type_request_unit == 'half_day' / 'hour'`, `hr_leave.py:501-508`) and must not be
-  written. For a `half_day` type the form shows the two period selects (`request_date_from_period`,
-  `request_date_to_period`, values `am`/`pm`); for an `hour` type it shows `request_hour_from`/`request_hour_to`
-  and the end date is forced to the start date; for a `day` type periods and hours are ignored.
+  written; the server sets `request_date_from_period` and `request_date_to_period` from the choice.
 - **Rationale**: writing computed stored fields is silently overwritten or raises; the native form works the same way.
   This corrects the wording "half-day flag" of FR-006 (clarified there).
-- **Alternatives**: a user-controlled flag (rejected: contradicts the type configuration).
+- **Alternatives**: two period selects for the first and last day (rejected: the maintainer found it hard to use).
 
 ### D3. The duration preview uses a transient `hr.leave` built with `new()`
 
@@ -102,7 +102,8 @@ Paths are relative to `odoo-src/odoo/addons/` unless they start with `odoo/` (fr
 
 ### D10. Supporting document: required by the portal, optional natively
 
-- **Decision**: when `support_document` is true the portal requires one valid file at submission and links it as an
+- **Decision**: the form always offers one optional file (changed on 2026-12-17; before, only for types that need it). When
+  `support_document` is true the portal requires it. Any file is validated and linked as an
   `ir.attachment` (`res_model='hr.leave'`, `res_id=leave.id`, created under `sudo()`). Natively the flag only shows an
   upload widget; no constraint enforces it (grep of `support_document` in `hr_leave.py` finds only the related field
   `:207`). Gap G-L1-060.
@@ -121,6 +122,19 @@ Paths are relative to `odoo-src/odoo/addons/` unless they start with `odoo/` (fr
 - **Decision**: every message is a literal translated string of `contracts/routes.md`; success and "locked" outcomes
   travel as notice codes (`?hpe_notice=<code>`), form errors are shown inside the form page.
 - **Rationale**: constitution S-12, architecture §11.
+
+### D13. Authorization is a native leave with its own form
+
+- **Decision**: one company setting names the authorization type (`request_unit == 'hour'`). The form posts date, start
+  and end hour; the server adds the type. After building the transient leave (D3) the check compares `number_of_hours`
+  with the requested length and refuses any difference. The monthly balance is the native allocation and accrual plan.
+- **Rationale**: approval, list and pending card keep working. For a fixed schedule Odoo counts only the hours inside the
+  employee's schedule (`_get_durations`, `hr_leave.py:585`): with 08:00 - 16:00, 15:00 - 17:00 counts 1 hour and
+  16:00 - 18:00 counts 0. Equality refuses both without a second hour computation of our own.
+- **Why a setting**: "the first type counted in hours" would pick a wrong one. Odoo's own "Unpaid" and "Extra Hours"
+  types are counted in hours (`hr_holidays/data/hr_leave_type_data.xml:55,83`).
+- **Alternatives**: our own monthly limit (rejected: duplicates accrual plans and misses backend requests); letting the
+  employee use the second allowed time (rejected for 1.0, gap G-L1-114).
 
 ## Verified Odoo 19 facts
 

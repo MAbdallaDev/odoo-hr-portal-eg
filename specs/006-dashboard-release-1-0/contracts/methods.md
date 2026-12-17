@@ -47,7 +47,7 @@ Algorithm:
    `subtitle` = name of `attendance.hpe_in_work_location_id` or `""`.
 5. Not open: `value = self.env._("Not checked in")`, `tone = "neutral"`,
    `subtitle = self.env._("Tap to check in")`.
-6. Card: `{"key": "attendance_status", "sequence": 20, "title": self.env._("Attendance"), "value": ..., "subtitle": ..., "url": "/my/ess/attendance", "tone": ...}`.
+6. Card: `{"key": "attendance_status", "sequence": 30, "title": self.env._("Attendance"), "value": ..., "subtitle": ..., "url": "/my/ess/attendance", "tone": ...}`.
 
 An open attendance of an earlier day is still "Checked in since <date time>" (edge case of the
 spec). No coordinates, IP or distance ever appear in the card.
@@ -88,7 +88,7 @@ The count comes from `count = self._hpe_pending_leave_count()` (spec 005 `contra
 under `sudo()`). This spec adds no second counting method and no `sudo()` of its own in the leave
 addon (T005 checks with `grep`).
 
-`_hpe_pending_requests_card()` returns `{"key": "pending_requests", "sequence": 30, "title": "Pending requests", "value": str(count), "subtitle": "Waiting for approval", "url": "/my/ess/time-off", "tone": "warning" if count else "neutral"}`; wrapped in try/except like the others.
+`_hpe_pending_requests_card()` returns `{"key": "pending_requests", "sequence": 20, "title": "Pending requests", "value": str(count), "subtitle": "Waiting for approval", "url": "/my/ess/time-off", "tone": "warning" if count else "neutral"}`; wrapped in try/except like the others.
 
 ## 6. `HrPortal._hpe_dashboard_items(employee)` (controller, spec 002 file, changed here)
 

@@ -69,9 +69,10 @@ specs/003-profile-contract/
 
 ```text
 addons/hr_portal_eg/
-  __manifest__.py                          edit: data += views/portal_profile_templates.xml ; demo += data/hpe_demo_contracts.xml
+  __manifest__.py                          edit: data += views/portal_profile_templates.xml, views/resource_calendar_views.xml ; demo += data/hpe_demo_contracts.xml
   models/
-    __init__.py                            edit: import hr_employee_profile
+    __init__.py                            edit: import hr_employee_profile, resource_calendar
+    resource_calendar.py                   new: hpe_second_calendar_id and its constraint
     hr_employee_profile.py                 new: _hpe_service_tiles override, _hpe_profile_values, _hpe_contract_values,
                                                 _hpe_schedule_rows, _hpe_empty_contract_values, _hpe_department_values
   tools/
@@ -83,7 +84,8 @@ addons/hr_portal_eg/
     account_guard.py                       new: HrPortalAccountGuard (3 overrides, 2 helpers, notice codes)
   views/
     portal_profile_templates.xml           new: portal_hpe_profile, portal_hpe_contract, portal_hpe_department, portal_hpe_info_row
-  static/src/scss/hpe_portal.scss          edit: .o_hpe_avatar, .o_hpe_info
+    resource_calendar_views.xml            new: field "Second Schedule" on the native schedule form
+  static/src/scss/hpe_portal.scss          edit: .o_hpe_avatar, .o_hpe_info, .o_hpe_identity, .o_hpe_week
   data/
     hpe_demo_contracts.xml                 new: demo contract types, Youssef's fixed term, Mona's old version
   tests/
@@ -92,6 +94,7 @@ addons/hr_portal_eg/
     test_profile_fixtures.py               new: TestProfileFixtures
     test_profile_helpers.py                new: TestProfileHelpers
     test_profile_values.py                 new: TestProfileValues
+    test_second_schedule.py                new: TestSecondSchedule
     test_contract_values.py                new: TestContractValues, TestWageRule
     test_department_values.py              new: TestDepartmentValues
     test_profile_tiles.py                  new: TestProfileTiles

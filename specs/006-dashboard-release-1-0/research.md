@@ -29,7 +29,7 @@ Odoo source: Odoo 19.0 Community (`docs/odoo19-reference.md`, gap G-GEN-011). Pa
 
 ### D3. The pending card of level 1 counts time off only
 
-- **Decision**: key `pending_requests`, sequence 30, owned by `hr_portal_eg_leave` in level 1; spec
+- **Decision**: key `pending_requests`, sequence 20, owned by `hr_portal_eg_leave` in level 1; spec
   007 moves ownership to the core (architecture §7 table, gap G-L1-084). The key and sequence do
   not change, so a later move is invisible to the employee.
 

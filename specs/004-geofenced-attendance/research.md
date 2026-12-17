@@ -124,8 +124,8 @@ G-GEN-011). Paths are relative to `odoo-src/odoo/`. Facts already listed in
 
 - **Decision**: today = `datetime.now(tz).date()` with `tz = employee._get_tz()`; attendances are
   grouped by the native stored `hr.attendance.date` (already computed in the employee's timezone);
-  week start from `res.lang.week_start` of the user's language; last 30 days = `date >= today −
-  29`.
+  week start from `res.lang.week_start` of the user's language; history = four calendar weeks, `date >=
+  week start − 21 days` (design review of 2026-12-17; before: last 30 days).
 - **Rationale**: architecture §9; reuse of the native `date` avoids a second timezone conversion.
 
 ### D12. Geofence ignores the native "Device & Location Tracking" company setting

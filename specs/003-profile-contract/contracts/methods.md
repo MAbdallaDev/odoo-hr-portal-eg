@@ -75,9 +75,12 @@ Rules: call `super()` first and append (never replace); no `ensure_one`, no quer
 - Returns `[]` when the calendar is empty, flexible (`schedule_type == "flexible"` or `flexible_hours`) or
   `two_weeks_calendar`.
 - Otherwise, over `calendar.attendance_ids` filtered with `not line.display_type and line.day_period != "lunch"`, grouped by
-  `line.dayofweek`, sorted by `int(dayofweek)` then `hour_from`: `{"day": <label>, "hours": "HH:MM - HH:MM, HH:MM - HH:MM"}`
+  `line.dayofweek`, sorted by `int(dayofweek)` then `hour_from`: `{"day": <label>, "hours": "HH:MM - HH:MM, HH:MM - HH:MM", "second_hours": <str>}`
   where `<label>` is `dict(self.env["resource.calendar.attendance"]._fields["dayofweek"]._description_selection(self.env))[dayofweek]`
-  and each period is `float_to_hhmm(hour_from) + " - " + float_to_hhmm(hour_to)`.
+  and each period is `float_to_hhmm(hour_from) + " - " + float_to_hhmm(hour_to)`. Periods that touch are merged first
+  (08:00 - 12:00 and 12:00 - 16:00 give "08:00 - 16:00").
+- `second_hours`: the same text computed from `calendar.hpe_second_calendar_id` for the same `dayofweek`; `""` when there is no
+  second schedule, it is archived, flexible or in two-week mode, or it has no line for that day. Its own second schedule is never followed.
 
 ### 1.5 `_hpe_department_values(self)`
 

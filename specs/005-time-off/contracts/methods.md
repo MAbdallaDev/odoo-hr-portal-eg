@@ -17,7 +17,7 @@ returns `tiles`.
 
 ### 1.2 `_hpe_dashboard_cards(self)` (owned by spec 006, not implemented in this spec)
 
-The dashboard cards `leave_balance` (sequence 10) and `pending_requests` (sequence 30) are implemented by spec 006 in
+The dashboard cards `leave_balance` (sequence 10) and `pending_requests` (sequence 20) are implemented by spec 006 in
 `addons/hr_portal_eg_leave/models/hr_employee_dashboard.py` (006 `contracts/methods.md` §3-5, task T005 of 006), not in this
 spec's `hr_employee.py`. This spec only provides the data methods they call: `_hpe_annual_leave_balance()` (1.15) and
 `_hpe_pending_leave_count()` (1.17). The card shapes below are kept as the agreed reference (gap G-L1-101); 006 wins on any
@@ -46,7 +46,7 @@ Reference shapes (each only when its condition holds); a card method never raise
    ```python
    {
        "key": "pending_requests",
-       "sequence": 30,
+       "sequence": 20,
        "title": self.env._("Pending requests"),
        "value": str(count),
        "subtitle": self.env._("Waiting for approval"),
@@ -70,9 +70,24 @@ Not in this spec (007, 008).
 - Steps: `employee = self.sudo()`; `company = employee.company_id`; search on `hr.leave.type` with `sudo()` and
   `with_context(employee_id=employee.id, default_employee_id=employee.id)`:
   `[("active", "=", True), ("hpe_portal_available", "=", True), "|", ("company_id", "=", company.id), "&", ("company_id", "=", False), ("country_id", "in", [False, company.country_id.id])]`, `order="sequence, id"`;
-  then `.filtered(lambda t: not t.requires_allocation or t.has_valid_allocation)`.
+  then `.filtered(lambda t: not t.requires_allocation or t.has_valid_allocation)` and
+  `.filtered(lambda t: t.request_unit != "hour" or t == company.hpe_authorization_type_id)`.
 - `# sudo:` no ACL on `hr.leave.type` for the employee; the domain is bound to the employee's company; the employee is
   fixed in the context.
+
+### 1.4b `_hpe_authorization_type(self)` [STRONG] (internal)
+
+- Returns the type of `_hpe_offered_leave_types()` that equals the company's `hpe_authorization_type_id` and has
+  `request_unit == "hour"`, else an empty recordset. Sudo recordset, reduced by the callers like 1.4.
+
+### 1.4c `_hpe_working_hours(self)` (internal)
+
+- Returns `(start, end)`: smallest `hour_from` and largest `hour_to` of the employee's main schedule (lines without
+  `display_type`, not `lunch`), rounded inwards to half hours; `(0.0, 23.5)` when there is no schedule, it is flexible or has no
+  line. Used only for the choices and the hint of the form; the real check is step 5 of 1.10.
+- `_hpe_half_day_hours(self)` returns `{"am": "08:00 - 12:00", "pm": "12:00 - 16:00"}` from the native
+  `calendar._get_hours_for_date(date, "morning" | "afternoon")` of every working day of the next 7 days when all days agree; `{}` otherwise.
+- `# sudo:` no ACL on `resource.calendar`; schedule of `self` only.
 
 ### 1.5 `_hpe_time_off_balances(self)`
 
@@ -86,7 +101,7 @@ Not in this spec (007, 008).
 ### 1.6 `_hpe_time_off_page_values(self, page=1)`
 
 - Input: `page` int (>= 1, the controller already clamped it).
-- Returns `{"balances": [...1.5...], "rows": [row, ...], "total": int, "page": int, "step": 20}`.
+- Returns `{"can_request_authorization": bool(self._hpe_authorization_type()), "balances": [...1.5...], "rows": [row, ...], "total": int, "page": int, "step": 20}`.
 - `row = {"id", "type_name", "date_from", "date_to", "duration", "portal_status", "status_label", "state_label", "url"}`:
   `date_from`/`date_to` are `format_date(env, request_date_from/to)` strings, `duration` is the native `duration_display`
   string, `portal_status` from `HPE_LEAVE_STATUS_MAP`, `status_label` translated (`Pending`, `Approved`, `Refused`,
@@ -104,7 +119,7 @@ Not in this spec (007, 008).
 ### 1.8 `_hpe_leave_detail_values(self, leave_id)`
 
 - Returns `None` when not found or not owned; else a dict:
-  `{"id", "type_name", "date_from", "date_to", "period_text" (str, "" for day types; "Morning"/"Afternoon" labels or "HH:MM - HH:MM"), "duration", "portal_status", "status_label", "state_label", "description" (private_name or ""), "attachments": [{"name": str}] , "can_withdraw": bool, "can_cancel": bool, "created": str}`.
+  `{"id", "type_name", "date_from", "date_to", "period_text" (str, "" for day types; "Morning"/"Afternoon" for a half day, "" for full days; "HH:MM to HH:MM" for an authorization), "is_authorization" (bool: `request_unit` is `hour`), "duration", "portal_status", "status_label", "state_label", "description" (private_name or ""), "attachments": [{"name": str}] , "can_withdraw": bool, "can_cancel": bool, "created": str}`.
 - `can_withdraw` / `can_cancel` use the same predicates as 1.12 / 1.13 (shared private helpers
   `_hpe_leave_can_withdraw(leave)` and `_hpe_leave_can_cancel(leave)` returning bool; they use `self._hpe_today()`).
 - Attachments: names only (download is out of scope, G-L1-066).
@@ -112,43 +127,50 @@ Not in this spec (007, 008).
 
 ### 1.9 `_hpe_leave_form_values(self)`
 
-- Returns `{"types": [{"id", "name", "request_unit" ("day"|"half_day"|"hour"), "support_document": bool, "requires_allocation": bool, "remaining_text": str|""}], "hour_options": [{"value": "0.0", "label": "00:00"}, ...48 items], "today": "YYYY-MM-DD", "description_max": 1000}`.
-- Types from `_hpe_offered_leave_types()`; `remaining_text` from the balances of 1.5.
+- Returns `{"types": [{"id", "name", "request_unit" ("day"|"half_day"), "support_document": bool, "requires_allocation": bool, "remaining_text": str|""}], "half_day_hours": dict (1.4c), "today": "YYYY-MM-DD", "description_max": 1000}`.
+- Types from `_hpe_offered_leave_types()` without the authorization type; `remaining_text` from the balances of 1.5.
 
-### 1.10 `_hpe_leave_check(self, values, full=True, upload=None)` [STRONG] (internal)
+### 1.9b `_hpe_authorization_form_values(self)`
 
-- `values`: dict of **raw strings or None** (as posted): keys `holiday_status_id`, `request_date_from`, `request_date_to`,
-  `request_date_from_period`, `request_date_to_period`, `request_hour_from`, `request_hour_to`, `name`. Unknown keys are ignored.
+- Returns `None` when `_hpe_authorization_type()` is empty, else
+  `{"hour_options": [{"value": "8.0", "label": "08:00"}, ...], "work_start": "08:00", "work_end": "16:00", "min_hours": float, "max_hours": float, "remaining_text": str|"", "today": "YYYY-MM-DD", "description_max": 1000}`.
+  `hour_options` are the half hours from start to end of `_hpe_working_hours()`.
+
+### 1.10 `_hpe_leave_check(self, values, full=True, upload=None, authorization=False)` [STRONG] (internal)
+
+- `values`: dict of **raw strings or None** (as posted): keys `holiday_status_id`, `leave_length`, `request_date_from`,
+  `request_date_to`, `half_day_date`, `half_day_period`, `name`; with `authorization`: `request_date_from`, `request_hour_from`,
+  `request_hour_to`, `name`. Every other key is ignored (with `authorization` also `holiday_status_id`).
 - Returns `(leave_type_id: int, vals: dict, new_leave: sudo transient hr.leave)`; raises `UserError(fixed message)`.
 - Order (FR-008), stop at first failure:
-  1. `holiday_status_id`: `parse_int(value, 1, 2**31 - 1)`; id must be in `_hpe_offered_leave_types().ids` -> else "This time off type is not available."
-  2. dates: `parse_date` both ("Please enter a valid date."); `to >= from` else "The end date must be on or after the start date."
-  3. by `request_unit`: `half_day`: periods must be in `("am", "pm")` (absent -> defaults `am`/`pm`), else "The selected period is not valid."; `hour`: `request_date_to = request_date_from`, hours via `parse_float(value, 0, 23.5)`, multiple of 0.5, `to > from`, else "Please choose a start and end time. The end must be after the start."; `day`: periods and hours ignored.
+  1. `holiday_status_id`: `parse_int(value, 1, 2**31 - 1)`; id must be in `_hpe_offered_leave_types().ids` and must not be the authorization type -> else "This time off type is not available." With `authorization` the type is `_hpe_authorization_type()`; empty -> the same message.
+  2. dates: `leave_length` is `full` (default when absent) or `half`, else "The selected period is not valid."; `half` on a type that is not `half_day` -> "This time off type cannot be taken as a half day." Full: `parse_date` both ("Please enter a valid date."); `to >= from` else "The end date must be on or after the start date." Half: `parse_date(half_day_date)` is both dates. Authorization: `parse_date(request_date_from)` is both dates.
+  3. periods and hours: `half_day` type, full: `request_date_from_period = "am"`, `request_date_to_period = "pm"`; half: `half_day_period` must be in `("am", "pm")`, else "The selected period is not valid.", and is written to both. Authorization: hours via `parse_float(value, 0, 23.5)`, multiple of 0.5, `to > from`, else "Please choose a start and end time. The end must be after the start."; then `min_hours <= to - from <= max_hours` of the employee's company, else "An authorization must be from %(min)s to %(max)s hours." `day` type: neither is written.
   4. description length <= 1000 else "The description is too long. The maximum is 1000 characters."
-  5. build `new_leave = self.env["hr.leave"].sudo().new(vals_with_employee)`; if `new_leave.number_of_days <= 0` (and `number_of_hours <= 0` for hour types) -> "The selected dates contain no working time."
+  5. build `new_leave = self.env["hr.leave"].sudo().new(vals_with_employee)`. Time off: if `new_leave.number_of_days <= 0` -> "The selected dates contain no working time." Authorization: if `float_compare(new_leave.number_of_hours, to - from, precision_digits=2) != 0` -> "Please choose a working day and a time inside your working hours. For another time, please contact HR."
   6. if `not full`: return.
   7. overlap: if the type's `allow_request_on_top` is false and `new_leave.dashboard_warning_message` -> "You already have time off on some of these days."
   8. balance: for `requires_allocation` types: requested (`number_of_hours` for hour types else `number_of_days`) > `remaining + (max_allowed_negative if allows_negative else 0)` -> "You do not have enough balance for this time off type."
   9. `new_leave.has_mandatory_day` -> "These dates include a mandatory working day."
-  10. `support_document` types: `upload` must not be `None` -> "Please attach a supporting document for this time off type."; then `validate_upload(upload)` (its fixed messages).
+  10. time off only: a `support_document` type with `upload` `None` -> "Please attach a supporting document for this time off type."; any `upload` that is not `None` -> `validate_upload(upload)` (its fixed messages), for every type. Authorization: no document is asked or read.
 - `# sudo:` transient record needs access to type, calendar and mandatory days; employee fixed in vals.
 
-### 1.11 `_hpe_leave_preview(self, values)`
+### 1.11 `_hpe_leave_preview(self, values, authorization=False)`
 
 - Input as 1.10. Returns `{"ok": True, "display": str, "days": float, "hours": float}` or `{"ok": False, "message": str}`
-  (the message of the `UserError` raised by `_hpe_leave_check(values, full=False)`). Never raises `UserError`. Creates nothing.
+  (the message of the `UserError` raised by `_hpe_leave_check(values, full=False, authorization=authorization)`). Never raises `UserError`. Creates nothing.
   Any unexpected exception is logged (`_logger.exception`) and returned as `{"ok": False, "message": "The duration could not be calculated."}`.
 - `display` = native `duration_display` of the transient leave.
 
-### 1.12 `_hpe_leave_create(self, values, upload=None)` [STRONG]
+### 1.12 `_hpe_leave_create(self, values, upload=None, authorization=False)` [STRONG]
 
 - Input: as 1.10; `upload` is a werkzeug `FileStorage` or `None`.
 - Returns: `int` id of the created `hr.leave`. Raises `UserError(fixed message)`.
 - Steps:
   1. `self.ensure_one()`; lock the employee row: `self.env.cr.execute(SQL("SELECT id FROM hr_employee WHERE id = %s FOR UPDATE", self.id))`.
-  2. `type_id, vals, _new = self._hpe_leave_check(values, full=True, upload=upload)`.
+  2. `type_id, vals, _new = self._hpe_leave_check(values, full=True, upload=upload, authorization=authorization)`.
   3. `with self.env.cr.savepoint():` `leave = self.env["hr.leave"].sudo().create({**vals, "employee_id": self.id})`; on `(ValidationError, UserError)` from the native code: `_logger.info("time off create refused: %s", exception)` (no coordinates or personal data beyond the native text) and raise `UserError("Your time off request could not be submitted. Please check the dates and try again.")`.
-  4. if `upload`: `filename, mimetype, raw = validate_upload(upload)` (already validated in 1.10; the tuple is reused) and create `ir.attachment` with `sudo()`: `{"name": filename, "raw": raw, "mimetype": mimetype, "res_model": "hr.leave", "res_id": leave.id}`.
+  4. if `upload` and not `authorization`: `filename, mimetype, raw = validate_upload(upload)` (already validated in 1.10; the tuple is reused) and create `ir.attachment` with `sudo()`: `{"name": filename, "raw": raw, "mimetype": mimetype, "res_model": "hr.leave", "res_id": leave.id}`.
   5. return `leave.id`.
 - Side effects: native follower, activity for the approver, notification (native). The employee row stays locked until commit.
 - `# sudo:` no ACL; `employee_id` is forced to `self.id`; vals are built only from the allow-list; attachment linked server-side.
@@ -201,7 +223,7 @@ Returns `HPE_LEAVE_STATUS_MAP.get(self.state)` (single record).
 
 ## 3. `res.company`, `hr.leave.type`
 
-`_check_hpe_annual_leave_type_company` constraint (data-model §1.2). No other method.
+`_check_hpe_annual_leave_type_company`, `_check_hpe_authorization_type` and the hours check (data-model §1.2). No other method.
 
 ## 4. Who may call what
 
@@ -209,9 +231,9 @@ Returns `HPE_LEAVE_STATUS_MAP.get(self.state)` (single record).
 |---|---|---|
 | `_hpe_service_tiles` | `HrPortal` dashboard, navigation | employee resolved |
 | `_hpe_annual_leave_balance`, `_hpe_annual_leave_remaining_days`, `_hpe_pending_leave_count` | spec 006 card methods | employee resolved |
-| `_hpe_time_off_page_values`, `_hpe_leave_form_values`, `_hpe_leave_detail_values` | `HrPortalLeave` GET routes | employee resolved |
+| `_hpe_time_off_page_values`, `_hpe_leave_form_values`, `_hpe_authorization_form_values`, `_hpe_leave_detail_values` | `HrPortalLeave` GET routes | employee resolved |
 | `_hpe_leave_preview`, `_hpe_leave_create`, `_hpe_leave_withdraw`, `_hpe_leave_cancel` | `HrPortalLeave` POST routes (CSRF) | employee resolved, ownership in `_hpe_find_own_leave` |
-| `_hpe_find_own_leave`, `_hpe_offered_leave_types`, `_hpe_leave_check` | the methods above only | private |
+| `_hpe_find_own_leave`, `_hpe_offered_leave_types`, `_hpe_authorization_type`, `_hpe_working_hours`, `_hpe_half_day_hours`, `_hpe_leave_check` | the methods above only | private |
 
 None of these methods is reachable through JSON-RPC by the employee: `_hpe_*` names starting with an underscore are
 private to `call_kw`, and the employee has no ACL on `hr.employee` anyway (test `test_call_kw_denied`).

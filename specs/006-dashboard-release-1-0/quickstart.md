@@ -38,9 +38,9 @@ From Windows: `wsl -d Ubuntu-24.04 --cd ~/odoo_projects/odoo-hr-portal-eg -- mak
 ### 2.1 Mona Adel (portal employee, Cairo HQ)
 
 1. Log in at `/web/login` as `mona` / `demo`, open `/my/ess` (the "Employee Self-Service" card on `/my`).
-2. Expected cards, in this order (two per row on a phone width): "Annual leave balance" = "17 days" with subtitle "Available"
-   (neutral tone), "Attendance" = "Not checked in" with subtitle "Tap to check in" (neutral tone), "Pending requests" = "1" with subtitle
-   "Waiting for approval" (warning tone). 17 = 21 allocated, 2 approved, 2 pending (spec 005 demo).
+2. Expected cards, in this order (two per row on a phone width, the last one on the full row): "Annual leave balance" = "17 days" with
+   subtitle "Available" (neutral tone), "Pending requests" = "1" with subtitle "Waiting for approval" (warning tone), "Attendance" =
+   "Not checked in" with subtitle "Tap to check in" (neutral tone). 17 = 21 allocated, 2 approved, 2 pending (spec 005 demo).
 3. Expected tiles, three per row, in this order: My Contract, My Department, My Profile, Attendance, Time Off.
 4. Tap every card and every tile: each opens its page with no error (contract, department, profile, attendance, time off).
 5. Check in: in DevTools Sensors set latitude `30.0712`, longitude `31.0175`, accuracy `10` (Cairo HQ). On `/my/ess/attendance`
@@ -80,9 +80,9 @@ From Windows: `wsl -d Ubuntu-24.04 --cd ~/odoo_projects/odoo-hr-portal-eg -- mak
 ### 2.6 Hide the balance card and check the wage rule (administrator)
 
 1. Log in as the Odoo administrator (login `admin`; password as set by `make demo`, gap G-L1-109). Settings > Employee Portal >
-   Time Off: clear "Annual Leave Type" for Nile Tech, save. Reload Mona's dashboard: the "Annual leave balance" card is gone, the
+   Time Off: clear "Annual Leave Type" for Nile Heights Developments, save. Reload Mona's dashboard: the "Annual leave balance" card is gone, the
    other two cards are unchanged. Set the type back to "Paid Time Off".
-2. Settings > Employee Portal: switch on the wage setting (`hpe_show_wage`, label "Show wage" or as named by spec 002) for Nile Tech and save. Open Mona's `/my/ess/contract` (the wage appears
+2. Settings > Employee Portal: switch on the wage setting (`hpe_show_wage`, label "Show wage" or as named by spec 002) for Nile Heights Developments and save. Open Mona's `/my/ess/contract` (the wage appears
    there) and then `/my/ess`: no wage and no amount on the dashboard. Switch "Show wage" off again.
 
 ### 2.7 Sara Customer (portal customer, not an employee)
