@@ -75,9 +75,9 @@ Format: `- [ ] Txxx [P] [US#] Description with exact file path`. `[P]` = can run
   Test: `make lint` (rst check hook) passes.
 - [X] T025 [P] Add `.github/workflows/ci.yml` step that runs `scripts/tests/test_check_odoo_log.sh` and `make coverage`; fail below 90 %.
   Test: `make coverage` prints total >= 90 % for `hr_portal_eg`.
-- [ ] T026 Walk through `quickstart.md` on `hrp_demo`; fix any wording mismatch.
+- [X] T026 Walk through `quickstart.md` on `hrp_demo`; fix any wording mismatch.
   Test: manual; note results in the PR description.
-  Note (2026-12-17), left unticked: run for real: steps 2, 3, 4, 5, 12 (commands) and 7-10 (HTTP with curl as mona, sara.customer, omar: page text, redirect, no script echoed) and 11 (group names and implied groups read from the database). Not done: 1 (`make setup` not rerun), 6 and a look at the pages in a browser (layout, Arabic/RTL), and 13 (nothing to run). Maintainer: do these, then tick.
+  Note (2026-12-17): run for real by Claude: steps 2, 3, 4, 5, 12 (commands), 7-10 (HTTP with curl as mona, sara.customer, omar) and 11 (groups read from the database). Run by the maintainer: `make demo-ci` and `make test-ci` in Docker (both pass), and the portal pages in the browser as mona and sara.customer (layout judged good). NOT checked: the Arabic/RTL look of the pages and step 1 (`make setup` not rerun); do them when spec 002 or the Arabic pass needs them.
 
 ## Dependencies and order
 
