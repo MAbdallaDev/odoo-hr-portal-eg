@@ -63,6 +63,7 @@ Format: `- [ ] Txxx [P] [US#] Description with exact file path`. `[P]` = can run
 
 - [X] T021 [US5] Write `tests/test_demo_data.py` class `TestDemoData` (skip unless `loaded_demo_data(self.env)`): `test_companies_and_currencies`, `test_personas_groups` (Karim `base.group_user` only and not HR manager, Hala officer), `test_portal_flags`, `test_manager_links`, `test_work_locations`, `test_sara_has_no_employee`, `test_xml_ids_stable` (list from data-model §4).
   Test: `make demo-ci` runs this class (`TEST_TAGS=/hr_portal_eg:TestDemoData`).
+  Note (2026-12-17): `make demo-ci` was NOT run: the Docker daemon was not running in WSL. The class passes (7 of 7, clean log) on a local `hrp_demo` with the same options. Run `make demo-ci` once Docker is up.
 - [X] T022 [US5] Create `data/hpe_demo_companies.xml` (companies, currency activation, calendars, work locations, departments, jobs).
   Test: `TestDemoData.test_companies_and_currencies`.
 - [X] T023 [US5] [STRONG] Create `data/hpe_demo_users.xml` (explicit `group_ids`, password `demo`, portal users, `hpe_user_sara_customer`) and `data/hpe_demo_employees.xml` (version fields, flags, managers); register in manifest `demo`.
@@ -76,6 +77,7 @@ Format: `- [ ] Txxx [P] [US#] Description with exact file path`. `[P]` = can run
   Test: `make coverage` prints total >= 90 % for `hr_portal_eg`.
 - [ ] T026 Walk through `quickstart.md` on `hrp_demo`; fix any wording mismatch.
   Test: manual; note results in the PR description.
+  Note (2026-12-17), left unticked: run for real: steps 2, 3, 4, 5, 12 (commands) and 7-10 (HTTP with curl as mona, sara.customer, omar: page text, redirect, no script echoed) and 11 (group names and implied groups read from the database). Not done: 1 (`make setup` not rerun), 6 and a look at the pages in a browser (layout, Arabic/RTL), and 13 (nothing to run). Maintainer: do these, then tick.
 
 ## Dependencies and order
 
