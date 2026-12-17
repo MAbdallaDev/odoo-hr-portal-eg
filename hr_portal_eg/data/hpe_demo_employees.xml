@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="1">
+    <!-- Portal flags are set directly: no grant action runs and no mail is sent (G-L1-006).
+         Karim comes first: Mona and Youssef name him as manager. -->
+    <record id="hpe_employee_karim" model="hr.employee">
+        <field name="name">Karim Nabil</field>
+        <field name="user_id" ref="hpe_user_karim" />
+        <field name="company_id" ref="hpe_company_nile_tech" />
+        <field name="job_id" ref="hpe_job_sales_manager" />
+        <field name="department_id" ref="hpe_department_sales" />
+        <field name="work_location_id" ref="hpe_work_location_cairo_hq" />
+        <field name="resource_calendar_id" ref="hpe_calendar_cairo" />
+        <field name="date_version">2025-01-01</field>
+        <field name="contract_date_start">2025-01-01</field>
+        <field name="wage">20000</field>
+        <field name="hpe_portal_enabled" eval="False" />
+    </record>
+    <record id="hpe_employee_hala" model="hr.employee">
+        <field name="name">Hala Samir</field>
+        <field name="user_id" ref="hpe_user_hala" />
+        <field name="company_id" ref="hpe_company_nile_tech" />
+        <field name="job_id" ref="hpe_job_hr_officer" />
+        <field name="department_id" ref="hpe_department_hr" />
+        <field name="work_location_id" ref="hpe_work_location_cairo_hq" />
+        <field name="resource_calendar_id" ref="hpe_calendar_cairo" />
+        <field name="date_version">2025-01-01</field>
+        <field name="contract_date_start">2025-01-01</field>
+        <field name="wage">12000</field>
+        <field name="hpe_portal_enabled" eval="False" />
+    </record>
+    <record id="hpe_employee_mona" model="hr.employee">
+        <field name="name">Mona Hassan</field>
+        <field name="user_id" ref="hpe_user_mona" />
+        <field name="company_id" ref="hpe_company_nile_tech" />
+        <field name="job_id" ref="hpe_job_sales_rep" />
+        <field name="department_id" ref="hpe_department_sales" />
+        <field name="parent_id" ref="hpe_employee_karim" />
+        <field name="work_location_id" ref="hpe_work_location_cairo_hq" />
+        <field name="resource_calendar_id" ref="hpe_calendar_cairo" />
+        <field name="date_version">2025-01-01</field>
+        <field name="contract_date_start">2025-01-01</field>
+        <field name="wage">9000</field>
+        <field name="hpe_portal_enabled" eval="True" />
+    </record>
+    <record id="hpe_employee_youssef" model="hr.employee">
+        <field name="name">Youssef Adel</field>
+        <field name="user_id" ref="hpe_user_youssef" />
+        <field name="company_id" ref="hpe_company_nile_tech" />
+        <field name="job_id" ref="hpe_job_sales_rep" />
+        <field name="department_id" ref="hpe_department_sales" />
+        <field name="parent_id" ref="hpe_employee_karim" />
+        <field name="work_location_id" ref="hpe_work_location_alexandria" />
+        <field name="resource_calendar_id" ref="hpe_calendar_cairo" />
+        <field name="date_version">2025-01-01</field>
+        <field name="contract_date_start">2025-01-01</field>
+        <field name="wage">8500</field>
+        <field name="hpe_portal_enabled" eval="True" />
+    </record>
+    <record id="hpe_employee_omar" model="hr.employee">
+        <field name="name">Omar Fathy</field>
+        <field name="user_id" ref="hpe_user_omar" />
+        <field name="company_id" ref="hpe_company_nile_tech" />
+        <field name="job_id" ref="hpe_job_it_support" />
+        <field name="department_id" ref="hpe_department_it" />
+        <field name="work_location_id" ref="hpe_work_location_home" />
+        <field name="resource_calendar_id" ref="hpe_calendar_cairo" />
+        <field name="date_version">2025-01-01</field>
+        <field name="contract_date_start">2025-01-01</field>
+        <field name="wage">10000</field>
+        <field name="hpe_portal_enabled" eval="False" />
+    </record>
+    <record id="hpe_employee_ahmed" model="hr.employee">
+        <field name="name">Ahmed Saleh</field>
+        <field name="user_id" ref="hpe_user_ahmed" />
+        <field name="company_id" ref="hpe_company_nile_tech_ksa" />
+        <field name="job_id" ref="hpe_job_sales_rep" />
+        <field name="department_id" ref="hpe_department_sales" />
+        <field name="work_location_id" ref="hpe_work_location_riyadh" />
+        <field name="resource_calendar_id" ref="hpe_calendar_riyadh" />
+        <field name="date_version">2025-01-01</field>
+        <field name="contract_date_start">2025-01-01</field>
+        <field name="wage">7000</field>
+        <field name="hpe_portal_enabled" eval="True" />
+    </record>
+</odoo>

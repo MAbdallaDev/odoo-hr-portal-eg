@@ -13,6 +13,8 @@
     ],
     "demo": [
         "data/hpe_demo_companies.xml",
+        "data/hpe_demo_users.xml",
+        "data/hpe_demo_employees.xml",
     ],
     "assets": {
         "web.assets_frontend": ["hr_portal_eg/static/src/scss/hpe_portal.scss"],

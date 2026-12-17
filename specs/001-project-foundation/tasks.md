@@ -65,7 +65,7 @@ Format: `- [ ] Txxx [P] [US#] Description with exact file path`. `[P]` = can run
   Test: `make demo-ci` runs this class (`TEST_TAGS=/hr_portal_eg:TestDemoData`).
 - [X] T022 [US5] Create `data/hpe_demo_companies.xml` (companies, currency activation, calendars, work locations, departments, jobs).
   Test: `TestDemoData.test_companies_and_currencies`.
-- [ ] T023 [US5] [STRONG] Create `data/hpe_demo_users.xml` (explicit `group_ids`, password `demo`, portal users, `hpe_user_sara_customer`) and `data/hpe_demo_employees.xml` (version fields, flags, managers); register in manifest `demo`.
+- [X] T023 [US5] [STRONG] Create `data/hpe_demo_users.xml` (explicit `group_ids`, password `demo`, portal users, `hpe_user_sara_customer`) and `data/hpe_demo_employees.xml` (version fields, flags, managers); register in manifest `demo`.
   Test: `TestDemoData.test_personas_groups`, `test_portal_flags`, `test_manager_links`.
 
 ## Phase 7: Polish
