@@ -47,8 +47,9 @@ Format: `- [ ] Txxx [P] [US#] Description with exact file path`. `[P]` = can run
   Test: `TestValidation` passes.
 - [X] T016 [US3] [STRONG] Write failing HTTP tests `tests/test_portal_controller.py` class `TestPortalController(HpeHttpCommon)`: `test_dashboard_ok_for_employee`, `test_dashboard_redirects_customer_with_notice`, `test_dashboard_redirects_user_without_flag`, `test_anonymous_goes_to_login`, `test_home_shows_known_notice`, `test_home_ignores_unknown_notice` (script text not echoed), `test_no_store_header`, `test_breadcrumb_items`, `test_redirect_rejects_external_path` (`//evil.com`), `test_sort_items_stable`, `test_error_message_generic_for_access_error`.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestPortalController`.
-- [ ] T017 [US3] Create `hr_portal_eg/controllers/portal.py` (`HrPortal`, route `/my/ess`, `home` override) and `controllers/__init__.py` per `contracts/methods.md` §2.
+- [X] T017 [US3] Create `hr_portal_eg/controllers/portal.py` (`HrPortal`, route `/my/ess`, `home` override) and `controllers/__init__.py` per `contracts/methods.md` §2.
   Test: `TestPortalController` controller-method tests pass.
+  State (2026-12-16): the 9 method-level tests pass; the 5 that render a page (dashboard, notice, breadcrumb HTML, header) need T018.
 - [ ] T018 [US3] Create `hr_portal_eg/views/portal_templates.xml` (`portal_hpe_layout`, `portal_hpe_breadcrumbs`, `portal_hpe_notice`, `portal_hpe_empty_state`, `portal_hpe_dashboard`, inherit of `portal.portal_my_home`) and `static/src/scss/hpe_portal.scss` (class `o_hpe_page`, logical properties only); register in the manifest.
   Test: `TestPortalController.test_breadcrumb_items`, `test_home_shows_known_notice` pass; `grep -nE "(margin|padding)-(left|right)|text-(left|right)|\b(ml|mr|pl|pr)-" hr_portal_eg/views hr_portal_eg/static` finds nothing.
 
