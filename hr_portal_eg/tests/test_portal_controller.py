@@ -3,10 +3,11 @@ from unittest.mock import patch
 
 from lxml import html
 
-from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.exceptions import AccessError, LockError, UserError, ValidationError
 from odoo.tests import new_test_user, tagged
 
 from odoo.addons.hr_portal_eg.tests.common import HpeHttpCommon
+from odoo.addons.hr_portal_eg.tools import validation
 
 NO_ACCESS = (
     "Your account does not have access to Employee Self-Service. Please contact HR."
@@ -236,10 +237,29 @@ class TestPortalController(HpeHttpCommon):
                 ),
                 generic,
             )
+
+    def test_error_message_shows_only_our_own_text(self):
+        with self._fake_request():
+            controller = self._controller()
+            generic = controller._hpe_generic_error()
+
+            # Odoo's own messages may name employees or records.
+            for error in (
+                UserError("native text"),
+                ValidationError("native text about HPE Employee B"),
+                LockError("Cannot grab a lock on records"),
+            ):
+                with self.subTest(error=type(error).__name__):
+                    self.assertEqual(controller._hpe_error_message(error), generic)
+
             self.assertEqual(
-                controller._hpe_error_message(UserError("Fixed text")), "Fixed text"
+                controller._hpe_error_message(validation.HpeUserError("Fixed text")),
+                "Fixed text",
             )
-            self.assertEqual(
-                controller._hpe_error_message(ValidationError("Other text")),
-                "Other text",
-            )
+            with self.assertRaises(UserError) as caught:
+                validation.parse_date("2026-02-30")
+            # A lazy message takes its language from the controller's env, which is
+            # the env of the real request.
+            with patch.object(type(controller), "env", self.env):
+                message = controller._hpe_error_message(caught.exception)
+            self.assertEqual(message, "Please enter a valid date.")

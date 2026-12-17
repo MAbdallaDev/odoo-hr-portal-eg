@@ -1,6 +1,6 @@
 """Turn raw request values into safe Python values.
 
-Every function raises ``UserError`` with a fixed, translatable message, which is
+Every function raises ``HpeUserError`` with a fixed, translatable message, which is
 safe to show to the user. Nothing from the input is echoed in a message.
 """
 
@@ -18,6 +18,15 @@ from odoo.tools.mimetypes import guess_mimetype
 from odoo.tools.translate import LazyTranslate
 
 _lt = LazyTranslate(__name__)
+
+
+class HpeUserError(UserError):
+    """An error whose text is ours: fixed, translated and safe to show to an employee.
+
+    Odoo raises plain ``UserError`` and ``ValidationError`` too, and their text may name
+    other employees, so the portal shows the text of this class only.
+    """
+
 
 HPE_ALLOWED_MIMES = ("application/pdf", "image/jpeg", "image/png", "image/webp")
 HPE_DEFAULT_MAX_BYTES = 10 * 1024 * 1024
@@ -45,8 +54,8 @@ def _check_range(number, minimum, maximum):
     if not (too_small or too_big):
         return number
     if minimum is None or maximum is None:
-        raise UserError(_INVALID_NUMBER)
-    raise UserError(
+        raise HpeUserError(_INVALID_NUMBER)
+    raise HpeUserError(
         _lt(
             "Please enter a number between %(min)s and %(max)s.",
             min=minimum,
@@ -59,11 +68,11 @@ def parse_float(value, minimum=None, maximum=None):
     """Return a finite float. Both "," and "." are decimal separators."""
     text = _text(value)
     if not _FLOAT_RE.fullmatch(text):
-        raise UserError(_INVALID_NUMBER)
+        raise HpeUserError(_INVALID_NUMBER)
     number = float(text.replace(",", "."))
     # A very long run of digits overflows to infinity.
     if not math.isfinite(number):
-        raise UserError(_INVALID_NUMBER)
+        raise HpeUserError(_INVALID_NUMBER)
     return _check_range(number, minimum, maximum)
 
 
@@ -71,12 +80,12 @@ def parse_int(value, minimum=None, maximum=None):
     """Return a whole number; "1.5" is invalid."""
     text = _text(value)
     if not _INT_RE.fullmatch(text):
-        raise UserError(_INVALID_NUMBER)
+        raise HpeUserError(_INVALID_NUMBER)
     try:
         number = int(text)
     except ValueError:
         # Python refuses to convert thousands of digits.
-        raise UserError(_INVALID_NUMBER) from None
+        raise HpeUserError(_INVALID_NUMBER) from None
     return _check_range(number, minimum, maximum)
 
 
@@ -84,24 +93,24 @@ def parse_date(value):
     """Return a date from "YYYY-MM-DD"."""
     text = _text(value)
     if not _DATE_RE.fullmatch(text):
-        raise UserError(_INVALID_DATE)
+        raise HpeUserError(_INVALID_DATE)
     try:
         return date.fromisoformat(text)
     except ValueError:
-        raise UserError(_INVALID_DATE) from None
+        raise HpeUserError(_INVALID_DATE) from None
 
 
 def parse_datetime_local(value, tz_name):
     """Return naive UTC from "YYYY-MM-DDTHH:MM" written in the timezone tz_name."""
     text = _text(value)
     if not _DATETIME_RE.fullmatch(text):
-        raise UserError(_INVALID_DATE)
+        raise HpeUserError(_INVALID_DATE)
     timezone = pytz.timezone(tz_name or "UTC")
     try:
         local = timezone.localize(datetime.fromisoformat(text))
         return local.astimezone(pytz.utc).replace(tzinfo=None)
     except (ValueError, OverflowError):
-        raise UserError(_INVALID_DATE) from None
+        raise HpeUserError(_INVALID_DATE) from None
 
 
 def clean_text(value, max_len, required=False):
@@ -110,11 +119,11 @@ def clean_text(value, max_len, required=False):
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     text = _CONTROL_RE.sub("", text).strip()
     if len(text) > max_len:
-        raise UserError(
+        raise HpeUserError(
             _lt("The text is too long. The maximum is %(max)s characters.", max=max_len)
         )
     if required and not text:
-        raise UserError(_lt("This field is required."))
+        raise HpeUserError(_lt("This field is required."))
     return text
 
 
@@ -138,13 +147,13 @@ def validate_upload(
     browser are never trusted.
     """
     if not file_storage or not file_storage.filename:
-        raise UserError(_lt("The file is empty."))
+        raise HpeUserError(_lt("The file is empty."))
     # One byte more than allowed is enough to know it is too large.
     content = file_storage.read(max_bytes + 1)
     if not content:
-        raise UserError(_lt("The file is empty."))
+        raise HpeUserError(_lt("The file is empty."))
     if len(content) > max_bytes:
-        raise UserError(
+        raise HpeUserError(
             _lt(
                 "The file is too large. The maximum size is %(max_mb)s MB.",
                 max_mb=f"{max_bytes / 1024 / 1024:g}",
@@ -152,7 +161,7 @@ def validate_upload(
         )
     mimetype = guess_mimetype(content)
     if mimetype not in allowed_mimetypes:
-        raise UserError(
+        raise HpeUserError(
             _lt("This file type is not allowed. Allowed types: PDF, JPEG, PNG, WEBP.")
         )
     return _safe_filename(file_storage.filename), mimetype, content

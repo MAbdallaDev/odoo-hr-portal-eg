@@ -3,7 +3,6 @@ from io import BytesIO
 
 from werkzeug.datastructures import FileStorage
 
-from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.hr_portal_eg.tools import validation
@@ -24,7 +23,7 @@ WEBP = b"RIFF\x1a\x00\x00\x00WEBPVP8L\x0d\x00\x00\x00\x2f\x00\x00\x00"
 @tagged("post_install", "-at_install", "hpe_security")
 class TestValidation(TransactionCase):
     def _assert_message(self, message, function, *args, **kwargs):
-        with self.assertRaises(UserError) as caught:
+        with self.assertRaises(validation.HpeUserError) as caught:
             function(*args, **kwargs)
         self.assertEqual(str(caught.exception), message)
 

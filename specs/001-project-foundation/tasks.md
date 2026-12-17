@@ -93,13 +93,16 @@ Format: `- [ ] Txxx [P] [US#] Description with exact file path`. `[P]` = can run
 
 ## Definition of done
 
-- [ ] `make lint` passes
-- [ ] `make test` passes with a clean log (checker "OK")
-- [ ] `make test ADDON=hr_portal_eg TEST_TAGS=hpe_security` passes
-- [ ] `make demo` creates the seven personas with a clean log
-- [ ] No `ir.model.access.csv` and no `ir.rule` row names `base.group_portal` or `group_hpe_employee`
-- [ ] Every `sudo()` has a `# sudo:` comment and is listed in the plan inventory
-- [ ] No TODO, no template placeholder left in this folder
-- [ ] Coverage of `hr_portal_eg` is at least 90 %
+- [X] `make lint` passes
+- [X] `make test` passes with a clean log (checker "OK")
+- [X] `make test ADDON=hr_portal_eg TEST_TAGS=hpe_security` passes
+- [ ] `make demo` creates the eight personas with a clean log
+- [X] No `ir.model.access.csv` and no `ir.rule` row names `base.group_portal` or `group_hpe_employee`
+- [X] Every `sudo()` has a `# sudo:` comment and is listed in the plan inventory
+- [X] No TODO, no template placeholder left in this folder
+- [X] Coverage of `hr_portal_eg` is at least 90 %
 - [ ] Quickstart steps 1-13 were run
-- [ ] CHANGELOG entry added; gaps G-L1-001..009 reviewed
+- [X] CHANGELOG entry added; gaps G-L1-001..009 reviewed
+
+Note (2026-12-17, after the review): still open are `make demo` (last run before the demo names changed; the demo tests pass
+in `hrp_test`, 8 of 8) and the quickstart (step 1 not rerun, Arabic not checked). G-L1-004 waits for the first push.

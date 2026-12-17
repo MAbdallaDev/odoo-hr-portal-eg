@@ -479,14 +479,18 @@ DEFAULT_MAX_BYTES = 10 * 1024 * 1024
 DEFAULT_MIMETYPES = ("application/pdf", "image/jpeg", "image/png", "image/webp")
 
 
+class HpeUserError(UserError):
+    """Our own fixed text, safe to show to an employee."""
+
+
 def parse_float(value, minimum, maximum):
-    """Return a finite float in [minimum, maximum] or raise UserError (fixed message)."""
+    """Return a finite float in [minimum, maximum] or raise HpeUserError (fixed message)."""
     try:
         number = float(value)
     except (TypeError, ValueError):
-        raise UserError(_lt("Please enter a valid number.")) from None
+        raise HpeUserError(_lt("Please enter a valid number.")) from None
     if not math.isfinite(number) or not minimum <= number <= maximum:
-        raise UserError(_lt("Please enter a number between %(min)s and %(max)s.", min=minimum, max=maximum))
+        raise HpeUserError(_lt("Please enter a number between %(min)s and %(max)s.", min=minimum, max=maximum))
     return number
 
 
@@ -502,8 +506,9 @@ def validate_upload(file_storage, max_bytes=DEFAULT_MAX_BYTES, allowed_mimetypes
 
 `_lt` (lazy translation, `odoo/odoo/tools/translate.py:685`) is used because the module has no
 `env`; models use `self.env._()` (`odoo/odoo/orm/environments.py:315`). Spec 002 fixes the exact
-messages. Callers catch `UserError` and show its fixed message; any other exception is logged
-and replaced by a generic fixed message (constitution S-12).
+messages. The helpers raise `HpeUserError`, our subclass of `UserError` in the same module. Callers show
+the text of `HpeUserError` only; any other exception, a native `UserError` included, is logged and
+replaced by a generic fixed message (constitution S-12).
 
 ### 4.8 Company settings (each spec)
 
@@ -926,9 +931,9 @@ G-GEN-015).
 
 ## 11. Errors and messages
 
-- Controllers catch `UserError`/`ValidationError` raised by the narrow model methods and show
-  their fixed, translated message. Every other exception is logged with `_logger.exception` and
-  replaced by "Something went wrong. Please try again or contact HR." (exact text per spec).
+- Controllers catch `HpeUserError` (`tools/validation.py`) raised by the narrow model methods and show
+  its fixed, translated message. Every other exception, native `UserError` and `ValidationError`
+  included, is logged with `_logger.exception` and replaced by "Something went wrong. Please try again or contact HR." (exact text per spec).
 - Not found and not owned are the same `request.not_found()` (HTTP 404).
 - Redirect notices use fixed codes in the URL (`?hpe_notice=<code>`), mapped to translated text in
   the template; free text never travels in a URL. `_hpe_notice_tones()` gives the alert tone of a

@@ -163,3 +163,17 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Note: the overtime rule "Outside of a specific schedule" would count 16:00 - 18:00 as overtime on such a day;
   the README warns HR (spec 006).
 - Resolve when: spec 016 (overtime) starts, or users ask to choose the time.
+
+## G-L1-115: Native error text could pass through `_hpe_error_message`
+- Spec: 001 (finding); 002 to 005 and later specs use it
+- Context: the 001 contract returned the text of every `UserError` and `ValidationError`. Odoo raises the same classes
+  with its own text, which may name employees (`addons/hr_attendance/models/hr_attendance.py:224,236,248`), and brief
+  §6.12 allows fixed messages only. Found in the review of 2026-12-17; nothing called the method yet.
+- Options: A) a subclass `HpeUserError` for our own messages, every other error gives the generic text; B) always the
+  generic text, and each controller maps its own messages.
+- Default chosen in the docs: A, in `tools/validation.py`; the 001 contract and architecture §4.7 and §11 are updated.
+- Blocking: no for 001.
+- Note: the contracts of later specs still write `raise UserError(...)` for messages shown on the portal. With a plain
+  `UserError` the employee sees only the generic text, so those must become `HpeUserError`. Messages shown only in the
+  backend may stay `UserError`.
+- Resolve when: each later spec is aligned before its first task.

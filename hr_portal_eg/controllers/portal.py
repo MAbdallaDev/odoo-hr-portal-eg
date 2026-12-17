@@ -2,10 +2,11 @@ import re
 from urllib.parse import quote
 
 from odoo import models
-from odoo.exceptions import AccessError, MissingError, UserError, ValidationError
 from odoo.http import request, route
 
 from odoo.addons.portal.controllers.portal import CustomerPortal
+
+from ..tools.validation import HpeUserError
 
 HPE_NOTICE_PARAM = "hpe_notice"
 
@@ -89,10 +90,8 @@ class HrPortal(CustomerPortal):
         return request.env._("Something went wrong. Please try again or contact HR.")
 
     def _hpe_error_message(self, exc):
-        """Return a message that is safe to show: ours, or the generic one."""
-        if isinstance(exc, (AccessError, MissingError)):
-            return self._hpe_generic_error()
-        if isinstance(exc, (UserError, ValidationError)):
+        """Return our own fixed text, or the generic one for any native error."""
+        if isinstance(exc, HpeUserError):
             return str(exc)
         return self._hpe_generic_error()
 

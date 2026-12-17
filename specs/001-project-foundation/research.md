@@ -59,7 +59,7 @@ Anything not read is marked `UNVERIFIED` and has a gap.
 - **Decision**: `fields.Date.context_today(self.with_context(tz=tz))` with `tz = self.sudo()._get_tz()` (F3, F20; sudo: G-L1-111). **Rationale**: brief §9. `_get_tz()` always ends with `'UTC'` (`hr_employee.py:1580-1585`). An empty context tz would fall back to the user's tz, then UTC (`odoo/orm/environments.py:286-294`), covered by `test_today_empty_tz`.
 
 ### D8. Validation messages are lazy
-- **Decision**: `LazyTranslate(__name__)` named `_lt` locally (F15) and exceptions `odoo.exceptions.UserError`; controllers call `request.env._(...)` (F14). **Rationale**: the module has no env. G-L1-005.
+- **Decision**: `LazyTranslate(__name__)` named `_lt` locally (F15) and exceptions `HpeUserError`, our subclass of `odoo.exceptions.UserError` (G-L1-115); controllers call `request.env._(...)` (F14). **Rationale**: the module has no env. G-L1-005.
 
 ### D9. MIME sniffing
 - **Decision**: `guess_mimetype(content)` (F16) must be in `{application/pdf, image/jpeg, image/png, image/webp}`; the filename and the browser MIME are ignored; SVG is rejected because it sniffs as `image/svg+xml`.

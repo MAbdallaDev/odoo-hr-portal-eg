@@ -23,7 +23,7 @@ Signatures are final; later specs call them exactly like this.
 | `_hpe_notice_messages` | `(self) -> dict[str, str]` | `{"no_access": _("Your account does not have access to Employee Self-Service. Please contact HR.")}`; extended with `super()` |
 | `_hpe_notice_tones` | `(self) -> dict[str, str]` | `{}`; maps a notice code to its alert tone (`success`, `info`, `warning`, `danger`); extended with `super()`. `_hpe_notice_tone(code)` returns the tone, `warning` for a code that is not in the dict |
 | `_hpe_generic_error` | `(self) -> str` | `_("Something went wrong. Please try again or contact HR.")` |
-| `_hpe_error_message` | `(self, exc: Exception) -> str` | `str` of the message for `UserError`/`ValidationError` (fixed text we raised), else `_hpe_generic_error()`; `AccessError` also gives the generic text; never exposes a traceback or SQL |
+| `_hpe_error_message` | `(self, exc: Exception) -> str` | the text of an `HpeUserError` (§3, fixed text we raised), else `_hpe_generic_error()`; a native `UserError`, `ValidationError`, `AccessError` or `LockError` gives the generic text, because it may name employees or records; never exposes a traceback or SQL |
 | `_hpe_sort_items` | `(self, items: list[dict]) -> list[dict]` | stable sort by `(item.get("sequence", 100), item.get("key", ""))` |
 | `home` | `(self, **kw)` | carries a bare `@route()` (see `routes.md` §2); `super().home(**kw)`, then adds the notice from `kw.get("hpe_notice")` to `response.qcontext` |
 | `hpe_dashboard` | `(self, **kw)` | route `GET /my/ess`, see `routes.md` |
@@ -35,12 +35,15 @@ called remotely.
 
 | Function | Signature | Result / errors |
 |---|---|---|
-| `parse_float` | `(value, minimum=None, maximum=None) -> float` | strips; accepts `,` or `.` as decimal separator; rejects `nan`, `inf`, empty, non-numbers: `UserError("Please enter a valid number.")`; out of range: `UserError("Please enter a number between %(min)s and %(max)s.")`, or "Please enter a valid number." when only one bound is given |
+| `parse_float` | `(value, minimum=None, maximum=None) -> float` | strips; accepts `,` or `.` as decimal separator; rejects `nan`, `inf`, empty, non-numbers: `HpeUserError("Please enter a valid number.")`; out of range: `HpeUserError("Please enter a number between %(min)s and %(max)s.")`, or "Please enter a valid number." when only one bound is given |
 | `parse_int` | `(value, minimum=None, maximum=None) -> int` | same messages; `"1.5"` is invalid |
-| `parse_date` | `(value) -> datetime.date` | ISO `YYYY-MM-DD` only: `UserError("Please enter a valid date.")` |
+| `parse_date` | `(value) -> datetime.date` | ISO `YYYY-MM-DD` only: `HpeUserError("Please enter a valid date.")` |
 | `parse_datetime_local` | `(value, tz_name) -> datetime.datetime` | `YYYY-MM-DDTHH:MM` in the employee tz, returns naive UTC datetime; invalid: "Please enter a valid date." |
-| `clean_text` | `(value, max_len, required=False) -> str` | strips, collapses `\r\n`, removes control characters; too long: `UserError("The text is too long. The maximum is %(max)s characters.")`; empty and required: `UserError("This field is required.")` |
+| `clean_text` | `(value, max_len, required=False) -> str` | strips, collapses `\r\n`, removes control characters; too long: `HpeUserError("The text is too long. The maximum is %(max)s characters.")`; empty and required: `HpeUserError("This field is required.")` |
 | `validate_upload` | `(file_storage, max_bytes=HPE_DEFAULT_MAX_BYTES, allowed_mimetypes=HPE_ALLOWED_MIMES) -> tuple[str, str, bytes]` | returns `(filename, mimetype, content)` (brief §12); empty: "The file is empty."; too large: "The file is too large. The maximum size is %(max_mb)s MB."; wrong type: "This file type is not allowed. Allowed types: PDF, JPEG, PNG, WEBP." |
+
+`HpeUserError(UserError)` is defined in this module. Later specs raise it, not a plain `UserError`, for every
+fixed message that `_hpe_error_message` must show to an employee.
 
 All messages are built with `LazyTranslate(__name__)`; values are passed to it as keyword arguments at the
 `raise` line, because a lazy string does not support `%` (G-L1-112).
