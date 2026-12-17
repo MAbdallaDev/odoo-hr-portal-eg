@@ -194,3 +194,14 @@ Format and rules: [README.md](README.md). Level gaps are in `L1.md`, `L2.md`, `L
 - Default chosen in the docs: A.
 - Blocking: no.
 - Resolve when: the author wants to see rendered emails.
+
+## G-GEN-018: Place of the attendance card when level 2 adds a fourth card
+- Spec: 010
+- Context: In level 1 attendance is the third card, so it takes the full row on phones, as the
+  maintainer asked on 2026-12-17. Level 2 adds "Assets in custody": with four cards every card is
+  half a row and attendance loses its wide place.
+- Options: A) four equal cards, two per row; B) attendance always takes the full row and the others
+  share the rest; C) no card for assets, only the count on the "My Assets" tile.
+- Default chosen in the docs: none yet; level 1 is not affected.
+- Blocking: no.
+- Resolve when: spec 010 is written.

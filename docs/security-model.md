@@ -163,7 +163,7 @@ keep the native own-reader access (that is native behaviour, not a grant of this
 | `group_hpe_employee` (portal) | 0 | 0 | 0 | 0 | no row |
 
 Portal create: `_hpe_leave_create(values)` with allow-listed keys (`holiday_status_id`,
-`request_date_from`, `request_date_to`, `request_date_from_period`, `request_unit_half`,
+`request_date_from`, `request_date_to`, `request_date_from_period`, `request_date_to_period`,
 `request_hour_from`, `request_hour_to`, `name`), `employee_id` forced to the session employee,
 leave type checked against the employee's company and allowed types. Portal withdraw/cancel:
 see §4.3.

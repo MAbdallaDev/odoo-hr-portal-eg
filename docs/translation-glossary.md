@@ -39,6 +39,7 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Contract start / end date | تاريخ بداية العقد / تاريخ نهاية العقد | |
 | Contract type | نوع العقد | |
 | Working schedule | جدول العمل | |
+| Second schedule | جدول العمل الثاني | Between two allowed times: أو |
 | Wage | الأجر | Shown only with the company setting; never on the dashboard |
 | Portal access | الدخول إلى البوابة | "Grant access": منح الدخول، "Revoke access": سحب الدخول |
 | Dashboard | الرئيسية | Chosen over لوحة المعلومات: short, mobile tile |
@@ -89,7 +90,9 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Taken | المستخدم | |
 | From / To | من / إلى | |
 | Duration (days / hours) | المدة (أيام / ساعات) | |
-| Half day | نصف يوم | |
+| Half day / Full day | نصف يوم / يوم كامل | |
+| Authorization | إذن | Short absence in hours. "Request authorization": طلب إذن |
+| Available balance | الرصيد المتاح | "Not needed": غير مطلوب |
 | Reason | السبب | |
 | Supporting document | مستند داعم | |
 | Cancel request | إلغاء الطلب | |

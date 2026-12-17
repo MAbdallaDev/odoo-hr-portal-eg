@@ -138,3 +138,28 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Status: resolved (2026-12-16).
 - Decision: option A; the 001 contract is updated.
 - Resolve when: spec 013 narrows the types; decide then whether its message needs the narrowed list.
+
+## G-L1-113: Hour types that are not authorizations are not offered
+- Spec: 005
+- Context: the time off form no longer asks for hours, and the authorization form uses one type per company. Odoo's
+  own "Unpaid" and "Extra Hours" types are counted in hours (`hr_holidays/data/hr_leave_type_data.xml:55,83`), so
+  employees do not see them on the portal.
+- Options: A) HR sets the type to "Day" or "Half-Day"; B) offer such types in the authorization form too; C) keep
+  hours in the time off form.
+- Default chosen in the docs: A. The demo data sets "Unpaid" to half days; the README tells HR (spec 006).
+- Blocking: no.
+- Status: resolved (2026-12-17).
+- Decision: option A, by the maintainer. On the portal, leave is taken in days or half days only; any absence in
+  hours is an authorization, with its own type, and never reduces the balance of a leave type.
+
+## G-L1-114: The second allowed time is information only
+- Spec: 003, 005
+- Context: some days allow 08:00 - 16:00 or 10:00 - 18:00. Odoo counts attendance, time off and overtime from one
+  schedule per employee, so on a 10:00 - 18:00 day an authorization from 16:00 to 18:00 counts 0 hours.
+- Options: A) show the second time, count everything from the main schedule, contact HR for a later time; B) the
+  employee chooses the time in advance and the native hour computation is changed.
+- Default chosen in the docs: A (decided by the maintainer on 2026-12-17).
+- Blocking: no.
+- Note: the overtime rule "Outside of a specific schedule" would count 16:00 - 18:00 as overtime on such a day;
+  the README warns HR (spec 006).
+- Resolve when: spec 016 (overtime) starts, or users ask to choose the time.
