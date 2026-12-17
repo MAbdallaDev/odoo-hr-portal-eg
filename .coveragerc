@@ -16,5 +16,7 @@ omit =
 omit =
     */tests/*
     */__manifest__.py
+# `make coverage` fails below this total (spec 001, T025)
+fail_under = 90
 skip_empty = true
 show_missing = false

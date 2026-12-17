@@ -55,3 +55,40 @@ jobs:
         with:
           name: odoo-ci-demo-log
           path: odoo-ci-demo.log
+
+  # Shell test of the log checker, then the tests under coverage.py: the job fails
+  # below 90 % (fail_under in .coveragerc). Runs without Docker, as `make coverage` does.
+  coverage:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: odoo19_hr_portal
+          POSTGRES_PASSWORD: odoo
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U odoo19_hr_portal" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: bash scripts/tests/test_check_odoo_log.sh
+      - name: Install Odoo, the tools and the configuration
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libldap2-dev libsasl2-dev libpq-dev postgresql-client
+          make setup
+          echo "localhost:5432:*:odoo19_hr_portal:odoo" > ~/.pgpass
+          chmod 600 ~/.pgpass
+      - run: make coverage
+      - name: Keep the full Odoo log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: odoo-coverage-log
+          path: odoo-test.log

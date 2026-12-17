@@ -72,7 +72,7 @@ Format: `- [ ] Txxx [P] [US#] Description with exact file path`. `[P]` = can run
 
 - [X] T024 [P] Create `README.rst` of the three addons (what, install, groups) and `hr_portal_eg/static/description/icon.png`.
   Test: `make lint` (rst check hook) passes.
-- [ ] T025 [P] Add `.github/workflows/ci.yml` step that runs `scripts/tests/test_check_odoo_log.sh` and `make coverage`; fail below 90 %.
+- [X] T025 [P] Add `.github/workflows/ci.yml` step that runs `scripts/tests/test_check_odoo_log.sh` and `make coverage`; fail below 90 %.
   Test: `make coverage` prints total >= 90 % for `hr_portal_eg`.
 - [ ] T026 Walk through `quickstart.md` on `hrp_demo`; fix any wording mismatch.
   Test: manual; note results in the PR description.
