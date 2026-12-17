@@ -96,6 +96,34 @@ class TestPortalController(HpeHttpCommon):
         self.assertIn(NO_ACCESS, response.text)
         self.assertNotIn(NO_ACCESS, self._get("/my").text)
 
+    def test_notice_tone(self):
+        with self._fake_request():
+            controller = self._controller()
+            self.assertEqual(controller._hpe_notice_tone("no_access"), "warning")
+            self.assertEqual(controller._hpe_notice_tone("unknown"), "warning")
+
+        self._hpe_login("hpe_emp_a")
+        path = f"{CONTROLLER}.HrPortal._hpe_notice_tones"
+        for tones, css_class in (
+            ({}, "alert-warning"),
+            ({"no_access": "success"}, "alert-success"),
+        ):
+            for url in ("/my", "/my/ess"):
+                with (
+                    self.subTest(url=url, tones=tones),
+                    patch(path, return_value=tones),
+                ):
+                    page = html.fromstring(
+                        self._get(f"{url}?hpe_notice=no_access").text
+                    )
+                    [alert] = page.xpath("//div[contains(@class, 'o_hpe_notice')]")
+                    self.assertIn(css_class, alert.get("class").split())
+
+    def test_layout_does_not_repeat_the_employee(self):
+        """The name is on the dashboard only, not in the layout of every page."""
+        arch = self.env.ref("hr_portal_eg.portal_hpe_layout").arch_db
+        self.assertNotIn("hpe_employee", arch)
+
     def test_home_ignores_unknown_notice(self):
         self._hpe_login("hpe_customer")
 

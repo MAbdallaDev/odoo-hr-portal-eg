@@ -1,20 +1,12 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-    <!-- Layout of every Employee Self-Service page: breadcrumbs, notice, header, then the page. -->
+    <!-- Layout of every Employee Self-Service page: breadcrumbs, notice, then the page. -->
     <template id="portal_hpe_layout" name="ESS Portal Layout">
         <t t-call="portal.portal_layout">
             <t t-set="no_breadcrumbs" t-value="True" />
             <div class="o_hpe_page">
                 <t t-call="hr_portal_eg.portal_hpe_breadcrumbs" />
                 <t t-call="hr_portal_eg.portal_hpe_notice" />
-                <div t-if="hpe_employee" class="o_hpe_header mb-3">
-                    <h1 class="h4 mb-1" t-out="hpe_employee['name']" />
-                    <p class="text-muted mb-0">
-                        <t
-              t-out="' · '.join(v for v in (hpe_employee['job_title'], hpe_employee['department'], hpe_employee['company']) if v)"
-            />
-                    </p>
-                </div>
                 <t t-out="0" />
             </div>
         </t>
@@ -41,7 +33,7 @@
     <template id="portal_hpe_notice" name="ESS Portal Notice">
         <div
       t-if="hpe_notice"
-      class="alert alert-warning o_hpe_notice"
+      t-attf-class="alert alert-{{hpe_notice_tone}} o_hpe_notice"
       role="alert"
       t-out="hpe_notice"
     />
@@ -64,6 +56,14 @@
 
     <template id="portal_hpe_dashboard" name="ESS Portal Dashboard">
         <t t-call="hr_portal_eg.portal_hpe_layout">
+            <div class="o_hpe_welcome mb-3">
+                <h1 class="h4 mb-1" t-out="hpe_employee['name']" />
+                <p class="text-muted mb-0">
+                    <t
+            t-out="' · '.join(v for v in (hpe_employee['job_title'], hpe_employee['department'], hpe_employee['company']) if v)"
+          />
+                </p>
+            </div>
             <t t-call="hr_portal_eg.portal_hpe_empty_state" />
         </t>
     </template>

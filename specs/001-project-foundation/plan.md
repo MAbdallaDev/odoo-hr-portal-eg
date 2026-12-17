@@ -120,7 +120,7 @@ breadcrumbs because `portal.portal_breadcrumbs` hard-codes `page_name` checks (`
 
 ### Templates (`views/portal_templates.xml`)
 
-`portal_hpe_layout`, `portal_hpe_breadcrumbs`, `portal_hpe_notice`, `portal_hpe_empty_state`, `portal_hpe_dashboard` (welcome + empty state, spec 002 completes), inherit of `portal.portal_my_home` that renders the notice.
+`portal_hpe_layout`, `portal_hpe_breadcrumbs`, `portal_hpe_notice`, `portal_hpe_empty_state`, `portal_hpe_dashboard` (welcome + empty state, spec 002 completes; the layout itself does not repeat the employee's name), inherit of `portal.portal_my_home` that renders the notice.
 
 ### Tooling adaptation table
 

@@ -133,8 +133,8 @@ A tester runs `make demo` and logs in as `mona`, `youssef`, `karim`, `hala`, `om
 **Acceptance Scenarios**:
 
 1. **Given** demo data is loaded, **When** the personas are read, **Then** Mona and Youssef are
-   portal employees of Nile Tech (Cairo HQ and Alexandria Branch), Karim is their manager,
-   Hala has `group_hpe_officer`, Ahmed is a portal employee of Nile Tech KSA, Sara is a portal
+   portal employees of Nile Heights Developments (Cairo HQ and Alexandria Branch), Karim is their manager,
+   Hala has `group_hpe_officer`, Ahmed is a portal employee of Nile Heights KSA, Sara is a portal
    user without employee.
 2. **Given** a database without demo data, **When** the addons install, **Then** no demo user or
    company exists.

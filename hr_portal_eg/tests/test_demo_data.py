@@ -4,8 +4,8 @@ from odoo.tests import TransactionCase, tagged
 from odoo.tests.common import loaded_demo_data
 
 XML_IDS = [
-    "hpe_company_nile_tech",
-    "hpe_company_nile_tech_ksa",
+    "hpe_company_nile_heights",
+    "hpe_company_nile_heights_ksa",
     "hpe_calendar_cairo",
     "hpe_calendar_riyadh",
     "hpe_department_sales",
@@ -46,9 +46,19 @@ class TestDemoData(TransactionCase):
     def _ref(self, name):
         return self.env.ref(f"hr_portal_eg.{name}")
 
+    def test_company_names(self):
+        self.assertEqual(
+            self._ref("hpe_company_nile_heights").name, "Nile Heights Developments"
+        )
+        self.assertEqual(
+            self._ref("hpe_company_nile_heights_ksa").name, "Nile Heights KSA"
+        )
+
     def test_companies_and_currencies(self):
-        self.assertEqual(self._ref("hpe_company_nile_tech").currency_id.name, "EGP")
-        self.assertEqual(self._ref("hpe_company_nile_tech_ksa").currency_id.name, "SAR")
+        self.assertEqual(self._ref("hpe_company_nile_heights").currency_id.name, "EGP")
+        self.assertEqual(
+            self._ref("hpe_company_nile_heights_ksa").currency_id.name, "SAR"
+        )
         self.assertEqual(self._ref("hpe_calendar_cairo").tz, "Africa/Cairo")
         self.assertEqual(self._ref("hpe_calendar_riyadh").tz, "Asia/Riyadh")
 

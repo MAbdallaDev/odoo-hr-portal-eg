@@ -29,12 +29,12 @@ No other field, no SQL constraint, no new model, no `ir.model.access.csv`, no `i
 
 | Kind | XML id | Content |
 |---|---|---|
-| Company | `hpe_company_nile_tech` | "Nile Tech (Demo)", currency EGP |
-| Company | `hpe_company_nile_tech_ksa` | "Nile Tech KSA (Demo)", currency SAR |
-| Calendar | `hpe_calendar_cairo` | Sun-Thu 08:00-16:00 (company Nile Tech, tz `Africa/Cairo`) |
+| Company | `hpe_company_nile_heights` | "Nile Heights Developments", currency EGP |
+| Company | `hpe_company_nile_heights_ksa` | "Nile Heights KSA", currency SAR |
+| Calendar | `hpe_calendar_cairo` | Sun-Thu 08:00-16:00 (company Nile Heights Developments, tz `Africa/Cairo`) |
 | Calendar | `hpe_calendar_riyadh` | Sun-Thu 08:00-16:00 (tz `Asia/Riyadh`) |
-| Department | `hpe_department_sales`, `hpe_department_hr`, `hpe_department_it` | Nile Tech |
-| Job | `hpe_job_sales_rep`, `hpe_job_sales_manager`, `hpe_job_hr_officer`, `hpe_job_it_support` | Nile Tech |
+| Department | `hpe_department_sales`, `hpe_department_hr`, `hpe_department_it` | Nile Heights Developments |
+| Job | `hpe_job_sales_rep`, `hpe_job_sales_manager`, `hpe_job_hr_officer`, `hpe_job_it_support` | Nile Heights Developments |
 | Work location | `hpe_work_location_cairo_hq`, `hpe_work_location_alexandria`, `hpe_work_location_riyadh`, `hpe_work_location_home` | type office, home for the last; coordinates added by spec 004 |
 | User | `hpe_user_mona` (login `mona`), `hpe_user_youssef` (`youssef`), `hpe_user_karim` (`karim`), `hpe_user_hala` (`hala`), `hpe_user_omar` (`omar`), `hpe_user_ahmed` (`ahmed`), `hpe_user_sara_customer` (`sara.customer`) | password `demo` |
 | Employee | `hpe_employee_mona`, `_youssef`, `_karim`, `_hala`, `_omar`, `_ahmed` | see table 5 |
@@ -43,12 +43,12 @@ No other field, no SQL constraint, no new model, no `ir.model.access.csv`, no `i
 
 | Persona | Company | Job / department | Manager | Work location | Groups | Portal flag |
 |---|---|---|---|---|---|---|
-| Mona | Nile Tech | Sales Representative / Sales | Karim | Cairo HQ | portal + `group_hpe_employee` | on |
-| Youssef | Nile Tech | Sales Representative / Sales | Karim | Alexandria Branch | portal + `group_hpe_employee` | on |
-| Karim | Nile Tech | Sales Manager / Sales | - | Cairo HQ | `base.group_user` only | off |
-| Hala | Nile Tech | HR Officer / HR | - | Cairo HQ | `group_hpe_officer` | off |
-| Omar | Nile Tech | IT Support / IT | - | Home | portal + `group_hpe_employee` | off (no portal access, for access tests) |
-| Ahmed | Nile Tech KSA | Sales Representative / Sales | - | Riyadh | portal + `group_hpe_employee` | on |
+| Mona | Nile Heights Developments | Sales Representative / Sales | Karim | Cairo HQ | portal + `group_hpe_employee` | on |
+| Youssef | Nile Heights Developments | Sales Representative / Sales | Karim | Alexandria Branch | portal + `group_hpe_employee` | on |
+| Karim | Nile Heights Developments | Sales Manager / Sales | - | Cairo HQ | `base.group_user` only | off |
+| Hala | Nile Heights Developments | HR Officer / HR | - | Cairo HQ | `group_hpe_officer` | off |
+| Omar | Nile Heights Developments | IT Support / IT | - | Home | portal + `group_hpe_employee` | off (no portal access, for access tests) |
+| Ahmed | Nile Heights KSA | Sales Representative / Sales | - | Riyadh | portal + `group_hpe_employee` | on |
 | Sara | - | - | - | - | `base.group_portal`, no employee | - |
 
 Each employee carries version fields set directly: `job_id`, `department_id`, `parent_id`,

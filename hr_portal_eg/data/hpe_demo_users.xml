@@ -3,14 +3,14 @@
     <!-- Groups are always explicit (Command.set): the native hr demo data adds
          hr.group_hr_manager to the default user groups, which a persona must not get. -->
     <record id="hpe_user_mona" model="res.users" context="{'no_reset_password': True}">
-        <field name="name">Mona Hassan</field>
+        <field name="name">Mona Adel</field>
         <field name="login">mona</field>
         <field name="password">demo</field>
         <field name="email">mona@example.com</field>
-        <field name="company_id" ref="hpe_company_nile_tech" />
+        <field name="company_id" ref="hpe_company_nile_heights" />
         <field
       name="company_ids"
-      eval="[Command.set([ref('hpe_company_nile_tech')])]"
+      eval="[Command.set([ref('hpe_company_nile_heights')])]"
     />
         <field
       name="group_ids"
@@ -22,14 +22,14 @@
     model="res.users"
     context="{'no_reset_password': True}"
   >
-        <field name="name">Youssef Adel</field>
+        <field name="name">Youssef Hassan</field>
         <field name="login">youssef</field>
         <field name="password">demo</field>
         <field name="email">youssef@example.com</field>
-        <field name="company_id" ref="hpe_company_nile_tech" />
+        <field name="company_id" ref="hpe_company_nile_heights" />
         <field
       name="company_ids"
-      eval="[Command.set([ref('hpe_company_nile_tech')])]"
+      eval="[Command.set([ref('hpe_company_nile_heights')])]"
     />
         <field
       name="group_ids"
@@ -37,14 +37,14 @@
     />
     </record>
     <record id="hpe_user_karim" model="res.users" context="{'no_reset_password': True}">
-        <field name="name">Karim Nabil</field>
+        <field name="name">Karim Fathy</field>
         <field name="login">karim</field>
         <field name="password">demo</field>
         <field name="email">karim@example.com</field>
-        <field name="company_id" ref="hpe_company_nile_tech" />
+        <field name="company_id" ref="hpe_company_nile_heights" />
         <field
       name="company_ids"
-      eval="[Command.set([ref('hpe_company_nile_tech')])]"
+      eval="[Command.set([ref('hpe_company_nile_heights')])]"
     />
         <field name="group_ids" eval="[Command.set([ref('base.group_user')])]" />
     </record>
@@ -53,22 +53,22 @@
         <field name="login">hala</field>
         <field name="password">demo</field>
         <field name="email">hala@example.com</field>
-        <field name="company_id" ref="hpe_company_nile_tech" />
+        <field name="company_id" ref="hpe_company_nile_heights" />
         <field
       name="company_ids"
-      eval="[Command.set([ref('hpe_company_nile_tech')])]"
+      eval="[Command.set([ref('hpe_company_nile_heights')])]"
     />
         <field name="group_ids" eval="[Command.set([ref('group_hpe_officer')])]" />
     </record>
     <record id="hpe_user_omar" model="res.users" context="{'no_reset_password': True}">
-        <field name="name">Omar Fathy</field>
+        <field name="name">Omar Nabil</field>
         <field name="login">omar</field>
         <field name="password">demo</field>
         <field name="email">omar@example.com</field>
-        <field name="company_id" ref="hpe_company_nile_tech" />
+        <field name="company_id" ref="hpe_company_nile_heights" />
         <field
       name="company_ids"
-      eval="[Command.set([ref('hpe_company_nile_tech')])]"
+      eval="[Command.set([ref('hpe_company_nile_heights')])]"
     />
         <field
       name="group_ids"
@@ -80,10 +80,10 @@
         <field name="login">ahmed</field>
         <field name="password">demo</field>
         <field name="email">ahmed@example.com</field>
-        <field name="company_id" ref="hpe_company_nile_tech_ksa" />
+        <field name="company_id" ref="hpe_company_nile_heights_ksa" />
         <field
       name="company_ids"
-      eval="[Command.set([ref('hpe_company_nile_tech_ksa')])]"
+      eval="[Command.set([ref('hpe_company_nile_heights_ksa')])]"
     />
         <field
       name="group_ids"
@@ -99,10 +99,10 @@
         <field name="login">sara.customer</field>
         <field name="password">demo</field>
         <field name="email">sara.customer@example.com</field>
-        <field name="company_id" ref="hpe_company_nile_tech" />
+        <field name="company_id" ref="hpe_company_nile_heights" />
         <field
       name="company_ids"
-      eval="[Command.set([ref('hpe_company_nile_tech')])]"
+      eval="[Command.set([ref('hpe_company_nile_heights')])]"
     />
         <field name="group_ids" eval="[Command.set([ref('base.group_portal')])]" />
     </record>

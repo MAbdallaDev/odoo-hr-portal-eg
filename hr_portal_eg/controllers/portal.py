@@ -39,15 +39,15 @@ class HrPortal(CustomerPortal):
         title = values.pop("hpe_title", None)
         qcontext = self._prepare_portal_layout_values()
         qcontext.update(values)
+        notice = request.httprequest.args.get(HPE_NOTICE_PARAM)
         qcontext.update(
             page_name="hpe_" + page_key,
             hpe_page_key=page_key,
             hpe_employee=employee._hpe_portal_header_values(),
             hpe_nav_items=self._hpe_sort_items(employee._hpe_service_tiles()),
             hpe_breadcrumbs=self._hpe_breadcrumbs(title),
-            hpe_notice=self._hpe_notice_text(
-                request.httprequest.args.get(HPE_NOTICE_PARAM)
-            ),
+            hpe_notice=self._hpe_notice_text(notice),
+            hpe_notice_tone=self._hpe_notice_tone(notice),
         )
         response = request.render(template, qcontext)
         response.headers["Cache-Control"] = "no-store"
@@ -71,6 +71,13 @@ class HrPortal(CustomerPortal):
                 "Please contact HR."
             ),
         }
+
+    def _hpe_notice_tones(self):
+        """Return {notice code: alert tone}; a code that is not here is a warning."""
+        return {}
+
+    def _hpe_notice_tone(self, code):
+        return self._hpe_notice_tones().get(code, "warning")
 
     def _hpe_notice_text(self, code):
         """Return the text of a known notice code, nothing for any other value."""
@@ -98,9 +105,11 @@ class HrPortal(CustomerPortal):
     @route()
     def home(self, **kw):
         response = super().home(**kw)
-        notice = self._hpe_notice_text(kw.get(HPE_NOTICE_PARAM))
+        code = kw.get(HPE_NOTICE_PARAM)
+        notice = self._hpe_notice_text(code)
         if notice:
             response.qcontext["hpe_notice"] = notice
+            response.qcontext["hpe_notice_tone"] = self._hpe_notice_tone(code)
         return response
 
     @route("/my/ess", type="http", auth="user", website=True, methods=["GET"])
