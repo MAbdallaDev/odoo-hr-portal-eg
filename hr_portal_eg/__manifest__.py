@@ -11,6 +11,9 @@
         "security/hr_portal_eg_security.xml",
         "views/portal_templates.xml",
     ],
+    "demo": [
+        "data/hpe_demo_companies.xml",
+    ],
     "assets": {
         "web.assets_frontend": ["hr_portal_eg/static/src/scss/hpe_portal.scss"],
     },
