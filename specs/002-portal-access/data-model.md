@@ -265,5 +265,5 @@ Specs 004 and 005 add blocks with `<xpath expr="//app[@name='hr_portal_eg']" pos
 
 ## 8. Demo data
 
-None added by this spec (gap G-L1-020). The personas of spec 001 already carry the flags: Mona, Youssef and
-Ahmed have access; Omar has the group but the flag off, which is the starting point of quickstart step 7.
+None added by this spec (gap G-L1-020). The personas of spec 001 already carry the flags: Mona, Youssef,
+Mostafa and Ahmed have access; Omar has the group but the flag off, which is the starting point of quickstart step 7.

@@ -36,8 +36,8 @@ No other field, no SQL constraint, no new model, no `ir.model.access.csv`, no `i
 | Department | `hpe_department_sales`, `hpe_department_hr`, `hpe_department_it` | Nile Heights Developments |
 | Job | `hpe_job_sales_rep`, `hpe_job_sales_manager`, `hpe_job_hr_officer`, `hpe_job_it_support` | Nile Heights Developments |
 | Work location | `hpe_work_location_cairo_hq`, `hpe_work_location_alexandria`, `hpe_work_location_riyadh`, `hpe_work_location_home` | type office, home for the last; coordinates added by spec 004 |
-| User | `hpe_user_mona` (login `mona`), `hpe_user_youssef` (`youssef`), `hpe_user_karim` (`karim`), `hpe_user_hala` (`hala`), `hpe_user_omar` (`omar`), `hpe_user_ahmed` (`ahmed`), `hpe_user_sara_customer` (`sara.customer`) | password `demo` |
-| Employee | `hpe_employee_mona`, `_youssef`, `_karim`, `_hala`, `_omar`, `_ahmed` | see table 5 |
+| User | `hpe_user_mona` (login `mona`), `hpe_user_youssef` (`youssef`), `hpe_user_mostafa` (`mostafa`), `hpe_user_karim` (`karim`), `hpe_user_hala` (`hala`), `hpe_user_omar` (`omar`), `hpe_user_ahmed` (`ahmed`), `hpe_user_sara_customer` (`sara.customer`) | password `demo` |
+| Employee | `hpe_employee_mona`, `_youssef`, `_mostafa`, `_karim`, `_hala`, `_omar`, `_ahmed` | see table 5 |
 
 ## 5. Personas (brief §13)
 
@@ -45,6 +45,7 @@ No other field, no SQL constraint, no new model, no `ir.model.access.csv`, no `i
 |---|---|---|---|---|---|---|
 | Mona | Nile Heights Developments | Sales Representative / Sales | Karim | Cairo HQ | portal + `group_hpe_employee` | on |
 | Youssef | Nile Heights Developments | Sales Representative / Sales | Karim | Alexandria Branch | portal + `group_hpe_employee` | on |
+| Mostafa | Nile Heights Developments | Sales Representative / Sales | Karim | Cairo HQ | portal + `group_hpe_employee` | on |
 | Karim | Nile Heights Developments | Sales Manager / Sales | - | Cairo HQ | `base.group_user` only | off |
 | Hala | Nile Heights Developments | HR Officer / HR | - | Cairo HQ | `group_hpe_officer` | off |
 | Omar | Nile Heights Developments | IT Support / IT | - | Home | portal + `group_hpe_employee` | off (no portal access, for access tests) |

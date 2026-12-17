@@ -276,7 +276,8 @@ Demo data is loaded only with demo data enabled. Passwords are `demo` in the dem
 |---|---|---|---|
 | `mona` | Mona Adel | Portal | Employee, Cairo HQ, manager Karim, department Sales |
 | `youssef` | Youssef Hassan | Portal | Employee, Alexandria branch, manager Karim, department Sales |
-| `karim` | Karim Fathy | Internal | Sales department manager, direct manager of Mona and Youssef |
+| `mostafa` | Mostafa Abdalla | Portal | Employee, Cairo HQ, manager Karim, department Sales |
+| `karim` | Karim Fathy | Internal | Sales department manager, direct manager of Mona, Youssef and Mostafa |
 | `hala` | Hala Samir | Internal | HR officer (`group_hpe_officer`) |
 | `omar` | Omar Nabil | Internal | IT fulfilment team (level 3) |
 | `ahmed` | Ahmed Saleh | Portal | Employee of the second company (multi-company tests) |

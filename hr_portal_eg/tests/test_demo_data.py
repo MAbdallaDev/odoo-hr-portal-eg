@@ -21,6 +21,7 @@ XML_IDS = [
     "hpe_work_location_home",
     "hpe_user_mona",
     "hpe_user_youssef",
+    "hpe_user_mostafa",
     "hpe_user_karim",
     "hpe_user_hala",
     "hpe_user_omar",
@@ -28,6 +29,7 @@ XML_IDS = [
     "hpe_user_sara_customer",
     "hpe_employee_mona",
     "hpe_employee_youssef",
+    "hpe_employee_mostafa",
     "hpe_employee_karim",
     "hpe_employee_hala",
     "hpe_employee_omar",
@@ -65,7 +67,7 @@ class TestDemoData(TransactionCase):
     def test_personas_groups(self):
         employee_group = self.env.ref("hr_portal_eg.group_hpe_employee")
         officer_group = self.env.ref("hr_portal_eg.group_hpe_officer")
-        for name in ("mona", "youssef", "omar", "ahmed"):
+        for name in ("mona", "youssef", "mostafa", "omar", "ahmed"):
             user = self._ref(f"hpe_user_{name}")
             self.assertTrue(user._is_portal(), name)
             self.assertIn(employee_group, user.group_ids, name)
@@ -85,6 +87,7 @@ class TestDemoData(TransactionCase):
         enabled = {
             "mona": True,
             "youssef": True,
+            "mostafa": True,
             "karim": False,
             "hala": False,
             "omar": False,
@@ -99,6 +102,7 @@ class TestDemoData(TransactionCase):
         karim = self._ref("hpe_employee_karim")
         self.assertEqual(self._ref("hpe_employee_mona").parent_id, karim)
         self.assertEqual(self._ref("hpe_employee_youssef").parent_id, karim)
+        self.assertEqual(self._ref("hpe_employee_mostafa").parent_id, karim)
         for name in ("karim", "hala", "omar", "ahmed"):
             self.assertFalse(self._ref(f"hpe_employee_{name}").parent_id, name)
 
@@ -106,6 +110,7 @@ class TestDemoData(TransactionCase):
         expected = {
             "mona": "hpe_work_location_cairo_hq",
             "youssef": "hpe_work_location_alexandria",
+            "mostafa": "hpe_work_location_cairo_hq",
             "karim": "hpe_work_location_cairo_hq",
             "hala": "hpe_work_location_cairo_hq",
             "omar": "hpe_work_location_home",

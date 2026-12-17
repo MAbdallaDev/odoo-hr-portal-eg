@@ -36,6 +36,25 @@
       eval="[Command.set([ref('base.group_portal'), ref('group_hpe_employee')])]"
     />
     </record>
+    <record
+    id="hpe_user_mostafa"
+    model="res.users"
+    context="{'no_reset_password': True}"
+  >
+        <field name="name">Mostafa Abdalla</field>
+        <field name="login">mostafa</field>
+        <field name="password">demo</field>
+        <field name="email">mostafa@example.com</field>
+        <field name="company_id" ref="hpe_company_nile_heights" />
+        <field
+      name="company_ids"
+      eval="[Command.set([ref('hpe_company_nile_heights')])]"
+    />
+        <field
+      name="group_ids"
+      eval="[Command.set([ref('base.group_portal'), ref('group_hpe_employee')])]"
+    />
+    </record>
     <record id="hpe_user_karim" model="res.users" context="{'no_reset_password': True}">
         <field name="name">Karim Fathy</field>
         <field name="login">karim</field>

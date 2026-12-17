@@ -87,8 +87,8 @@ only checks them (task T017 test `TestDemoData`).
 | Calendars | `hpe_calendar_cairo`, `hpe_calendar_riyadh`; `hpe_calendar_cairo_second` (second schedule of Cairo) | 001; 003 |
 | Departments, jobs | `hpe_department_sales`, `hpe_department_hr`, `hpe_department_it`; `hpe_job_sales_rep`, `hpe_job_sales_manager`, `hpe_job_hr_officer`, `hpe_job_it_support` | 001 |
 | Work locations | `hpe_work_location_cairo_hq`, `hpe_work_location_alexandria`, `hpe_work_location_riyadh`, `hpe_work_location_home` | 001 (coordinates by 004) |
-| Users | `hpe_user_mona`, `hpe_user_youssef`, `hpe_user_karim`, `hpe_user_hala`, `hpe_user_omar`, `hpe_user_ahmed`, `hpe_user_sara_customer` | 001/002 |
-| Employees | `hpe_employee_mona`, `hpe_employee_youssef`, `hpe_employee_karim`, `hpe_employee_hala`, `hpe_employee_omar`, `hpe_employee_ahmed` | 001/002 |
+| Users | `hpe_user_mona`, `hpe_user_youssef`, `hpe_user_mostafa`, `hpe_user_karim`, `hpe_user_hala`, `hpe_user_omar`, `hpe_user_ahmed`, `hpe_user_sara_customer` | 001/002 |
+| Employees | `hpe_employee_mona`, `hpe_employee_youssef`, `hpe_employee_mostafa`, `hpe_employee_karim`, `hpe_employee_hala`, `hpe_employee_omar`, `hpe_employee_ahmed` | 001/002 |
 | Attendance history | at least 5 closed attendances in the last 7 days for Mona and Youssef, Ahmed 2, Mona with an **open** attendance only when the demo is loaded in working hours is **not** assumed; Mona has none open by default (card "Not checked in") | 004 (`hr_portal_eg_attendance/demo/hr_portal_eg_attendance_demo.xml`) |
 | Time off | allocation 21 days "Paid Time Off" for Mona, Youssef, Ahmed; Mona: 1 approved (2 days, past or future) + 1 pending (future); annual type and `hr_portal_eg_leave.hpe_leave_type_authorization` set on both companies | 005 (`hr_portal_eg_leave/demo/hr_portal_eg_leave_demo.xml`) |
 

@@ -1487,7 +1487,7 @@ function renderScreen({page, lang, state, theme}) {
     if (state === "notice") notice = NOTICE.contact;
     body = `<div id="hpe_dashboard">
       <div class="o_hpe_welcome text-bg-primary mb-3"><h1 class="o_hpe_welcome_title mb-1">${t("Employee Self-Service", "بوابة الموظف")}</h1>
-        <p class="o_hpe_welcome_name mb-1">${t("Welcome,", "مرحبًا،")} ${bdi("Mona Adel")}</p>
+        <p class="o_hpe_welcome_name mb-1">${t("Welcome,", "مرحبًا،")} ${bdi("Mostafa Abdalla")}</p>
         <p class="o_hpe_welcome_job mb-0">${["Sales Representative", "Sales", "Nile Heights Developments"].map(bdi).join(" · ")}</p></div>
       ${cards.length ? `<div class="o_hpe_cards row g-2 mb-3">${cards.join("")}</div>` : ""}
       ${tiles.length ? `<div class="o_hpe_tiles row g-2">${tiles.map(([i, n, k]) => `<div class="col-4"><a href="#" data-go="${k}" class="o_hpe_tile"><i class="fa ${i}" aria-hidden="true"></i><span>${n}</span></a></div>`).join("")}</div>`
@@ -1498,8 +1498,8 @@ function renderScreen({page, lang, state, theme}) {
     if (state === "notice") notice = NOTICE.contact;
     const full = state !== "missing", avatar = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="#3d7a78"/><text x="40" y="53" font-family="sans-serif" font-size="36" fill="#fff" text-anchor="middle">M</text></svg>')}`;
     body = `<section class="o_hpe_profile" id="hpe_profile">${heading(t("My Profile", "ملفي الشخصي"))}` + box(`<div class="o_hpe_profile_body"><div class="o_hpe_identity">` +
-      (full ? `<img class="o_hpe_avatar rounded-circle" src="${avatar}" alt="">` : "") + `<dl class="o_hpe_info mb-0"><dt class="visually-hidden">${t("Name", "الاسم")}</dt><dd>${bdi("Mona Adel")}</dd><dt class="visually-hidden">${t("Job title", "المسمى الوظيفي")}</dt><dd>${bdi("Sales Representative")}</dd></dl></div>` + info([[t("Company", "الشركة"), bdi("Nile Heights Developments")], [t("Department", "القسم"), bdi("Sales")],
-      [t("Work email", "البريد الإلكتروني للعمل"), bdi("mona@example.com")], [t("Work phone", "هاتف العمل"), full && num("+20 2 5550 0101")], [t("Work mobile", "محمول العمل"), full && num("+20 100 555 0101")]]) + `</div>`) +
+      (full ? `<img class="o_hpe_avatar rounded-circle" src="${avatar}" alt="">` : "") + `<dl class="o_hpe_info mb-0"><dt class="visually-hidden">${t("Name", "الاسم")}</dt><dd>${bdi("Mostafa Abdalla")}</dd><dt class="visually-hidden">${t("Job title", "المسمى الوظيفي")}</dt><dd>${bdi("Sales Representative")}</dd></dl></div>` + info([[t("Company", "الشركة"), bdi("Nile Heights Developments")], [t("Department", "القسم"), bdi("Sales")],
+      [t("Work email", "البريد الإلكتروني للعمل"), bdi("mostafa@example.com")], [t("Work phone", "هاتف العمل"), full && num("+20 2 5550 0101")], [t("Work mobile", "محمول العمل"), full && num("+20 100 555 0101")]]) + `</div>`) +
       `<p class="text-muted small">${t("These details are managed by HR. To change them, please contact HR.", "هذه البيانات تديرها الموارد البشرية. لتغييرها، تواصل مع الموارد البشرية.")}</p></section>`;
   }
   if (page === "contract") {
@@ -1514,7 +1514,7 @@ function renderScreen({page, lang, state, theme}) {
           ...(state === "wage" ? [[t("Monthly gross wage", "الأجر الشهري الإجمالي"), num("15,000.00 LE"), "hpe_contract_wage"]] : [])]), t("Contract", "العقد"), "hpe_contract_contract"))) + `</section>`;
   }
   if (page === "department") {
-    const people = [["Karim Fathy", "Sales Manager"], ["Mona Adel", "Sales Representative"], ["Youssef Hassan", "Sales Representative"]];
+    const people = [["Karim Fathy", "Sales Manager"], ["Mostafa Abdalla", "Sales Representative"], ["Youssef Hassan", "Sales Representative"]];
     body = `<section class="o_hpe_department" id="hpe_department">${heading(t("My Department", "القسم"))}` + (state === "none"
       ? box(empty(t("No department", "لا يوجد قسم"), t("You are not assigned to a department yet.", "لم يتم تحديد قسم لك بعد.")))
       : columns(`<div>${box(info([[t("Department", "القسم"), bdi("Sales")], [t("Manager", "المدير"), bdi("Karim Fathy")]]))}</div>` +
@@ -1619,7 +1619,7 @@ function renderScreen({page, lang, state, theme}) {
   const nav = page === "dashboard" ? "" : `<nav class="o_hpe_nav mb-3" aria-label="${ess}">${tiles.map(([i, n, k]) => `<a href="#" data-go="${k}" class="o_hpe_nav_link ${k === key ? "active" : ""}"${k === key ? ' aria-current="page"' : ""} title="${n}"><i class="fa ${i}" aria-hidden="true"></i><span class="o_hpe_nav_label">${n}</span></a>`).join("")}</nav>`;
   return `<div id="wrapwrap" class="o_portal"><header><nav class="navbar navbar-expand ${theme === "dark" ? "navbar-dark" : "navbar-light bg-light"}"><div class="container">
     <a href="#" class="navbar-brand logo"><img src="${logo}" alt=""><span>${bdi("Nile Heights Developments")}</span></a>
-    <ul class="nav navbar-nav ms-auto"><li class="nav-item dropdown"><a href="#" class="nav-link dropdown-toggle"><img src="${user}" class="rounded-circle" alt=""><span>${bdi("Mona Adel")}</span></a></li></ul></div></nav></header>
+    <ul class="nav navbar-nav ms-auto"><li class="nav-item dropdown"><a href="#" class="nav-link dropdown-toggle"><img src="${user}" class="rounded-circle" alt=""><span>${bdi("Mostafa Abdalla")}</span></a></li></ul></div></nav></header>
   <main><div id="wrap" class="o_portal_wrap"><div class="container pt-3 pb-5"><div class="o_hpe_page">
     <ol class="breadcrumb o_hpe_breadcrumbs px-0 mb-2">${trail.map(([n, go], i) => i === trail.length - 1 ? `<li class="breadcrumb-item active" aria-current="page">${n}</li>` : `<li class="breadcrumb-item"><a href="#"${go ? ` data-go="${go}"` : ""}>${n}</a></li>`).join("")}</ol>
     ${notice ? alertBox(notice[0], notice[1], "o_hpe_notice", notice[0] === "success" ? "status" : "alert") : ""}${nav}${body}
