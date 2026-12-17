@@ -96,7 +96,7 @@ Format: `- [ ] Txxx [P] [US#] Description with exact file path`. `[P]` = can run
 - [X] `make lint` passes
 - [X] `make test` passes with a clean log (checker "OK")
 - [X] `make test ADDON=hr_portal_eg TEST_TAGS=hpe_security` passes
-- [ ] `make demo` creates the eight personas with a clean log
+- [X] `make demo` creates the eight personas with a clean log
 - [X] No `ir.model.access.csv` and no `ir.rule` row names `base.group_portal` or `group_hpe_employee`
 - [X] Every `sudo()` has a `# sudo:` comment and is listed in the plan inventory
 - [X] No TODO, no template placeholder left in this folder
@@ -104,5 +104,7 @@ Format: `- [ ] Txxx [P] [US#] Description with exact file path`. `[P]` = can run
 - [ ] Quickstart steps 1-13 were run
 - [X] CHANGELOG entry added; gaps G-L1-001..009 reviewed
 
-Note (2026-12-17, after the review): still open are `make demo` (last run before the demo names changed; the demo tests pass
-in `hrp_test`, 8 of 8) and the quickstart (step 1 not rerun, Arabic not checked). G-L1-004 waits for the first push.
+Note (2026-12-18, after the review): the maintainer ran `make demo`, `make test-ci` (53 of 53) and `make demo-ci` (8 of 8) on
+commit `cffd8e8`, all with a clean log, and checked `/my/ess` and the `/my` notice in Arabic (right to left, desktop and 360 px):
+fine. The texts of this addon are still English until spec 006. Still open: quickstart step 1 (`make setup` from zero), which the
+GitHub CI job `coverage` runs at the first push; G-L1-004 waits for the same push.
