@@ -53,6 +53,19 @@ class HrEmployee(models.Model):
                     )
                 )
 
+    def write(self, vals):
+        flagged = self.browse()
+        if vals.get("active") is False:
+            flagged = self.filtered("hpe_portal_enabled")
+        res = super().write(vals)
+        if flagged:
+            # sudo: archiving may be done by an HR user without the officer
+            # group; the revoke core runs as superuser with the archive note
+            flagged.with_context(
+                hpe_auto_revoke=True
+            ).sudo()._hpe_revoke_portal_access()
+        return res
+
     def _hpe_check_officer(self):
         if not self.env.user.has_group("hr_portal_eg.group_hpe_officer"):
             raise AccessError(
@@ -70,6 +83,74 @@ class HrEmployee(models.Model):
             "target": "new",
             "context": {"default_employee_id": self.id},
         }
+
+    def action_hpe_revoke_portal_access(self):
+        self._hpe_check_officer()
+        self._hpe_revoke_portal_access()
+        name = self[:1].name or ""
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "type": "success",
+                "message": self.env._(
+                    "Portal access revoked for %(name)s.",
+                    name=name,
+                ),
+                "sticky": False,
+                "next": {"type": "ir.actions.client", "tag": "soft_reload"},
+            },
+        }
+
+    def _hpe_revoke_portal_access(self):
+        auto_revoke = bool(self.env.su and self.env.context.get("hpe_auto_revoke"))
+        if not auto_revoke:
+            self._hpe_check_officer()
+            self.check_access("write")
+
+        group = self.env.ref("hr_portal_eg.group_hpe_employee")
+        for employee in self:
+            # sudo: an officer may not read every user; only membership is
+            # checked here
+            user = employee.user_id.sudo()
+            has_flag = employee.hpe_portal_enabled
+            has_group = bool(user and group in user.all_group_ids)
+            if not has_flag and not has_group:
+                continue
+
+            if has_flag:
+                # sudo: the field is read-only for the form; only this flag is
+                # written
+                employee.sudo().write({"hpe_portal_enabled": False})
+
+            if user:
+                # sudo: count only, across companies
+                others = (
+                    self.env["hr.employee"]
+                    .sudo()
+                    .with_context(active_test=False)
+                    .search_count(
+                        [
+                            ("user_id", "=", user.id),
+                            ("hpe_portal_enabled", "=", True),
+                            ("id", "!=", employee.id),
+                        ]
+                    )
+                )
+                if not others and has_group:
+                    # sudo: removing one fixed group needs system rights
+                    user.sudo().write({"group_ids": [Command.unlink(group.id)]})
+
+            if auto_revoke:
+                body = self.env._(
+                    "Portal access revoked because the employee was archived."
+                )
+            else:
+                body = self.env._(
+                    "Portal access revoked by %(user)s.",
+                    user=self.env.user.name,
+                )
+            employee.message_post(body=body, subtype_xmlid="mail.mt_note")
 
     def _hpe_grant_portal_access(self, login=None, send_invitation=True):
         self.ensure_one()

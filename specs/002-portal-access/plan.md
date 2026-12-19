@@ -111,7 +111,7 @@ addons/hr_portal_eg/
 | same | search `res.users` by login/partner/email, `active_test=False` | existence check; nothing returned to the caller |
 | same | `res.users` create from template, `write` `group_ids` and `user_id` | officer has no user rights; values built in code, one fixed group id |
 | same | `write` flag; invitation `action_reset_password` | readonly field; signup mail needs user rights |
-| `_hpe_revoke_portal_access` | write flag, count other flagged employees, remove group | counts only; one fixed group id; officer check first |
+| `_hpe_revoke_portal_access` | read linked user's group membership, write flag, count other flagged employees, remove group | only a membership boolean, a count, and one fixed group id; officer and record access checked first |
 | `write` archive hook | `with_context(hpe_auto_revoke=True).sudo()` revoke | archiving users may lack officer rights; key honoured only under `su` |
 | `_compute_hpe_portal_state` | read user active and groups | returns a selection key only |
 | `_hpe_max_upload_bytes` | read company integer | one integer; caller is the resolved employee |

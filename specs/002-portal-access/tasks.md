@@ -126,17 +126,17 @@ Fixtures added by T002: `_hpe_make_employee(name, email, company=None, **vals)`,
 
 ## Phase 4: User Story 5 - Revoke access (P2)
 
-- [ ] T017 [STRONG] [US5] Create `addons/hr_portal_eg/tests/test_revoke.py`, class `TestRevoke(HpeAccessCommon)`: `test_revoke_clears_flag_and_group`, `test_user_kept_active_and_type`
+- [X] T017 [STRONG] [US5] Create `addons/hr_portal_eg/tests/test_revoke.py`, class `TestRevoke(HpeAccessHttpCommon)`: `test_revoke_clears_flag_and_group`, `test_user_kept_active_and_type`
   (user active, still portal, login unchanged), `test_shared_user_keeps_group` (the same user linked to an employee of company A and one of company B, both flagged: revoking
   one keeps the group; revoking the second removes it), `test_idempotent`, `test_denied_for_non_officer` (`user_a`, `user_customer`, `hpe_noof`, `officer_b`: `AccessError`, state unchanged),
   `test_rpc_denied_for_employee`, `test_note_posted`, `test_notification_soft_reload`, `test_context_flag_ignored_for_non_su` (a caller passing `hpe_auto_revoke=True` without
   superuser still gets the officer check). Test: `TestRevoke` (fails until T018).
-- [ ] T018 [STRONG] [US5] Implement `_hpe_revoke_portal_access` and `action_hpe_revoke_portal_access` in `models/hr_employee_access.py` per `contracts/methods.md` §1.3 and §1.5.
+- [X] T018 [STRONG] [US5] Implement `_hpe_revoke_portal_access` and `action_hpe_revoke_portal_access` in `models/hr_employee_access.py` per `contracts/methods.md` §1.3 and §1.5.
   Test: `TestRevoke`.
-- [ ] T019 [STRONG] [US5] Add tests in `tests/test_revoke.py`, class `TestArchiveRevokes(HpeAccessCommon)`: `test_archive_revokes` (flag off, group removed, note with the archive text),
+- [X] T019 [STRONG] [US5] Add tests in `tests/test_revoke.py`, class `TestArchiveRevokes(HpeAccessCommon)`: `test_archive_revokes` (flag off, group removed, note with the archive text),
   `test_unarchive_does_not_restore`, `test_archive_without_flag_noop`, `test_archive_by_hr_user_without_officer_group` (archiving done by a user of `hr.group_hr_user` only still
   revokes: the hook runs as superuser), `test_other_write_does_not_revoke` (writing `name` leaves access). Test: `TestArchiveRevokes` (fails until T020).
-- [ ] T020 [STRONG] [US5] Implement the `write` override of `contracts/methods.md` §1.6 in `models/hr_employee_access.py` (call `super()` first, then revoke the previously flagged employees
+- [X] T020 [STRONG] [US5] Implement the `write` override of `contracts/methods.md` §1.6 in `models/hr_employee_access.py` (call `super()` first, then revoke the previously flagged employees
   with `with_context(hpe_auto_revoke=True).sudo()`; `# sudo:` comment; `_hpe_revoke_portal_access` honours the context key only when `self.env.su`). Test: `TestArchiveRevokes`, `TestRevoke`.
 
 ## Phase 5: User Stories 2 and 3 - Portal shell (P1)

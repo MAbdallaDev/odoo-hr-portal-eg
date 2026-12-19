@@ -74,7 +74,7 @@ posted when nothing changed: the note is posted only when the flag or the group 
 
 ### 1.5 `_hpe_revoke_portal_access(self)` [STRONG]
 
-Returns `None`. `_hpe_check_officer()` unless the call comes from the archive hook (`self.env.context` key
+Returns `None`. `_hpe_check_officer()` and `self.check_access("write")` unless the call comes from the archive hook (`self.env.context` key
 `hpe_auto_revoke` is set by `write` and is only honoured when `self.env.su`, i.e. after the hook's own `sudo()`
 (`# sudo:`); the check cannot be skipped by a caller-supplied context because a non-superuser context key is ignored).
 
