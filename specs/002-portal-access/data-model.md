@@ -120,7 +120,7 @@ access_hr_portal_access_wizard_officer,hr.portal.access.wizard officer,model_hr_
 `base.group_portal`, none for `group_hpe_employee`, none for `base.group_user`. Odoo's own `hr` addon also
 declares rows for its transient wizards (`hr/security/ir.model.access.csv:12-15`), so a row is expected.
 
-### 5.3 Record rules created by this spec (`security/ir_rules.xml`, `<data noupdate="1">`)
+### 5.3 Record rules created by this spec (`security/ir_rules.xml`, `<odoo noupdate="1">`)
 
 | XML id | Model | Groups | Domain | Perms |
 |---|---|---|---|---|

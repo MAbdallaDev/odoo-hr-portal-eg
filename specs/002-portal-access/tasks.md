@@ -80,22 +80,22 @@ Fixtures added by T002: `_hpe_make_employee(name, email, company=None, **vals)`,
 
 ## Phase 3: User Story 1 - Grant portal access (P1)
 
-- [ ] T008 [US1] Create `addons/hr_portal_eg/tests/test_portal_state.py`, class `TestPortalState(HpeAccessCommon)`: `test_not_granted_default`,
+- [X] T008 [US1] Create `addons/hr_portal_eg/tests/test_portal_state.py`, class `TestPortalState(HpeAccessCommon)`: `test_not_granted_default`,
   `test_active_state` (employee_a), `test_broken_when_group_missing` (remove `group_hpe_employee` from `user_a` with sudo, state `broken`),
   `test_broken_when_user_archived`, `test_archived_employee_not_granted`, `test_flag_requires_user` (writing the flag True on an
   employee without user raises `ValidationError` with the fixed message), `test_demo_personas_still_valid` (employees with the flag in the
   fixtures have users). Test: `TestPortalState`.
-- [ ] T009 [US1] Implement in `addons/hr_portal_eg/models/hr_employee_access.py` the field `hpe_portal_state`, `_compute_hpe_portal_state` and
+- [X] T009 [US1] Implement in `addons/hr_portal_eg/models/hr_employee_access.py` the field `hpe_portal_state`, `_compute_hpe_portal_state` and
   `_check_hpe_portal_user` of `data-model.md` §1.1 and §3.1 (class `HrEmployee`, `_inherit = "hr.employee"`; the sudo read of the user's groups has a
   `# sudo:` comment). Test: `TestPortalState`.
-- [ ] T010 [STRONG] [US1] Create `addons/hr_portal_eg/tests/test_grant_permissions.py`, class `TestGrantPermissions(HpeAccessHttpCommon)` tagged `hpe_security`:
+- [X] T010 [STRONG] [US1] Create `addons/hr_portal_eg/tests/test_grant_permissions.py`, class `TestGrantPermissions(HpeAccessHttpCommon)` tagged `hpe_security`:
   each of `user_a` (employee), `user_customer`, `user_internal_plain`, `hpe_noof` (HR user only), `officer_b` (other company) calling
   `employee.with_user(u).action_hpe_grant_portal_access()` and `_hpe_grant_portal_access()` raises `AccessError`
   (the last one by `subTest`); `test_rpc_grant_denied_for_employee` (`assertCallKwDenied("hpe_emp_a", "hr.employee",
   "action_hpe_grant_portal_access", [[employee_b.id]])`); `test_private_core_not_callable_by_rpc` (RPC call of `_hpe_grant_portal_access`
   is refused by Odoo for underscore methods); `test_officer_allowed` and `test_manager_allowed`; after every refusal the counts of
   users, groups membership and flags are equal to the snapshot taken before. Test: `TestGrantPermissions` (fails until T012).
-- [ ] T011 [STRONG] [US1] Create `addons/hr_portal_eg/tests/test_grant.py`, class `TestGrant(HpeAccessCommon)`: `test_new_user_is_portal` (employee with
+- [X] T011 [STRONG] [US1] Create `addons/hr_portal_eg/tests/test_grant.py`, class `TestGrant(HpeAccessCommon)`: `test_new_user_is_portal` (employee with
   work email "New.Person@Example.com": result `created True`; user login "new.person@example.com"; `user._is_portal()`; not internal;
   `user.company_ids == employee.company_id`; groups equal portal group plus `group_hpe_employee` only; `employee.user_id == user`; flag True;
   `user.partner_id == employee.work_contact_id`; partner has no `parent_id`), `test_existing_internal_user_kept` (only `group_hpe_employee` added,
@@ -104,23 +104,23 @@ Fixtures added by T002: `_hpe_make_employee(name, email, company=None, **vals)`,
   `test_refuse_archived_employee`, `test_refuse_no_email`, `test_refuse_invalid_email`, `test_refuse_login_taken` (user with that login, also archived),
   `test_refuse_partner_has_user`, `test_refuse_archived_user`, `test_refuse_company_mismatch`, `test_note_posted` (internal note, subtype `mail.mt_note`,
   text with the officer's name). Each refusal asserts the exact message of `data-model.md` §5.6 and that nothing changed. Test: `TestGrant` (fails until T012).
-- [ ] T012 [STRONG] [US1] Implement in `addons/hr_portal_eg/models/hr_employee_access.py`: `_hpe_check_officer`, `action_hpe_grant_portal_access`,
+- [X] T012 [STRONG] [US1] Implement in `addons/hr_portal_eg/models/hr_employee_access.py`: `_hpe_check_officer`, `action_hpe_grant_portal_access`,
   `_hpe_grant_portal_access` steps 1 to 7 of `contracts/methods.md` §1.4 (no invitation yet; return dict with `created`, `invited False`,
   `invitation_failed False`). Every sudo has a `# sudo:` comment; the group id comes from `self.env.ref("hr_portal_eg.group_hpe_employee")` only.
   Test: `TestGrant`, `TestGrantPermissions`.
-- [ ] T013 [STRONG] [US1] Create `addons/hr_portal_eg/tests/test_grant_invitation.py`, class `TestGrantInvitation(HpeAccessCommon)`: patch
+- [X] T013 [STRONG] [US1] Create `addons/hr_portal_eg/tests/test_grant_invitation.py`, class `TestGrantInvitation(HpeAccessCommon)`: patch
   `odoo.addons.auth_signup.models.res_users.ResUsers._action_reset_password` with `unittest.mock.patch.object`: `test_invitation_requested_once`
   (new user, option on: called once), `test_no_invitation_when_option_off`, `test_no_invitation_for_active_existing_user`, `test_invitation_for_never_logged_user`
   (`state == "new"`), `test_mail_failure_keeps_grant` (patch raises `UserError`: grant stays, result `invitation_failed True`, no address in the log
   via `assertLogs`), `test_no_reset_password_on_create` (no mail is created by `create`: `mail.mail` count unchanged without the patch). Test: `TestGrantInvitation`.
-- [ ] T014 [STRONG] [US1] Add step 8 (invitation, `user.sudo().with_context(create_user=True).action_reset_password()`, catch `UserError` only, `_logger.info`
+- [X] T014 [STRONG] [US1] Add step 8 (invitation, `user.sudo().with_context(create_user=True).action_reset_password()`, catch `UserError` only, `_logger.info`
   without address) to `_hpe_grant_portal_access` in `models/hr_employee_access.py` per `contracts/methods.md` §1.4. Test: `TestGrantInvitation`.
-- [ ] T015 [STRONG] [US1] Create `addons/hr_portal_eg/tests/test_grant_wizard.py`, class `TestGrantWizard(HpeAccessCommon)`: `test_action_opens_wizard` (returned dict, target `new`,
+- [X] T015 [STRONG] [US1] Create `addons/hr_portal_eg/tests/test_grant_wizard.py`, class `TestGrantWizard(HpeAccessCommon)`: `test_action_opens_wizard` (returned dict, target `new`,
   context default employee), `test_login_prefilled_normalised`, `test_login_of_linked_user_shown`, `test_wizard_grant_new_user`, `test_wizard_notification` (client action
   `display_notification` with `next` `soft_reload`, message text per case), `test_wizard_denied_for_non_officer` (create refused for `user_a`, `hpe_noof`),
   `test_wizard_other_company_denied` (`officer_b` creates a wizard for `employee_a`: `AccessError` from the company rule), `test_wizard_own_only` (a second officer cannot read
   the first one's wizard record), `test_wizard_delete_not_allowed` (unlink refused, perm 0). Test: `TestGrantWizard` (fails until T016).
-- [ ] T016 [STRONG] [US1] Implement the wizard: `addons/hr_portal_eg/models/hr_portal_access_wizard.py` (`data-model.md` §2, `contracts/methods.md` §2),
+- [X] T016 [STRONG] [US1] Implement the wizard: `addons/hr_portal_eg/models/hr_portal_access_wizard.py` (`data-model.md` §2, `contracts/methods.md` §2),
   `security/ir.model.access.csv` (header plus the single row of `data-model.md` §5.2), `security/ir_rules.xml` (two rules of §5.3, `noupdate="1"`),
   `views/hr_portal_access_wizard_views.xml` (form of §6.1). Test: `TestGrantWizard`, `TestAccessMatrix.test_module_acl_rows`, `TestAccessMatrix.test_module_rules`.
 

@@ -1,1 +1,31 @@
-<odoo />
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="hr_portal_access_wizard_view_form" model="ir.ui.view">
+        <field name="name">hr.portal.access.wizard.form</field>
+        <field name="model">hr.portal.access.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Grant Portal Access">
+                <field name="company_id" invisible="1" />
+                <group>
+                    <field name="employee_id" readonly="1" />
+                    <field name="user_id" readonly="1" invisible="not user_id" />
+                    <field name="login" required="not user_id" readonly="user_id" />
+                    <field name="send_invitation" />
+                </group>
+                <div class="alert alert-info" role="alert" invisible="not user_id">
+                    This employee already has a user. Only the portal employee group is added; the user type and other groups do not change.
+                </div>
+                <footer>
+                    <button
+            name="action_grant"
+            string="Grant Access"
+            type="object"
+            class="btn-primary"
+            data-hotkey="q"
+          />
+                    <button string="Cancel" class="btn-secondary" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

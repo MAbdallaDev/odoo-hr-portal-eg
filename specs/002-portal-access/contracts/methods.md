@@ -39,8 +39,8 @@ Returns a dict `{"created": bool, "invited": bool, "invitation_failed": bool}`. 
 
 Order of work (all validations before any write; failure raises and the transaction rolls back):
 
-1. `_hpe_check_officer()`; read employee with the caller's rights (`self.check_access("write")`, `self.check_access_rule("write")`:
-   an officer of company A cannot grant for company B).
+1. `_hpe_check_officer()`; read employee with the caller's rights (`self.check_access("write")`, which covers both
+   ACLs and record rules in Odoo 19: an officer of company A cannot grant for company B).
 2. `if not self.active:` raise `UserError("Archived employees cannot get portal access.")`.
 3. `user = self.user_id`. If `user` (read with `# sudo:` because an officer may not read every user field):
    - not `user.active`: `UserError("The user linked to this employee is archived. Ask an administrator to restore it first.")`;

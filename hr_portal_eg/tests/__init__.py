@@ -2,6 +2,11 @@ from . import test_common_base
 from . import test_demo_data
 from . import test_groups
 from . import test_portal_controller
+from . import test_grant_wizard
+from . import test_grant_invitation
+from . import test_grant
+from . import test_grant_permissions
+from . import test_portal_state
 from . import test_portal_employee
 from . import common_access
 from . import test_res_users_protection

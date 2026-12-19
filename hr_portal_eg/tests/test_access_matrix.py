@@ -1,5 +1,3 @@
-from unittest import skip
-
 from odoo.tests import tagged
 from odoo.tests.common import JsonRpcException
 from odoo.tools import mute_logger
@@ -16,6 +14,7 @@ PORTAL_DENIED_MODELS = (
     "res.groups",
     "ir.model.access",
     "ir.rule",
+    "hr.portal.access.wizard",
 )
 
 
@@ -43,7 +42,6 @@ class TestAccessMatrix(HpeAccessHttpCommon):
         self.assertIn(group, self.env.ref("base.user_admin").group_ids)
         self.assertIn(group, self.env.ref("base.user_root").group_ids)
 
-    @skip("T016: hr.portal.access.wizard ACL row is created in phase 3")
     def test_module_acl_rows(self):
         forbidden = self.env.ref("base.group_portal") + self.env.ref(
             "hr_portal_eg.group_hpe_employee"
@@ -63,7 +61,6 @@ class TestAccessMatrix(HpeAccessHttpCommon):
             with self.subTest(xml_id=row.complete_name):
                 self.assertNotIn(access.group_id, forbidden)
 
-    @skip("T016: hr.portal.access.wizard rules are created in phase 3")
     def test_module_rules(self):
         forbidden = self.env.ref("base.group_portal") + self.env.ref(
             "hr_portal_eg.group_hpe_employee"
@@ -87,15 +84,6 @@ class TestAccessMatrix(HpeAccessHttpCommon):
         for model in PORTAL_DENIED_MODELS:
             with self.subTest(model=model):
                 self.assertCallKwDenied("hpe_emp_a", model, "search_read", [[]])
-
-    @skip("T016: hr.portal.access.wizard is created in phase 3")
-    def test_wizard_rpc_denied(self):
-        self.assertCallKwDenied(
-            "hpe_emp_a", "hr.portal.access.wizard", "search_read", [[]]
-        )
-        self.assertCallKwDenied(
-            "hpe_customer", "hr.portal.access.wizard", "search_read", [[]]
-        )
 
     def test_users_read_own_only(self):
         self._hpe_login("hpe_emp_a")

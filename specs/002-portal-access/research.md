@@ -172,6 +172,8 @@ All paths relative to `odoo-src/odoo/`.
 | F53 | Client actions `soft_reload`, `display_notification`; field widget `badge` | `addons/web/static/src/webclient/actions/client_actions.js:26`, `:102`; `addons/web/static/src/views/fields/badge/badge_field.js:66` |
 | F54 | Route wrapper keeps `original_routing` (so overriding a route method without a new `@route` inherits its options) | `odoo/http.py:842`, `:926-932` |
 | F55 | Menu visibility is computed from groups (`_visible_menu_ids`) | `odoo/addons/base/models/ir_ui_menu.py:75` |
+| F56 | `check_access(operation)` checks both ACLs and record rules; `check_access_rule()` is deprecated since 18.0 and logs a warning | `odoo/orm/models.py:4106-4144`, `:4182-4190` |
+| F57 | Odoo 19 view validation warns when an `alert-*` element has no `role` (`alert`, `alertdialog` or `status`) | `odoo/addons/base/models/ir_ui_view.py:2281-2290` |
 
 ## 3. Unverified items
 
