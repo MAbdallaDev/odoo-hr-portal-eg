@@ -28,7 +28,7 @@ Fixtures added by T002: `_hpe_make_employee(name, email, company=None, **vals)`,
   `models/hr_employee_access.py`, `models/hr_portal_access_wizard.py`, `models/res_company.py`,
   `models/res_config_settings.py` imported from `models/__init__.py`. `ir.model.access.csv` holds only the header line now.
   Test: `make test ADDON=hr_portal_eg` still passes (module installs, log clean).
-- [ ] T002 [P] Create `addons/hr_portal_eg/tests/common_access.py`: `HpeAccessMixin` (`_hpe_access_setup()` creates `officer_b`
+- [X] T002 [P] Create `addons/hr_portal_eg/tests/common_access.py`: `HpeAccessMixin` (`_hpe_access_setup()` creates `officer_b`
   = user `hpe_officer_b` with groups `base.group_user` + `hr_portal_eg.group_hpe_officer` in company B and a plain
   internal user `hpe_noof` with `hr.group_hr_user` only; `_hpe_make_employee(name, email, company=None, **vals)` creates an
   employee with a work contact, no user, flag off; `_hpe_grant(officer, employee, **kw)` returns
