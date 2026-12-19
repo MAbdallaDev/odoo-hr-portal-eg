@@ -1,1 +1,28 @@
-<odoo />
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <menuitem
+    id="menu_hpe_root"
+    name="Employee Portal"
+    parent="hr.menu_hr_root"
+    sequence="98"
+    groups="hr_portal_eg.group_hpe_officer"
+  />
+    <menuitem
+    id="menu_hpe_portal_access"
+    name="Portal Access"
+    parent="menu_hpe_root"
+    action="action_hpe_portal_access"
+    sequence="5"
+    groups="hr_portal_eg.group_hpe_officer"
+  />
+    <!-- T035 enables this menu once action_hpe_config_settings exists.
+    <menuitem
+        id="menu_hpe_settings"
+        name="Settings"
+        parent="menu_hpe_root"
+        action="action_hpe_config_settings"
+        sequence="90"
+        groups="hr_portal_eg.group_hpe_manager"
+    />
+    -->
+</odoo>

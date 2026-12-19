@@ -175,13 +175,13 @@ Fixtures added by T002: `_hpe_make_employee(name, email, company=None, **vals)`,
 
 ## Phase 6: User Story 8 - Backend views and menus (P3)
 
-- [ ] T030 [US8] Create `addons/hr_portal_eg/tests/test_backend_views.py`, class `TestBackendViews(HpeAccessCommon)`: `test_form_has_buttons_and_badge` (`get_view` of `hr.view_employee_form` as officer contains
+- [X] T030 [US8] Create `addons/hr_portal_eg/tests/test_backend_views.py`, class `TestBackendViews(HpeAccessCommon)`: `test_form_has_buttons_and_badge` (`get_view` of `hr.view_employee_form` as officer contains
   the two button names and field `hpe_portal_state`; as `hpe_noof` the buttons are absent), `test_buttons_invisible_conditions` (arch contains the `invisible` expressions of `data-model.md` §6), `test_search_filters_exist`,
   `test_attention_filter_domain` (employee with flag and archived user is found, healthy one is not), `test_list_view_loads` (action `action_hpe_portal_access` list view), `test_menus_visible_for_officer_not_plain`
   (`ir.ui.menu` `_visible_menu_ids` as officer includes `menu_hpe_root`, `menu_hpe_portal_access`; plain internal user: neither; `menu_hpe_settings` only for manager). Test: `TestBackendViews` (fails until T031).
-- [ ] T031 [US8] Create `addons/hr_portal_eg/views/hr_employee_views.xml`: `hr_employee_view_form_hpe`, `hr_employee_view_search_hpe`, `hr_employee_view_list_hpe_access`, action `action_hpe_portal_access` exactly as
+- [X] T031 [US8] Create `addons/hr_portal_eg/views/hr_employee_views.xml`: `hr_employee_view_form_hpe`, `hr_employee_view_search_hpe`, `hr_employee_view_list_hpe_access`, action `action_hpe_portal_access` exactly as
   `data-model.md` §6 (buttons `groups="hr_portal_eg.group_hpe_officer"`, `confirm` text). If the widget `many2one_avatar_user` fails the view test, use the plain field (research §3). Test: `TestBackendViews`.
-- [ ] T032 [US8] Create `addons/hr_portal_eg/views/menus.xml` with `menu_hpe_root`, `menu_hpe_portal_access`, `menu_hpe_settings` (groups and sequences of `data-model.md` §6; the settings menu points to `action_hpe_config_settings`
+- [X] T032 [US8] Create `addons/hr_portal_eg/views/menus.xml` with `menu_hpe_root`, `menu_hpe_portal_access`, `menu_hpe_settings` (groups and sequences of `data-model.md` §6; the settings menu points to `action_hpe_config_settings`
   defined in T035; until then keep `menu_hpe_settings` commented in the same file and enable it in T035). Test: `TestBackendViews.test_menus_visible_for_officer_not_plain`.
 
 ## Phase 7: User Story 6 - Settings app (P2)
