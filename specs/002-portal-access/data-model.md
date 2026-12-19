@@ -162,10 +162,15 @@ security-model §5:
 
 ### 5.5 Protected user fields (`models/res_users.py`, constant `HPE_PORTAL_PROTECTED_USER_FIELDS`)
 
-A `frozenset` of exactly these 26 names. It is the union of `hr.models.res_users.HR_WRITABLE_FIELDS` (21 names:
-`hr/models/res_users.py:27-49`), the four fields that `hr` copies from the user to the employee
-(`_get_employee_fields_to_sync`, `hr/models/res_users.py:180-183`: `name`, `email`, `image_1920`, `tz`) and
-`phone` (a related field of the user's partner, which is the employee's work contact):
+A `frozenset` of currently 33 names. The real rule is the sentinel test
+`test_protected_fields_cover_hr_self_writeable`: the set must cover both `hr.models.res_users.HR_WRITABLE_FIELDS`
+and `res.users._get_employee_fields_to_sync()`. It is the union of `hr.models.res_users.HR_WRITABLE_FIELDS`
+(21 names: `hr/models/res_users.py:27-49`), the four base fields that `hr` copies from the user to the employee
+(`_get_employee_fields_to_sync`, `hr/models/res_users.py:180-183`: `name`, `email`, `image_1920`, `tz`), the
+seven weekday location fields that `hr_homeworking` adds to `_get_employee_fields_to_sync()` and
+`SELF_WRITEABLE_FIELDS` (`odoo/addons/hr_homeworking/models/res_users.py:10-16,30-39`: `monday_location_id`
+through `sunday_location_id`), and `phone` (a related field of the user's partner, which is the employee's work
+contact):
 
 | Group | Fields |
 |---|---|
@@ -173,10 +178,12 @@ A `frozenset` of exactly these 26 names. It is the union of `hr.models.res_users
 | Identity copied to the employee | `name`, `display_name`, `email`, `phone`, `image_1920`, `tz` |
 | Private data | `private_street`, `private_street2`, `private_city`, `private_state_id`, `private_zip`, `private_country_id`, `private_phone`, `private_email`, `km_home_work`, `visa_expire`, `additional_note` |
 | Emergency | `emergency_contact`, `emergency_phone` |
+| Weekday work locations (`hr_homeworking`) | `monday_location_id`, `tuesday_location_id`, `wednesday_location_id`, `thursday_location_id`, `friday_location_id`, `saturday_location_id`, `sunday_location_id` |
 
-Count check: 7 + 6 + 11 + 2 = 26.
+Count check: 7 + 6 + 11 + 2 + 7 = 33.
 
-Rule (see `contracts/methods.md` §6): for a user who is a portal user and not running in superuser mode, any
+Rule (see `contracts/methods.md` §3.1; the sentinel test `test_protected_fields_cover_hr_self_writeable` is the
+real rule for new Odoo fields): for a user who is a portal user and not running in superuser mode, any
 `write` whose keys intersect the set raises `AccessError` with the message below. Safe self-writable fields
 such as `lang`, `signature`, `action_id`, `company_id` stay allowed (native).
 
@@ -257,7 +264,7 @@ Specs 004 and 005 add blocks with `<xpath expr="//app[@name='hr_portal_eg']" pos
 
 | Name | File | Value |
 |---|---|---|
-| `HPE_PORTAL_PROTECTED_USER_FIELDS` | `models/res_users.py` | the 26 names of §5.5 (a `frozenset` literal) |
+| `HPE_PORTAL_PROTECTED_USER_FIELDS` | `models/res_users.py` | the currently 33 names of §5.5 (a `frozenset` literal; the sentinel test is the real rule) |
 | `HPE_URL_PREFIX` | `controllers/portal.py` | `"/my/ess"` |
 | `HPE_ICON_PATTERN` | `controllers/portal.py` | `re.compile(r"^fa-[a-z0-9-]+$")` |
 | `HPE_DEFAULT_ICON` | `controllers/portal.py` | `"fa-circle"` |

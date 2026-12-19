@@ -138,9 +138,10 @@ JSON-RPC call by any portal employee.
 
 **Acceptance Scenarios**:
 
-1. **Given** Mona (portal employee), **When** she writes any of the 26 protected fields of her own user by RPC or
-   in the ORM with her own rights, **Then** an access error with the fixed message "You are not allowed to
-   change these details yourself. Please contact HR." is raised and her employee is unchanged.
+1. **Given** Mona (portal employee), **When** she writes any of the protected fields (currently 33; the sentinel
+   test `test_protected_fields_cover_hr_self_writeable` is the real rule) of her own user by RPC or in the ORM
+   with her own rights, **Then** an access error with the fixed message "You are not allowed to change these
+   details yourself. Please contact HR." is raised and her employee is unchanged.
 2. **Given** a request that mixes a protected field with a harmless one, **Then** the whole request is refused.
 3. **Given** Mona writes only a harmless own field (language), **Then** it works as before.
 4. **Given** Sara (portal customer, no employee), **When** she writes a protected field of her own user,
@@ -341,7 +342,8 @@ under the same menu.
   `[('employee_id.company_id', 'in', company_ids)]` and, for `group_hpe_officer`, `[('create_uid', '=', user.id)]`.
 - **FR-031**: No access row or rule of the project core MAY name `base.group_portal` or `group_hpe_employee`.
 - **FR-032**: `res.users.write` MUST refuse, for a portal user not running as superuser, any request that
-  contains one of the 26 protected fields listed in `data-model.md` §5, raising an access error with the fixed
+  contains one of the protected fields listed in `data-model.md` §5 (currently 33; the sentinel test
+  `test_protected_fields_cover_hr_self_writeable` is the real rule), raising an access error with the fixed
   message "You are not allowed to change these details yourself. Please contact HR."; safe fields and other
   users types are unaffected.
 - **FR-033**: A test MUST fail when the Odoo list of self-writable HR fields or of fields synchronised from
@@ -369,7 +371,8 @@ under the same menu.
 - **Grant dialog** (`hr.portal.access.wizard`): a transient record holding employee, login and the invitation
   option.
 - **Portal shell**: the `/my/ess` landing, its tile grid, card section, navigation and the `/my` entry card.
-- **Protected user fields**: the 26 fields of `res.users` that a portal user may not write.
+- **Protected user fields**: the fields of `res.users` (currently 33; the sentinel test
+  `test_protected_fields_cover_hr_self_writeable` is the real rule) that a portal user may not write.
 - **Company settings**: `hpe_show_wage`, `hpe_max_upload_mb` on the company.
 
 ## Success Criteria *(mandatory)*
@@ -379,8 +382,9 @@ under the same menu.
 - **SC-001**: An officer grants access in at most 3 clicks from the employee form (button, confirm login, confirm).
 - **SC-002**: 100% of the grant refusals of User Story 1 leave the database unchanged (tests compare user,
   employee and group counts before and after).
-- **SC-003**: 0 of the 26 protected fields can be written by a portal user through the ORM or RPC (one test
-  case per field); 1 of 1 harmless field still works.
+- **SC-003**: 0 of the protected fields (currently 33) can be written by a portal user through the ORM or RPC
+  (one test case per field); 1 of 1 harmless field still works; the sentinel test
+  `test_protected_fields_cover_hr_self_writeable` is the real rule for future Odoo fields.
 - **SC-004**: After a revoke, the next ESS request of the revoked user is redirected: 100% of 4 variants
   (revoke, archive, group removed, flag cleared).
 - **SC-005**: The module's access rows are exactly one and its rules exactly two; 0 name the portal or employee

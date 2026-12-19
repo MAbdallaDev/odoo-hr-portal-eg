@@ -136,10 +136,10 @@ def write(self, vals):
   unaffected.
 - The check is on the **caller** (`self.env.user`), not on `self`: a portal user cannot write protected fields of
   another user either (the native rule would also stop him; this is a second layer).
-- `HPE_PORTAL_PROTECTED_USER_FIELDS` is defined in the same file (data-model §5.5). The set intersection uses
+- `HPE_PORTAL_PROTECTED_USER_FIELDS` is defined in the same file (data-model §5.5) and currently has 33 names.
+  The real rule is the sentinel test `test_protected_fields_cover_hr_self_writeable`, which fails if a name in
+  `HR_WRITABLE_FIELDS` or `_get_employee_fields_to_sync()` is missing from the constant. The set intersection uses
   field names only; `vals` keys of other models do not matter.
-- Test sentinel: `test_protected_fields_cover_hr_self_writeable` fails if a name in
-  `HR_WRITABLE_FIELDS` or `_get_employee_fields_to_sync()` is missing from the constant.
 
 ## 4. `res.company` and `res.config.settings`
 

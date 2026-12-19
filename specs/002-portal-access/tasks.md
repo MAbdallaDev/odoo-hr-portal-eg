@@ -39,7 +39,7 @@ Fixtures added by T002: `_hpe_make_employee(name, email, company=None, **vals)`,
 
 ## Phase 2: Security foundation (blocks everything else)
 
-- [ ] T003 [STRONG] [US7] Create `addons/hr_portal_eg/tests/test_access_matrix.py`, class `TestAccessMatrix(HpeAccessHttpCommon)`
+- [X] T003 [STRONG] [US7] Create `addons/hr_portal_eg/tests/test_access_matrix.py`, class `TestAccessMatrix(HpeAccessHttpCommon)`
   tagged `hpe_security`: `test_module_acl_rows` (rows of `ir.model.access` whose xml id is in module `hr_portal_eg`
   equal exactly `{access_hr_portal_access_wizard_officer}` and no row has `group_id` in `base.group_portal` or
   `group_hpe_employee`; fails until T016), `test_module_rules` (rules of the module are exactly
@@ -50,27 +50,30 @@ Fixtures added by T002: `_hpe_make_employee(name, email, company=None, **vals)`,
   `res.users` as `hpe_emp_a` returns only her id; `read` of `employee_b`'s user is refused), `test_company_own_only` (`res.company`
   `search_read` as `hpe_emp_a` returns company A only), `test_customer_and_anonymous` (Sara gets the same denials;
   anonymous `call_kw` is refused). Test: `TestAccessMatrix`.
-- [ ] T004 [STRONG] [US4] Create `addons/hr_portal_eg/tests/test_res_users_protection.py`, class
-  `TestResUsersProtection(HpeAccessHttpCommon)` tagged `hpe_security`. Values per field: use a dict `SAMPLE` mapping each of the 26
-  names to a valid value (strings for chars, `False` for relational ones allowed by the field, a date for `visa_expire`,
+- [X] T004 [STRONG] [US4] Create `addons/hr_portal_eg/tests/test_res_users_protection.py`, class
+  `TestResUsersProtection(HpeAccessHttpCommon)` tagged `hpe_security`. Values per field: use a dict `SAMPLE` mapping each of the currently 33
+  names (the sentinel test `test_protected_fields_cover_hr_self_writeable` is the real rule) to a valid value (strings for chars, `False` for relational ones allowed by the field, a date for `visa_expire`,
   an integer for `km_home_work`). Tests: `test_each_protected_field_refused` (for each name: `with self.assertRaises(AccessError)`
   of `user_a.with_user(user_a).write({name: SAMPLE[name]})`, `subTest(field=name)`, then the employee value is unchanged),
   `test_message_is_fixed` (message equals "You are not allowed to change these details yourself. Please contact HR."),
   `test_rpc_work_location_refused` (authenticate `hpe_emp_a`, `make_jsonrpc_request("/web/dataset/call_kw/res.users/write",
   {"model": "res.users", "method": "write", "args": [[user_a.id], {"work_location_id": <home id>}], "kwargs": {}})` raises
   `JsonRpcException` with message `odoo.exceptions.AccessError`; `employee_a.work_location_id` is unchanged),
+  `test_rpc_weekday_locations_refused` (the same RPC refusal for the seven `hr_homeworking` weekday locations),
   `test_mixed_request_refused` (protected + `lang` in one call writes nothing), `test_customer_refused` (Sara writes `phone`).
   Test: `TestResUsersProtection` (fails until T005).
-- [ ] T005 [STRONG] [US4] Implement `addons/hr_portal_eg/models/res_users.py` exactly as `contracts/methods.md` §3.1 with the frozenset
-  `HPE_PORTAL_PROTECTED_USER_FIELDS` of `data-model.md` §5.5 (26 names, sorted, one name per line) and the message through
+- [X] T005 [STRONG] [US4] Implement `addons/hr_portal_eg/models/res_users.py` exactly as `contracts/methods.md` §3.1 with the frozenset
+  `HPE_PORTAL_PROTECTED_USER_FIELDS` of `data-model.md` §5.5 (currently 33 names, sorted, one name per line; the sentinel test is the real rule) and the message through
   `self.env._()`. Resolves G-L1-008. Test: `TestResUsersProtection`.
-- [ ] T006 [STRONG] [US4] Extend `tests/test_res_users_protection.py` with class `TestResUsersProtectionSafety(HpeAccessHttpCommon)`:
+- [X] T006 [STRONG] [US4] Extend `tests/test_res_users_protection.py` with class `TestResUsersProtectionSafety(HpeAccessHttpCommon)`:
+
   `test_lang_still_allowed` (portal employee writes `lang` through RPC, succeeds), `test_internal_user_still_writes_private`
   (`user_internal_plain` writes own `private_city` through the ORM as himself), `test_sudo_write_allowed` (`user_a.sudo().write({"phone": ...})`),
   `test_protected_fields_cover_hr_self_writeable` (asserts `HPE_PORTAL_PROTECTED_USER_FIELDS >= set(HR_WRITABLE_FIELDS)` and
   `>= set(self.env["res.users"]._get_employee_fields_to_sync())`; failure message says "extend
-  HPE_PORTAL_PROTECTED_USER_FIELDS"), `test_protected_field_count` (== 26). Test: `TestResUsersProtectionSafety`.
-- [ ] T007 [STRONG] [US7] Test then implement the administrator membership: in `tests/test_access_matrix.py` add
+  HPE_PORTAL_PROTECTED_USER_FIELDS"), `test_protected_field_count` (currently 33; the sentinel test `test_protected_fields_cover_hr_self_writeable` is
+  the real rule). Test: `TestResUsersProtectionSafety`.
+- [X] T007 [STRONG] [US7] Test then implement the administrator membership: in `tests/test_access_matrix.py` add
   `test_admin_in_manager_group` (`base.user_admin` and `base.user_root` have `group_hpe_manager`); edit
   `addons/hr_portal_eg/security/hr_portal_eg_security.xml`: record `group_hpe_manager` gets `<field name="user_ids"
   eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>`. Test: `TestAccessMatrix.test_admin_in_manager_group`.
@@ -207,7 +210,7 @@ Fixtures added by T002: `_hpe_make_employee(name, email, company=None, **vals)`,
 
 - [ ] Every task above is checked and its `Test:` passes; `make test ADDON=hr_portal_eg` and `make lint` are clean.
 - [ ] `make test ADDON=hr_portal_eg TEST_TAGS=hpe_security` passes (all `[STRONG]` tests tagged).
-- [ ] G-L1-008 closed: the 26-field list, the message and the RPC test exist (T004 to T006); the gap file says resolved.
+- [ ] G-L1-008 closed: the protected list (currently 33; the sentinel test is the real rule), the message and the RPC tests exist (T004 to T006); G-L1-090 is resolved and the gap file says resolved.
 - [ ] The addon has exactly one access row and two record rules; none for `base.group_portal` or `group_hpe_employee` (T003).
 - [ ] No `sudo()` without a `# sudo:` comment; no template placeholder or leftover marker anywhere in the spec files.
 - [ ] A revoked user is refused on the next `/my/ess` request in a live session (T023) and loses the `/my` card (T028).

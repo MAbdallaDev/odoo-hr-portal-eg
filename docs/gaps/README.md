@@ -83,3 +83,4 @@ Add one row per gap here when the level files are written:
 
 | Id | File | Title | Spec | Blocking |
 |---|---|---|---|---|
+| G-L1-090 | [L1.md](L1.md) | `hr_homeworking` adds seven self-writable weekday location fields | 002 | no (resolved 2026-12-19) |
