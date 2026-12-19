@@ -30,7 +30,7 @@ No other stored field is added to `hr.employee` by this spec. `hpe_portal_enable
 | Field | Type | Attributes | Constraint |
 |---|---|---|---|
 | `hpe_show_wage` | Boolean | string "Show Wage on the Portal", `default=False` | none |
-| `hpe_max_upload_mb` | Integer | string "Maximum Upload Size (MB)", `default=10`, `required=True` | `_hpe_max_upload_mb_range = models.Constraint("CHECK (hpe_max_upload_mb BETWEEN 1 AND 25)", "The maximum upload size must be between 1 and 25 MB.")` |
+| `hpe_max_upload_mb` | Integer | string "Maximum Upload Size (MB)", `default=10`, `required=True` | `_hpe_max_upload_mb_range = models.Constraint("CHECK (hpe_max_upload_mb BETWEEN 1 AND 25)", "The maximum upload size must be between 1 and 25 MB.")`; `@api.constrains("hpe_max_upload_mb")` `_check_hpe_max_upload_mb` raises the same message as a `ValidationError` at ORM level |
 
 Both are readable by every user who can read the company (portal users read their own company, base access
 row line 44 of the base CSV); they are not secrets. Writing needs the settings form (native administrator).

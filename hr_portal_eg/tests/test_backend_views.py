@@ -169,14 +169,13 @@ class TestBackendViews(HpeAccessCommon):
         self.assertNotIn(root.id, plain_ids)
         self.assertNotIn(access.id, plain_ids)
 
-        manager_ids = menus.with_user(self.user_manager)._visible_menu_ids()
+        admin = self.env.ref("base.user_admin")
+        self.assertTrue(admin.has_group("hr_portal_eg.group_hpe_manager"))
+        manager_ids = menus.with_user(admin)._visible_menu_ids()
         self.assertIn(root.id, manager_ids)
         self.assertIn(access.id, manager_ids)
 
-        settings = self.env.ref(
-            "hr_portal_eg.menu_hpe_settings", raise_if_not_found=False
-        )
-        if settings:
-            self.assertIn(settings.id, manager_ids)
-            self.assertNotIn(settings.id, officer_ids)
-            self.assertNotIn(settings.id, plain_ids)
+        settings = self.env.ref("hr_portal_eg.menu_hpe_settings")
+        self.assertIn(settings.id, manager_ids)
+        self.assertNotIn(settings.id, officer_ids)
+        self.assertNotIn(settings.id, plain_ids)

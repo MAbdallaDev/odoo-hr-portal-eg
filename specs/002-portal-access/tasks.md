@@ -186,14 +186,14 @@ Fixtures added by T002: `_hpe_make_employee(name, email, company=None, **vals)`,
 
 ## Phase 7: User Story 6 - Settings app (P2)
 
-- [ ] T033 [US6] Create `addons/hr_portal_eg/tests/test_settings.py`, class `TestSettings(HpeAccessCommon)`: `test_defaults` (`hpe_show_wage False`, `hpe_max_upload_mb 10`), `test_company_scoped` (settings record for company B
+- [X] T033 [US6] Create `addons/hr_portal_eg/tests/test_settings.py`, class `TestSettings(HpeAccessCommon)`: `test_defaults` (`hpe_show_wage False`, `hpe_max_upload_mb 10`), `test_company_scoped` (settings record for company B
   with `with_company`, execute as the administrator: only company B changes), `test_upload_range` (0 and 26 raise `ValidationError` with the fixed message in `mute_logger("odoo.sql_db")`/constraint; 1 and 25 pass),
   `test_view_has_app_and_blocks` (`get_view` of `res.config.settings` contains `//app[@name='hr_portal_eg']`, blocks `hpe_contract_block` and `hpe_uploads_block`, settings `hpe_show_wage_setting`, `hpe_max_upload_setting`),
   `test_view_extensible` (a temporary inherit view with xpath `//app[@name='hr_portal_eg']` position `inside` applies), `test_manager_not_admin_cannot_save` (a manager without `base.group_erp_manager` gets `AccessError`,
   documents G-L1-021), `test_max_upload_bytes` (`employee._hpe_max_upload_bytes() == 10 * 1048576`; after a change 5). Test: `TestSettings` (fails until T034).
-- [ ] T034 [US6] Implement `models/res_company.py` (fields and `models.Constraint` of `data-model.md` §1.2), `models/res_config_settings.py` (§1.3) and `_hpe_max_upload_bytes` in `models/hr_employee_access.py`
+- [X] T034 [US6] Implement `models/res_company.py` (fields and `models.Constraint` of `data-model.md` §1.2), `models/res_config_settings.py` (§1.3) and `_hpe_max_upload_bytes` in `models/hr_employee_access.py`
   (`contracts/methods.md` §1.8, `# sudo:` comment). Test: `TestSettings`.
-- [ ] T035 [US6] Create `addons/hr_portal_eg/views/res_config_settings_views.xml`: view `res_config_settings_view_form` (priority 90, §6.2) and action `action_hpe_config_settings`; enable `menu_hpe_settings` in `views/menus.xml`.
+- [X] T035 [US6] Create `addons/hr_portal_eg/views/res_config_settings_views.xml`: view `res_config_settings_view_form` (priority 90, §6.2) and action `action_hpe_config_settings`; enable `menu_hpe_settings` in `views/menus.xml`.
   Test: `TestSettings`, `TestBackendViews`.
 
 ## Phase 8: Cross-cutting security proof and polish

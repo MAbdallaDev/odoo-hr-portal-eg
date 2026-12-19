@@ -66,6 +66,12 @@ class HrEmployee(models.Model):
             ).sudo()._hpe_revoke_portal_access()
         return res
 
+    def _hpe_max_upload_bytes(self):
+        self.ensure_one()
+        # sudo: portal users cannot read the company; only one integer is read
+        value = self.sudo().company_id.hpe_max_upload_mb
+        return (value or 10) * 1024 * 1024
+
     def _hpe_check_officer(self):
         if not self.env.user.has_group("hr_portal_eg.group_hpe_officer"):
             raise AccessError(

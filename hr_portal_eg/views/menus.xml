@@ -15,14 +15,12 @@
     sequence="5"
     groups="hr_portal_eg.group_hpe_officer"
   />
-    <!-- T035 enables this menu once action_hpe_config_settings exists.
     <menuitem
-        id="menu_hpe_settings"
-        name="Settings"
-        parent="menu_hpe_root"
-        action="action_hpe_config_settings"
-        sequence="90"
-        groups="hr_portal_eg.group_hpe_manager"
-    />
-    -->
+    id="menu_hpe_settings"
+    name="Settings"
+    parent="menu_hpe_root"
+    action="action_hpe_config_settings"
+    sequence="90"
+    groups="hr_portal_eg.group_hpe_manager"
+  />
 </odoo>
