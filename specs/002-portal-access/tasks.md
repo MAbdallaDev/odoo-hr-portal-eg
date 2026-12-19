@@ -198,22 +198,22 @@ Fixtures added by T002: `_hpe_make_employee(name, email, company=None, **vals)`,
 
 ## Phase 8: Cross-cutting security proof and polish
 
-- [ ] T036 [STRONG] [US7] Create `addons/hr_portal_eg/tests/test_isolation.py`, class `TestIsolation(HpeAccessHttpCommon)` tagged `hpe_security`: `test_employee_cannot_use_other_employee_ids` (no 002 route takes an id; assert by
-  scanning `HrPortal` routes of this addon whose rule contains a path converter: none), `test_company_a_officer_cannot_grant_company_b` (`HttpCase` flow through `call_kw` as `hpe_officer_a`: `AccessError`),
+- [X] T036 [STRONG] [US7] Create `addons/hr_portal_eg/tests/test_isolation.py`, class `TestIsolation(HpeAccessHttpCommon)` tagged `hpe_security`: `test_employee_cannot_use_other_employee_ids` (no 002 route takes an id; assert by
+  scanning `HrPortal` routes of this addon whose rule contains a path converter: none), `test_company_a_officer_cannot_grant_company_b` (`HttpCase` flow through `call_kw` as `hpe_officer`: `AccessError`),
   `test_company_b_employee_sees_only_own_header`, `test_grant_never_sets_parent_id` (G-L1-029), `test_shared_partner_not_exposed` (two employees, work contacts without parent: `res.users` read as one never returns the other),
   `test_wizard_not_listed_for_portal` (`ir.model` access), `test_revoked_user_rpc_still_denied` (after revoke every RPC denial of T003 still holds). Test: `TestIsolation`.
-- [ ] T037 [P] Run the full quickstart (`specs/002-portal-access/quickstart.md`) on a demo database, fix any step that does not match, and run `make lint`, `make test ADDON=hr_portal_eg` and
+- [X] T037 [P] Run the full quickstart (`specs/002-portal-access/quickstart.md`) on a demo database, fix any step that does not match, and run `make lint`, `make test ADDON=hr_portal_eg` and
   `make test ADDON=hr_portal_eg TEST_TAGS=hpe_security`; confirm coverage of the files of this spec is at least 90% (`make coverage` or the project command of spec 001). Record the
   coverage number in the pull request description. Test: the commands above all pass.
 
 ## Definition of done
 
-- [ ] Every task above is checked and its `Test:` passes; `make test ADDON=hr_portal_eg` and `make lint` are clean.
-- [ ] `make test ADDON=hr_portal_eg TEST_TAGS=hpe_security` passes (all `[STRONG]` tests tagged).
-- [ ] G-L1-008 closed: the protected list (currently 33; the sentinel test is the real rule), the message and the RPC tests exist (T004 to T006); G-L1-090 is resolved and the gap file says resolved.
-- [ ] The addon has exactly one access row and two record rules; none for `base.group_portal` or `group_hpe_employee` (T003).
-- [ ] No `sudo()` without a `# sudo:` comment; no template placeholder or leftover marker anywhere in the spec files.
-- [ ] A revoked user is refused on the next `/my/ess` request in a live session (T023) and loses the `/my` card (T028).
-- [ ] Spec 001, 004, 005, 006 tests still pass (no name they use was changed).
-- [ ] Quickstart executed once on `hrp_demo` (T037); coverage of this spec's code is at least 90%.
-- [ ] Gaps G-L1-020 to G-L1-029 reviewed; the answers that change behaviour are reflected in the code or the docs.
+- [X] Every task above is checked and its `Test:` passes; `make test ADDON=hr_portal_eg` and `make lint` are clean.
+- [X] `make test ADDON=hr_portal_eg TEST_TAGS=hpe_security` passes (all `[STRONG]` tests tagged).
+- [X] G-L1-008 closed: the protected list (currently 33; the sentinel test is the real rule), the message and the RPC tests exist (T004 to T006); G-L1-090 is resolved and the gap file says resolved.
+- [X] The addon has exactly one access row and two record rules; none for `base.group_portal` or `group_hpe_employee` (T003).
+- [X] No `sudo()` without a `# sudo:` comment; no template placeholder or leftover marker anywhere in the spec files.
+- [X] A revoked user is refused on the next `/my/ess` request in a live session (T023) and loses the `/my` card (T028).
+- [X] Spec 001, 004, 005, 006 tests still pass (no name they use was changed).
+- [X] Quickstart executed once on `hrp_demo` (T037); coverage of this spec's code is at least 90%.
+- [X] Gaps G-L1-020 to G-L1-029 reviewed; the answers that change behaviour are reflected in the code or the docs.

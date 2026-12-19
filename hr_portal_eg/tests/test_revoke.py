@@ -9,7 +9,7 @@ REVOKED_NOTE = "Portal access revoked by"
 ARCHIVED_NOTE = "Portal access revoked because the employee was archived."
 
 
-@tagged("post_install", "-at_install")
+@tagged("post_install", "-at_install", "hpe_security")
 class TestRevoke(HpeAccessHttpCommon):
     @classmethod
     def setUpClass(cls):
@@ -182,7 +182,7 @@ class TestRevoke(HpeAccessHttpCommon):
             self.assertEqual(self._snapshot(self.employee_a), before)
 
 
-@tagged("post_install", "-at_install")
+@tagged("post_install", "-at_install", "hpe_security")
 class TestArchiveRevokes(HpeAccessCommon):
     @classmethod
     def setUpClass(cls):

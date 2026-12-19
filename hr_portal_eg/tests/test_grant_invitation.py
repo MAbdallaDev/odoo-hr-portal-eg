@@ -9,7 +9,7 @@ from odoo.addons.auth_signup.models.res_users import ResUsers
 from .common_access import HpeAccessCommon
 
 
-@tagged("post_install", "-at_install")
+@tagged("post_install", "-at_install", "hpe_security")
 class TestGrantInvitation(HpeAccessCommon):
     @classmethod
     def setUpClass(cls):

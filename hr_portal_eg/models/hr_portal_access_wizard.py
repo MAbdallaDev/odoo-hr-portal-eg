@@ -36,6 +36,7 @@ class HrPortalAccessWizard(models.TransientModel):
     @api.depends("employee_id")
     def _compute_login(self):
         for wizard in self:
+            # sudo: an officer may not read every employee field; the login is shown
             employee = wizard.employee_id.sudo()
             if employee.user_id:
                 # sudo: the linked user's login is shown to the employee's officer

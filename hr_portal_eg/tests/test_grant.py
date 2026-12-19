@@ -17,7 +17,7 @@ USER_ARCHIVED = (
 COMPANY_MISMATCH = "The main company of the user must be the company of the employee."
 
 
-@tagged("post_install", "-at_install")
+@tagged("post_install", "-at_install", "hpe_security")
 class TestGrant(HpeAccessCommon):
     @classmethod
     def setUpClass(cls):

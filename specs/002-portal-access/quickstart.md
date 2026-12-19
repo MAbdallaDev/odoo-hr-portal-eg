@@ -7,7 +7,7 @@ WSL (see `docs/dev-environment.md`). Demo users have password `demo` (demo data 
 
 ```bash
 make demo              # creates and installs hrp_demo with the demo personas of spec 001
-make run DB=hrp_demo   # http://localhost:8069
+make run DB=hrp_demo   # http://localhost:8020
 ```
 
 Personas: Hala (HR officer), Mona and Youssef (employees, company A), Ahmed (company B), Omar (user and
@@ -27,7 +27,8 @@ group, access flag off), Sara (portal customer, not an employee).
 ## 3. Grant access to an existing user (Omar)
 
 Open Omar's employee form: status "Not Granted". Press **Grant Portal Access**: the dialog shows his existing
-login read-only. Confirm: his user keeps its type and groups and gains only "Portal Employee".
+login read-only. Confirm: his user keeps its portal type and groups (in the demo data he already has
+"Portal Employee") and the access status becomes Active.
 
 ## 4. Use the portal (User Story 2)
 

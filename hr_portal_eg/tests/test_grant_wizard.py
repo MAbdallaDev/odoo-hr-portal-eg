@@ -11,7 +11,7 @@ from .common_access import HpeAccessCommon
 SOFT_RELOAD = {"type": "ir.actions.client", "tag": "soft_reload"}
 
 
-@tagged("post_install", "-at_install")
+@tagged("post_install", "-at_install", "hpe_security")
 class TestGrantWizard(HpeAccessCommon):
     @classmethod
     def setUpClass(cls):
