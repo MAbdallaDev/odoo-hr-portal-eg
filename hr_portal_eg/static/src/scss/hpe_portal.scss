@@ -1,18 +1,441 @@
-// Employee Self-Service pages. Mobile first; logical properties only, so that
-// right-to-left languages need no extra rules.
+// Employee Self-Service portal shell. Mobile first; logical properties only,
+// so RTL languages need no direction-specific rules.
+
+body:has(.o_hpe_page) {
+  --o-hpe-surface: var(--body-bg);
+  --o-hpe-icon-bg: var(--primary-bg-subtle);
+  --o-hpe-icon: var(--primary);
+
+  background-color: var(--tertiary-bg);
+}
+
+body:has(.o_hpe_page) #wrapwrap {
+  background-color: var(--tertiary-bg);
+}
+
+body:has(.o_hpe_page) header .navbar {
+  border-block-end: 1px solid var(--border-color-translucent);
+  background-color: var(--o-hpe-surface) !important;
+}
+
+body:has(.o_hpe_page) header .navbar > .container {
+  max-inline-size: 57.5rem;
+}
+
+body:has(.o_hpe_page) header .navbar .navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-block-size: 2.75rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+body:has(.o_hpe_page) header .navbar .navbar-brand img {
+  max-inline-size: 10rem;
+  block-size: 2rem;
+}
+
+body:has(.o_hpe_page) header .navbar .nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.75rem;
+  padding-inline: 0;
+  color: var(--body-color);
+  font-weight: 500;
+}
+
+body:has(.o_hpe_page) header .navbar .nav-link img {
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 50% !important;
+}
+
+body:has(.o_hpe_page) header .navbar a:focus-visible {
+  outline: 2px solid var(--o-hpe-icon);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
 .o_hpe_page {
+  max-inline-size: 56rem;
+  margin-inline: auto;
   min-block-size: 50vh;
+  font-variant-numeric: tabular-nums;
+}
 
-  .o_hpe_breadcrumbs {
-    flex-wrap: wrap;
+.o_hpe_page h2.h4 {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.o_hpe_page .o_hpe_breadcrumbs {
+  flex-wrap: wrap;
+}
+
+.o_hpe_welcome {
+  padding: 1rem;
+  border-radius: 0.75rem;
+}
+
+.o_hpe_welcome .o_hpe_welcome_title,
+.o_hpe_welcome .o_hpe_welcome_job {
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.o_hpe_welcome .o_hpe_welcome_name {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.o_hpe_welcome:has(+ .o_hpe_cards) {
+  padding-block-end: 3.25rem;
+}
+
+.o_hpe_welcome + .o_hpe_cards {
+  position: relative;
+  margin-block-start: -3rem;
+  padding-inline: 0.75rem;
+}
+
+.o_hpe_cards > :last-child:nth-child(odd) {
+  flex: 1 0 auto;
+  inline-size: 100%;
+}
+
+.o_hpe_card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  block-size: 100%;
+  padding: 0.75rem 0.625rem;
+  border: 1px solid var(--border-color-translucent);
+  border-radius: 0.75rem;
+  background-color: var(--o-hpe-surface);
+  box-shadow: var(--box-shadow-sm);
+  color: var(--body-color);
+  text-decoration: none;
+}
+
+.o_hpe_card .o_hpe_card_value {
+  margin-block: 0.125rem 0.375rem;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.o_hpe_card .o_hpe_card_title {
+  font-size: 0.75rem;
+}
+
+.o_hpe_card .o_hpe_card_subtitle {
+  margin-block-start: auto;
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.625rem;
+  background-color: var(--secondary-bg);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.o_hpe_card_success .o_hpe_card_title::before {
+  content: "";
+  display: inline-block;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  margin-inline-end: 0.375rem;
+  border-radius: 50%;
+  background-color: var(--success);
+}
+
+.o_hpe_card_success .o_hpe_card_subtitle {
+  background-color: var(--success-bg-subtle);
+  color: var(--success-text-emphasis);
+}
+
+.o_hpe_card_warning .o_hpe_card_title::before {
+  content: "";
+  display: inline-block;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  margin-inline-end: 0.375rem;
+  border-radius: 50%;
+  background-color: var(--warning);
+}
+
+.o_hpe_card_warning .o_hpe_card_subtitle {
+  background-color: var(--warning-bg-subtle);
+  color: var(--warning-text-emphasis);
+}
+
+.o_hpe_card_danger .o_hpe_card_title::before {
+  content: "";
+  display: inline-block;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  margin-inline-end: 0.375rem;
+  border-radius: 50%;
+  background-color: var(--danger);
+}
+
+.o_hpe_card_danger .o_hpe_card_subtitle {
+  background-color: var(--danger-bg-subtle);
+  color: var(--danger-text-emphasis);
+}
+
+.o_hpe_card_danger .o_hpe_card_value {
+  color: var(--danger-text-emphasis);
+}
+
+.o_hpe_tiles {
+  margin: 0;
+  padding: 0.5rem 0.25rem;
+  border: 1px solid var(--border-color-translucent);
+  border-radius: 0.75rem;
+  background-color: var(--o-hpe-surface);
+  box-shadow: var(--box-shadow-sm);
+}
+
+.o_hpe_tiles > * {
+  margin-block-start: 0;
+}
+
+.o_hpe_tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  block-size: 100%;
+  padding: 0.75rem 0;
+  border-radius: 0.5rem;
+  color: var(--body-color);
+  text-align: center;
+  text-decoration: none;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  font-weight: 500;
+}
+
+.o_hpe_tile .fa {
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: 0.625rem;
+  font-size: 1rem;
+  background-color: var(--o-hpe-icon-bg);
+  color: var(--o-hpe-icon);
+}
+
+.o_hpe_tile:hover {
+  background-color: var(--tertiary-bg);
+  color: var(--body-color);
+}
+
+a.o_hpe_card:hover {
+  border-color: var(--o-hpe-icon);
+  color: var(--body-color);
+}
+
+.o_hpe_page a:not(.btn):focus-visible {
+  outline: 2px solid var(--o-hpe-icon);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
+.o_hpe_page .o_hpe_card:focus-visible {
+  border-radius: 0.75rem;
+}
+
+.o_hpe_page .o_hpe_tile:focus-visible,
+.o_hpe_page .o_hpe_nav_link:focus-visible {
+  border-radius: 0.5rem;
+}
+
+.o_hpe_empty {
+  padding-inline: 1rem;
+}
+
+.o_hpe_nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem;
+  padding: 0.25rem;
+  border: 1px solid var(--border-color-translucent);
+  border-radius: 0.75rem;
+  background-color: var(--o-hpe-surface);
+}
+
+.o_hpe_nav_link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  flex: 1 0 auto;
+  min-inline-size: 2.5rem;
+  min-block-size: 2.75rem;
+  padding-inline: 0.5rem;
+  border-radius: 0.5rem;
+  color: var(--body-color);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.o_hpe_nav_link .fa {
+  font-size: 1.125rem;
+  color: var(--o-hpe-icon);
+}
+
+.o_hpe_nav_link:hover {
+  background-color: var(--tertiary-bg);
+  color: var(--body-color);
+}
+
+.o_hpe_nav_link.active {
+  background-color: var(--o-hpe-icon-bg);
+}
+
+.o_hpe_page .btn,
+.o_hpe_page .form-control,
+.o_hpe_page .form-select {
+  min-block-size: 2.75rem;
+}
+
+.o_hpe_page .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.o_hpe_page .badge {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.o_hpe_page .badge.text-bg-success {
+  background-color: var(--success-bg-subtle) !important;
+  color: var(--success-text-emphasis) !important;
+}
+
+.o_hpe_page .badge.text-bg-warning {
+  background-color: var(--warning-bg-subtle) !important;
+  color: var(--warning-text-emphasis) !important;
+}
+
+.o_hpe_page .badge.text-bg-danger {
+  background-color: var(--danger-bg-subtle) !important;
+  color: var(--danger-text-emphasis) !important;
+}
+
+.o_hpe_page .badge.text-bg-primary {
+  background-color: var(--primary-bg-subtle) !important;
+  color: var(--primary-text-emphasis) !important;
+}
+
+.o_hpe_page .badge.text-bg-secondary {
+  background-color: var(--secondary-bg) !important;
+  color: var(--body-color) !important;
+}
+
+@media (max-width: 767.98px) {
+  .o_hpe_breadcrumbs:has(> :nth-child(4)) {
+    font-size: 0.8125rem;
   }
 
-  .o_hpe_empty {
-    padding-inline: 1rem;
+  .o_hpe_breadcrumbs:has(> :nth-child(4)) > :first-child {
+    display: none;
   }
 
-  // Easy to tap with a thumb.
-  .btn {
-    min-block-size: 44px;
+  .o_hpe_breadcrumbs:has(> :nth-child(4)) > :nth-child(2) {
+    padding-inline-start: 0;
+  }
+
+  .o_hpe_breadcrumbs:has(> :nth-child(4)) > :nth-child(2)::before {
+    content: none;
+  }
+
+  .o_hpe_nav_link:not(.active) .o_hpe_nav_label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .o_hpe_page .form-control,
+  .o_hpe_page .form-select {
+    font-size: 1rem;
+  }
+
+  body:has(.o_hpe_page) header .navbar .nav-link span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 992px) {
+  .o_hpe_page h2.h4 {
+    font-size: 1.5rem;
+  }
+
+  .o_hpe_welcome {
+    padding: 1.75rem;
+  }
+
+  .o_hpe_welcome:has(+ .o_hpe_cards) {
+    padding-block-end: 4.5rem;
+  }
+
+  .o_hpe_welcome + .o_hpe_cards {
+    padding-inline: 1.5rem;
+  }
+
+  .o_hpe_cards > *,
+  .o_hpe_cards > :last-child:nth-child(odd) {
+    flex: 1 0 0;
+    inline-size: auto;
+  }
+
+  .o_hpe_welcome .o_hpe_welcome_title,
+  .o_hpe_welcome .o_hpe_welcome_job {
+    font-size: 0.875rem;
+  }
+
+  .o_hpe_welcome .o_hpe_welcome_name {
+    font-size: 1.5rem;
+  }
+
+  .o_hpe_card {
+    padding: 1rem 1.125rem;
+  }
+
+  .o_hpe_card .o_hpe_card_title {
+    font-size: 0.8125rem;
+  }
+
+  .o_hpe_card .o_hpe_card_value {
+    font-size: 1.25rem;
+  }
+
+  .o_hpe_tile {
+    gap: 0.5rem;
+    padding-block: 1.25rem;
+    font-size: 0.875rem;
+  }
+
+  .o_hpe_tile .fa {
+    inline-size: 3.25rem;
+    block-size: 3.25rem;
+    border-radius: 1rem;
+    font-size: 1.625rem;
   }
 }

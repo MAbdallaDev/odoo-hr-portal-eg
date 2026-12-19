@@ -14,3 +14,4 @@ from . import test_access_matrix
 from . import test_access_fixtures
 from . import test_validation
 from . import test_revoke
+from . import test_portal_shell

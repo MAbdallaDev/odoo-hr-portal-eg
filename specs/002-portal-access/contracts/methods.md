@@ -183,17 +183,18 @@ URL and template id do not change).
 
 ```python
 values = super()._prepare_home_portal_values(counters)
-if not counters:
+if not counters and not request.httprequest.path.rstrip("/").endswith("/my/counters"):
     values["hpe_has_access"] = bool(request.env["hr.employee"]._hpe_get_portal_employee())
 return values
 ```
 
-Called with `[]` by `home` (F42), never with names by `/my/counters`, so no key is added there.
+Called with `[]` by `home` (F42). `/my/counters` never receives our key, even when it is called with an empty
+`counters` list; the path guard keeps the counters route unchanged.
 
 ### 5.5 `_hpe_render` addition
 
 The layout reads `hpe_nav_items`; `_hpe_render` (spec 001) already provides it from `_hpe_service_tiles()`.
-Task T033 makes `_hpe_render` pass the items through `_hpe_clean_tiles` and `_hpe_sort_items`, so the navigation
+Task T027 makes `_hpe_render` pass the items through `_hpe_clean_tiles` and `_hpe_sort_items`, so the navigation
 and the grid agree. Signature unchanged.
 
 ## 6. Extension points for later specs (guaranteed by 002)

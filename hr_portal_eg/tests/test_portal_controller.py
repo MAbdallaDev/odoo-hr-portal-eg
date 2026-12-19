@@ -43,7 +43,7 @@ class TestPortalController(HpeHttpCommon):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn("HPE Employee A", response.text)
-        self.assertIn("Nothing here yet.", response.text)
+        self.assertIn("Nothing to show yet", response.text)
 
     def test_dashboard_redirects_customer_with_notice(self):
         self._hpe_login("hpe_customer")

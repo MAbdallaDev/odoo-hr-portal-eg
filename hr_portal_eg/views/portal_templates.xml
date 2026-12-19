@@ -41,31 +41,148 @@
 
     <template id="portal_hpe_empty_state" name="ESS Portal Empty State">
         <div class="o_hpe_empty text-center py-5">
-            <i
-        class="fa fa-inbox fa-2x text-muted mb-3"
-        role="img"
-        aria-label="Empty"
-        title="Empty"
-      />
+            <i class="fa fa-info-circle fa-2x text-muted mb-3" aria-hidden="true" />
+            <p class="fw-bold mb-1">
+                <t t-if="empty_title" t-out="empty_title" />
+                <t t-else="">Nothing to show yet</t>
+            </p>
             <p class="text-muted mb-0">
                 <t t-if="empty_message" t-out="empty_message" />
-                <t t-else="">Nothing here yet.</t>
+                <t
+          t-else=""
+        >No services are available for you yet. Please contact HR.</t>
             </p>
         </div>
     </template>
 
     <template id="portal_hpe_dashboard" name="ESS Portal Dashboard">
         <t t-call="hr_portal_eg.portal_hpe_layout">
-            <div class="o_hpe_welcome mb-3">
-                <h1 class="h4 mb-1" t-out="hpe_employee['name']" />
-                <p class="text-muted mb-0">
-                    <t
-            t-out="' · '.join(v for v in (hpe_employee['job_title'], hpe_employee['department'], hpe_employee['company']) if v)"
-          />
-                </p>
+            <div id="hpe_dashboard">
+                <div class="o_hpe_welcome text-bg-primary mb-3">
+                    <h1 class="o_hpe_welcome_title mb-1">Employee Self-Service</h1>
+                    <p class="o_hpe_welcome_name mb-1">
+                        Welcome, <bdi t-out="header['name']" />
+                    </p>
+                    <p class="o_hpe_welcome_job mb-0">
+                        <t t-if="header['job_title']">
+                            <bdi t-out="header['job_title']" />
+                        </t>
+                        <t t-if="header['department']">
+                            <t t-if="header['job_title']"> · </t>
+                            <bdi t-out="header['department']" />
+                        </t>
+                        <t t-if="header['company']">
+                            <t
+                t-if="header['job_title'] or header['department']"
+              > · </t>
+                            <bdi t-out="header['company']" />
+                        </t>
+                    </p>
+                </div>
+                <div class="o_hpe_cards row g-2 mb-3" t-if="hpe_cards">
+                    <div class="col-6" t-foreach="hpe_cards" t-as="card">
+                        <a
+              t-att-href="card.get('url') or None"
+              t-attf-class="o_hpe_card o_hpe_card_#{card.get('tone') or 'neutral'}"
+            >
+                            <span
+                class="o_hpe_card_title"
+                t-out="card.get('title') or ''"
+              />
+                            <span
+                class="o_hpe_card_value"
+                t-out="card.get('value') or ''"
+              />
+                            <span
+                t-if="card.get('subtitle')"
+                class="o_hpe_card_subtitle"
+                t-out="card.get('subtitle')"
+              />
+                        </a>
+                    </div>
+                </div>
+                <div class="o_hpe_tiles row g-2" t-if="hpe_tiles">
+                    <div class="col-4" t-foreach="hpe_tiles" t-as="tile">
+                        <a class="o_hpe_tile" t-att-href="tile['url']">
+                            <i t-attf-class="fa #{tile['icon']}" aria-hidden="true" />
+                            <span t-out="tile['title']" />
+                            <span
+                t-if="tile.get('badge')"
+                class="badge"
+                t-out="tile['badge']"
+              />
+                        </a>
+                    </div>
+                </div>
+                <t t-else="">
+                    <t t-call="hr_portal_eg.portal_hpe_empty_state" />
+                </t>
             </div>
-            <t t-call="hr_portal_eg.portal_hpe_empty_state" />
         </t>
+    </template>
+
+    <template id="portal_hpe_nav" name="ESS Portal Navigation">
+        <nav
+      t-if="hpe_nav_items"
+      class="o_hpe_nav mb-3"
+      aria-label="Employee Self-Service"
+    >
+            <a
+        t-foreach="hpe_nav_items"
+        t-as="nav_item"
+        t-att-href="nav_item['url']"
+        t-attf-class="o_hpe_nav_link #{'active' if nav_item.get('key') == hpe_page_key else ''}"
+        t-att-aria-current="'page' if nav_item.get('key') == hpe_page_key else None"
+      >
+                <i t-attf-class="fa #{nav_item['icon']}" aria-hidden="true" />
+                <span class="o_hpe_nav_label" t-out="nav_item['title']" />
+            </a>
+        </nav>
+    </template>
+
+    <template
+    id="portal_hpe_layout_nav"
+    name="ESS Portal Navigation in Layout"
+    inherit_id="hr_portal_eg.portal_hpe_layout"
+  >
+        <xpath expr="//t[@t-out='0']" position="before">
+            <t t-if="hpe_page_key != 'dashboard' and hpe_nav_items">
+                <t t-call="hr_portal_eg.portal_hpe_nav" />
+            </t>
+        </xpath>
+    </template>
+
+    <template
+    id="portal_hpe_header_avatar"
+    name="ESS Header Avatar"
+    inherit_id="portal.frontend_layout"
+  >
+        <xpath expr="//t[@t-call='portal.user_dropdown']" position="inside">
+            <t t-set="_avatar" t-value="bool(hpe_page_key)" />
+        </xpath>
+    </template>
+
+    <template
+    id="portal_hpe_my_home_entry"
+    name="ESS Portal Entry on /my"
+    inherit_id="portal.portal_my_home"
+  >
+        <xpath expr="//div[@id='portal_common_category']" position="before">
+            <div
+        t-if="hpe_has_access"
+        id="portal_hpe_category"
+        class="o_portal_category row g-2 mt-3"
+      >
+                <t t-call="portal.portal_docs_entry">
+                    <t t-set="config_card" t-value="True" />
+                    <t t-set="title">Employee Self-Service</t>
+                    <t
+            t-set="text"
+          >Attendance, time off, requests and your HR information</t>
+                    <t t-set="url" t-value="'/my/ess'" />
+                </t>
+            </div>
+        </xpath>
     </template>
 
     <!-- Show the notice on /my (the target of the "no access" redirect). -->
