@@ -9,6 +9,12 @@
     "depends": ["hr", "portal"],
     "data": [
         "security/hr_portal_eg_security.xml",
+        "security/ir.model.access.csv",
+        "security/ir_rules.xml",
+        "views/hr_portal_access_wizard_views.xml",
+        "views/hr_employee_views.xml",
+        "views/res_config_settings_views.xml",
+        "views/menus.xml",
         "views/portal_templates.xml",
     ],
     "demo": [

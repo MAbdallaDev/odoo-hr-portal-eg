@@ -20,7 +20,7 @@ Fixtures added by T002: `_hpe_make_employee(name, email, company=None, **vals)`,
 
 ## Phase 1: Setup
 
-- [ ] T001 Update `addons/hr_portal_eg/__manifest__.py` `data` list in this order: `security/hr_portal_eg_security.xml`,
+- [X] T001 Update `addons/hr_portal_eg/__manifest__.py` `data` list in this order: `security/hr_portal_eg_security.xml`,
   `security/ir.model.access.csv`, `security/ir_rules.xml`, `views/hr_portal_access_wizard_views.xml`,
   `views/hr_employee_views.xml`, `views/res_config_settings_views.xml`, `views/menus.xml`, `views/portal_templates.xml`; add
   `web.assets_frontend` entry `hr_portal_eg/static/src/scss/hpe_portal.scss` (keep spec 001 entries). Create every new file
