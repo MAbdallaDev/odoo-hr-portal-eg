@@ -302,6 +302,43 @@ class TestPortalShellSecurity(HpeAccessHttpCommon):
 
         self.assertIn("no-store", response.headers.get("Cache-Control", ""))
 
+    def test_shell_query_budget_with_three_cards_and_five_tiles(self):
+        self._hpe_login("hpe_emp_a")
+        cards = [
+            {
+                "key": f"card-{index}",
+                "title": f"Card {index}",
+                "value": str(index),
+            }
+            for index in range(3)
+        ]
+        tiles = [
+            {
+                "key": f"tile-{index}",
+                "title": f"Tile {index}",
+                "url": f"/my/ess/tile-{index}",
+                "icon": "fa-user",
+            }
+            for index in range(5)
+        ]
+
+        model = type(self.env["hr.employee"])
+        with (
+            patch.object(model, "_hpe_dashboard_cards", return_value=cards),
+            patch.object(model, "_hpe_service_tiles", return_value=tiles),
+        ):
+            warmup = self._get("/my/ess")
+        self.assertEqual(warmup.status_code, 200)
+
+        with (
+            patch.object(model, "_hpe_dashboard_cards", return_value=cards),
+            patch.object(model, "_hpe_service_tiles", return_value=tiles),
+            self.assertQueryCount(HPE_SHELL_MAX_QUERIES),
+        ):
+            response = self._get("/my/ess")
+
+        self.assertEqual(response.status_code, 200)
+
     def test_post_not_allowed(self):
         self._hpe_login("hpe_emp_a")
 

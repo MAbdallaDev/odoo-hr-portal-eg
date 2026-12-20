@@ -6,7 +6,7 @@
 ## Summary
 
 Spec 002 lets HR officers grant and revoke portal access from the employee form (a thin grant dialog plus
-methods on `hr.employee`), closes security gap G-L1-008 with a `res.users.write` override that refuses 26 protected
+methods on `hr.employee`), closes security gap G-L1-008 with a `res.users.write` override that refuses 33 protected
 fields for portal users, completes and proves the security model (one access row and two record rules in total,
 none for portal or employee groups, administrator in the manager group), turns spec 001's minimal `/my/ess` into the
 real landing (welcome, cards, tiles, navigation, empty state) with a server-decided entry card on `/my`, and adds the
@@ -67,7 +67,7 @@ addons/hr_portal_eg/
     __init__.py                           edit: import the five modules below
     hr_employee_access.py                 new: state, constraint, grant, revoke, archive hook, upload bytes
     hr_portal_access_wizard.py            new: transient model
-    res_users.py                          new: G-L1-008 override and the 26-field constant
+    res_users.py                          new: G-L1-008 override and the 33-field constant
     res_company.py                        new: hpe_show_wage, hpe_max_upload_mb
     res_config_settings.py                new: related fields
   controllers/portal.py                   edit: route, items, clean tiles, home values, _hpe_render nav
