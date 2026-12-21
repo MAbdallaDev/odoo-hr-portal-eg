@@ -1,2 +1,71 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<odoo />
+<odoo>
+    <!-- One label/value row of a definition list: label beside the value from 576 px. -->
+    <template id="portal_hpe_info_row" name="ESS Info Row">
+        <dt class="col-sm-4 text-muted"><t t-out="label" /></dt>
+        <dd class="col-sm-8">
+            <t t-if="value">
+                <bdi t-att-dir="'ltr' if ltr else None"><t t-out="value" /></bdi>
+            </t>
+            <span t-else="" class="text-muted">Not set</span>
+        </dd>
+    </template>
+
+    <template id="portal_hpe_profile" name="ESS Portal My Profile">
+        <t t-call="hr_portal_eg.portal_hpe_layout">
+            <section class="o_hpe_page o_hpe_profile" id="hpe_profile">
+                <h2 class="h4 mb-3">My Profile</h2>
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="o_hpe_profile_body">
+                            <div class="o_hpe_identity">
+                                <img
+                  t-if="profile['avatar']"
+                  class="o_hpe_avatar rounded-circle"
+                  t-att-src="profile['avatar']"
+                  alt=""
+                />
+                                <dl class="o_hpe_info mb-0">
+                                    <dt class="visually-hidden">Name</dt>
+                                    <dd><bdi t-out="profile['name']" /></dd>
+                                    <dt class="visually-hidden">Job title</dt>
+                                    <dd><bdi t-out="profile['job_title']" /></dd>
+                                </dl>
+                            </div>
+                            <dl class="o_hpe_info row mb-0">
+                                <t t-call="hr_portal_eg.portal_hpe_info_row">
+                                    <t t-set="label">Company</t>
+                                    <t t-set="value" t-value="profile['company']" />
+                                </t>
+                                <t t-call="hr_portal_eg.portal_hpe_info_row">
+                                    <t t-set="label">Department</t>
+                                    <t t-set="value" t-value="profile['department']" />
+                                </t>
+                                <t t-call="hr_portal_eg.portal_hpe_info_row">
+                                    <t t-set="label">Work email</t>
+                                    <t t-set="value" t-value="profile['work_email']" />
+                                </t>
+                                <t t-call="hr_portal_eg.portal_hpe_info_row">
+                                    <t t-set="label">Work phone</t>
+                                    <t t-set="value" t-value="profile['work_phone']" />
+                                    <t t-set="ltr" t-value="True" />
+                                </t>
+                                <t t-call="hr_portal_eg.portal_hpe_info_row">
+                                    <t t-set="label">Work mobile</t>
+                                    <t
+                    t-set="value"
+                    t-value="profile['mobile_phone']"
+                  />
+                                    <t t-set="ltr" t-value="True" />
+                                </t>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+                <p
+          class="text-muted small"
+        >These details are managed by HR. To change them, please contact HR.</p>
+            </section>
+        </t>
+    </template>
+</odoo>

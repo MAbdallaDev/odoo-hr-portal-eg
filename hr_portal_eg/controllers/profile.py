@@ -1,5 +1,25 @@
+from odoo import models
+from odoo.http import request, route
+
 from .portal import HrPortal
 
 
 class HrPortalProfile(HrPortal):
-    pass
+    @route(
+        "/my/ess/profile",
+        type="http",
+        auth="user",
+        website=True,
+        readonly=True,
+        methods=["GET"],
+    )
+    def hpe_profile(self, **kw):
+        employee = self._hpe_employee_or_redirect()
+        if not isinstance(employee, models.BaseModel):
+            return employee
+        values = {
+            "employee": employee,
+            "profile": employee._hpe_profile_values(),
+            "hpe_title": request.env._("My Profile"),
+        }
+        return self._hpe_render("hr_portal_eg.portal_hpe_profile", values, "profile")

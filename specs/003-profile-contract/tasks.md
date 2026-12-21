@@ -144,7 +144,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfilePages` (fails until T008).
   Covers: FR-001, FR-003, FR-010, FR-011.
   Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfilePages TEST_DB=hrp_test003 ARGS="--http-port=8021"` before T008 -> 7 failed, 1 error, 2 skipped of 10 tests (route missing: 404 / no `hpe_profile` section) (2026-12-22).
-- [ ] T008 [US2] Create the profile page. (1) In `addons/hr_portal_eg/views/portal_profile_templates.xml` add helper `portal_hpe_info_row`
+- [X] T008 [US2] Create the profile page. (1) In `addons/hr_portal_eg/views/portal_profile_templates.xml` add helper `portal_hpe_info_row`
   (`<dt class="col-sm-4 text-muted"><t t-out="label"/></dt><dd class="col-sm-8"><t t-if="value"><bdi t-att-dir="'ltr' if ltr else None"><t t-out="value"/></bdi></t><span t-else=""
   class="text-muted">Not set</span></dd>`; the helper takes an optional `ltr` argument, true for dates, hours and phone numbers: rule D-10) and template `portal_hpe_profile` per `data-model.md` section 9 and `routes.md` 1.1 (calls
   `hr_portal_eg.portal_hpe_layout`; first read the real `portal_hpe_layout` of spec 001/002 to see how content is inserted; avatar `<img
@@ -153,7 +153,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   `routes.md` section 1 (decorator with `readonly=True`, `isinstance(employee, models.BaseModel)` guard). (3) Add to
   `static/src/scss/hpe_portal.scss`: `.o_hpe_avatar`, `.o_hpe_identity`, `.o_hpe_info`, `.o_hpe_profile_body` and `.o_hpe_week` copied from `docs/design/portal-level-1.html`. Logical Bootstrap classes only; follow the design rules checklist (D-01 to D-04, D-10, D-11). Test: `TestProfilePages` passes; `make lint` passes.
   Covers: FR-001, FR-010, FR-072; design rules D-01 to D-04, D-10, D-11.
-  Evidence: _(not run yet: command, real result, date)_
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfilePages TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 10 tests (navigation test skipped: spec 002 nav has no tiles yet), clean log; whole addon: 0 failed, 0 error(s) of 222 tests, clean log; `make lint` passed (2026-12-22).
 
 ## Phase 4: US1 and US3 My Contract and the wage (P1)
 
