@@ -39,8 +39,8 @@ Returns a dict `{"created": bool, "invited": bool, "invitation_failed": bool}`. 
 
 Order of work (all validations before any write; failure raises and the transaction rolls back):
 
-1. `_hpe_check_officer()`; read employee with the caller's rights (`self.check_access("write")`, `self.check_access_rule("write")`:
-   an officer of company A cannot grant for company B).
+1. `_hpe_check_officer()`; read employee with the caller's rights (`self.check_access("write")`, which covers both
+   ACLs and record rules in Odoo 19: an officer of company A cannot grant for company B).
 2. `if not self.active:` raise `UserError("Archived employees cannot get portal access.")`.
 3. `user = self.user_id`. If `user` (read with `# sudo:` because an officer may not read every user field):
    - not `user.active`: `UserError("The user linked to this employee is archived. Ask an administrator to restore it first.")`;
@@ -74,7 +74,7 @@ posted when nothing changed: the note is posted only when the flag or the group 
 
 ### 1.5 `_hpe_revoke_portal_access(self)` [STRONG]
 
-Returns `None`. `_hpe_check_officer()` unless the call comes from the archive hook (`self.env.context` key
+Returns `None`. `_hpe_check_officer()` and `self.check_access("write")` unless the call comes from the archive hook (`self.env.context` key
 `hpe_auto_revoke` is set by `write` and is only honoured when `self.env.su`, i.e. after the hook's own `sudo()`
 (`# sudo:`); the check cannot be skipped by a caller-supplied context because a non-superuser context key is ignored).
 
@@ -136,10 +136,10 @@ def write(self, vals):
   unaffected.
 - The check is on the **caller** (`self.env.user`), not on `self`: a portal user cannot write protected fields of
   another user either (the native rule would also stop him; this is a second layer).
-- `HPE_PORTAL_PROTECTED_USER_FIELDS` is defined in the same file (data-model §5.5). The set intersection uses
+- `HPE_PORTAL_PROTECTED_USER_FIELDS` is defined in the same file (data-model §5.5) and currently has 33 names.
+  The real rule is the sentinel test `test_protected_fields_cover_hr_self_writeable`, which fails if a name in
+  `HR_WRITABLE_FIELDS` or `_get_employee_fields_to_sync()` is missing from the constant. The set intersection uses
   field names only; `vals` keys of other models do not matter.
-- Test sentinel: `test_protected_fields_cover_hr_self_writeable` fails if a name in
-  `HR_WRITABLE_FIELDS` or `_get_employee_fields_to_sync()` is missing from the constant.
 
 ## 4. `res.company` and `res.config.settings`
 
@@ -183,17 +183,18 @@ URL and template id do not change).
 
 ```python
 values = super()._prepare_home_portal_values(counters)
-if not counters:
+if not counters and not request.httprequest.path.rstrip("/").endswith("/my/counters"):
     values["hpe_has_access"] = bool(request.env["hr.employee"]._hpe_get_portal_employee())
 return values
 ```
 
-Called with `[]` by `home` (F42), never with names by `/my/counters`, so no key is added there.
+Called with `[]` by `home` (F42). `/my/counters` never receives our key, even when it is called with an empty
+`counters` list; the path guard keeps the counters route unchanged.
 
 ### 5.5 `_hpe_render` addition
 
 The layout reads `hpe_nav_items`; `_hpe_render` (spec 001) already provides it from `_hpe_service_tiles()`.
-Task T033 makes `_hpe_render` pass the items through `_hpe_clean_tiles` and `_hpe_sort_items`, so the navigation
+Task T027 makes `_hpe_render` pass the items through `_hpe_clean_tiles` and `_hpe_sort_items`, so the navigation
 and the grid agree. Signature unchanged.
 
 ## 6. Extension points for later specs (guaranteed by 002)

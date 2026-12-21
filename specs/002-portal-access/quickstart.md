@@ -7,7 +7,7 @@ WSL (see `docs/dev-environment.md`). Demo users have password `demo` (demo data 
 
 ```bash
 make demo              # creates and installs hrp_demo with the demo personas of spec 001
-make run DB=hrp_demo   # http://localhost:8069
+make run DB=hrp_demo   # http://localhost:8020
 ```
 
 Personas: Hala (HR officer), Mona and Youssef (employees, company A), Ahmed (company B), Omar (user and
@@ -22,12 +22,17 @@ group, access flag off), Sara (portal customer, not an employee).
 3. Expected: a notification, the badge "Portal Access: Active", a note in the chatter, and a new portal user
    (Settings, Users) in company A only. In a development setup without a mail server the notification says the
    invitation could not be sent; as an administrator open the user and set a password (G-L1-026).
+   To see the new portal user in Settings, Users, the administrator must have the employee's company in
+   "Allowed Companies" and select it in the company switcher (Odoo hides portal users of other companies).
+   If the grant says "A user with this email already exists", an earlier test left a user with that email:
+   link it on the employee's Settings tab (Related User) or archive it, then grant again.
 4. Press the button again: nothing changes (it is hidden once the status is Active).
 
 ## 3. Grant access to an existing user (Omar)
 
 Open Omar's employee form: status "Not Granted". Press **Grant Portal Access**: the dialog shows his existing
-login read-only. Confirm: his user keeps its type and groups and gains only "Portal Employee".
+login read-only. Confirm: his user keeps its portal type and groups (in the demo data he already has
+"Portal Employee") and the access status becomes Active.
 
 ## 4. Use the portal (User Story 2)
 
@@ -69,3 +74,16 @@ make lint
 ```
 
 Expected: all green; tests that need mail mock `_action_reset_password` (no mail is sent while testing).
+
+## 9. Look and feel (manual, only the maintainer ticks it)
+
+Repeat in English, then in Arabic (right to left), as Mona (Persona with access) and as Sara (no access):
+
+1. Phone width 360 px (browser dev tools): the dashboard, the navigation and the breadcrumbs fit without sideways
+   scrolling; breadcrumb links, navigation links and tiles are easy to tap (at least 44 px high).
+2. Header (FR-027): white with a bottom border, as wide as the page, company logo and the user's photo 32 px high;
+   the user's name is hidden on phones. On `/my` as Sara the header is Odoo's own, unchanged.
+3. Cards and tiles: two cards per row, three tiles per row, long names do not overflow; the empty state shows when
+   there are no tiles.
+4. Arabic: text, breadcrumbs and navigation mirror correctly; the employee's name stays readable inside the
+   welcome line.

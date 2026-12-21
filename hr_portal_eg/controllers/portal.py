@@ -9,6 +9,9 @@ from odoo.addons.portal.controllers.portal import CustomerPortal
 from ..tools.validation import HpeUserError
 
 HPE_NOTICE_PARAM = "hpe_notice"
+HPE_URL_PREFIX = "/my/ess"
+HPE_ICON_PATTERN = re.compile(r"^fa-[a-z0-9-]+$")
+HPE_DEFAULT_ICON = "fa-circle"
 
 # A path that stays on this site: one leading "/", no backslash, no control character.
 _LOCAL_PATH_RE = re.compile(r"/(?![/\\])[^\\\x00-\x1f\x7f]*")
@@ -45,7 +48,9 @@ class HrPortal(CustomerPortal):
             page_name="hpe_" + page_key,
             hpe_page_key=page_key,
             hpe_employee=employee._hpe_portal_header_values(),
-            hpe_nav_items=self._hpe_sort_items(employee._hpe_service_tiles()),
+            hpe_nav_items=self._hpe_sort_items(
+                self._hpe_clean_tiles(employee._hpe_service_tiles())
+            ),
             hpe_breadcrumbs=self._hpe_breadcrumbs(title),
             hpe_notice=self._hpe_notice_text(notice),
             hpe_notice_tone=self._hpe_notice_tone(notice),
@@ -95,29 +100,96 @@ class HrPortal(CustomerPortal):
             return str(exc)
         return self._hpe_generic_error()
 
+    def _hpe_dashboard_items(self, employee):
+        """Return the sorted cards and cleaned, sorted tiles of the employee."""
+        cards = self._hpe_sort_items(employee._hpe_dashboard_cards())
+        tiles = self._hpe_sort_items(
+            self._hpe_clean_tiles(employee._hpe_service_tiles())
+        )
+        return cards, tiles
+
+    def _hpe_clean_tiles(self, tiles):
+        """Drop unsafe tile links and fill the defaults of the other keys."""
+        cleaned = []
+        for tile in tiles or []:
+            if not isinstance(tile, dict):
+                continue
+            url = tile.get("url")
+            if (
+                not isinstance(url, str)
+                or not (url == HPE_URL_PREFIX or url.startswith(HPE_URL_PREFIX + "/"))
+                or "/../" in url
+            ):
+                continue
+            item = dict(tile)
+            icon = tile.get("icon")
+            if not isinstance(icon, str) or not HPE_ICON_PATTERN.fullmatch(icon):
+                item["icon"] = HPE_DEFAULT_ICON
+            title = tile.get("title")
+            item["title"] = "" if title is None else str(title)
+            sequence = tile.get("sequence", 100)
+            item["sequence"] = (
+                sequence
+                if isinstance(sequence, (int, float)) and not isinstance(sequence, bool)
+                else 100
+            )
+            cleaned.append(item)
+        return cleaned
+
     def _hpe_sort_items(self, items):
         """Return the items sorted by (sequence, key); equal items keep their order."""
-        return sorted(
-            items, key=lambda item: (item.get("sequence", 100), item.get("key", ""))
-        )
+
+        def sort_key(item):
+            sequence = item.get("sequence", 100)
+            if not isinstance(sequence, (int, float)) or isinstance(sequence, bool):
+                sequence = 100
+            return (sequence, str(item.get("key", "")))
+
+        return sorted(items, key=sort_key)
+
+    def _prepare_home_portal_values(self, counters):
+        values = super()._prepare_home_portal_values(counters)
+        path = request.httprequest.path.rstrip("/")
+        if not counters and not path.endswith("/my/counters"):
+            values["hpe_has_access"] = bool(
+                request.env["hr.employee"]._hpe_get_portal_employee()
+            )
+        return values
 
     @route()
     def home(self, **kw):
         response = super().home(**kw)
         code = kw.get(HPE_NOTICE_PARAM)
         notice = self._hpe_notice_text(code)
+        # A stale "no access" link must not contradict the entry card shown below it.
+        if code == "no_access" and response.qcontext.get("hpe_has_access"):
+            notice = None
         if notice:
             response.qcontext["hpe_notice"] = notice
             response.qcontext["hpe_notice_tone"] = self._hpe_notice_tone(code)
         return response
 
-    @route("/my/ess", type="http", auth="user", website=True, methods=["GET"])
+    @route(
+        "/my/ess",
+        type="http",
+        auth="user",
+        website=True,
+        readonly=True,
+        methods=["GET"],
+    )
     def hpe_dashboard(self, **kw):
         employee = self._hpe_employee_or_redirect()
         if not isinstance(employee, models.BaseModel):
             return employee
+        cards, tiles = self._hpe_dashboard_items(employee)
+        values = {
+            "hpe_cards": cards,
+            "hpe_tiles": tiles,
+            "employee": employee,
+            "header": employee._hpe_portal_header_values(),
+        }
         return self._hpe_render(
             "hr_portal_eg.portal_hpe_dashboard",
-            {"employee": employee},
+            values,
             page_key="dashboard",
         )

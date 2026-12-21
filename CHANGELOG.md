@@ -11,6 +11,10 @@ numbering: `19.0.x.y.z` in the manifest, tagged `vx.y.z` in git.
 - Project tooling: Makefile, linters, Odoo log checker, Docker and GitHub CI, release script.
 - `hr_portal_eg`: the groups Portal Employee, Portal Officer and Portal Manager, and the flag
   "Employee Portal Access" on the employee.
+- `hr_portal_eg`: HR officers grant and revoke portal access from the employee form (grant dialog, invitation
+  email, archive revokes access); portal users cannot change their own HR details through `res.users`
+  (35 protected fields); settings app "Employee Portal" (wage switch, upload limit); backend menu
+  "Employee Portal".
 - `hr_portal_eg`: the page `/my/ess` for employees with portal access; everyone else is sent to `/my`
   with a notice.
 - `hr_portal_eg`: shared base for the next addons: employee resolution, portal controller, page

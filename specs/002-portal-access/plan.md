@@ -6,7 +6,7 @@
 ## Summary
 
 Spec 002 lets HR officers grant and revoke portal access from the employee form (a thin grant dialog plus
-methods on `hr.employee`), closes security gap G-L1-008 with a `res.users.write` override that refuses 26 protected
+methods on `hr.employee`), closes security gap G-L1-008 with a `res.users.write` override that refuses 35 protected
 fields for portal users, completes and proves the security model (one access row and two record rules in total,
 none for portal or employee groups, administrator in the manager group), turns spec 001's minimal `/my/ess` into the
 real landing (welcome, cards, tiles, navigation, empty state) with a server-decided entry card on `/my`, and adds the
@@ -21,7 +21,7 @@ route except the replaced `GET /my/ess`.
 **Testing**: Odoo `TransactionCase` and `HttpCase`, `make test ADDON=hr_portal_eg`, coverage at least 90% of new code
 **Target Platform**: Odoo 19 Community, Odoo.sh staging and production (see `docs/project-brief.md`)
 **Project Type**: Odoo addon (one module, `hr_portal_eg`)
-**Performance Goals**: `/my/ess` regression guard `HPE_SHELL_MAX_QUERIES = 60`; grant of one employee under 1 second
+**Performance Goals**: `/my/ess` regression guard `HPE_SHELL_MAX_QUERIES = 20`; grant of one employee under 1 second
 **Constraints**: no `sudo()` without comment; no ACL for `base.group_portal`; employee from session only; logical Bootstrap classes only; every message translated
 **Scale/Scope**: tens to a few thousand employees per company; one grant at a time
 
@@ -67,7 +67,7 @@ addons/hr_portal_eg/
     __init__.py                           edit: import the five modules below
     hr_employee_access.py                 new: state, constraint, grant, revoke, archive hook, upload bytes
     hr_portal_access_wizard.py            new: transient model
-    res_users.py                          new: G-L1-008 override and the 26-field constant
+    res_users.py                          new: G-L1-008 override and the 35-field constant
     res_company.py                        new: hpe_show_wage, hpe_max_upload_mb
     res_config_settings.py                new: related fields
   controllers/portal.py                   edit: route, items, clean tiles, home values, _hpe_render nav
@@ -110,8 +110,9 @@ addons/hr_portal_eg/
 | `_hpe_grant_portal_access` | read `user_id` fields and groups of the linked user | officer cannot read every user; result used only for checks |
 | same | search `res.users` by login/partner/email, `active_test=False` | existence check; nothing returned to the caller |
 | same | `res.users` create from template, `write` `group_ids` and `user_id` | officer has no user rights; values built in code, one fixed group id |
+| same | `_create_work_contacts()` and write of the empty contact email, when the employee has no work contact or no email on it | officer may lack contact rights; only the employee's own work contact and the normalised email are touched |
 | same | `write` flag; invitation `action_reset_password` | readonly field; signup mail needs user rights |
-| `_hpe_revoke_portal_access` | write flag, count other flagged employees, remove group | counts only; one fixed group id; officer check first |
+| `_hpe_revoke_portal_access` | read linked user's group membership, write flag, count other flagged employees, remove group | only a membership boolean, a count, and one fixed group id; officer and record access checked first |
 | `write` archive hook | `with_context(hpe_auto_revoke=True).sudo()` revoke | archiving users may lack officer rights; key honoured only under `su` |
 | `_compute_hpe_portal_state` | read user active and groups | returns a selection key only |
 | `_hpe_max_upload_bytes` | read company integer | one integer; caller is the resolved employee |

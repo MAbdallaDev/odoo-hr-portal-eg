@@ -14,14 +14,14 @@ Spec 001 names are taken from `specs/001-project-foundation/` and are not re-ver
   and `/web/dataset/call_kw` is available to them, so a portal employee can write `work_location_id`, `work_email`,
   `pin`, `barcode`, private data by RPC. `work_location_id` is the key of the geofence of spec 004.
 - **Decision**: option A of G-L1-008: override `write` in `addons/hr_portal_eg/models/res_users.py`, before `super()`,
-  for portal users only, refusing the 26 fields of `data-model.md` §5.5 with `AccessError`.
+  for portal users only, refusing the 35 fields of `data-model.md` §5.5 with `AccessError`.
 - **Why**: it runs before the native escalation, covers RPC and ORM, is 12 lines, and does not touch internal
   users or sudo code (the `hr` flows, `auth_signup`, the employee sync all run as superuser).
 - **Rejected**: (B) removing names from `SELF_WRITEABLE_FIELDS` in `__init__`/property: the property is evaluated
   per call but is shared by internal users' preferences, which must keep working, and other addons extend it
   (calendar, mail, im_livechat); (C) a record rule on `res.users`: rules cannot restrict by field; (D) removing the
   portal read row on `res.users`: breaks native portal behaviour (`/my/account`, chatter author names).
-- **Why 26 and not 21**: `res.users.write` copies `name`, `email`, `image_1920`, `tz` to the employee under `sudo`
+- **Why 35 and not 21**: 21 base HR fields, plus 5 synced fields, plus the 7 `hr_homeworking` weekday fields (G-L1-090), plus `category_ids` and `employee_bank_account_ids` (in `HR_WRITABLE_FIELDS` of Odoo builds before upstream commit `25a51651`, 2026-11-27; the CI image `19.0-20261112` has them). The 5 synced: `res.users.write` copies `name`, `email`, `image_1920`, `tz` to the employee under `sudo`
   (`addons/hr/models/res_users.py:180-183`, `:229-244`) and `phone` goes to the work contact (the employee's
   `work_phone`/`work_email` are computed from it, `addons/hr/models/hr_employee.py:831-850`). `email`, `name`,
   `image_1920`, `tz` are in the native self-writable list (`odoo/addons/base/models/res_users.py:189-193`), so they
@@ -172,6 +172,8 @@ All paths relative to `odoo-src/odoo/`.
 | F53 | Client actions `soft_reload`, `display_notification`; field widget `badge` | `addons/web/static/src/webclient/actions/client_actions.js:26`, `:102`; `addons/web/static/src/views/fields/badge/badge_field.js:66` |
 | F54 | Route wrapper keeps `original_routing` (so overriding a route method without a new `@route` inherits its options) | `odoo/http.py:842`, `:926-932` |
 | F55 | Menu visibility is computed from groups (`_visible_menu_ids`) | `odoo/addons/base/models/ir_ui_menu.py:75` |
+| F56 | `check_access(operation)` checks both ACLs and record rules; `check_access_rule()` is deprecated since 18.0 and logs a warning | `odoo/orm/models.py:4106-4144`, `:4182-4190` |
+| F57 | Odoo 19 view validation warns when an `alert-*` element has no `role` (`alert`, `alertdialog` or `status`) | `odoo/addons/base/models/ir_ui_view.py:2281-2290` |
 
 ## 3. Unverified items
 

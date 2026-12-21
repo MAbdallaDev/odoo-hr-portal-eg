@@ -101,10 +101,11 @@ Format: `- [ ] Txxx [P] [US#] Description with exact file path`. `[P]` = can run
 - [X] Every `sudo()` has a `# sudo:` comment and is listed in the plan inventory
 - [X] No TODO, no template placeholder left in this folder
 - [X] Coverage of `hr_portal_eg` is at least 90 %
-- [ ] Quickstart steps 1-13 were run
+- [X] Quickstart steps 1-13 were run
 - [X] CHANGELOG entry added; gaps G-L1-001..009 reviewed
 
 Note (2026-12-18, after the review): the maintainer ran `make demo`, `make test-ci` (53 of 53) and `make demo-ci` (8 of 8) on
 commit `cffd8e8`, all with a clean log, and checked `/my/ess` and the `/my` notice in Arabic (right to left, desktop and 360 px):
-fine. The texts of this addon are still English until spec 006. Still open: quickstart step 1 (`make setup` from zero), which the
-GitHub CI job `coverage` runs at the first push; G-L1-004 waits for the same push.
+fine. The texts of this addon are still English until spec 006. First GitHub CI run on pull request #1 (2026-12-18): pre-commit,
+test, demo and coverage all pass; the `coverage` job ran `make setup` from zero (quickstart step 1), 53 of 53 tests, coverage
+100 %. G-L1-004 is resolved.

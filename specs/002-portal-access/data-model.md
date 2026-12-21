@@ -30,7 +30,7 @@ No other stored field is added to `hr.employee` by this spec. `hpe_portal_enable
 | Field | Type | Attributes | Constraint |
 |---|---|---|---|
 | `hpe_show_wage` | Boolean | string "Show Wage on the Portal", `default=False` | none |
-| `hpe_max_upload_mb` | Integer | string "Maximum Upload Size (MB)", `default=10`, `required=True` | `_hpe_max_upload_mb_range = models.Constraint("CHECK (hpe_max_upload_mb BETWEEN 1 AND 25)", "The maximum upload size must be between 1 and 25 MB.")` |
+| `hpe_max_upload_mb` | Integer | string "Maximum Upload Size (MB)", `default=10`, `required=True` | `_hpe_max_upload_mb_range = models.Constraint("CHECK (hpe_max_upload_mb BETWEEN 1 AND 25)", "The maximum upload size must be between 1 and 25 MB.")`; `@api.constrains("hpe_max_upload_mb")` `_check_hpe_max_upload_mb` raises the same message as a `ValidationError` at ORM level |
 
 Both are readable by every user who can read the company (portal users read their own company, base access
 row line 44 of the base CSV); they are not secrets. Writing needs the settings form (native administrator).
@@ -120,7 +120,7 @@ access_hr_portal_access_wizard_officer,hr.portal.access.wizard officer,model_hr_
 `base.group_portal`, none for `group_hpe_employee`, none for `base.group_user`. Odoo's own `hr` addon also
 declares rows for its transient wizards (`hr/security/ir.model.access.csv:12-15`), so a row is expected.
 
-### 5.3 Record rules created by this spec (`security/ir_rules.xml`, `<data noupdate="1">`)
+### 5.3 Record rules created by this spec (`security/ir_rules.xml`, `<odoo noupdate="1">`)
 
 | XML id | Model | Groups | Domain | Perms |
 |---|---|---|---|---|
@@ -162,10 +162,15 @@ security-model §5:
 
 ### 5.5 Protected user fields (`models/res_users.py`, constant `HPE_PORTAL_PROTECTED_USER_FIELDS`)
 
-A `frozenset` of exactly these 26 names. It is the union of `hr.models.res_users.HR_WRITABLE_FIELDS` (21 names:
-`hr/models/res_users.py:27-49`), the four fields that `hr` copies from the user to the employee
-(`_get_employee_fields_to_sync`, `hr/models/res_users.py:180-183`: `name`, `email`, `image_1920`, `tz`) and
-`phone` (a related field of the user's partner, which is the employee's work contact):
+A `frozenset` of currently 35 names. The real rule is the sentinel test
+`test_protected_fields_cover_hr_self_writeable`: the set must cover both `hr.models.res_users.HR_WRITABLE_FIELDS`
+and `res.users._get_employee_fields_to_sync()`. It is the union of `hr.models.res_users.HR_WRITABLE_FIELDS`
+(21 names: `hr/models/res_users.py:27-49`), the four base fields that `hr` copies from the user to the employee
+(`_get_employee_fields_to_sync`, `hr/models/res_users.py:180-183`: `name`, `email`, `image_1920`, `tz`), the
+seven weekday location fields that `hr_homeworking` adds to `_get_employee_fields_to_sync()` and
+`SELF_WRITEABLE_FIELDS` (`odoo/addons/hr_homeworking/models/res_users.py:10-16,30-39`: `monday_location_id`
+through `sunday_location_id`), and `phone` (a related field of the user's partner, which is the employee's work
+contact):
 
 | Group | Fields |
 |---|---|
@@ -173,10 +178,13 @@ A `frozenset` of exactly these 26 names. It is the union of `hr.models.res_users
 | Identity copied to the employee | `name`, `display_name`, `email`, `phone`, `image_1920`, `tz` |
 | Private data | `private_street`, `private_street2`, `private_city`, `private_state_id`, `private_zip`, `private_country_id`, `private_phone`, `private_email`, `km_home_work`, `visa_expire`, `additional_note` |
 | Emergency | `emergency_contact`, `emergency_phone` |
+| Tags and bank accounts (self-writable on Odoo builds before 2026-11-27, `HR_WRITABLE_FIELDS`; removed upstream by `25a51651`) | `category_ids`, `employee_bank_account_ids` |
+| Weekday work locations (`hr_homeworking`) | `monday_location_id`, `tuesday_location_id`, `wednesday_location_id`, `thursday_location_id`, `friday_location_id`, `saturday_location_id`, `sunday_location_id` |
 
-Count check: 7 + 6 + 11 + 2 = 26.
+Count check: 7 + 6 + 11 + 2 + 7 + 2 = 35.
 
-Rule (see `contracts/methods.md` §6): for a user who is a portal user and not running in superuser mode, any
+Rule (see `contracts/methods.md` §3.1; the sentinel test `test_protected_fields_cover_hr_self_writeable` is the
+real rule for new Odoo fields): for a user who is a portal user and not running in superuser mode, any
 `write` whose keys intersect the set raises `AccessError` with the message below. Safe self-writable fields
 such as `lang`, `signature`, `action_id`, `company_id` stay allowed (native).
 
@@ -257,11 +265,11 @@ Specs 004 and 005 add blocks with `<xpath expr="//app[@name='hr_portal_eg']" pos
 
 | Name | File | Value |
 |---|---|---|
-| `HPE_PORTAL_PROTECTED_USER_FIELDS` | `models/res_users.py` | the 26 names of §5.5 (a `frozenset` literal) |
+| `HPE_PORTAL_PROTECTED_USER_FIELDS` | `models/res_users.py` | the currently 35 names of §5.5 (a `frozenset` literal; the sentinel test is the real rule) |
 | `HPE_URL_PREFIX` | `controllers/portal.py` | `"/my/ess"` |
 | `HPE_ICON_PATTERN` | `controllers/portal.py` | `re.compile(r"^fa-[a-z0-9-]+$")` |
 | `HPE_DEFAULT_ICON` | `controllers/portal.py` | `"fa-circle"` |
-| `HPE_SHELL_MAX_QUERIES` | `tests/test_portal_shell.py` | `60` (regression guard only, G-L1-089 is the real budget) |
+| `HPE_SHELL_MAX_QUERIES` | `tests/test_portal_shell.py` | `20` (regression guard only: 13 queries measured warm; G-L1-089 is the real budget) |
 
 ## 8. Demo data
 
