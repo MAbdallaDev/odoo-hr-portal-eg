@@ -18,3 +18,5 @@ from . import test_portal_shell
 from . import test_backend_views
 from . import test_settings
 from . import test_isolation
+from . import common_profile
+from . import test_profile_fixtures

@@ -66,7 +66,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   tests of specs 001 and 002 still pass.
   Covers: setup (manifest, imports, install log).
   Evidence: `make test ADDON=hr_portal_eg TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 189 tests, check_odoo_log: OK - clean log, no "is not decorated by @route()" warning (grep count 0); `make lint` passed (2026-12-21).
-- [ ] T002 [P] Create `addons/hr_portal_eg/tests/common_profile.py` and `tests/test_profile_fixtures.py` (import both in
+- [X] T002 [P] Create `addons/hr_portal_eg/tests/common_profile.py` and `tests/test_profile_fixtures.py` (import both in
   `tests/__init__.py`). `HpeProfileMixin._hpe_profile_setup(cls)` (idempotent through `cls._hpe_profile_ready`, calls
   `cls._hpe_setup_base()` first) builds, in company A: departments `dept_sales` ("HPE Sales", `note` = marker `MARK-DEPTNOTE-34`),
   `dept_other` ("HPE Other Dept"), `dept_old` ("HPE Marker Old Dept"); job `job_sales` ("HPE Sales Rep"); work locations `location`
@@ -95,7 +95,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   `test_markers_stored` (each string marker is readable on its field as `sudo()`), `test_other_employees_exist`. Command:
   `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileFixtures`.
   Covers: fixtures for SC-002 and FR-050 (markers), FR-021 (three versions).
-  Evidence: _(not run yet: command, real result, date)_
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileFixtures TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 4 tests, clean log; whole addon: 193 tests, 0 failed, clean log; `make lint` passed (2026-12-21). `len(HPE_MARKERS) == 42`, `len(HPE_DATE_MARKERS) == 6`; no marker field skipped. `create_version` accepted explicit False dates. PIN marker is digits-only `290029` (G-L1-116).
 
 ## Phase 2: Pure helpers (US1)
 
@@ -314,7 +314,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   "private_street", "private_phone", "private_email", "emergency_contact", "emergency_phone", "km_home_work", "visa_expire", "work_email", "job_title", "work_location_id"]` call
   `res.users` `read` for the user's own id as `hpe_emp_a` (`subTest(field)`) with `self.make_jsonrpc_request("/web/dataset/call_kw/res.users/read", {"model": "res.users",
   "method": "read", "args": [[user_a.id], [field]], "kwargs": {}})` after `_hpe_login`, catching `odoo.tests.common.JsonRpcException`: the test passes when the call is refused (JSON-RPC error with `AccessError`)
-  **or** the returned value does not contain the marker of that field (`MARK-PIN-29`, `MARK-BADGE-28`, `MARK-NOTE-32`, `MARK-STREET-18`, `MARK-PHONE-22`, `mark-private-23@example.test`,
+  **or** the returned value does not contain the marker of that field (`290029`, `MARK-BADGE-28`, `MARK-NOTE-32`, `MARK-STREET-18`, `MARK-PHONE-22`, `mark-private-23@example.test`,
   `MARK-EMERG-25`, `MARK-EPHONE-26`). Also `test_no_other_user_read` (reading `user_b` is refused or returns nothing) and `test_employee_ids_not_followed` (reading `employee_id` fields yields no
   employee data). If any marker is returned, the test fails: do NOT weaken it; record the finding in `docs/gaps/L1.md` under G-L1-036 and raise it to the project owner before merging.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestRpcSelfRead`.
@@ -536,7 +536,7 @@ SC-004 counts: 3 path forms (`/my/ess/<page>/<id>`) + 4 query selectors (`employ
 | Queries, profile page (warm) | _not measured_ | T028 | |
 | Queries, contract page (warm, wage off / on) | _not measured_ | T028 | |
 | Queries, department page (warm) | _not measured_ | T028 | |
-| Markers in `HPE_MARKERS` / `HPE_DATE_MARKERS` | _not measured_ | T002 | |
+| Markers in `HPE_MARKERS` / `HPE_DATE_MARKERS` | 42 / 6 | T002 | 2026-12-21 |
 | Tests run, `make test ADDON=hr_portal_eg` | _not measured_ | T029 | |
 | Coverage, total of the five files, and each file | _not measured_ | T029 `make coverage` | |
 

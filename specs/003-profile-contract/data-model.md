@@ -174,7 +174,7 @@ formatted form) searched in the HTML of `/my/ess`, `/my/ess/profile`, `/my/ess/c
 | Private contact | `private_street`, `private_street2`, `private_city`, `private_zip`, `private_state_id`, `private_country_id`, `private_phone`, `private_email`, `private_car_plate`, `km_home_work`, `distance_home_work` | `MARK-STREET-18`, `MARK-STREET2-19`, `MARK-CITY-20`, `MARK-ZIP-21`, `MARK-PHONE-22`, `mark-private-23@example.test`, `MARK-PLATE-24`, distance `8731` |
 | Emergency contact | `emergency_contact`, `emergency_phone` | `MARK-EMERG-25`, `MARK-EPHONE-26` |
 | Bank and pay | `bank_account_ids`, `salary_distribution`, `contract_wage`, `structure_type_id`, `wage` when the switch is off | account number `MARK-IBAN-27`; wage `5233.00` |
-| Badge and PIN | `barcode`, `pin` | `MARK-BADGE-28`, `MARK-PIN-29` |
+| Badge and PIN | `barcode`, `pin` | `MARK-BADGE-28`, `290029` (digits only, G-L1-116) |
 | Education | `certificate`, `study_field`, `study_school` | `MARK-FIELD-30`, `MARK-SCHOOL-31` |
 | HR internal | `additional_note`, `hr_responsible_id`, `departure_reason_id`, `departure_description`, `departure_date`, `contract_template_id`, `category_ids` (tags), `employee_properties`, `hr.department.note` | `MARK-NOTE-32`, officer user name, tag `MARK-TAG-33`, department note `MARK-DEPTNOTE-34` |
 | Chatter and activities | `message_ids`, `activity_ids`, followers | message body `MARK-CHATTER-35` |

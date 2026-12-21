@@ -84,3 +84,4 @@ Add one row per gap here when the level files are written:
 | Id | File | Title | Spec | Blocking |
 |---|---|---|---|---|
 | G-L1-090 | [L1.md](L1.md) | `hr_homeworking` adds seven self-writable weekday location fields | 002 | no (resolved 2026-12-19) |
+| G-L1-116 | [L1-part2.md](L1-part2.md) | The PIN marker `MARK-PIN-29` is refused by Odoo's PIN constraint | 003 | no |

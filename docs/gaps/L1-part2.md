@@ -177,3 +177,12 @@ at `G-L1-101` so they never collide with `L1.md`.
   `UserError` the employee sees only the generic text, so those must become `HpeUserError`. Messages shown only in the
   backend may stay `UserError`.
 - Resolve when: each later spec is aligned before its first task.
+
+## G-L1-116: The PIN marker `MARK-PIN-29` is refused by Odoo's PIN constraint
+- Spec: 003
+- Context: `hr.employee` has `@api.constrains("pin") _verify_pin` (`addons/hr/models/hr_employee.py:1323-1327`) that
+  requires a PIN to be a sequence of digits. The never-exposed fixture of T002 cannot store the marker `MARK-PIN-29`.
+- Options: A) store a digits-only marker (`290029`); B) keep the PIN unset.
+- Default chosen in the docs: A; the marker is `290029` in `data-model.md` 6.3, `HPE_MARKERS` and T023.
+- Blocking: no.
+- Resolve when: the marker list of spec 003 is reviewed.
