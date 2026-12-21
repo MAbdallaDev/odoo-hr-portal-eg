@@ -180,7 +180,7 @@ formatted form) searched in the HTML of `/my/ess`, `/my/ess/profile`, `/my/ess/c
 | Chatter and activities | `message_ids`, `activity_ids`, followers | message body `MARK-CHATTER-35` |
 | Technical | database ids of employee, version, partner and user; `user_id.login`; `work_contact_id`; `resource_id` | the ids are checked by regex: no `employee_id=`, `version_id=`, `/web/image/hr.employee` or `/hr.version/` in the HTML; the login `hpe_emp_a` absent |
 
-Count: about 40 markers (the exact fixture table is in task T002). A new sensitive field added by a later Odoo update is
+Count: 48 markers (42 string markers and 6 date markers; the exact fixture table is in task T002). A new sensitive field added by a later Odoo update is
 not shown because the methods read an explicit list; the test list is the documentation of that decision.
 
 ### 6.4 Other exposure channels checked by tests

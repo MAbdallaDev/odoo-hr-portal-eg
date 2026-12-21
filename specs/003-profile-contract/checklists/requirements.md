@@ -27,7 +27,7 @@
 - [x] Employee resolved from the session only; no route takes an id; ids in paths answer 404 (FR-002, T020)
 - [x] The current version is read through `current_version_id`; other versions and the context key `version_id` are ignored (FR-021, T009)
 - [x] Wage rule defined in one place; hidden by default; field not read, key absent, row absent; never on dashboard, JSON or logs (FR-030 to FR-032, T011, T012, T022)
-- [x] Never-exposed list is explicit (about 40 fields and markers) with a sentinel test per item (`data-model.md` section 6, T021)
+- [x] Never-exposed list is explicit (48 markers: 42 strings and 6 dates) with a sentinel test per item (`data-model.md` section 6, T021)
 - [x] Every `sudo()` is listed in the plan and data model inventory and justified (data-model 5.4)
 - [x] G-L1-023 decided (option B) with exact routes, messages and tests; deactivation guard added (G-L1-030) (T025, T026)
 - [x] Negative tests: other employee, other company, customer, Omar, internal user, anonymous, revoked, archived, RPC, wage (T020 to T023)

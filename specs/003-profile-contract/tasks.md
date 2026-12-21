@@ -520,7 +520,7 @@ A number written in more than one place. Change it only after running its grep; 
 |---|---|---|---|
 | 40 | query bound per page | `HPE_PROFILE_MAX_QUERIES` in `tests/test_profile_pages.py`; `data-model.md` section 7 | `grep -rn "40 SQL\|MAX_QUERIES\|at most 40\|<= 40" specs/003-profile-contract docs/gaps` |
 | 100 | colleagues listed | `HPE_DEPARTMENT_MEMBERS_LIMIT` in `tools/profile.py`; `data-model.md` section 7 | `grep -rn "100" specs/003-profile-contract/*.md specs/003-profile-contract/contracts` (look for "100 members", "up to 100", "at most 100") |
-| about 40 | markers of the never-exposed list | `len(HPE_MARKERS)` after T002 (write the real number in Measured numbers) | `grep -rn "about 40\|40 markers\|40 fields" specs/003-profile-contract` |
+| about 40 | markers of the never-exposed list | `len(HPE_MARKERS)` after T002 (write the real number in Measured numbers) | `grep -rn "about 40\|40 markers\|40 fields\|48 markers\|48 marker values" specs/003-profile-contract` |
 | 90% | coverage of this spec's five files | T029 | `grep -rn "90%\|90 %" specs/003-profile-contract docs/implementation-guide.md` |
 | 3 | pages and tiles (`profile`, `contract`, `department`) | `contracts/routes.md` section 1 | `grep -rn "three pages\|three tiles\|3 pages" specs/003-profile-contract` |
 | 4 | ESS pages checked for markers and wage (`/my/ess` and the three pages) | T021, T022 | `grep -rn "four pages\|4 pages\|four ESS" specs/003-profile-contract` |

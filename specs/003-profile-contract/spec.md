@@ -348,7 +348,7 @@ and, for Mona, an older and a future-dated version so that every rule above can 
 
 - **SC-001**: Each of the three pages answers 200 for an employee, in at most 40 SQL queries (regression guard
   `HPE_PROFILE_MAX_QUERIES = 40`; the final budget belongs to spec 006, gap G-L1-089).
-- **SC-002**: 100% of the marker values of the never-exposed list (about 40 markers) are absent from the four ESS pages
+- **SC-002**: 100% of the marker values of the never-exposed list (48 markers: 42 strings and 6 dates) are absent from the four ESS pages
   (test `TestNeverExposed`).
 - **SC-003**: 0 occurrences of the wage amount in 4 pages x 2 `Accept` headers with the setting off; exactly 1 on the
   contract page with the setting on for the employee's company; 0 for the other company.

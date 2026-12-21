@@ -9,7 +9,7 @@ Spec 003 gives the portal employee three read-only pages under `/my/ess` (My Pro
 fed by one `hr.employee` model method that reads native data under a narrow `sudo()` and returns plain values. The
 contract page reads the employee's **current `hr.version`** (Odoo 19 has no `hr.contract`), shows the wage only when the
 company setting `hpe_show_wage` of spec 002 is on, and is proven by sentinel tests never to show other people's data,
-other versions or any of about 40 sensitive fields. The spec contributes the three dashboard tiles, closes the native
+other versions or any of the 48 marker values. The spec contributes the three dashboard tiles, closes the native
 write paths that would let an employee change HR-managed contact data (`/my/account`, `/my/address/submit`,
 `/my/deactivate_account`; gap G-L1-023 decision B) and adds demo contract data. No model, field, access row, record rule
 or JavaScript is added.
