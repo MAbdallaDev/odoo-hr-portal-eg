@@ -196,6 +196,13 @@ the command you ran.
 - [ ] **R9 Report against diff.** Compare the implementer's report (AGENTS.md §9) with `git diff
       --stat main...`: a changed file the report does not mention, or a "no change" for a document
       that changed, is a finding.
+- [ ] **R10 Run the CI environment.** CI is not your local Odoo: it uses the pinned Docker image
+      (`docker/Dockerfile.ci`, an older Odoo build), installs every addon and runs `make test-ci`.
+      Spec 002 passed locally and failed in CI because that older build still had two self-writable
+      fields (`category_ids`, `employee_bank_account_ids`; now protected). Run `make test` (all
+      addons, no `ADDON=`) and, when Docker Desktop is running, `make test-ci`; otherwise read the CI
+      result of the pull request before you say "ready". A security sentinel that fails only in CI is
+      a finding about the code, not about CI.
 
 Reviewer report format: findings first, as a table (id, severity `blocker`/`major`/`minor`,
 `file:line`, what is wrong, the command or evidence that shows it). Then: ticks audited (N ticked,
