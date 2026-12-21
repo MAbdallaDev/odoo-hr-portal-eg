@@ -132,7 +132,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   guard). Read only the eight listed values. Test: `TestProfileValues` passes.
   Covers: FR-004, FR-010, FR-052.
   Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileValues TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 9 tests, clean log; whole addon: 0 failed, 0 error(s) of 212 tests, clean log; `make lint` passed (2026-12-22). Guard red: replaced `self.sudo()` with `self`, `TestProfileValues.test_called_with_portal_env` failed with AccessError (Access Denied on hr.employee.public), guard restored.
-- [ ] T007 [US2] Write failing tests in `addons/hr_portal_eg/tests/test_profile_pages.py` (import in `tests/__init__.py`) class
+- [X] T007 [US2] Write failing tests in `addons/hr_portal_eg/tests/test_profile_pages.py` (import in `tests/__init__.py`) class
   `TestProfilePages(HpeProfileHttpCommon)`: `test_profile_200` (login `hpe_emp_a`, GET `/my/ess/profile`, 200), `test_shows_own_values`
   (name, "HPE Sales Rep", "emp.a@example.test", "+20 100 000 0001"), `test_no_cache_header` (`Cache-Control` contains `no-store`),
   `test_breadcrumb_and_title` ("My Profile", "Employee Self-Service"), `test_managed_by_hr_note` ("These details are managed by HR. To change
@@ -143,7 +143,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   skip with `unittest.SkipTest` if spec 002 nav is not installed, UNVERIFIED markup). Test:
   `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfilePages` (fails until T008).
   Covers: FR-001, FR-003, FR-010, FR-011.
-  Evidence: _(not run yet: command, real result, date)_
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfilePages TEST_DB=hrp_test003 ARGS="--http-port=8021"` before T008 -> 7 failed, 1 error, 2 skipped of 10 tests (route missing: 404 / no `hpe_profile` section) (2026-12-22).
 - [ ] T008 [US2] Create the profile page. (1) In `addons/hr_portal_eg/views/portal_profile_templates.xml` add helper `portal_hpe_info_row`
   (`<dt class="col-sm-4 text-muted"><t t-out="label"/></dt><dd class="col-sm-8"><t t-if="value"><bdi t-att-dir="'ltr' if ltr else None"><t t-out="value"/></bdi></t><span t-else=""
   class="text-muted">Not set</span></dd>`; the helper takes an optional `ltr` argument, true for dates, hours and phone numbers: rule D-10) and template `portal_hpe_profile` per `data-model.md` section 9 and `routes.md` 1.1 (calls

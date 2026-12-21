@@ -22,3 +22,4 @@ from . import common_profile
 from . import test_profile_fixtures
 from . import test_profile_helpers
 from . import test_profile_values
+from . import test_profile_pages
