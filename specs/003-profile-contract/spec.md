@@ -352,14 +352,15 @@ and, for Mona, an older and a future-dated version so that every rule above can 
   (test `TestNeverExposed`).
 - **SC-003**: 0 occurrences of the wage amount in 4 pages x 2 `Accept` headers with the setting off; exactly 1 on the
   contract page with the setting on for the employee's company; 0 for the other company.
-- **SC-004**: 0 of 5 identifier-guessing attempts (two path forms, three query parameters) return data of another
-  employee.
+- **SC-004**: 0 of 7 identifier-guessing attempts (the path form `/my/ess/<page>/<id>` on each of the three pages, and the
+  query parameters `employee_id`, `id`, `version_id`, `department_id`) return data of another employee.
 - **SC-005**: 100% of the 4 lock-out variants (revoke, archive, group removed, flag cleared) and of the 4 non-employee
   cases (Sara, Omar, plain internal user, anonymous) are redirected on each of the three pages.
 - **SC-006**: 0 new access rows and 0 new record rules are created by this spec (the 002 scan test still passes).
 - **SC-007**: 3 of 3 account paths (`/my/account`, `/my/address/submit`, `/my/deactivate_account`) are refused for
   Mona and unchanged for Sara.
-- **SC-008**: Coverage of the code written by this spec is at least 90%.
+- **SC-008**: Coverage of the code written by this spec is at least 90%, measured as the total of `models/hr_employee_profile.py`,
+  `models/resource_calendar.py`, `tools/profile.py`, `controllers/profile.py` and `controllers/account_guard.py` (`make coverage`).
 
 ## Assumptions
 

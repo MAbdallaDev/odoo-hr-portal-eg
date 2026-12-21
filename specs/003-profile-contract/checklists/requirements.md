@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No open clarification markers; open questions are recorded as gaps G-L1-030 to G-L1-039 and G-L1-023 is resolved
-- [x] Every functional requirement (FR-001 to FR-072) is testable and mapped to a task in `tasks.md`
+- [x] Every functional requirement (FR-001 to FR-072) and success criterion (SC-001 to SC-008) is mapped to tasks and named tests in the "Requirement coverage" table of `tasks.md`
 - [x] Success criteria are measurable (counts of markers, occurrences of the wage, redirects, query bound, coverage)
 - [x] Acceptance scenarios cover current version selection, statuses, schedule, wage on and off, department, lock-out variants, account guard
 - [x] Edge cases identified (future-only version, version context key, shared work contact, lunch periods, two-week calendars, RTL, archived manager)
@@ -37,7 +37,7 @@
 
 - [x] Names consumed by spec 006 exist with the same values: tiles `contract` 10, `department` 20, `profile` 30, urls, icons, `/my/ess/contract`, `hpe_show_wage` ("Show Wage" of spec 002)
 - [x] Odoo facts verified against commit `64caf95d` with `path:line` in `research.md`; unverified items marked UNVERIFIED with a fallback
-- [x] `tasks.md` has tests before implementation, `[STRONG]` flags and a Definition of done
+- [x] `tasks.md` has tests before implementation, `[STRONG]` flags, an Evidence line per task, `[MANUAL]` tasks that only the maintainer ticks, a design rules checklist, a numbers register and a Definition of done
 - [x] `docs/gaps/L1.md` updated: G-L1-023 resolved, G-L1-030 to G-L1-039 added, header note fixed
 
 ## Notes

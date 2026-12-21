@@ -102,3 +102,9 @@ make lint
 ```
 
 Expected: all green and a clean log. `TestRpcSelfRead` reports gap G-L1-036: if it fails, do not weaken it; record the finding.
+
+## 9. Record the result
+
+This quickstart is a MANUAL step (`tasks.md` T035): only the maintainer runs it and ticks it. Write the result in the Evidence line of T035 ("Quickstart run on <date>: all steps passed", or the
+failing step). Then check the pages at 360 px and at 992 px or wider, in English and Arabic, with the "Design rules checklist" of `tasks.md` (T036). An agent may prepare the demo database but must not report
+these steps as done.

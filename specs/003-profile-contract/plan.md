@@ -98,8 +98,8 @@ addons/hr_portal_eg/
     test_contract_values.py                new: TestContractValues, TestWageRule
     test_department_values.py              new: TestDepartmentValues
     test_profile_tiles.py                  new: TestProfileTiles
-    test_profile_pages.py                  new: TestProfilePages, TestContractPage, TestDepartmentPage, TestProfileTemplates
-    test_profile_security.py               new: TestProfileAccess, TestNeverExposed, TestWageExposure, TestRpcSelfRead
+    test_profile_pages.py                  new: TestProfilePages, TestContractPage, TestDepartmentPage, TestProfileTemplates, TestProfileDesign, TestProfileQueries
+    test_profile_security.py               new: TestProfileAccess, TestNeverExposed, TestWageExposure, TestRpcSelfRead, TestSudoInventory, TestHostileValues
     test_account_guard.py                  new: TestAccountGuard
     test_profile_demo.py                   new: TestProfileDemo
 ```
@@ -144,7 +144,9 @@ See `data-model.md` section 5.4 (five entries). No `sudo()` in templates; none r
 
 Spec 001 (groups, `HrPortal`, layout, helpers, test base, demo personas) and spec 002 (shell, navigation, `hpe_show_wage`,
 access flows, `HpeAccessMixin`) first. Inside 003: T001, T002, helpers T003-T004, profile T005-T008, contract and wage T009-T014,
-department T015-T018, tiles T019, security proof T020-T024, account guard T025-T026, demo and polish T027-T029. Spec 006 depends on: the three tiles and
+department T015-T018, tiles T019, security proof T020-T024, account guard T025-T026, demo and polish T027-T028 and T030, added checks T031-T033
+(sudo inventory, hostile values, design), document close-out T034, automated final gate T029, then the two MANUAL tasks T035 (quickstart) and T036 (360 px, 992 px, Arabic) that only
+the maintainer ticks. Spec 006 depends on: the three tiles and
 urls answering 200, the page ids, and the wage rule (`hpe_show_wage` never on the dashboard). Specs 004 and 005 are
 independent of 003.
 
