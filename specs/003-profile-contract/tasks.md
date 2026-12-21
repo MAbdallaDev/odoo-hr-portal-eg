@@ -54,7 +54,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
 
 ## Phase 1: Setup
 
-- [ ] T001 Update `addons/hr_portal_eg/__manifest__.py`: append `views/portal_profile_templates.xml` to `data` (after
+- [X] T001 Update `addons/hr_portal_eg/__manifest__.py`: append `views/portal_profile_templates.xml` to `data` (after
   `views/portal_templates.xml`) and `data/hpe_demo_contracts.xml` to `demo` (after the three spec 001 demo files). Create empty
   valid files: `views/portal_profile_templates.xml` (`<odoo/>`), `data/hpe_demo_contracts.xml` (`<odoo/>`),
   `models/hr_employee_profile.py` (imports and `class HrEmployee(models.Model): _inherit = "hr.employee"`),
@@ -65,7 +65,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   Test: `make test ADDON=hr_portal_eg` installs, the log checker prints OK (no "is not decorated by @route()" warning), and the
   tests of specs 001 and 002 still pass.
   Covers: setup (manifest, imports, install log).
-  Evidence: _(not run yet: command, real result, date)_
+  Evidence: `make test ADDON=hr_portal_eg TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 189 tests, check_odoo_log: OK - clean log, no "is not decorated by @route()" warning (grep count 0); `make lint` passed (2026-12-21).
 - [ ] T002 [P] Create `addons/hr_portal_eg/tests/common_profile.py` and `tests/test_profile_fixtures.py` (import both in
   `tests/__init__.py`). `HpeProfileMixin._hpe_profile_setup(cls)` (idempotent through `cls._hpe_profile_ready`, calls
   `cls._hpe_setup_base()` first) builds, in company A: departments `dept_sales` ("HPE Sales", `note` = marker `MARK-DEPTNOTE-34`),
