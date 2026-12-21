@@ -127,11 +127,11 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileValues` (fails until T006).
   Covers: FR-004, FR-010.
   Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileValues TEST_DB=hrp_test003 ARGS="--http-port=8021"` before T006 -> 9 errors, AttributeError: 'hr.employee' object has no attribute '_hpe_profile_values' (2026-12-21).
-- [ ] T006 [US2] [STRONG] Implement `_hpe_profile_values` in `addons/hr_portal_eg/models/hr_employee_profile.py` per
+- [X] T006 [US2] [STRONG] Implement `_hpe_profile_values` in `addons/hr_portal_eg/models/hr_employee_profile.py` per
   `contracts/methods.md` section 1.2 (`employee = self.sudo()  # sudo: ...`, `current_version_id`, avatar to data URI with the bytes/str
   guard). Read only the eight listed values. Test: `TestProfileValues` passes.
   Covers: FR-004, FR-010, FR-052.
-  Evidence: _(not run yet: command, real result, date)_
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileValues TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 9 tests, clean log; whole addon: 0 failed, 0 error(s) of 212 tests, clean log; `make lint` passed (2026-12-22). Guard red: replaced `self.sudo()` with `self`, `TestProfileValues.test_called_with_portal_env` failed with AccessError (Access Denied on hr.employee.public), guard restored.
 - [ ] T007 [US2] Write failing tests in `addons/hr_portal_eg/tests/test_profile_pages.py` (import in `tests/__init__.py`) class
   `TestProfilePages(HpeProfileHttpCommon)`: `test_profile_200` (login `hpe_emp_a`, GET `/my/ess/profile`, 200), `test_shows_own_values`
   (name, "HPE Sales Rep", "emp.a@example.test", "+20 100 000 0001"), `test_no_cache_header` (`Cache-Control` contains `no-store`),
