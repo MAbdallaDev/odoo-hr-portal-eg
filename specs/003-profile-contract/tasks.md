@@ -116,7 +116,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
 
 ## Phase 3: US2 My Profile (P1)
 
-- [ ] T005 [US2] Write failing tests `addons/hr_portal_eg/tests/test_profile_values.py` class `TestProfileValues(HpeProfileCommon)`:
+- [X] T005 [US2] Write failing tests `addons/hr_portal_eg/tests/test_profile_values.py` class `TestProfileValues(HpeProfileCommon)`:
   `test_keys` (`set(values) == {"name", "avatar", "job_title", "company", "department", "work_email", "work_phone", "mobile_phone"}`),
   `test_values_of_employee_a` (name equals `employee_a.name`, job title "HPE Sales Rep", company name, department "HPE Sales", work email
   "emp.a@example.test", phones as in T002), `test_plain_values_only` (every value is `str`), `test_called_with_portal_env`
@@ -126,7 +126,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   (the keys of `HPE_MARKERS` values never appear in `repr(values)`), `test_ensure_one` (two employees raise `ValueError`).
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileValues` (fails until T006).
   Covers: FR-004, FR-010.
-  Evidence: _(not run yet: command, real result, date)_
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileValues TEST_DB=hrp_test003 ARGS="--http-port=8021"` before T006 -> 9 errors, AttributeError: 'hr.employee' object has no attribute '_hpe_profile_values' (2026-12-21).
 - [ ] T006 [US2] [STRONG] Implement `_hpe_profile_values` in `addons/hr_portal_eg/models/hr_employee_profile.py` per
   `contracts/methods.md` section 1.2 (`employee = self.sudo()  # sudo: ...`, `current_version_id`, avatar to data URI with the bytes/str
   guard). Read only the eight listed values. Test: `TestProfileValues` passes.
