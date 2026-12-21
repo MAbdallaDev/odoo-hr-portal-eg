@@ -7,7 +7,10 @@ from odoo.tests import new_test_user, tagged
 
 from .common_access import HpeAccessCommon, HpeAccessHttpCommon
 
-HPE_SHELL_MAX_QUERIES = 60
+# Regression guard only (G-L1-089 owns the real budget). With 3 cards and 5 tiles:
+# about 13 queries on a warm request, 75-78 on the first request of a worker (cache
+# fill, paid once). The test below measures the warm request.
+HPE_SHELL_MAX_QUERIES = 20
 
 
 def _has_class(tag, class_name, prefix="//"):
@@ -74,12 +77,24 @@ class TestDashboardItems(HpeAccessCommon):
         self.assertEqual([card["key"] for card in result_cards], ["a", "z", "b"])
         self.assertEqual([tile["key"] for tile in result_tiles], ["a", "z", "b"])
 
+    def test_bad_sequence_does_not_break_sorting(self):
+        cards = [
+            {"key": "b", "sequence": "high", "title": "B", "value": "1"},
+            {"key": "a", "sequence": 5, "title": "A", "value": "1"},
+        ]
+
+        result_cards, _tiles = self._items(cards, [])
+
+        self.assertEqual([card["key"] for card in result_cards], ["a", "b"])
+
     def test_external_url_dropped(self):
         bad_urls = [
             "https://evil.test",
             "//evil.test",
             "/web",
             "javascript:x",
+            "/my/essfoo",
+            "/my/ess/../web",
             None,
         ]
         tiles = [

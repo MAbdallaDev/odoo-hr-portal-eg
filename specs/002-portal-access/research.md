@@ -21,7 +21,7 @@ Spec 001 names are taken from `specs/001-project-foundation/` and are not re-ver
   per call but is shared by internal users' preferences, which must keep working, and other addons extend it
   (calendar, mail, im_livechat); (C) a record rule on `res.users`: rules cannot restrict by field; (D) removing the
   portal read row on `res.users`: breaks native portal behaviour (`/my/account`, chatter author names).
-- **Why 33 includes the 21 base HR fields plus the synced and weekday fields**: `res.users.write` copies `name`, `email`, `image_1920`, `tz` to the employee under `sudo`
+- **Why 33 and not 21**: 21 base HR fields, plus 5 synced fields, plus the 7 `hr_homeworking` weekday fields (G-L1-090). The 5 synced: `res.users.write` copies `name`, `email`, `image_1920`, `tz` to the employee under `sudo`
   (`addons/hr/models/res_users.py:180-183`, `:229-244`) and `phone` goes to the work contact (the employee's
   `work_phone`/`work_email` are computed from it, `addons/hr/models/hr_employee.py:831-850`). `email`, `name`,
   `image_1920`, `tz` are in the native self-writable list (`odoo/addons/base/models/res_users.py:189-193`), so they

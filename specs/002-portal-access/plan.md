@@ -21,7 +21,7 @@ route except the replaced `GET /my/ess`.
 **Testing**: Odoo `TransactionCase` and `HttpCase`, `make test ADDON=hr_portal_eg`, coverage at least 90% of new code
 **Target Platform**: Odoo 19 Community, Odoo.sh staging and production (see `docs/project-brief.md`)
 **Project Type**: Odoo addon (one module, `hr_portal_eg`)
-**Performance Goals**: `/my/ess` regression guard `HPE_SHELL_MAX_QUERIES = 60`; grant of one employee under 1 second
+**Performance Goals**: `/my/ess` regression guard `HPE_SHELL_MAX_QUERIES = 20`; grant of one employee under 1 second
 **Constraints**: no `sudo()` without comment; no ACL for `base.group_portal`; employee from session only; logical Bootstrap classes only; every message translated
 **Scale/Scope**: tens to a few thousand employees per company; one grant at a time
 
@@ -110,6 +110,7 @@ addons/hr_portal_eg/
 | `_hpe_grant_portal_access` | read `user_id` fields and groups of the linked user | officer cannot read every user; result used only for checks |
 | same | search `res.users` by login/partner/email, `active_test=False` | existence check; nothing returned to the caller |
 | same | `res.users` create from template, `write` `group_ids` and `user_id` | officer has no user rights; values built in code, one fixed group id |
+| same | `_create_work_contacts()` and write of the empty contact email, when the employee has no work contact or no email on it | officer may lack contact rights; only the employee's own work contact and the normalised email are touched |
 | same | `write` flag; invitation `action_reset_password` | readonly field; signup mail needs user rights |
 | `_hpe_revoke_portal_access` | read linked user's group membership, write flag, count other flagged employees, remove group | only a membership boolean, a count, and one fixed group id; officer and record access checked first |
 | `write` archive hook | `with_context(hpe_auto_revoke=True).sudo()` revoke | archiving users may lack officer rights; key honoured only under `su` |

@@ -390,7 +390,7 @@ under the same menu.
 - **SC-005**: The module's access rows are exactly one and its rules exactly two; 0 name the portal or employee
   group (automated scan).
 - **SC-006**: `GET /my/ess` for an employee with 5 tiles and 3 cards stays under a query bound kept as the test
-  constant `HPE_SHELL_MAX_QUERIES = 60` (a regression guard measured by a counter difference; spec 006 owns the
+  constant `HPE_SHELL_MAX_QUERIES = 20` (a regression guard measured on a warm request by a counter difference; spec 006 owns the
   final budget, G-L1-089).
 - **SC-007**: Coverage of the code written by this spec is at least 90%.
 

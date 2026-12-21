@@ -268,7 +268,7 @@ Specs 004 and 005 add blocks with `<xpath expr="//app[@name='hr_portal_eg']" pos
 | `HPE_URL_PREFIX` | `controllers/portal.py` | `"/my/ess"` |
 | `HPE_ICON_PATTERN` | `controllers/portal.py` | `re.compile(r"^fa-[a-z0-9-]+$")` |
 | `HPE_DEFAULT_ICON` | `controllers/portal.py` | `"fa-circle"` |
-| `HPE_SHELL_MAX_QUERIES` | `tests/test_portal_shell.py` | `60` (regression guard only, G-L1-089 is the real budget) |
+| `HPE_SHELL_MAX_QUERIES` | `tests/test_portal_shell.py` | `20` (regression guard only: 13 queries measured warm; G-L1-089 is the real budget) |
 
 ## 8. Demo data
 

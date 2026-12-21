@@ -117,8 +117,8 @@ class HrPortal(CustomerPortal):
             url = tile.get("url")
             if (
                 not isinstance(url, str)
-                or not url.startswith(HPE_URL_PREFIX)
-                or url.startswith("//")
+                or not (url == HPE_URL_PREFIX or url.startswith(HPE_URL_PREFIX + "/"))
+                or "/../" in url
             ):
                 continue
             item = dict(tile)
@@ -138,9 +138,14 @@ class HrPortal(CustomerPortal):
 
     def _hpe_sort_items(self, items):
         """Return the items sorted by (sequence, key); equal items keep their order."""
-        return sorted(
-            items, key=lambda item: (item.get("sequence", 100), item.get("key", ""))
-        )
+
+        def sort_key(item):
+            sequence = item.get("sequence", 100)
+            if not isinstance(sequence, (int, float)) or isinstance(sequence, bool):
+                sequence = 100
+            return (sequence, str(item.get("key", "")))
+
+        return sorted(items, key=sort_key)
 
     def _prepare_home_portal_values(self, counters):
         values = super()._prepare_home_portal_values(counters)
