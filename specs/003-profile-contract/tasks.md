@@ -99,7 +99,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
 
 ## Phase 2: Pure helpers (US1)
 
-- [ ] T003 [P] [US1] Write failing tests `addons/hr_portal_eg/tests/test_profile_helpers.py` class `TestProfileHelpers(BaseCase)` (tags
+- [X] T003 [P] [US1] Write failing tests `addons/hr_portal_eg/tests/test_profile_helpers.py` class `TestProfileHelpers(BaseCase)` (tags
   `post_install`, `-at_install`): `test_status_none` (`contract_status(d, False, False) == "none"`), `test_status_upcoming`,
   `test_status_active_open_ended`, `test_status_active_until_today` (end == today is active), `test_status_ended` (end yesterday),
   `test_status_start_today_is_active`, `test_hhmm` (`8.0 -> "08:00"`, `16.5 -> "16:30"`, `13.25 -> "13:15"`, `24.0 -> "24:00"`,
@@ -107,12 +107,12 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   (`40.0 -> "40"`, `37.5 -> "37.5"`, `38.25 -> "38.25"`, `0 -> ""`, `None -> ""`, `-3 -> ""`), `test_limit_constant` (`== 100`).
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileHelpers` (fails until T004).
   Covers: FR-022, FR-023, FR-040 (limit constant).
-  Evidence: _(not run yet: command, real result, date)_
-- [ ] T004 [US1] Implement `addons/hr_portal_eg/tools/profile.py`: `HPE_DEPARTMENT_MEMBERS_LIMIT = 100`, `contract_status`,
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileHelpers TEST_DB=hrp_test003 ARGS="--http-port=8021"` before T004 -> 10 errors, AttributeError: module `tools.profile` has no attribute `contract_status` / `float_to_hhmm` / `format_hours` / `HPE_DEPARTMENT_MEMBERS_LIMIT` (2026-12-21).
+- [X] T004 [US1] Implement `addons/hr_portal_eg/tools/profile.py`: `HPE_DEPARTMENT_MEMBERS_LIMIT = 100`, `contract_status`,
   `float_to_hhmm`, `format_hours` exactly as `contracts/methods.md` section 2 (only `datetime` imported, no Odoo import).
   Test: `TestProfileHelpers` passes.
   Covers: FR-022, FR-023, FR-040.
-  Evidence: _(not run yet: command, real result, date)_
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileHelpers TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 10 tests, clean log; whole addon: 0 failed, 0 error(s) of 203 tests, clean log; `make lint` passed (2026-12-21).
 
 ## Phase 3: US2 My Profile (P1)
 

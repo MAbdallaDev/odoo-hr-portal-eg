@@ -20,3 +20,4 @@ from . import test_settings
 from . import test_isolation
 from . import common_profile
 from . import test_profile_fixtures
+from . import test_profile_helpers
