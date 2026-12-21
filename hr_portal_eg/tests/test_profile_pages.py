@@ -1,10 +1,22 @@
+import re
 import unittest
+from datetime import timedelta
+from unittest.mock import patch
 
 from lxml import html
 
+from odoo import Command
 from odoo.tests import tagged
+from odoo.tools.misc import format_date
 
 from .common_profile import HpeProfileHttpCommon
+
+
+def _class_xpath(class_name, prefix="//"):
+    return (
+        f"{prefix}*[contains(concat(' ', normalize-space(@class), ' '), "
+        f"' {class_name} ')]"
+    )
 
 
 @tagged("post_install", "-at_install")
@@ -77,3 +89,225 @@ class TestProfilePages(HpeProfileHttpCommon):
         classes = (link[0].get("class") or "").split()
         self.assertIn("active", classes)
         self.assertEqual(link[0].get("aria-current"), "page")
+
+
+@tagged("post_install", "-at_install")
+class TestContractPage(HpeProfileHttpCommon):
+    def _set_own_contract_dates(self, start, end):
+        versions = (self.current_version | self.future_version).sudo()
+        versions.with_context(sync_contract_dates=True).write(
+            {"contract_date_start": start, "contract_date_end": end}
+        )
+
+    def _badges(self, document, label):
+        return [
+            badge
+            for badge in document.xpath(
+                _class_xpath("badge") + f"[contains(., '{label}')]"
+            )
+        ]
+
+    def test_contract_200_no_store(self):
+        response = self._hpe_get_page("/my/ess/contract")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("no-store", response.headers.get("Cache-Control", ""))
+
+    def test_shows_job_values(self):
+        response = self._hpe_get_page("/my/ess/contract")
+        document = html.fromstring(response.text)
+        card = document.get_element_by_id("hpe_contract_job")
+        markup = html.tostring(card, encoding="unicode")
+        for text in (
+            "HPE Sales Rep",
+            "HPE Sales",
+            "HPE Manager Mia",
+            "HPE Cairo HQ",
+        ):
+            self.assertIn(text, markup)
+
+    def test_shows_schedule(self):
+        response = self._hpe_get_page("/my/ess/contract")
+        document = html.fromstring(response.text)
+        card = document.get_element_by_id("hpe_contract_schedule")
+        markup = html.tostring(card, encoding="unicode")
+        self.assertIn("08:00 - 12:00, 13:00 - 17:00", markup)
+        self.assertIn("Sunday", markup)
+        self.assertNotIn("HPE 40h", response.text)
+
+    def test_shows_schedule_name_without_rows(self):
+        calendar = self.env["resource.calendar"].create(
+            {
+                "name": "HPE Flex",
+                "company_id": self.company_a.id,
+                "schedule_type": "flexible",
+                "hours_per_week": 37.5,
+            }
+        )
+        self.current_version.sudo().write({"resource_calendar_id": calendar.id})
+        response = self._hpe_get_page("/my/ess/contract")
+        document = html.fromstring(response.text)
+        card = document.get_element_by_id("hpe_contract_schedule")
+        markup = html.tostring(card, encoding="unicode")
+        self.assertIn("HPE Flex", markup)
+        self.assertIn("37.5", markup)
+        self.assertNotIn("Monday", markup)
+        self.assertNotIn("<li", markup)
+
+    def test_shows_second_time(self):
+        response = self._hpe_get_page("/my/ess/contract")
+        self.assertEqual(response.status_code, 200)
+        if "hpe_second_calendar_id" not in self.env["resource.calendar"]._fields:
+            raise unittest.SkipTest("second schedule is added by T030")
+        second_calendar = self.env["resource.calendar"].create(
+            {
+                "name": "HPE Second",
+                "company_id": self.company_a.id,
+                "attendance_ids": [
+                    Command.create(
+                        {
+                            "name": "Sunday second",
+                            "dayofweek": "6",
+                            "hour_from": 10.0,
+                            "hour_to": 18.0,
+                            "day_period": "morning",
+                        }
+                    )
+                ],
+            }
+        )
+        self.calendar.sudo().write({"hpe_second_calendar_id": second_calendar.id})
+        response = self._hpe_get_page("/my/ess/contract")
+        document = html.fromstring(response.text)
+        card = document.get_element_by_id("hpe_contract_schedule")
+        text = card.text_content()
+        self.assertEqual(text.count("10:00 - 18:00"), 1)
+        self.assertEqual(len(re.findall(r"\bor\b", text)), 1)
+
+    def test_shows_contract_values(self):
+        response = self._hpe_get_page("/my/ess/contract")
+        document = html.fromstring(response.text)
+        card = document.get_element_by_id("hpe_contract_contract")
+        markup = html.tostring(card, encoding="unicode")
+        start = format_date(self.env, self.today - timedelta(days=400))
+        trial = format_date(self.env, self.today - timedelta(days=300))
+        for text in ("Permanent", start, "Open-ended", trial, "Active"):
+            self.assertIn(text, markup)
+        self.assertTrue(self._badges(document, "Active"))
+
+    def test_other_versions_absent(self):
+        response = self._hpe_get_page("/my/ess/contract")
+        self.assertEqual(response.status_code, 200)
+        for text in (
+            self.HPE_MARKERS["old_job_title"],
+            self.HPE_MARKERS["future_job_title"],
+            "7,311",
+            "9,477",
+        ):
+            self.assertNotIn(text, response.text)
+
+    def test_wage_row_absent_by_default(self):
+        response = self._hpe_get_page("/my/ess/contract")
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn('id="hpe_contract_wage"', response.text)
+        self.assertNotIn("Monthly gross wage", response.text)
+        self.assertNotIn("5,233", response.text)
+
+    def test_wage_row_present_when_on(self):
+        self._hpe_set_show_wage(self.company_a, True)
+        response = self._hpe_get_page("/my/ess/contract")
+        document = html.fromstring(response.text)
+        rows = document.xpath("//*[@id='hpe_contract_wage']")
+        self.assertEqual(len(rows), 1)
+        markup = html.tostring(rows[0], encoding="unicode")
+        self.assertIn("Monthly gross wage", markup)
+        self.assertIn("5,233.00", markup)
+
+    def test_empty_state_without_version(self):
+        empty = self.employee_a._hpe_empty_contract_values()
+        model = type(self.env["hr.employee"])
+        with patch.object(model, "_hpe_contract_values", return_value=empty):
+            response = self._hpe_get_page("/my/ess/contract")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("No contract information", response.text)
+        self.assertIn(
+            "HR has not recorded your job and contract details yet.",
+            response.text,
+        )
+
+    def test_ended_status_badge(self):
+        today = self.employee_a._hpe_today()
+        self._set_own_contract_dates(
+            today - timedelta(days=30), today - timedelta(days=1)
+        )
+        response = self._hpe_get_page("/my/ess/contract")
+        document = html.fromstring(response.text)
+        badges = self._badges(document, "Ended")
+        self.assertTrue(badges)
+        classes = (badges[0].get("class") or "").split()
+        self.assertIn("text-bg-secondary", classes)
+
+    def test_upcoming_status_badge(self):
+        today = self.employee_a._hpe_today()
+        self._set_own_contract_dates(today + timedelta(days=1), False)
+        response = self._hpe_get_page("/my/ess/contract")
+        document = html.fromstring(response.text)
+        badges = self._badges(document, "Not started yet")
+        self.assertTrue(badges)
+        classes = (badges[0].get("class") or "").split()
+        self.assertIn("text-bg-warning", classes)
+
+    def test_no_form_controls(self):
+        response = self._hpe_get_page("/my/ess/contract")
+        document = html.fromstring(response.text)
+        section = document.get_element_by_id("hpe_contract")
+        markup = html.tostring(section, encoding="unicode")
+        for tag in ("<form", "<input", "<textarea", "<select", "<button"):
+            self.assertNotIn(tag, markup)
+
+    def test_manager_contact_not_shown(self):
+        response = self._hpe_get_page("/my/ess/contract")
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn(self.HPE_MARKERS["manager_email"], response.text)
+        self.assertNotIn(self.HPE_MARKERS["manager_work_phone"], response.text)
+
+    def test_query_params_ignored(self):
+        response = self._hpe_get_page(
+            "/my/ess/contract"
+            f"?employee_id={self.employee_b.id}"
+            f"&version_id={self.old_version.id}"
+        )
+        self.assertEqual(response.status_code, 200)
+        for text in ("HPE Sales Rep", "HPE Manager Mia", "HPE Cairo HQ"):
+            self.assertIn(text, response.text)
+        for text in (
+            self.HPE_MARKERS["employee_b_name"],
+            self.HPE_MARKERS["old_job_title"],
+        ):
+            self.assertNotIn(text, response.text)
+
+    def test_ahmed_sees_own_contract(self):
+        dept_b = self.env["hr.department"].create(
+            {"name": "HPE Cyd Dept", "company_id": self.company_b.id}
+        )
+        self.employee_c.sudo().write(
+            {
+                "job_title": "HPE Cyd Analyst",
+                "department_id": dept_b.id,
+                "contract_date_start": self.today - timedelta(days=10),
+                "contract_date_end": False,
+                "trial_date_end": False,
+            }
+        )
+        response = self._hpe_get_page("/my/ess/contract", login="hpe_emp_c")
+        self.assertEqual(response.status_code, 200)
+        for text in ("HPE Cyd Analyst", "HPE Cyd Dept"):
+            self.assertIn(text, response.text)
+        for text in (
+            "HPE Sales Rep",
+            "HPE Sales",
+            "HPE Manager Mia",
+            "HPE Cairo HQ",
+            "HPE Employee A",
+            "HPE 40h",
+        ):
+            self.assertNotIn(text, response.text)

@@ -157,7 +157,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
 
 ## Phase 4: US1 and US3 My Contract and the wage (P1)
 
-- [ ] T009 [US1] Write failing tests `addons/hr_portal_eg/tests/test_contract_values.py` class `TestContractValues(HpeProfileCommon)`:
+- [X] T009 [US1] Write failing tests `addons/hr_portal_eg/tests/test_contract_values.py` class `TestContractValues(HpeProfileCommon)`:
   `test_keys_without_wage` (exact key set of `data-model.md` 2.2 without `wage`), `test_current_version_values` (job title "HPE Sales Rep",
   department "HPE Sales", manager "HPE Manager Mia", work location "HPE Cairo HQ", schedule name "HPE 40h", `schedule_hours_per_week`
   `"40"`, contract type "Permanent"), `test_dates_formatted` (`contract_start == format_date(env, today - 400 days)`, `contract_end ==
@@ -175,14 +175,14 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   `test_job_title_from_version_not_employee_context`, `test_called_with_portal_env`. Test:
   `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestContractValues` (fails until T010).
   Covers: FR-020, FR-021, FR-022, FR-023.
-  Evidence: _(not run yet: command, real result, date)_
-- [ ] T010 [US1] [STRONG] Implement in `addons/hr_portal_eg/models/hr_employee_profile.py`: `_hpe_contract_values` (steps 1-5 of
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestContractValues TEST_DB=hrp_test003 ARGS="--http-port=8021"` before T010 -> 0 failed, 19 error(s) of 19 tests (AttributeError: `_hpe_contract_values` missing), check_odoo_log FAIL (2026-12-22).
+- [X] T010 [US1] [STRONG] Implement in `addons/hr_portal_eg/models/hr_employee_profile.py`: `_hpe_contract_values` (steps 1-5 of
   `contracts/methods.md` 1.3, **without** the wage step), `_hpe_schedule_rows` (1.4) and `_hpe_empty_contract_values` (1.6). Use
   `employee.current_version_id` only; check `version.employee_id == employee`; status labels with `self.env._`; dates with `format_date`.
   Test: `TestContractValues` passes (the wage tests of T011 still fail).
   Covers: FR-020, FR-021, FR-022, FR-052.
-  Evidence: _(not run yet: command, real result, date)_
-- [ ] T011 [US3] [STRONG] Write failing tests in `addons/hr_portal_eg/tests/test_contract_values.py` class `TestWageRule(HpeProfileCommon)`:
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestContractValues TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 19 tests, clean log (2026-12-22). Guard broken: removed `self.sudo()` in `_hpe_contract_values`; `TestContractValues.test_called_with_portal_env` -> 0 failed, 1 error(s) (AccessError reading `contract_date_start` on `hr.version`); restored, passed.
+- [X] T011 [US3] [STRONG] Write failing tests in `addons/hr_portal_eg/tests/test_contract_values.py` class `TestWageRule(HpeProfileCommon)`:
   `test_wage_key_absent_by_default` (`"wage" not in values`), `test_wage_not_in_repr_when_off` (`"5233"` and `"5,233"` not in `repr(values)`),
   `test_wage_field_not_read_when_off` (wrap the record field access with
   `unittest.mock.patch("odoo.models.BaseModel.__getitem__", autospec=True, side_effect=spy)`, defined at `odoo/orm/models.py:6693`; `spy(record, key)`
@@ -195,13 +195,13 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   `test_no_other_money_key` (no key other than `wage` contains digits of the wage), `test_contract_wage_never_returned`. Test:
   `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestWageRule` (fails until T012).
   Covers: FR-030, FR-031, FR-032, SC-003.
-  Evidence: _(not run yet: command, real result, date)_
-- [ ] T012 [US3] [STRONG] Add the wage step (step 6 of `contracts/methods.md` 1.3) as the **last** statements of `_hpe_contract_values`:
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestWageRule TEST_DB=hrp_test003 ARGS="--http-port=8021"` before T012 -> 4 failed, 2 error(s) of 11 tests, check_odoo_log FAIL; `test_wage_formatted_with_language` skipped (`ar_001` not installed) (2026-12-22). Guard proof in T012: removing the `hpe_show_wage` switch made `test_wage_field_not_read_when_off` fail (`'wage' unexpectedly found`); restored, passed.
+- [X] T012 [US3] [STRONG] Add the wage step (step 6 of `contracts/methods.md` 1.3) as the **last** statements of `_hpe_contract_values`:
   `if employee.company_id.hpe_show_wage:` then, only inside it, read `version.wage`; `if wage > 0: values["wage"] = format_amount(self.env,
   wage, version.currency_id)`. No other statement may read `wage` or `contract_wage`. Test: `TestWageRule` and `TestContractValues` pass.
   Covers: FR-030, FR-031.
-  Evidence: _(not run yet: command, real result, date)_
-- [ ] T013 [US1] Write failing tests in `addons/hr_portal_eg/tests/test_profile_pages.py` class `TestContractPage(HpeProfileHttpCommon)`:
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestWageRule TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 11 tests, clean log; `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestContractValues TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 19 tests, clean log (2026-12-22). Guard broken: removed `if employee.company_id.hpe_show_wage:` and read `version["wage"]` unconditionally; `TestWageRule.test_wage_field_not_read_when_off` FAIL `'wage' unexpectedly found in {...}`; restored, passed. Gap G-L1-117: `version["wage"]` is read so the `BaseModel.__getitem__` spy sees it.
+- [X] T013 [US1] Write failing tests in `addons/hr_portal_eg/tests/test_profile_pages.py` class `TestContractPage(HpeProfileHttpCommon)`:
   `test_contract_200_no_store`, `test_shows_job_values` (job title, department, manager name "HPE Manager Mia", location "HPE Cairo HQ"),
   `test_shows_schedule` ("08:00 - 12:00, 13:00 - 17:00", "Sunday", and the name "HPE 40h" absent), `test_shows_schedule_name_without_rows` (flexible schedule),
   `test_shows_second_time` ("or" and "10:00 - 18:00" once, after T030), `test_shows_contract_values` ("Permanent", the formatted start
@@ -214,8 +214,8 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   (`?employee_id=<B id>&version_id=<old id>` shows A's data), `test_ahmed_sees_own_contract` (login `hpe_emp_c`: his job values, none of A's).
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestContractPage` (fails until T014).
   Covers: FR-003, FR-020, FR-024, FR-030, FR-050.
-  Evidence: _(not run yet: command, real result, date)_
-- [ ] T014 [US1] Add template `portal_hpe_contract` to `addons/hr_portal_eg/views/portal_profile_templates.xml` (structure of `routes.md` 1.1: three
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestContractPage TEST_DB=hrp_test003 ARGS="--http-port=8021"` before T014 -> 8 failed, 5 error(s) of 16 tests, check_odoo_log FAIL (three negative tests passed on the 404 page and were tightened with a 200 check) (2026-12-22).
+- [X] T014 [US1] Add template `portal_hpe_contract` to `addons/hr_portal_eg/views/portal_profile_templates.xml` (structure of `routes.md` 1.1: three
   `card` blocks with ids `hpe_contract_job`, `hpe_contract_schedule`, `hpe_contract_contract`; status badge classes `text-bg-success`
   (active), `text-bg-warning` (upcoming), `text-bg-secondary` (ended, none); "Open-ended" when `contract_end` is empty and `contract_start` is
   set; the wage row `<div id="hpe_contract_wage" t-if="contract.get('wage')">` using `portal_hpe_info_row` with label "Monthly gross wage";
@@ -224,7 +224,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   `#hpe_contract_wage { display: contents }` (from 576 px, with `#hpe_contract_wage > *`) copied from `docs/design/portal-level-1.html` (design decision 11).
   Follow the design rules checklist (D-02 to D-09). Test: `TestContractPage` passes.
   Covers: FR-001, FR-020, FR-030, FR-072; design rules D-02 to D-09.
-  Evidence: _(not run yet: command, real result, date)_
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestContractPage TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 16 tests, clean log (`test_shows_second_time` skipped until T030); whole addon 0 failed, 0 error(s) of 268 tests, clean log; all-addons `make test TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 268 tests, clean log; `make lint` passed (2026-12-22). `.o_hpe_columns`, `#hpe_contract_schedule`, day boxes of `.o_hpe_week.o_hpe_rows` and `.o_hpe_section` added; `#hpe_contract_wage` display contents was already present from T008. Checked D-02 to D-09; visual MANUAL checks left to T036.
 
 ## Phase 5: US5 My Department (P2)
 
@@ -482,7 +482,7 @@ Every row needs at least one named test. A row with only a MANUAL task is not al
 | FR-072 templates | T024, T032, T033 | `TestProfileTemplates.*`, `TestHostileValues.*`, `TestProfileDesign.*` |
 | SC-001 query budget | T028 | `TestProfileQueries.*` |
 | SC-002 markers absent | T021 | `TestNeverExposed.test_string_markers_absent` (and the other methods of the class) |
-| SC-003 wage counts | T022 | `TestWageExposure.test_wage_absent_everywhere_by_default`, `test_wage_only_on_contract_page_when_on`, `test_company_b_unaffected` |
+| SC-003 wage counts | T011, T022 | `TestWageRule.test_wage_key_absent_by_default`, `test_wage_shown_when_on`, `test_wage_uses_current_version`, `TestWageExposure.test_wage_absent_everywhere_by_default`, `test_wage_only_on_contract_page_when_on`, `test_company_b_unaffected` |
 | SC-004 id guessing | T020 | `TestProfileAccess.test_id_paths_are_404`, `test_query_selectors_ignored` |
 | SC-005 lock-out | T020 | `test_revoked_mid_session`, `test_archived_employee_redirected`, `test_user_without_group_redirected`, `test_flag_off_redirected`, `test_customer_redirected`, `test_internal_user_without_flag_redirected`, `test_anonymous_redirected_to_login` |
 | SC-006 no new access | T020 | `TestProfileAccess.test_no_access_rows_added` |

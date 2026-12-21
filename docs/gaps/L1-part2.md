@@ -186,3 +186,13 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A; the marker is `290029` in `data-model.md` 6.3, `HPE_MARKERS` and T023.
 - Blocking: no.
 - Resolve when: the marker list of spec 003 is reviewed.
+
+## G-L1-117: `BaseModel.__getitem__` does not see dot-access field reads
+- Spec: 003
+- Context: The wage-not-read spy of T011 patches `odoo.models.BaseModel.__getitem__` (`odoo/orm/models.py:6693`),
+  but `hr.version.wage` goes through the field descriptor's `__get__` (`odoo/orm/fields.py:1643`) and never calls
+  `__getitem__`. The spy therefore sees `"wage"` only when the field is read with bracket access.
+- Options: A) read the wage with `version["wage"]` so the spy sees it; B) patch the field descriptor in the test.
+- Default chosen in the docs: A; `_hpe_contract_values` reads `version["wage"]` only inside the switch.
+- Blocking: no.
+- Resolve when: the wording of T011 and `contracts/methods.md` 1.3 is reviewed.

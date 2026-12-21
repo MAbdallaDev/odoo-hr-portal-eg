@@ -1,6 +1,9 @@
 # pylint: disable=consider-merging-classes-inherited
 from odoo import models
 from odoo.tools.image import image_data_uri
+from odoo.tools.misc import format_amount, format_date
+
+from ..tools import profile as hpe_profile
 
 
 class HrEmployee(models.Model):
@@ -28,3 +31,114 @@ class HrEmployee(models.Model):
             "work_phone": employee.work_phone or "",
             "mobile_phone": employee.mobile_phone or "",
         }
+
+    def _hpe_empty_contract_values(self):
+        """Return the empty contract shape when the employee has no version."""
+        return {
+            "has_version": False,
+            "job_title": "",
+            "department": "",
+            "manager": "",
+            "work_location": "",
+            "schedule_name": "",
+            "schedule_hours_per_week": "",
+            "schedule_flexible": False,
+            "schedule_rows": [],
+            "contract_type": "",
+            "contract_status": "none",
+            "contract_status_label": self.env._("No contract recorded"),
+            "contract_start": "",
+            "contract_end": "",
+            "trial_end": "",
+        }
+
+    def _hpe_contract_values(self):
+        """Return the plain strings of the My Contract page."""
+        self.ensure_one()
+        # sudo: contract fields need the HR manager group; self is the session employee.
+        employee = self.sudo()
+        version = employee.current_version_id
+        if not version or version.employee_id != employee:
+            return self._hpe_empty_contract_values()
+        calendar = version.resource_calendar_id
+        start = version.contract_date_start
+        end = version.contract_date_end
+        trial = version.trial_date_end
+        status = hpe_profile.contract_status(self._hpe_today(), start, end)
+        status_labels = {
+            "none": self.env._("No contract recorded"),
+            "upcoming": self.env._("Not started yet"),
+            "active": self.env._("Active"),
+            "ended": self.env._("Ended"),
+        }
+        values = {
+            "has_version": True,
+            "job_title": version.job_title or version.job_id.name or "",
+            "department": version.department_id.name or "",
+            "manager": employee.parent_id.name or "",
+            "work_location": version.work_location_id.name or "",
+            "schedule_name": calendar.name or "",
+            "schedule_hours_per_week": hpe_profile.format_hours(
+                calendar.hours_per_week
+            ),
+            "schedule_flexible": bool(
+                calendar.flexible_hours or calendar.schedule_type == "flexible"
+            ),
+            "schedule_rows": self._hpe_schedule_rows(calendar),
+            "contract_type": version.contract_type_id.name or "",
+            "contract_status": status,
+            "contract_status_label": status_labels[status],
+            "contract_start": format_date(self.env, start) if start else "",
+            "contract_end": format_date(self.env, end) if end else "",
+            "trial_end": format_date(self.env, trial) if trial else "",
+        }
+        if employee.company_id.hpe_show_wage:
+            wage = version["wage"]
+            if wage > 0:
+                values["wage"] = format_amount(self.env, wage, version.currency_id)
+        return values
+
+    def _hpe_schedule_rows(self, calendar):
+        """Return one plain row per working day of the main schedule."""
+        if not calendar:
+            return []
+        if (
+            calendar.flexible_hours
+            or calendar.schedule_type == "flexible"
+            or calendar.two_weeks_calendar
+        ):
+            return []
+        lines = calendar.attendance_ids.filtered(
+            lambda line: not line.display_type and line.day_period != "lunch"
+        )
+        by_day = {}
+        for line in lines:
+            by_day.setdefault(line.dayofweek, []).append(line)
+        labels = dict(
+            self.env["resource.calendar.attendance"]
+            ._fields["dayofweek"]
+            ._description_selection(self.env)
+        )
+        rows = []
+        for dayofweek in sorted(by_day, key=int):
+            periods = []
+            for line in sorted(
+                by_day[dayofweek], key=lambda item: (item.hour_from, item.hour_to)
+            ):
+                if periods and line.hour_from <= periods[-1][1]:
+                    periods[-1][1] = max(periods[-1][1], line.hour_to)
+                else:
+                    periods.append([line.hour_from, line.hour_to])
+            hours = ", ".join(
+                f"{hpe_profile.float_to_hhmm(hour_from)} - "
+                f"{hpe_profile.float_to_hhmm(hour_to)}"
+                for hour_from, hour_to in periods
+            )
+            rows.append(
+                {
+                    "day": labels[dayofweek],
+                    "hours": hours,
+                    "second_hours": "",
+                }
+            )
+        return rows

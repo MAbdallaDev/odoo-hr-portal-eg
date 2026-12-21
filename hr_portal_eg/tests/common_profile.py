@@ -188,6 +188,7 @@ class HpeProfileMixin(HpeAccessMixin):
         cls.employee_c.write({"name": markers["employee_c_name"]})
 
         today = cls.employee_a._hpe_today()
+        cls.today = today
         cls.contract_type = env.ref("hr.contract_type_permanent")
         egypt = env.ref("base.eg")
         cls.employee_a.write(
