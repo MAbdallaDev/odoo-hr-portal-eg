@@ -13,7 +13,7 @@ numbering: `19.0.x.y.z` in the manifest, tagged `vx.y.z` in git.
   "Employee Portal Access" on the employee.
 - `hr_portal_eg`: HR officers grant and revoke portal access from the employee form (grant dialog, invitation
   email, archive revokes access); portal users cannot change their own HR details through `res.users`
-  (33 protected fields); settings app "Employee Portal" (wage switch, upload limit); backend menu
+  (35 protected fields); settings app "Employee Portal" (wage switch, upload limit); backend menu
   "Employee Portal".
 - `hr_portal_eg`: the page `/my/ess` for employees with portal access; everyone else is sent to `/my`
   with a notice.

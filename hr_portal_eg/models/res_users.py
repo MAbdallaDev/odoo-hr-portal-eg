@@ -5,10 +5,12 @@ HPE_PORTAL_PROTECTED_USER_FIELDS = frozenset(
     {
         "additional_note",
         "barcode",
+        "category_ids",
         "display_name",
         "email",
         "emergency_contact",
         "emergency_phone",
+        "employee_bank_account_ids",
         "friday_location_id",
         "image_1920",
         "job_title",

@@ -29,10 +29,12 @@ WEEKDAY_LOCATION_FIELDS = (
 SAMPLE = {
     "additional_note": "HPE note",
     "barcode": "HPE123",
+    "category_ids": [],
     "display_name": "HPE Display",
     "email": "hpe.changed@example.com",
     "emergency_contact": "HPE Contact",
     "emergency_phone": "+201000000000",
+    "employee_bank_account_ids": [],
     "image_1920": False,
     "job_title": "HPE Job",
     "km_home_work": 12,
@@ -105,7 +107,7 @@ class TestResUsersProtection(HpeAccessHttpCommon):
         return employee, partner, user
 
     def test_each_protected_field_refused(self):
-        self.assertEqual(len(SAMPLE), 33)
+        self.assertEqual(len(SAMPLE), 35)
         self.assertTrue(set(WEEKDAY_LOCATION_FIELDS) <= set(SAMPLE))
         for name, value in SAMPLE.items():
             with self.subTest(field=name):
@@ -262,4 +264,4 @@ class TestResUsersProtectionSafety(HpeAccessHttpCommon):
         )
 
     def test_protected_field_count(self):
-        self.assertEqual(len(HPE_PORTAL_PROTECTED_USER_FIELDS), 33)
+        self.assertEqual(len(HPE_PORTAL_PROTECTED_USER_FIELDS), 35)
