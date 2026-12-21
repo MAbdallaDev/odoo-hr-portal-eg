@@ -311,3 +311,83 @@ class TestContractPage(HpeProfileHttpCommon):
             "HPE 40h",
         ):
             self.assertNotIn(text, response.text)
+
+
+@tagged("post_install", "-at_install")
+class TestDepartmentPage(HpeProfileHttpCommon):
+    def test_department_200(self):
+        response = self._hpe_get_page("/my/ess/department")
+        self.assertEqual(response.status_code, 200)
+
+    def test_lists_members(self):
+        response = self._hpe_get_page("/my/ess/department")
+        self.assertEqual(response.status_code, 200)
+        document = html.fromstring(response.text)
+        section = document.get_element_by_id("hpe_department")
+        markup = html.tostring(section, encoding="unicode")
+        for text in (
+            "HPE Employee A",
+            "HPE Colleague Col",
+            "Account Manager",
+            "HPE Sales",
+            "HPE Manager Mia",
+        ):
+            self.assertIn(text, markup)
+        items = document.xpath("//*[@id='hpe_department_members']/li")
+        self.assertEqual(len(items), 2)
+        me_items = [item for item in items if "HPE Employee A" in item.text_content()]
+        self.assertEqual(len(me_items), 1)
+        badges = me_items[0].xpath(_class_xpath("badge", prefix=".//"))
+        self.assertEqual(len(badges), 1)
+        self.assertEqual(badges[0].text_content().strip(), "You")
+        classes = (badges[0].get("class") or "").split()
+        for class_name in ("badge", "text-bg-primary", "ms-2"):
+            self.assertIn(class_name, classes)
+        colleague_items = [
+            item for item in items if "HPE Colleague Col" in item.text_content()
+        ]
+        self.assertEqual(len(colleague_items), 1)
+        self.assertNotIn("You", colleague_items[0].text_content())
+
+    def test_other_department_absent(self):
+        response = self._hpe_get_page("/my/ess/department")
+        self.assertEqual(response.status_code, 200)
+        for key in ("employee_b_name", "employee_d_name", "employee_c_name"):
+            self.assertNotIn(self.HPE_MARKERS[key], response.text, key)
+
+    def test_colleague_contact_absent(self):
+        response = self._hpe_get_page("/my/ess/department")
+        self.assertEqual(response.status_code, 200)
+        for key in (
+            "colleague_email",
+            "colleague_work_phone",
+            "colleague_private_phone",
+        ):
+            self.assertNotIn(self.HPE_MARKERS[key], response.text, key)
+
+    def test_truncated_line(self):
+        with patch(
+            "odoo.addons.hr_portal_eg.tools.profile.HPE_DEPARTMENT_MEMBERS_LIMIT",
+            1,
+        ):
+            response = self._hpe_get_page("/my/ess/department")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("Showing 1 of 2 colleagues.", response.text)
+
+    def test_empty_state_without_department(self):
+        self.current_version.sudo().write({"department_id": False})
+        response = self._hpe_get_page("/my/ess/department")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("No department", response.text)
+        self.assertIn(
+            "You are not assigned to a department yet.",
+            response.text,
+        )
+
+    def test_no_form_controls(self):
+        response = self._hpe_get_page("/my/ess/department")
+        document = html.fromstring(response.text)
+        section = document.get_element_by_id("hpe_department")
+        markup = html.tostring(section, encoding="unicode")
+        for tag in ("<form", "<input", "<textarea", "<select", "<button"):
+            self.assertNotIn(tag, markup)

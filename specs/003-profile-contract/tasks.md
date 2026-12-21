@@ -228,7 +228,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
 
 ## Phase 5: US5 My Department (P2)
 
-- [ ] T015 [US5] Write failing tests `addons/hr_portal_eg/tests/test_department_values.py` class `TestDepartmentValues(HpeProfileCommon)`:
+- [X] T015 [US5] Write failing tests `addons/hr_portal_eg/tests/test_department_values.py` class `TestDepartmentValues(HpeProfileCommon)`:
   `test_keys`, `test_members_of_own_department` (employee A and `colleague`, ordered by name, names and job titles "HPE Sales Rep" and
   "Account Manager", `is_me` True only for A), `test_total_and_not_truncated`, `test_other_department_not_listed` (B, Dan absent), `test_other_company_not_listed`
   (create a company B employee in a department with the same name: absent), `test_archived_colleague_not_listed`, `test_manager_name`
@@ -240,26 +240,26 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   `test_department_note_absent` (`MARK-DEPTNOTE-34`). Test:
   `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestDepartmentValues` (fails until T016).
   Covers: FR-040, FR-050.
-  Evidence: _(not run yet: command, real result, date)_
-- [ ] T016 [US5] [STRONG] Implement `_hpe_department_values` in `addons/hr_portal_eg/models/hr_employee_profile.py` per `contracts/methods.md` 1.5
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestDepartmentValues TEST_DB=hrp_test003 ARGS="--http-port=8021"` before T016 -> 0 failed, 13 error(s) of 13 tests (AttributeError: `_hpe_department_values` missing), check_odoo_log FAIL (2026-12-22).
+- [X] T016 [US5] [STRONG] Implement `_hpe_department_values` in `addons/hr_portal_eg/models/hr_employee_profile.py` per `contracts/methods.md` 1.5
   (`from ..tools import profile as hpe_profile`; read the limit as `hpe_profile.HPE_DEPARTMENT_MEMBERS_LIMIT` at call time so that the test patch works;
   `# sudo:` on the two sudo uses; members searched with the stored `current_version_id.department_id` path). Test: `TestDepartmentValues` passes.
   Covers: FR-040, FR-052.
-  Evidence: _(not run yet: command, real result, date)_
-- [ ] T017 [US5] Write failing tests in `addons/hr_portal_eg/tests/test_profile_pages.py` class `TestDepartmentPage(HpeProfileHttpCommon)`: `test_department_200`,
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestDepartmentValues TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 13 tests, clean log (2026-12-22). Guard broken: removed `self.sudo()`, `TestDepartmentPage.test_lists_members` failed with 403 != 200 (Access Denied on hr.employee.public); restored, then removed `.sudo()` on the `hr.employee` search, the same test failed 403 != 200; restored, passed.
+- [X] T017 [US5] Write failing tests in `addons/hr_portal_eg/tests/test_profile_pages.py` class `TestDepartmentPage(HpeProfileHttpCommon)`: `test_department_200`,
   `test_lists_members` (A's name with the "You" marker, "HPE Colleague Col", "Account Manager", department name, manager name), `test_other_department_absent`
   ("HPE Marker Bea", "HPE Marker Dan", "HPE Marker Cyd"), `test_colleague_contact_absent`, `test_truncated_line` (patched limit 1: "Showing 1 of 2 colleagues."),
   `test_empty_state_without_department` ("No department", "You are not assigned to a department yet."), `test_no_form_controls`. Test:
   `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestDepartmentPage` (fails until T018).
   Covers: FR-003, FR-040.
-  Evidence: _(not run yet: command, real result, date)_
-- [ ] T018 [US5] Add template `portal_hpe_department` to `views/portal_profile_templates.xml` (`id="hpe_department"`, `id="hpe_department_members"`, `list-group`,
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestDepartmentPage TEST_DB=hrp_test003 ARGS="--http-port=8021"` before T018 -> 6 failed, 1 error(s) of 7 tests, check_odoo_log FAIL (2026-12-22).
+- [X] T018 [US5] Add template `portal_hpe_department` to `views/portal_profile_templates.xml` (`id="hpe_department"`, `id="hpe_department_members"`, `list-group`,
   "You" badge `badge text-bg-primary ms-2`, truncated line "Showing %(shown)s of %(total)s colleagues." built with `t-out` and `request.env._` formatting in the template or by
   passing the text from the method: use QWeb `<t t-translation="on">` free text with `<t t-out="..."/>` placeholders so that translation works; empty state `portal_hpe_empty_state`
   "No department") and the route `hpe_department` in `controllers/profile.py`. Follow the design rules checklist (D-02, D-05, D-09, D-10): names and job
   titles in `<bdi>`. Test: `TestDepartmentPage` passes.
   Covers: FR-001, FR-040, FR-072; design rules D-02, D-05, D-09, D-10.
-  Evidence: _(not run yet: command, real result, date)_
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestDepartmentPage TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 7 tests, clean log; whole addon -> 0 failed, 0 error(s) of 288 tests, clean log; all-addons `make test TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 288 tests, clean log; `make lint` passed (2026-12-22). Truncated line uses `<t t-translation="on">` with `<t t-out>` placeholders; `request.env._("Showing %(shown)s ...")` in an XML attribute fails at load (`External ID not found: hr_portal_eg.shown`).
 
 ## Phase 6: US7 Tiles (P2)
 

@@ -98,6 +98,50 @@ class HrEmployee(models.Model):
                 values["wage"] = format_amount(self.env, wage, version.currency_id)
         return values
 
+    def _hpe_department_values(self):
+        """Return the plain strings and rows of the My Department page."""
+        self.ensure_one()
+        # sudo: portal users cannot read department members; self is the employee.
+        employee = self.sudo()
+        department = employee.current_version_id.department_id
+        if not department:
+            return {
+                "department": "",
+                "manager": "",
+                "members": [],
+                "total": 0,
+                "truncated": False,
+            }
+        domain = [
+            ("current_version_id.department_id", "=", department.id),
+            ("company_id", "=", employee.company_id.id),
+        ]
+        # sudo: same reason; only names and job titles are returned.
+        Employee = self.env["hr.employee"].sudo()
+        total = Employee.search_count(domain)
+        members = Employee.search(
+            domain,
+            order="name, id",
+            limit=hpe_profile.HPE_DEPARTMENT_MEMBERS_LIMIT,
+        )
+        rows = []
+        for member in members:
+            version = member.current_version_id
+            rows.append(
+                {
+                    "name": member.name or "",
+                    "job_title": version.job_title or version.job_id.name or "",
+                    "is_me": member == employee,
+                }
+            )
+        return {
+            "department": department.name or "",
+            "manager": department.manager_id.name or "",
+            "members": rows,
+            "total": total,
+            "truncated": total > len(members),
+        }
+
     def _hpe_schedule_rows(self, calendar):
         """Return one plain row per working day of the main schedule."""
         if not calendar:

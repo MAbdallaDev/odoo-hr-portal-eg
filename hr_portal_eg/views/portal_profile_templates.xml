@@ -209,4 +209,78 @@
             </section>
         </t>
     </template>
+
+    <template id="portal_hpe_department" name="ESS Portal My Department">
+        <t t-call="hr_portal_eg.portal_hpe_layout">
+            <section class="o_hpe_page o_hpe_department" id="hpe_department">
+                <h2 class="h4 mb-3">My Department</h2>
+                <t t-if="not department['department']">
+                    <t t-call="hr_portal_eg.portal_hpe_empty_state">
+                        <t t-set="empty_title">No department</t>
+                        <t
+              t-set="empty_message"
+            >You are not assigned to a department yet.</t>
+                    </t>
+                </t>
+                <div t-else="" class="o_hpe_columns o_hpe_columns_side">
+                    <div>
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <dl class="o_hpe_info row mb-0">
+                                    <t t-call="hr_portal_eg.portal_hpe_info_row">
+                                        <t t-set="label">Department</t>
+                                        <t
+                      t-set="value"
+                      t-value="department['department']"
+                    />
+                                    </t>
+                                    <t t-call="hr_portal_eg.portal_hpe_info_row">
+                                        <t t-set="label">Manager</t>
+                                        <t
+                      t-set="value"
+                      t-value="department['manager']"
+                    />
+                                    </t>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="card mb-3">
+                            <div class="card-body pb-2">
+                                <h3 class="o_hpe_section mb-0">Colleagues</h3>
+                            </div>
+                            <ul
+                class="list-group list-group-flush"
+                id="hpe_department_members"
+              >
+                                <li
+                  class="list-group-item"
+                  t-foreach="department['members']"
+                  t-as="member"
+                >
+                                    <span class="fw-bold">
+                                        <bdi t-out="member['name']" />
+                                    </span>
+                                    <span
+                    t-if="member['is_me']"
+                    class="badge text-bg-primary ms-2"
+                  >You</span>
+                                    <br />
+                                    <span class="text-muted small">
+                                        <bdi t-out="member['job_title']" />
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                        <p t-if="department['truncated']" class="text-muted small">
+                            <t t-translation="on">Showing <t
+                  t-out="len(department['members'])"
+                /> of <t t-out="department['total']" /> colleagues.</t>
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </t>
+    </template>
 </odoo>
