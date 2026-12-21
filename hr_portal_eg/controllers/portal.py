@@ -161,6 +161,9 @@ class HrPortal(CustomerPortal):
         response = super().home(**kw)
         code = kw.get(HPE_NOTICE_PARAM)
         notice = self._hpe_notice_text(code)
+        # A stale "no access" link must not contradict the entry card shown below it.
+        if code == "no_access" and response.qcontext.get("hpe_has_access"):
+            notice = None
         if notice:
             response.qcontext["hpe_notice"] = notice
             response.qcontext["hpe_notice_tone"] = self._hpe_notice_tone(code)

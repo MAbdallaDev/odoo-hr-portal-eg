@@ -65,7 +65,7 @@ different employees by construction (tests `test_dashboard_isolation`, `test_cac
 | Added value | `hpe_has_access` boolean, computed from `_hpe_get_portal_employee()` on each page render |
 | Template | `hr_portal_eg.portal_hpe_my_home_entry` (inherit of `portal.portal_my_home`) |
 | Card | `id="portal_hpe_category"`, title "Employee Self-Service", url `/my/ess`; absent when `hpe_has_access` is false |
-| Notice | spec 001's inherit shows the message of `?hpe_notice=no_access` |
+| Notice | spec 001's inherit shows the message of `?hpe_notice=no_access`, except for a user who now has access (the card is shown, so a stale link must not say the opposite) |
 | `/my/counters` | unchanged: no key of ours is requested or returned |
 
 ## 4. Routes NOT added by this spec

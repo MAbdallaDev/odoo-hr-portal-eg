@@ -841,6 +841,15 @@ class TestMyHomeEntry(HpeAccessHttpCommon):
         self.assertNotIn("hpe_has_access", result)
         self.assertNotIn("hpe_count", result)
 
+    def test_no_access_notice_hidden_when_access_is_back(self):
+        self._hpe_login("hpe_emp_a")
+
+        response = self._get("/my?hpe_notice=no_access")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('id="portal_hpe_category"', response.text)
+        self.assertNotIn(self.NO_ACCESS, response.text)
+
     def test_notice_still_shown(self):
         self._hpe_login("hpe_customer")
 

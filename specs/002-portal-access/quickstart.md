@@ -22,6 +22,10 @@ group, access flag off), Sara (portal customer, not an employee).
 3. Expected: a notification, the badge "Portal Access: Active", a note in the chatter, and a new portal user
    (Settings, Users) in company A only. In a development setup without a mail server the notification says the
    invitation could not be sent; as an administrator open the user and set a password (G-L1-026).
+   To see the new portal user in Settings, Users, the administrator must have the employee's company in
+   "Allowed Companies" and select it in the company switcher (Odoo hides portal users of other companies).
+   If the grant says "A user with this email already exists", an earlier test left a user with that email:
+   link it on the employee's Settings tab (Related User) or archive it, then grant again.
 4. Press the button again: nothing changes (it is hidden once the status is Active).
 
 ## 3. Grant access to an existing user (Omar)

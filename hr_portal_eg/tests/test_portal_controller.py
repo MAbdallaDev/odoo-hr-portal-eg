@@ -103,17 +103,18 @@ class TestPortalController(HpeHttpCommon):
             self.assertEqual(controller._hpe_notice_tone("no_access"), "warning")
             self.assertEqual(controller._hpe_notice_tone("unknown"), "warning")
 
-        self._hpe_login("hpe_emp_a")
         path = f"{CONTROLLER}.HrPortal._hpe_notice_tones"
         for tones, css_class in (
             ({}, "alert-warning"),
             ({"no_access": "success"}, "alert-success"),
         ):
-            for url in ("/my", "/my/ess"):
+            # /my hides the "no access" notice from a user who has access
+            for url, login in (("/my", "hpe_customer"), ("/my/ess", "hpe_emp_a")):
                 with (
                     self.subTest(url=url, tones=tones),
                     patch(path, return_value=tones),
                 ):
+                    self._hpe_login(login)
                     page = html.fromstring(
                         self._get(f"{url}?hpe_notice=no_access").text
                     )
