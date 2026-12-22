@@ -1,2 +1,29 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<odoo />
+<!-- oca-hooks:disable=xml-duplicate-record-id -->
+<odoo noupdate="1">
+    <record id="hpe_employee_mona" model="hr.employee">
+        <field name="contract_type_id" ref="hr.contract_type_permanent" />
+    </record>
+    <record id="hpe_employee_youssef" model="hr.employee">
+        <field name="contract_type_id" ref="hr.contract_type_temporary" />
+        <field
+      name="contract_date_end"
+      eval="(DateTime.today() + relativedelta(months=6)).strftime('%Y-%m-%d')"
+    />
+        <field
+      name="trial_date_end"
+      eval="(DateTime.today() + relativedelta(months=1)).strftime('%Y-%m-%d')"
+    />
+    </record>
+    <record id="hpe_employee_ahmed" model="hr.employee">
+        <field name="contract_type_id" ref="hr.contract_type_full_time" />
+    </record>
+    <record id="hpe_version_mona_old" model="hr.version">
+        <field name="employee_id" ref="hpe_employee_mona" />
+        <field name="date_version">2020-01-01</field>
+        <field name="job_title">Junior Sales Representative</field>
+        <field name="department_id" ref="hpe_department_sales" />
+        <field name="company_id" ref="hpe_company_nile_heights" />
+        <field name="wage">7311</field>
+    </record>
+</odoo>

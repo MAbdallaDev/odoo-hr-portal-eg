@@ -377,7 +377,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   (`current_version_id` is not `hpe_version_mona_old`), `test_mona_contract_values_ignore_old_version` ("Junior Sales Representative" and `7,311` not in the values), `test_demo_pages_200` (HttpCase subclass: login `mona`/`demo`,
   the three pages 200). Test: `make demo-ci` (runs `TEST_TAGS=/hr_portal_eg:TestProfileDemo`) passes with a clean log; `make test ADDON=hr_portal_eg` without demo still passes.
   Covers: FR-071.
-  Evidence: _(not run yet: command, real result, date)_
+  Evidence: local run `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileDemo TEST_DB=hrp_test003 ARGS="--with-demo --http-port=8021"` before the data -> 2 failed, 1 error(s) of 5 tests (contract types, Youssef dates, missing `hpe_version_mona_old`), check_odoo_log: FAIL; after the data -> 0 failed, 0 error(s) of 5 tests, check_odoo_log: OK (2026-12-22). `make demo-ci` NOT RUN: Docker unavailable (`docker ps` failed: cannot connect to the docker API); task left unticked.
 - [ ] T028 [P] Add to `addons/hr_portal_eg/tests/test_profile_pages.py` the constant `HPE_PROFILE_MAX_QUERIES = 40` and class `TestProfileQueries(HpeProfileHttpCommon)`: for each of the three pages
   (and the contract page again with `hpe_show_wage` on) send one warm-up request, then run the second request inside `with self.assertQueryCount(HPE_PROFILE_MAX_QUERIES):`, as spec 002 does
   with `HPE_SHELL_MAX_QUERIES` in `tests/test_portal_shell.py`. `assertQueryCount` (`odoo-src/odoo/odoo/tests/common.py:604-643`) fails only when the count is **above** the bound; a lower

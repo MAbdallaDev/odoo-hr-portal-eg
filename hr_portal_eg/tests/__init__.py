@@ -28,3 +28,4 @@ from . import test_department_values
 from . import test_profile_tiles
 from . import test_profile_security
 from . import test_account_guard
+from . import test_profile_demo
