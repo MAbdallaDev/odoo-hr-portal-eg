@@ -1,6 +1,21 @@
-from odoo import fields, models
+from datetime import timedelta
+
+from odoo import api, fields, models
+from odoo.fields import Domain
 
 ATTENDANCE_OFFICER = "hr_attendance.group_hr_attendance_officer"
+HPE_CRON_BATCH = 5000
+# Cleared by the retention cron; times, mode, browser, matched location and distance
+# stay (contracts/methods.md §4).
+HPE_CLEARED_NUMBERS = (
+    "in_latitude",
+    "in_longitude",
+    "out_latitude",
+    "out_longitude",
+    "hpe_in_accuracy_m",
+    "hpe_out_accuracy_m",
+)
+HPE_CLEARED_TEXTS = ("in_location", "out_location", "in_ip_address", "out_ip_address")
 
 
 class HrAttendance(models.Model):
@@ -56,3 +71,31 @@ class HrAttendance(models.Model):
         copy=False,
         groups=ATTENDANCE_OFFICER,
     )
+
+    @api.model
+    def _cron_hpe_clear_old_locations(self):
+        # sudo: scheduled cleanup, no user context; bounded by company and cutoff date
+        attendances = self.sudo()
+        now = fields.Datetime.now()
+        companies = attendances.env["res.company"].search(
+            [("hpe_location_retention_days", ">", 0)]
+        )
+        has_data = Domain.OR(
+            [
+                Domain(name, ">", 0) | Domain(name, "<", 0)
+                for name in HPE_CLEARED_NUMBERS
+            ]
+            + [Domain(name, "!=", False) for name in HPE_CLEARED_TEXTS]
+        )
+        cleared = dict.fromkeys(HPE_CLEARED_NUMBERS, 0) | dict.fromkeys(
+            HPE_CLEARED_TEXTS, False
+        )
+        for company in companies:
+            cutoff = now - timedelta(days=company.hpe_location_retention_days)
+            domain = (
+                Domain("employee_id.company_id", "=", company.id)
+                & Domain("check_in", "<", cutoff)
+                & has_data
+            )
+            attendances.search(domain, limit=HPE_CRON_BATCH).write(cleared)
+        return True

@@ -239,6 +239,8 @@ at `G-L1-101` so they never collide with `L1.md`.
   unchanged by the work session.
 - Blocking: no (it decides T029 only).
 - Resolve when: the main session corrects one of the two documents, before T029.
+- Applied (T029, 2026-12-22): default A. The cron stores and clears the accuracy and keeps the browser, as spec 004
+  says; `docs/security-model.md` §6 (personal data table and retention rule) now says the same.
 
 ## G-L1-121: `format_duration` writes "08:06", spec 004 writes "8:06" and "0:00"
 - Spec: 004

@@ -110,7 +110,7 @@ only) and `hpe_extra_work_location_ids` (`hr.group_hr_user`).
 
 - `data/ir_cron_data.xml`: `ir.cron` id `ir_cron_hpe_clear_old_locations` (`model_id` `hr_attendance.model_hr_attendance`,
   `state` code, `code` `model._cron_hpe_clear_old_locations()`, `interval_number` 1, `interval_type` days, `active`
-  True). Inside `<data noupdate="1">`.
+  True). In `<odoo noupdate="1">` (the OCA lint refuses a `<data>` node).
 - `demo/hr_portal_eg_attendance_demo.xml`: coordinates, radius and accuracy of the four demo locations (records
   `hr_portal_eg.hpe_work_location_*`, brief §13), attendance officer group for Hala, closed attendances of Mona and
   Youssef for the last working days.

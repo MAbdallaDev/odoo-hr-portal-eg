@@ -356,17 +356,20 @@ personas with `new_test_user` (never demo data), and assertions
 |---|---|---|---|
 | Latitude, longitude of accepted check-in/out | `hr.attendance.in_latitude`, `in_longitude`, `out_latitude`, `out_longitude` (native) | Attendance officers/managers (native), never other employees; the employee sees only the matched location name and the distance | Company setting `hpe_location_retention_days` (default `0` = keep as long as the attendance) |
 | Matched work location and distance | `hpe_in_work_location_id`, `hpe_in_distance_m`, `hpe_out_*` | Same | Same as the attendance |
-| IP address and browser | `in_ip_address`, `in_browser`, `out_*` (native) | Attendance officers | Same as coordinates |
-| Accuracy and position timestamp | Request only, not stored | n/a | n/a |
+| Location text and IP address | `in_location`, `in_ip_address`, `out_*` (native) | Attendance officers | Same as coordinates |
+| Browser | `in_browser`, `out_browser` (native) | Attendance officers | Same as the attendance (kept by the cleanup, gap G-L1-120) |
+| Accuracy of accepted check-in/out | `hpe_in_accuracy_m`, `hpe_out_accuracy_m` (spec 004, FR-010) | Attendance officers | Same as coordinates (gap G-L1-120) |
+| Position timestamp | Request only, not stored | n/a | n/a |
 | Rejected attempts | Not stored in levels 1-3 (only a server log line without coordinates) | n/a | n/a |
 
 Rules:
 
 - Location is read only on a button press (constitution VII); no background reading.
 - When `hpe_location_retention_days > 0`, a daily scheduled action (spec 004) clears the
-  coordinates, IP and browser of attendances older than the period, keeping times, the matched
-  location and the distance. The default `0` keeps everything with the attendance, so nothing
-  changes for companies that do not opt in (gap G-GEN-009 for the period the company wants).
+  coordinates, location text, IP address and accuracy of attendances older than the period, keeping
+  times, mode, browser, the matched location and the distance (gap G-L1-120). The default `0`
+  keeps everything with the attendance, so nothing changes for companies that do not opt in (gap
+  G-GEN-009 for the period the company wants).
 - The quickstart and the Apps Store description state that browser GPS can be faked.
 - The profile page shows the employee's own private data only if spec 003 lists the field; no
   colleague's private data is ever shown.
