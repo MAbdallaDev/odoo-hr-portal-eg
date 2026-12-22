@@ -255,3 +255,18 @@ at `G-L1-101` so they never collide with `L1.md`.
   follows the language. The contract comments now say so.
 - Blocking: no.
 - Resolve when: the review of spec 004 accepts or changes the display.
+
+## G-L1-122: `make coverage ADDON=<addon>` fails on the total of all three addons
+- Spec: 004 (also any later spec of a non-core addon)
+- Context: tasks.md T033 and the Definition of done ask for `make coverage ADDON=hr_portal_eg_attendance` at least
+  90 %. `ADDON` narrows the tests that run, but `.coveragerc` (`source` lists all three addons, `fail_under = 90`)
+  reports and checks the total of all three. With only the attendance tests, `hr_portal_eg` (tested by its own tests)
+  is mostly unexecuted, so the run of 2026-12-22 printed TOTAL 66 % and exited 2, while every file of
+  `hr_portal_eg_attendance` was at 100 % (291 statements, 0 missed). Spec 003 did not meet this: its `ADDON` was the
+  core addon itself. Found in T033.
+- Options: A) read the addon's own total from the same data (`venv/bin/coverage report --include='<addon>/*'`) and
+  check the 90 % on all addons with plain `make coverage`; B) change the `Makefile` so that `ADDON` also limits the
+  report (`--include=$(ADDON)/*`); C) run the dependency's tests too.
+- Default chosen in the docs: A for spec 004 (no tooling change in a work session); the evidence gives both numbers.
+- Blocking: no.
+- Resolve when: the main session decides B or keeps A, before the next non-core spec (005).

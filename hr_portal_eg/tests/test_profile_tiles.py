@@ -5,13 +5,16 @@ from lxml import html
 from odoo.tests import tagged
 
 from ..models import hr_employee as hpe_employee_model
+from ..models.hr_employee_profile import HrEmployee as HpeProfileEmployee
 from .common_profile import HpeProfileHttpCommon
 
 
 @tagged("post_install", "-at_install")
 class TestProfileTiles(HpeProfileHttpCommon):
     def _tiles(self):
-        return self.employee_a._hpe_service_tiles()
+        # The tiles of this spec only: addons installed later (spec 004 and on)
+        # override the hook again and add their own tiles.
+        return HpeProfileEmployee._hpe_service_tiles(self.employee_a)
 
     def test_three_tiles(self):
         tiles = self._tiles()
@@ -77,7 +80,8 @@ class TestProfileTiles(HpeProfileHttpCommon):
             " ' o_hpe_tiles ')]/div[contains(concat(' ', normalize-space"
             "(@class), ' '), ' col-4 ')]"
         )
-        self.assertEqual(len(tiles), 3)
+        # Every tile of the hook is shown, also those of addons installed later.
+        self.assertEqual(len(tiles), len(self.employee_a._hpe_service_tiles()))
         titles = [tile.text_content().strip() for tile in tiles]
         positions = []
         for title in ("My Contract", "My Department", "My Profile"):

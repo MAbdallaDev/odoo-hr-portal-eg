@@ -24,8 +24,19 @@ numbering: `19.0.x.y.z` in the manifest, tagged `vx.y.z` in git.
 - `hr_portal_eg`: shared base for the next addons: employee resolution, portal controller, page
   layout, checks of form values and uploads, and test classes.
 - `hr_portal_eg`: demo data with two companies and eight people.
-- `hr_portal_eg_attendance` and `hr_portal_eg_leave`: empty addons that install; their features come
-  later.
+- `hr_portal_eg_attendance`: geofence on the native work locations (centre, radius, maximum accuracy, "Open in
+  map"; backend menu "Work Locations" for portal officers) and extra allowed locations on the employee.
+- `hr_portal_eg_attendance`: the page `/my/ess/attendance` with one Check in / Check out button; the browser reads
+  the position only on the button press and the server decides (allowed location, radius, accuracy, a position at
+  most 120 s old, the employee row locked), then stores the matched location, distance and accuracy on the native
+  attendance (mode "Employee Portal"); today, this week and the last four weeks; the dashboard tile "Attendance"
+  and card "attendance_status".
+- `hr_portal_eg_attendance`: company setting "Location retention" (0-3650 days, default 0 keeps) and a daily
+  scheduled action that clears the coordinates, location text, IP address and accuracy of older attendances
+  (times, browser, matched location and distance stay; G-L1-120).
+- `hr_portal_eg_attendance`: demo geofences of Cairo HQ, Alexandria Branch and Riyadh Office, the attendance
+  officer group for Hala, and closed portal attendances of Mona and Youssef on the three previous working days.
+- `hr_portal_eg_leave`: empty addon that installs; its features come later.
 
 ### Security
 
@@ -37,3 +48,7 @@ numbering: `19.0.x.y.z` in the manifest, tagged `vx.y.z` in git.
   address (G-L1-118); customers keep the native behaviour.
 - `hr_portal_eg`: the wage is shown only on the contract page and only when the company setting
   `hpe_show_wage` is on; when off the field is not read and the key is absent.
+- `hr_portal_eg_attendance`: no access rights for portal or Portal Employee users on attendances or work
+  locations; every portal read and write goes through five documented `sudo()` methods after the employee is
+  resolved from the session (checked by `TestSudoInventory`); the check route is POST with CSRF; the `hpe_*`
+  attendance fields are visible to attendance officers only.

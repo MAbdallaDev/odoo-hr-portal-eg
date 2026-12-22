@@ -127,7 +127,8 @@ result and the date. A task or line marked `[MANUAL]` needs a person; an agent n
 - [X] T031 [P] Documentation: add to `addons/hr_portal_eg_attendance/README.rst` (created by 001) a section "Geofenced attendance" stating the browser rules (HTTPS or localhost), that location is read only on a button press, that GPS can be faked, and the retention setting. No test; checked in review.
   Evidence: section "Geofenced attendance" added to `hr_portal_eg_attendance/README.rst` (browser rules: HTTPS or `localhost`, location read only on a button press, permission once; GPS can be faked, not proof of presence; retention setting 0-3650 days and what the cron clears and keeps, as in gap G-L1-120); the intro line no longer says "empty addon". No test (checked in review); `docutils` parses the file without warnings; `make lint` passed (2026-12-22).
 - [ ] T032 [MANUAL] Run the quickstart (`quickstart.md`) on a fresh `make demo` database, English and Arabic; record the result in the pull request.
-- [ ] T033 Coverage and lint: `make coverage ADDON=hr_portal_eg_attendance` (>= 90 %), `make lint`, `make test ADDON=hr_portal_eg_attendance` with a clean log (no WARNING). Fix gaps by adding tests, not by excluding files.
+- [X] T033 Coverage and lint: `make coverage ADDON=hr_portal_eg_attendance` (>= 90 %), `make lint`, `make test ADDON=hr_portal_eg_attendance` with a clean log (no WARNING). Fix gaps by adding tests, not by excluding files.
+  Evidence: `make coverage ADDON=hr_portal_eg_attendance TEST_DB=hrp_test004b DEMO_DB=hrp_demo004b DB=hrp_demo004b ARGS="--http-port=8025"` -> 0 failed, 0 error(s) of 195 tests, clean log; every file of `hr_portal_eg_attendance` 100 % (`venv/bin/coverage report --include='hr_portal_eg_attendance/*'`: TOTAL 291 statements, 0 missed, 100 %), but the command exits 2: its report also counts `hr_portal_eg` and `hr_portal_eg_leave`, whose tests do not run with `ADDON` (TOTAL 66 %, gap G-L1-122). `make coverage TEST_DB=hrp_test004b DEMO_DB=hrp_demo004b DB=hrp_demo004b ARGS="--http-port=8025"` (all addons) -> clean log, TOTAL 906 statements, 5 missed, 99 % (the 5 in `hr_portal_eg`), attendance 291/0 100 %. The all-addons run first showed 3 failures in `hr_portal_eg/tests/test_profile_tiles.py` (`TestProfileTiles`: the attendance tile of T019 is a fourth tile when both addons are installed; `ADDON=hr_portal_eg_attendance` alone does not run these tests). Fixed as in T027: the spec 003 tests call the spec 003 hook (`hr_employee_profile.HrEmployee._hpe_service_tiles`) directly, and the dashboard test counts every tile of the hook. After: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileTiles TEST_DB=hrp_test004b DEMO_DB=hrp_demo004b DB=hrp_demo004b ARGS="--http-port=8025"` -> 0 failed of 6 tests, clean log; `make test TEST_DB=hrp_test004b DEMO_DB=hrp_demo004b DB=hrp_demo004b ARGS="--http-port=8025"` -> 0 failed, 0 error(s) of 581 tests, clean log; `make test ADDON=hr_portal_eg_attendance TEST_DB=hrp_test004b DEMO_DB=hrp_demo004b DB=hrp_demo004b ARGS="--http-port=8025"` -> 0 failed of 195 tests, clean log; `make lint` passed (2026-12-22).
 
 ## Dependencies and order
 
@@ -136,12 +137,39 @@ T001, T002 first (T002 independent). T003 -> T004. T003 -> T006 -> T007 -> T008.
 ## Definition of done (spec 004)
 
 - [ ] Every task above is ticked and its `Test:` command passed.
-- [ ] `make test ADDON=hr_portal_eg_attendance` is green with a clean log (no WARNING, ERROR, CRITICAL).
-- [ ] `make test ADDON=hr_portal_eg_attendance TEST_TAGS=hpe_security` is green.
+- [X] `make test ADDON=hr_portal_eg_attendance` is green with a clean log (no WARNING, ERROR, CRITICAL).
+  Evidence: `make test ADDON=hr_portal_eg_attendance TEST_DB=hrp_test004b DEMO_DB=hrp_demo004b DB=hrp_demo004b ARGS="--http-port=8025"` -> 0 failed, 0 error(s) of 195 tests, `check_odoo_log: OK - clean log` (2026-12-22).
+- [X] `make test ADDON=hr_portal_eg_attendance TEST_TAGS=hpe_security` is green.
+  Evidence: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=hpe_security TEST_DB=hrp_test004b DEMO_DB=hrp_demo004b DB=hrp_demo004b ARGS="--http-port=8025"` -> 0 failed, 0 error(s) of 240 tests (the tag also selects the
+  security tests of the installed `hr_portal_eg`), clean log (2026-12-22).
 - [ ] `make coverage ADDON=hr_portal_eg_attendance` is at least 90 %.
-- [ ] `make lint` is green.
-- [ ] `grep -rn "sudo(" addons/hr_portal_eg_attendance` lists only the five methods of the sudo inventory in plan.md.
-- [ ] No ACL row names `base.group_portal` or `group_hpe_employee`; no `str(exception)` in any response.
-- [ ] No `publicWidget`, no external JS, no `console.log`; location read only on a button press.
+  Not ticked until gap G-L1-122 is decided. Evidence: the addon's own files 291 statements, 0 missed, 100 %; the command itself exits 2 on the three-addon total of 66 % (gap G-L1-122);
+  `make coverage` of all addons TOTAL 99 %, clean log (see T033) (2026-12-22).
+- [X] `make lint` is green.
+  Evidence: `make lint` -> every hook passed, exit 0 (2026-12-22).
+- [X] `grep -rn "sudo(" addons/hr_portal_eg_attendance` lists only the five methods of the sudo inventory in plan.md.
+  Evidence: `grep -rn "sudo(" hr_portal_eg_attendance --include=*.py | grep -v /tests/` -> 5 lines: `models/hr_employee.py:75`
+  (`_hpe_allowed_work_locations`), `:249` (`_hpe_attendance_check`), `:350` (`_hpe_attendance_page_values`), `:425`
+  (`_hpe_attendance_status_card`), `models/hr_attendance.py:78` (`_cron_hpe_clear_old_locations`); none in `controllers/`. The other 14 hits are
+  test fixtures in `tests/`; `TestSudoInventory` checks the same five methods with `ast` (2026-12-22).
+- [X] No ACL row names `base.group_portal` or `group_hpe_employee`; no `str(exception)` in any response.
+  Evidence: `security/ir.model.access.csv` has one row (`hr_portal_eg.group_hpe_officer` on `hr.work.location`, unlink 0);
+  `grep -rn "str(e\b\|str(exc\|str(error\|traceback" hr_portal_eg_attendance --include=*.py` outside tests -> no match (2026-12-22).
+- [X] No `publicWidget`, no external JS, no `console.log`; location read only on a button press.
+  Evidence: `grep -rn "publicWidget\|console\.\|jquery" hr_portal_eg_attendance/static` -> no match; `getCurrentPosition` appears once
+  (`attendance_punch.js:64`, inside `readPosition` called from the click handler `onPunch`); no `watchPosition` (2026-12-22).
 - [ ] [MANUAL] `make demo` is clean and the quickstart passed in English and Arabic (including the two-tab concurrency step).
-- [ ] New gaps are in `docs/gaps/L1.md`; the plan's sudo inventory matches the code.
+- [X] New gaps are in `docs/gaps/L1.md`; the plan's sudo inventory matches the code.
+  Evidence: the gaps of this spec are G-L1-119 to G-L1-122 in `docs/gaps/L1-part2.md` (the continuation of `L1.md`), each with an index row in `docs/gaps/README.md`; the sudo inventory of plan.md lists the five methods found by the grep above and by `TestSudoInventory` (2026-12-22).
+
+Measured numbers (2026-12-22, branch `004-geofenced-attendance`, options `TEST_DB=hrp_test004b DEMO_DB=hrp_demo004b DB=hrp_demo004b ARGS="--http-port=8025"`):
+
+- `make test ADDON=hr_portal_eg_attendance`: 195 tests, 0 failed, 0 errors, clean log.
+- `make test` (all addons): 581 tests, 0 failed, clean log. `make test-ci` (Docker, `COMPOSE_PROJECT_NAME=hpe-004-ci`): 581 tests, 0 failed,
+  clean log.
+- `make test ADDON=hr_portal_eg_attendance TEST_TAGS=hpe_security`: 240 tests, 0 failed, clean log.
+- Coverage: `hr_portal_eg_attendance` 291 statements, 0 missed, 100 %; all addons (`make coverage`) 906 statements, 5 missed, 99 %.
+  `make coverage ADDON=hr_portal_eg_attendance` exits 2 on the three-addon total (66 %), gap G-L1-122.
+- `make demo`: clean log (also loads Arabic); `make demo-ci`: clean log, 15 demo data tests of `hr_portal_eg`, 0 failed.
+- `make lint`: passed.
+- Not run by an agent: T032 and the quickstart line above (`[MANUAL]`).
