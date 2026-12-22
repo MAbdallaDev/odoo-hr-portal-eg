@@ -174,3 +174,50 @@ class TestRpcSelfRead(HpeProfileHttpCommon):
         for field in fields:
             with self.subTest(field=field):
                 self.assertIn(self.HPE_MARKERS[field], text)
+
+    def test_no_other_user_read(self):
+        self._hpe_login("hpe_emp_a")
+        with mute_logger("odoo.http"):
+            try:
+                result = self.make_jsonrpc_request(
+                    "/web/dataset/call_kw/res.users/read",
+                    {
+                        "model": "res.users",
+                        "method": "read",
+                        "args": [[self.user_b.id], ["name"]],
+                        "kwargs": {},
+                    },
+                )
+            except JsonRpcException as exc:
+                self.assertEqual(str(exc), "odoo.exceptions.AccessError")
+                return
+        self.assertFalse(result)
+
+    def test_employee_ids_not_followed(self):
+        self._hpe_login("hpe_emp_a")
+        with mute_logger("odoo.http"):
+            try:
+                result = self.make_jsonrpc_request(
+                    "/web/dataset/call_kw/res.users/read",
+                    {
+                        "model": "res.users",
+                        "method": "read",
+                        "args": [
+                            [self.user_a.id],
+                            [
+                                "employee_id",
+                                "employee_ids",
+                                "employee_resource_calendar_id",
+                                "work_contact_id",
+                            ],
+                        ],
+                        "kwargs": {},
+                    },
+                )
+            except JsonRpcException as exc:
+                self.assertEqual(str(exc), "odoo.exceptions.AccessError")
+                return
+        text = json.dumps(result)
+        for key, marker in self.HPE_MARKERS.items():
+            with self.subTest(key=key):
+                self.assertNotIn(marker, text, marker)
