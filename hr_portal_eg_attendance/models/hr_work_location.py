@@ -1,4 +1,5 @@
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 
 class HrWorkLocation(models.Model):
@@ -41,3 +42,25 @@ class HrWorkLocation(models.Model):
     def _compute_hpe_geofence_enabled(self):
         for location in self:
             location.hpe_geofence_enabled = location.location_type != "home"
+
+    def _hpe_is_usable(self):
+        """True when the geofence is off, or on with a configured centre."""
+        self.ensure_one()
+        if not self.hpe_geofence_enabled:
+            return True
+        return (self.hpe_latitude, self.hpe_longitude) != (0.0, 0.0)
+
+    def action_hpe_open_map(self):
+        self.ensure_one()
+        if (self.hpe_latitude, self.hpe_longitude) == (0.0, 0.0):
+            raise UserError(self.env._("Set the latitude and longitude first."))
+        lat = f"{self.hpe_latitude:.7f}"
+        lon = f"{self.hpe_longitude:.7f}"
+        return {
+            "type": "ir.actions.act_url",
+            "url": (
+                f"https://www.openstreetmap.org/?mlat={lat}&mlon={lon}"
+                f"#map=17/{lat}/{lon}"
+            ),
+            "target": "new",
+        }

@@ -1,5 +1,6 @@
 from psycopg2 import IntegrityError
 
+from odoo.exceptions import UserError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
@@ -81,3 +82,30 @@ class TestWorkLocationFields(HpeAttendanceCommon):
             location = self._new_location(**values)
             self.env.flush_all()
             self.assertTrue(location.exists())
+
+
+@tagged("post_install", "-at_install")
+class TestWorkLocationMethods(HpeAttendanceCommon):
+    def test_is_usable_disabled_geofence(self):
+        self.assertEqual(self.loc_home.hpe_latitude, 0.0)
+        self.assertTrue(self.loc_home._hpe_is_usable())
+
+    def test_is_usable_unconfigured(self):
+        self.loc_alex.write({"hpe_latitude": 0.0, "hpe_longitude": 0.0})
+        self.assertFalse(self.loc_alex._hpe_is_usable())
+
+    def test_is_usable_configured(self):
+        self.assertTrue(self.loc_cairo._hpe_is_usable())
+
+    def test_open_map_action(self):
+        action = self.loc_cairo.action_hpe_open_map()
+        self.assertEqual(action["type"], "ir.actions.act_url")
+        self.assertEqual(action["target"], "new")
+        self.assertIn("mlat=30.0712000", action["url"])
+        self.assertIn("mlon=31.0175000", action["url"])
+        self.assertTrue(action["url"].startswith("https://www.openstreetmap.org/?"))
+        self.assertTrue(action["url"].endswith("#map=17/30.0712000/31.0175000"))
+
+    def test_open_map_without_coordinates_raises(self):
+        with self.assertRaises(UserError):
+            self.loc_home.action_hpe_open_map()
