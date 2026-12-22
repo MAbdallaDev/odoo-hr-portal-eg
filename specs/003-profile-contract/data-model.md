@@ -1,7 +1,7 @@
 # Data Model: Employee profile, job and contract summary
 
-Addon `hr_portal_eg` (files under `addons/hr_portal_eg/`). Spec 003 stores **nothing** and adds **no** model, no field on a
-native model, no SQL constraint, no access row and no record rule. It reads native data through three model methods and
+Addon `hr_portal_eg` (files under `addons/hr_portal_eg/`). Spec 003 adds **no** model and one
+optional field on a native model (`resource.calendar.hpe_second_calendar_id`, section 8), no SQL constraint, no access row and no record rule. It reads native data through three model methods and
 shows it through three templates. This document therefore describes: what is read and how (section 1), the plain
 values returned (section 2), formats and states (sections 3 and 4), the security position (section 5), the never-exposed
 list (section 6), constants, messages, views and demo data (sections 7 to 10).
@@ -156,7 +156,7 @@ is added.
 ## 6. The never-exposed list
 
 No portal page of this spec (and no dashboard card or tile) shows any of the following. Each row is a marker in the test
-fixture of `TestNeverExposed` (task T018); the marker is a unique string (or a date or number that is checked in its
+fixture of `TestNeverExposed` (task T021); the marker is a unique string (or a date or number that is checked in its
 formatted form) searched in the HTML of `/my/ess`, `/my/ess/profile`, `/my/ess/contract` and `/my/ess/department`.
 
 ### 6.1 Other people
@@ -262,7 +262,8 @@ All text output uses `t-out` (escaped). Logical classes only (`ms-*`, `me-*`, `t
 |---|---|---|
 | `hpe_employee_mona` (existing record of spec 001, fields added) | `hr.employee` | `contract_type_id` = `hr.contract_type_permanent` |
 | `hpe_employee_youssef` (existing) | `hr.employee` | `contract_type_id` = `hr.contract_type_temporary`, `contract_date_end` = today + 6 months, `trial_date_end` = today + 1 month |
-| `hpe_employee_ahmed` (existing) | `hr.employee` | `contract_type_id` = `hr.contract_type_full_time` |
+| `hpe_employee_ahmed` (existing) | `hr.employee` | `contract_type_id` = `hr.contract_type_full_time`, `parent_id` empty (Odoo gives a new department manager to every member without one; Ahmed works for the other company) |
+| `hpe_department_sales` (existing) | `hr.department` | `manager_id` = `hpe_employee_karim` (brief section 13); set before Ahmed's record |
 | `hpe_version_mona_old` | `hr.version` | `employee_id` Mona, `date_version` `2020-01-01`, `job_title` `Junior Sales Representative`, `wage` `7311`, no contract dates, same department and company; never visible on her pages |
 | `hpe_calendar_cairo_second` | `resource.calendar` | "Cairo late start Sun, Thu 10:00-18:00", company Nile Heights, tz `Africa/Cairo`, Sunday and Thursday 10.0-14.0 and 14.0-18.0; set as `hpe_second_calendar_id` of `hpe_calendar_cairo` |
 

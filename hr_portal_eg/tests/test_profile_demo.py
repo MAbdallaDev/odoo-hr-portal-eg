@@ -62,6 +62,15 @@ class TestProfileDemo(HpeProfileHttpCommon):
         self.assertNotIn("7,311", text)
         self.assertNotIn("7311", text)
 
+    def test_sales_department_manager(self):
+        karim = self._demo_ref("hpe_employee_karim")
+        self.assertEqual(self._demo_ref("hpe_department_sales").manager_id, karim)
+        values = self._demo_ref("hpe_employee_mona")._hpe_department_values()
+        self.assertEqual(values["manager"], "Karim Fathy")
+        # Odoo gives a new department manager to every member without a manager;
+        # Ahmed works for the other company and keeps none.
+        self.assertFalse(self._demo_ref("hpe_employee_ahmed").parent_id)
+
     def test_demo_pages_200(self):
         self.authenticate("mona", "demo")
         for page in ("/my/ess/profile", "/my/ess/contract", "/my/ess/department"):

@@ -30,6 +30,9 @@ and group, portal flag off), Ahmed (portal employee of Nile Heights KSA), Sara (
 
 ## 3. The wage (User Story 3)
 
+0. Once, on a fresh database: `admin` belongs only to "YourCompany". As `admin` open Settings > Users & Companies > Users, open
+   your own user, add "Nile Heights Developments" and "Nile Heights KSA" to **Allowed Companies**, save and reload. Then pick
+   "Nile Heights Developments" in the company menu at the top.
 1. As the Odoo administrator (a second window, `/web`, login `admin`, password as set by `make demo`): Settings > Employee Portal:
    switch **Show Wage** on for "Nile Heights Developments" and save (an administrator must save, gap G-L1-021).
 2. Reload Mona's contract page: a row **Monthly gross wage** appears in the Contract block with the amount of her current
@@ -44,8 +47,8 @@ sentence "These details are managed by HR. To change them, please contact HR." T
 
 ## 5. Department (User Story 5)
 
-As Mona open **My Department**: "Sales", the manager's name and the list of colleagues of Sales (Mona marked "You", Youssef, ...)
-with their job titles and nothing else. Youssef's email and phone are not shown. Karim is listed only if his version has the
+As Mona open **My Department**: "Sales", the manager Karim Fathy and the list of colleagues of Sales (Mona marked "You", Youssef, ...)
+with their job titles and nothing else. Youssef's email and phone are not shown. Karim is listed too: his version has the
 Sales department.
 
 ## 6. The native "My account" page (User Story 6, gap G-L1-023)
