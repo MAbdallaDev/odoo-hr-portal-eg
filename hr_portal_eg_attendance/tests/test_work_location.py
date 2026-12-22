@@ -138,3 +138,34 @@ class TestWorkLocationViews(HpeAttendanceCommon):
             menu.id, menus.with_user(self.user_internal_plain)._visible_menu_ids()
         )
         self.assertEqual(menu.action, self.env.ref("hr.hr_work_location_action"))
+
+
+@tagged("post_install", "-at_install")
+class TestBackendViewsLoad(HpeAttendanceCommon):
+    def _arch(self, model, user, view_type="form"):
+        return self.env[model].with_user(user).get_view(view_type=view_type)["arch"]
+
+    def test_employee_form_contains_field(self):
+        arch = self._arch("hr.employee", self.user_officer)
+        self.assertIn('name="hpe_extra_work_location_ids"', arch)
+
+    def test_attendance_form_contains_hpe_fields(self):
+        admin = self.env.ref("base.user_admin")
+        arch = self._arch("hr.attendance", admin)
+        for name in (
+            "hpe_in_work_location_id",
+            "hpe_in_distance_m",
+            "hpe_in_accuracy_m",
+            "hpe_out_work_location_id",
+            "hpe_out_distance_m",
+            "hpe_out_accuracy_m",
+        ):
+            self.assertIn(f'name="{name}"', arch)
+        list_arch = self._arch("hr.attendance", admin, "list")
+        self.assertIn('name="hpe_in_work_location_id"', list_arch)
+        self.assertIn('name="hpe_in_distance_m"', list_arch)
+
+    def test_settings_view_contains_block(self):
+        arch = self._arch("res.config.settings", self.env.ref("base.user_admin"))
+        self.assertIn('name="hpe_attendance_block"', arch)
+        self.assertIn('name="hpe_location_retention_days"', arch)

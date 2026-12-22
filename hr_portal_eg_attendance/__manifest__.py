@@ -10,6 +10,9 @@
     "data": [
         "security/ir.model.access.csv",
         "views/hr_work_location_views.xml",
+        "views/hr_employee_views.xml",
+        "views/hr_attendance_views.xml",
+        "views/res_config_settings_views.xml",
         "views/menus.xml",
     ],
     "installable": True,
