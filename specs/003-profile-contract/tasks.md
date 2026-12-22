@@ -395,7 +395,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   Covers: SC-008 and the automated Definition of done lines.
   Evidence: _(not run yet: command, real result, date)_
 
-- [ ] T030 [US1] Second schedule (FR-024). Write failing tests `addons/hr_portal_eg/tests/test_second_schedule.py` class `TestSecondSchedule(HpeProfileCommon)`: `test_second_time_on_matching_day` (second
+- [X] T030 [US1] Second schedule (FR-024). Write failing tests `addons/hr_portal_eg/tests/test_second_schedule.py` class `TestSecondSchedule(HpeProfileCommon)`: `test_second_time_on_matching_day` (second
   schedule with Sunday 10:00 - 18:00: the Sunday row has `second_hours == "10:00 - 18:00"`, the others `""`), `test_day_only_in_second_schedule_ignored`, `test_no_second_schedule`, `test_archived_flexible_or_two_week_second_ignored`,
   `test_second_of_second_not_followed`, `test_cannot_be_itself`, `test_other_company_refused`, `test_shared_schedule_accepted`, `test_form_view_has_field`, `test_hours_per_week_from_main_schedule`. Then implement
   `models/resource_calendar.py`, `views/resource_calendar_views.xml` (`data-model.md`, "Field added to `resource.calendar`") and the `second_hours` part of `_hpe_schedule_rows` (`contracts/methods.md` 1.4).
@@ -403,7 +403,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   14:00 - 18:00) set as second schedule of `hpe_calendar_cairo`; add `test_mona_second_time` to `TestProfileDemo`.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestSecondSchedule`.
   Covers: FR-024.
-  Evidence: _(not run yet: command, real result, date)_
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestSecondSchedule TEST_DB=hrp_test003 ARGS="--http-port=8021"` before the model -> 9 error(s) of 10 tests (`KeyError: hpe_second_calendar_id`, missing `resource_calendar_view_form_hpe`; `test_no_second_schedule` passed), clean log: FAIL; after implementation -> 0 failed, 0 error(s) of 10 tests, check_odoo_log: OK; `TestProfileDemo` with `--with-demo` -> 0 failed, 0 error(s) of 6 tests, clean log; `TestContractPage.test_shows_second_time` runs without its skip (2026-12-22).
 
 ## Phase 10: Checks added after the review of spec 002 (T031 to T036)
 

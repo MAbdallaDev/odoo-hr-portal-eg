@@ -68,3 +68,11 @@ class TestProfileDemo(HpeProfileHttpCommon):
             with self.subTest(page=page):
                 response = self.url_open(page)
                 self.assertEqual(response.status_code, 200)
+
+    def test_mona_second_time(self):
+        values = self._demo_ref("hpe_employee_mona")._hpe_contract_values()
+        rows = {row["day"]: row for row in values["schedule_rows"]}
+        self.assertEqual(rows["Sunday"]["second_hours"], "10:00 - 18:00")
+        self.assertEqual(rows["Thursday"]["second_hours"], "10:00 - 18:00")
+        for day in ("Monday", "Tuesday", "Wednesday"):
+            self.assertEqual(rows[day]["second_hours"], "", day)

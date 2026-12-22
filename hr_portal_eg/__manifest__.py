@@ -17,6 +17,7 @@
         "views/menus.xml",
         "views/portal_templates.xml",
         "views/portal_profile_templates.xml",
+        "views/resource_calendar_views.xml",
     ],
     "demo": [
         "data/hpe_demo_companies.xml",

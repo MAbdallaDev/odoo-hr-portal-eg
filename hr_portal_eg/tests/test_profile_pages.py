@@ -157,8 +157,6 @@ class TestContractPage(HpeProfileHttpCommon):
     def test_shows_second_time(self):
         response = self._hpe_get_page("/my/ess/contract")
         self.assertEqual(response.status_code, 200)
-        if "hpe_second_calendar_id" not in self.env["resource.calendar"]._fields:
-            raise unittest.SkipTest("second schedule is added by T030")
         second_calendar = self.env["resource.calendar"].create(
             {
                 "name": "HPE Second",

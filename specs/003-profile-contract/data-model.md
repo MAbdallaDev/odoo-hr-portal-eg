@@ -261,6 +261,7 @@ All text output uses `t-out` (escaped). Logical classes only (`ms-*`, `me-*`, `t
 | `hpe_employee_youssef` (existing) | `hr.employee` | `contract_type_id` = `hr.contract_type_temporary`, `contract_date_end` = today + 6 months, `trial_date_end` = today + 1 month |
 | `hpe_employee_ahmed` (existing) | `hr.employee` | `contract_type_id` = `hr.contract_type_full_time` |
 | `hpe_version_mona_old` | `hr.version` | `employee_id` Mona, `date_version` `2020-01-01`, `job_title` `Junior Sales Representative`, `wage` `7311`, no contract dates, same department and company; never visible on her pages |
+| `hpe_calendar_cairo_second` | `resource.calendar` | "Cairo late start Sun, Thu 10:00-18:00", company Nile Heights, tz `Africa/Cairo`, Sunday and Thursday 10.0-14.0 and 14.0-18.0; set as `hpe_second_calendar_id` of `hpe_calendar_cairo` |
 
 Spec 001's `date_version` for Mona is later than 2020-01-01, so her current version does not change. The old version has
 no contract start date, so the constraint "end requires start" is not triggered.

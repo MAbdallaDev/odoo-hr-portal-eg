@@ -26,4 +26,20 @@
         <field name="company_id" ref="hpe_company_nile_heights" />
         <field name="wage">7311</field>
     </record>
+    <record id="hpe_calendar_cairo_second" model="resource.calendar">
+        <field name="name">Cairo late start Sun, Thu 10:00-18:00</field>
+        <field name="company_id" ref="hpe_company_nile_heights" />
+        <field name="tz">Africa/Cairo</field>
+        <field
+      name="attendance_ids"
+      eval="[(5, 0, 0)] + [
+                (0, 0, {'name': '%s %s' % (day[1], period[0]), 'dayofweek': day[0], 'hour_from': period[1], 'hour_to': period[2], 'day_period': period[0].lower()})
+                for day in [('6', 'Sunday'), ('3', 'Thursday')]
+                for period in [('Morning', 10.0, 14.0), ('Afternoon', 14.0, 18.0)]
+            ]"
+    />
+    </record>
+    <record id="hpe_calendar_cairo" model="resource.calendar">
+        <field name="hpe_second_calendar_id" ref="hpe_calendar_cairo_second" />
+    </record>
 </odoo>

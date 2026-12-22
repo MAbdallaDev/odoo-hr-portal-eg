@@ -184,37 +184,55 @@ class HrEmployee(models.Model):
             or calendar.two_weeks_calendar
         ):
             return []
-        lines = calendar.attendance_ids.filtered(
-            lambda line: not line.display_type and line.day_period != "lunch"
-        )
-        by_day = {}
-        for line in lines:
-            by_day.setdefault(line.dayofweek, []).append(line)
+
+        def hours_by_day(source):
+            lines = source.attendance_ids.filtered(
+                lambda line: not line.display_type and line.day_period != "lunch"
+            )
+            by_day = {}
+            for line in lines:
+                by_day.setdefault(line.dayofweek, []).append(line)
+            result = {}
+            for dayofweek, day_lines in by_day.items():
+                periods = []
+                for line in sorted(
+                    day_lines, key=lambda item: (item.hour_from, item.hour_to)
+                ):
+                    if periods and line.hour_from <= periods[-1][1]:
+                        periods[-1][1] = max(periods[-1][1], line.hour_to)
+                    else:
+                        periods.append([line.hour_from, line.hour_to])
+                result[dayofweek] = ", ".join(
+                    f"{hpe_profile.float_to_hhmm(hour_from)} - "
+                    f"{hpe_profile.float_to_hhmm(hour_to)}"
+                    for hour_from, hour_to in periods
+                )
+            return result
+
+        second = calendar.hpe_second_calendar_id
+        if (
+            not second
+            or not second.active
+            or second.flexible_hours
+            or second.schedule_type == "flexible"
+            or second.two_weeks_calendar
+        ):
+            second_hours = {}
+        else:
+            second_hours = hours_by_day(second)
+        main_hours = hours_by_day(calendar)
         labels = dict(
             self.env["resource.calendar.attendance"]
             ._fields["dayofweek"]
             ._description_selection(self.env)
         )
         rows = []
-        for dayofweek in sorted(by_day, key=int):
-            periods = []
-            for line in sorted(
-                by_day[dayofweek], key=lambda item: (item.hour_from, item.hour_to)
-            ):
-                if periods and line.hour_from <= periods[-1][1]:
-                    periods[-1][1] = max(periods[-1][1], line.hour_to)
-                else:
-                    periods.append([line.hour_from, line.hour_to])
-            hours = ", ".join(
-                f"{hpe_profile.float_to_hhmm(hour_from)} - "
-                f"{hpe_profile.float_to_hhmm(hour_to)}"
-                for hour_from, hour_to in periods
-            )
+        for dayofweek in sorted(main_hours, key=int):
             rows.append(
                 {
                     "day": labels[dayofweek],
-                    "hours": hours,
-                    "second_hours": "",
+                    "hours": main_hours[dayofweek],
+                    "second_hours": second_hours.get(dayofweek, ""),
                 }
             )
         return rows
