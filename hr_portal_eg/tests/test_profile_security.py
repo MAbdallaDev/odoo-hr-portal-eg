@@ -5,6 +5,8 @@ import re
 from contextlib import contextmanager
 from pathlib import Path
 
+from lxml import html
+
 from odoo import Command
 from odoo.tests import tagged
 from odoo.tests.common import JsonRpcException
@@ -844,3 +846,138 @@ class TestSudoInventory(HpeProfileHttpCommon):
             self._addon_root() / "views/portal_profile_templates.xml"
         ).read_text()
         self.assertNotIn("sudo", template.lower())
+
+
+@tagged("post_install", "-at_install", "hpe_security")
+class TestHostileValues(HpeProfileHttpCommon):
+    HOSTILE = '<script>alert(1)</script>"><img src=x onerror=alert(1)>'
+
+    def _assert_escaped(self, field, response):
+        with self.subTest(field=field):
+            self.assertEqual(response.status_code, 200)
+            self.assertNotIn("<script>alert(1)", response.text)
+            self.assertNotIn("<img src=x onerror", response.text)
+            self.assertNotIn(self.HOSTILE, response.text)
+            document = html.fromstring(response.text)
+            self.assertFalse(document.xpath("//script[contains(text(), 'alert(1)')]"))
+            self.assertFalse(document.xpath("//img[@onerror]"))
+            self.assertIn("&lt;script&gt;alert(1)", response.text)
+
+    def _check_hostile(self, field, path, record, values):
+        original = {name: record[name] for name in values}
+        record.sudo().write(values)
+        try:
+            response = self._hpe_get_page(path)
+            self._assert_escaped(field, response)
+        finally:
+            record.sudo().write(original)
+
+    def test_displayed_values_are_escaped(self):
+        self._hpe_login("hpe_emp_a")
+        version = self.employee_a.current_version_id
+        cases = (
+            (
+                "employee_name",
+                "/my/ess/profile",
+                self.employee_a,
+                {"name": self.HOSTILE},
+            ),
+            (
+                "job_title",
+                "/my/ess/profile",
+                version,
+                {"job_title": self.HOSTILE},
+            ),
+            (
+                "company_name",
+                "/my/ess/profile",
+                self.company_a,
+                {"name": self.HOSTILE},
+            ),
+            (
+                "department_name",
+                "/my/ess/profile",
+                self.dept_sales,
+                {"name": self.HOSTILE},
+            ),
+            (
+                "department_manager",
+                "/my/ess/department",
+                self.manager,
+                {"name": self.HOSTILE},
+            ),
+            (
+                "colleague_name",
+                "/my/ess/department",
+                self.colleague,
+                {"name": self.HOSTILE},
+            ),
+            (
+                "colleague_job_title",
+                "/my/ess/department",
+                self.colleague.current_version_id,
+                {"job_title": self.HOSTILE},
+            ),
+            (
+                "line_manager",
+                "/my/ess/contract",
+                self.manager,
+                {"name": self.HOSTILE},
+            ),
+            (
+                "work_location_name",
+                "/my/ess/contract",
+                self.location,
+                {"name": self.HOSTILE},
+            ),
+            (
+                "schedule_name",
+                "/my/ess/contract",
+                self.calendar,
+                {"name": self.HOSTILE, "schedule_type": "flexible"},
+            ),
+            (
+                "contract_type_name",
+                "/my/ess/contract",
+                self.contract_type,
+                {"name": self.HOSTILE},
+            ),
+        )
+        for field, path, record, values in cases:
+            with self.subTest(field=field):
+                self._check_hostile(field, path, record, values)
+
+    def test_unknown_notice_not_echoed(self):
+        self._hpe_login("hpe_emp_a")
+        response = self.url_open(
+            "/my/ess/profile?hpe_notice=%3Cscript%3Ex%3C%2Fscript%3E",
+            allow_redirects=False,
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("<script>x</script>", response.text)
+        self.assertNotIn("&lt;script&gt;x", response.text)
+        self.assertNotIn("script&gt;x", response.text)
+        document = html.fromstring(response.text)
+        self.assertFalse(
+            document.xpath(
+                "//*[contains(concat(' ', normalize-space(@class), ' '), "
+                "' o_hpe_notice ')]"
+            )
+        )
+
+    def test_known_notice_is_fixed_text(self):
+        self._hpe_login("hpe_emp_a")
+        response = self.url_open(
+            "/my/ess/profile?hpe_notice=contact_managed",
+            allow_redirects=False,
+        )
+        self.assertEqual(response.status_code, 200)
+        document = html.fromstring(response.text)
+        notices = document.xpath(
+            "//*[contains(concat(' ', normalize-space(@class), ' '), ' o_hpe_notice ')]"
+        )
+        self.assertEqual(len(notices), 1)
+        self.assertEqual(
+            notices[0].text_content().strip(),
+            "Your contact details are managed by HR. Please contact HR to change them.",
+        )
