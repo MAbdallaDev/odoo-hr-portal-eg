@@ -13,7 +13,8 @@ other versions or any of the 48 marker values. The spec contributes the three da
 write paths that would let an employee change HR-managed contact data (`/my/account`, `/my/address/submit`,
 `/my/deactivate_account`; gap G-L1-023 decision B) and adds demo contract data. It also closes G-L1-036 by overriding
 `res.users._self_accessible_fields()` so portal users cannot read group-limited fields of their own user by RPC
-(FR-053). No model, field, access row, record rule or JavaScript is added.
+(FR-053). One optional field is added (`resource.calendar.hpe_second_calendar_id`, FR-024); no model, access
+row, record rule or JavaScript.
 
 ## Technical Context
 

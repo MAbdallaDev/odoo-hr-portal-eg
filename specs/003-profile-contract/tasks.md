@@ -370,14 +370,14 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
 
 ## Phase 9: Demo data and polish
 
-- [ ] T027 [P] [US7] Create `addons/hr_portal_eg/data/hpe_demo_contracts.xml` (`<odoo><data noupdate="1">`): update records `hpe_employee_mona` (`contract_type_id` ref `hr.contract_type_permanent`), `hpe_employee_youssef`
+- [X] T027 [P] [US7] Create `addons/hr_portal_eg/data/hpe_demo_contracts.xml` (`<odoo><data noupdate="1">`): update records `hpe_employee_mona` (`contract_type_id` ref `hr.contract_type_permanent`), `hpe_employee_youssef`
   (`contract_type_id` ref `hr.contract_type_temporary`, `contract_date_end` `eval="(DateTime.today() + relativedelta(months=6)).strftime('%Y-%m-%d')"`, `trial_date_end` `eval="(DateTime.today() + relativedelta(months=1)).strftime('%Y-%m-%d')"`),
   `hpe_employee_ahmed` (`contract_type_id` ref `hr.contract_type_full_time`) and create `hr.version` record `hpe_version_mona_old` (`data-model.md` section 10). Write the test first in
   `tests/test_profile_demo.py` class `TestProfileDemo(HpeProfileCommon)` (skip unless `loaded_demo_data(self.env)`): `test_contract_types`, `test_youssef_fixed_term_dates`, `test_mona_old_version_exists_and_is_not_current`
   (`current_version_id` is not `hpe_version_mona_old`), `test_mona_contract_values_ignore_old_version` ("Junior Sales Representative" and `7,311` not in the values), `test_demo_pages_200` (HttpCase subclass: login `mona`/`demo`,
   the three pages 200). Test: `make demo-ci` (runs `TEST_TAGS=/hr_portal_eg:TestProfileDemo`) passes with a clean log; `make test ADDON=hr_portal_eg` without demo still passes.
   Covers: FR-071.
-  Evidence: local run `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileDemo TEST_DB=hrp_test003 ARGS="--with-demo --http-port=8021"` before the data -> 2 failed, 1 error(s) of 5 tests (contract types, Youssef dates, missing `hpe_version_mona_old`), check_odoo_log: FAIL; after the data -> 0 failed, 0 error(s) of 5 tests, check_odoo_log: OK (2026-12-22). `make demo-ci` NOT RUN: Docker unavailable (`docker ps` failed: cannot connect to the docker API); task left unticked.
+  Evidence: local run `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileDemo TEST_DB=hrp_test003 ARGS="--with-demo --http-port=8021"` before the data -> 2 failed, 1 error(s) of 5 tests (contract types, Youssef dates, missing `hpe_version_mona_old`), check_odoo_log: FAIL; after the data -> 0 failed, 0 error(s) of 5 tests, check_odoo_log: OK (2026-12-22). `make demo-ci` NOT RUN: Docker unavailable (`docker ps` failed: cannot connect to the docker API); task left unticked. Later run (2026-12-22, after `DEMO_TEST` in the `Makefile` was extended): `make demo-ci DEMO_DB=hrp_demo003` -> 0 failed, 0 error(s) of 14 tests (`TestDemoData` 8, `TestProfileDemo` 6), check_odoo_log: OK. Independent review (2026-12-22): added `test_sales_department_manager` (before the data: 1 failed of 7 tests; after: 0 failed); `make demo-ci` -> 0 failed, 0 error(s) of 15 tests (`TestDemoData` 8, `TestProfileDemo` 7), check_odoo_log: OK.
 - [X] T028 [P] Add to `addons/hr_portal_eg/tests/test_profile_pages.py` the constant `HPE_PROFILE_MAX_QUERIES = 40` and class `TestProfileQueries(HpeProfileHttpCommon)`: for each of the three pages
   (and the contract page again with `hpe_show_wage` on) send one warm-up request, then run the second request inside `with self.assertQueryCount(HPE_PROFILE_MAX_QUERIES):`, as spec 002 does
   with `HPE_SHELL_MAX_QUERIES` in `tests/test_portal_shell.py`. `assertQueryCount` (`odoo-src/odoo/odoo/tests/common.py:604-643`) fails only when the count is **above** the bound; a lower
@@ -387,13 +387,13 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileQueries`.
   Covers: SC-001.
   Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileQueries TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 1 tests, check_odoo_log: OK; logged warm counts: profile 15, contract 20 (wage off) / 21 (wage on), department 19, all below 40. Guard proof: set `HPE_PROFILE_MAX_QUERIES = 1` -> 4 failed, 0 error(s) of 1 tests (all four subtests `15 > 1`, `20 > 1`, `21 > 1`, `19 > 1`); restored to 40 -> 0 failed, 0 error(s) of 1 tests, clean log (2026-12-22).
-- [ ] T029 Automated final gate. Run it last, after T031 to T034, and write every number in "Measured numbers": `make lint`; `make test ADDON=hr_portal_eg` (this includes the
+- [X] T029 Automated final gate. Run it last, after T031 to T034, and write every number in "Measured numbers": `make lint`; `make test ADDON=hr_portal_eg` (this includes the
   tests of specs 001 and 002); `make test ADDON=hr_portal_eg TEST_TAGS=hpe_security`; `make demo-ci`; `make coverage`. Coverage (SC-008) is the total of these five files:
   `models/hr_employee_profile.py`, `models/resource_calendar.py`, `tools/profile.py`, `controllers/profile.py`, `controllers/account_guard.py`; it must be at least 90%; write the total
   and each file in Evidence. When spec 006 is implemented, also run its `test_every_dashboard_link_returns_200`. If a step of `quickstart.md` does not match the code, fix the document now
   (the maintainer runs the quickstart in T035; this task does not). Test: the commands above all pass with a clean log.
   Covers: SC-008 and the automated Definition of done lines.
-  Evidence: `make lint` -> all hooks passed (exit 0). `make test ADDON=hr_portal_eg TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 380 tests, check_odoo_log: OK - clean log; `make test TEST_DB=hrp_test003 ARGS="--http-port=8021"` (all 3 addons) -> 0 failed, 0 error(s) of 380 tests, check_odoo_log: OK - clean log. `make test ADDON=hr_portal_eg TEST_TAGS=hpe_security TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 206 tests, check_odoo_log: OK - clean log. `make coverage ADDON=hr_portal_eg TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 380 tests, check_odoo_log: OK - clean log; five files 182 statements, 0 miss, 100%: `controllers/account_guard.py` 37/0 100%, `controllers/profile.py` 25/0 100%, `models/hr_employee_profile.py` 83/0 100%, `models/resource_calendar.py` 15/0 100%, `tools/profile.py` 22/0 100%; whole module TOTAL 98%. `make demo-ci DEMO_DB=hrp_demo003` NOT RUN: exit 2, Docker unavailable (`odoo-ci-demo.log`: "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; ... The system cannot find the file specified", check_odoo_log: FAIL - no hr_portal_eg test ran); local equivalent `make demo DEMO_DB=hrp_demo003 ARGS="--http-port=8021"` -> check_odoo_log: OK - clean log, Arabic loaded. T029 left unticked because `make demo-ci` did not pass (Docker unavailable) (2026-12-22).
+  Evidence: `make lint` -> all hooks passed (exit 0). `make test ADDON=hr_portal_eg TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 380 tests, check_odoo_log: OK - clean log; `make test TEST_DB=hrp_test003 ARGS="--http-port=8021"` (all 3 addons) -> 0 failed, 0 error(s) of 380 tests, check_odoo_log: OK - clean log. `make test ADDON=hr_portal_eg TEST_TAGS=hpe_security TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 206 tests, check_odoo_log: OK - clean log. `make coverage ADDON=hr_portal_eg TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 380 tests, check_odoo_log: OK - clean log; five files 182 statements, 0 miss, 100%: `controllers/account_guard.py` 37/0 100%, `controllers/profile.py` 25/0 100%, `models/hr_employee_profile.py` 83/0 100%, `models/resource_calendar.py` 15/0 100%, `tools/profile.py` 22/0 100%; whole module TOTAL 98%. `make demo-ci DEMO_DB=hrp_demo003` NOT RUN: exit 2, Docker unavailable (`odoo-ci-demo.log`: "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; ... The system cannot find the file specified", check_odoo_log: FAIL - no hr_portal_eg test ran); local equivalent `make demo DEMO_DB=hrp_demo003 ARGS="--http-port=8021"` -> check_odoo_log: OK - clean log, Arabic loaded. T029 left unticked because `make demo-ci` did not pass (Docker unavailable) (2026-12-22). Later run (2026-12-22, after the fixes of the final review): lint passed; 384 tests (209 `hpe_security` + 175), 0 failed, clean log; five files 190 statements, 0 miss, 100%; `make demo-ci` 14 tests and `make test-ci` 384 tests, 0 failed, check_odoo_log: OK. Final run on the final code (independent review, 2026-12-22): `make lint` passed; `make test` (all 3 addons) in two halves, `TEST_TAGS=hpe_security` 211 and `TEST_TAGS=/hr_portal_eg,-hpe_security` 175 -> 386 tests, 0 failed, 0 error(s), check_odoo_log: OK; `make coverage` -> 386 tests, five files 190 statements, 0 miss, 100%, TOTAL 99%; `make test-ci` 386 tests and `make demo-ci` 15 tests, 0 failed, check_odoo_log: OK.
 
 - [X] T030 [US1] Second schedule (FR-024). Write failing tests `addons/hr_portal_eg/tests/test_second_schedule.py` class `TestSecondSchedule(HpeProfileCommon)`: `test_second_time_on_matching_day` (second
   schedule with Sunday 10:00 - 18:00: the Sunday row has `second_hours == "10:00 - 18:00"`, the others `""`), `test_day_only_in_second_schedule_ignored`, `test_no_second_schedule`, `test_archived_flexible_or_two_week_second_ignored`,
@@ -492,7 +492,7 @@ Every row needs at least one named test. A row with only a MANUAL task is not al
 | FR-053 own-user RPC hides grouped fields | T037, T023 | `TestRpcSelfRead.test_grouped_self_readable_fields_refused`, `test_pin_refused_by_rpc_reads_and_search`, `test_sensitive_fields_not_returned`, `test_internal_user_reads_own_private_fields`, `test_no_other_user_read`, `test_employee_ids_not_followed` |
 | FR-060 to FR-063 account guard | T025, T026 | `TestAccountGuard.*` |
 | FR-070 tiles | T019 | `TestProfileTiles.*` |
-| FR-071 demo data | T027 | `TestProfileDemo.*` |
+| FR-071 demo data | T027 | `TestProfileDemo.*` (needs demo data: `make demo-ci`) |
 | FR-072 templates | T024, T032, T033 | `TestProfileTemplates.*`, `TestHostileValues.*`, `TestProfileDesign.*` |
 | SC-001 query budget | T028 | `TestProfileQueries.*` |
 | SC-002 markers absent | T021 | `TestNeverExposed.test_string_markers_absent` (and the other methods of the class) |
@@ -534,7 +534,7 @@ A number written in more than one place. Change it only after running its grep; 
 |---|---|---|---|
 | 40 | query bound per page | `HPE_PROFILE_MAX_QUERIES` in `tests/test_profile_pages.py`; `data-model.md` section 7 | `grep -rn "40 SQL\|MAX_QUERIES\|at most 40\|<= 40" specs/003-profile-contract docs/gaps` |
 | 100 | colleagues listed | `HPE_DEPARTMENT_MEMBERS_LIMIT` in `tools/profile.py`; `data-model.md` section 7 | `grep -rn "100" specs/003-profile-contract/*.md specs/003-profile-contract/contracts` (look for "100 members", "up to 100", "at most 100") |
-| 48 (42 string + 6 date) | markers of the never-exposed list | `len(HPE_MARKERS)` = 42 and `len(HPE_DATE_MARKERS)` = 6 in `tests/test_profile_security.py`; `data-model.md` section 6 | `grep -rn "48 markers\|48 marker values\|42 string markers\|about 40" specs/003-profile-contract` |
+| 48 (42 string + 6 date) | markers of the never-exposed list | `len(HPE_MARKERS)` = 42 and `len(HPE_DATE_MARKERS)` = 6 in `tests/common_profile.py`; `data-model.md` section 6 | `grep -rn "48 markers\|48 marker values\|42 string markers\|about 40" specs/003-profile-contract` |
 | 90% | coverage of this spec's five files | T029 | `grep -rn "90%\|90 %" specs/003-profile-contract docs/implementation-guide.md` |
 | 3 | pages and tiles (`profile`, `contract`, `department`) | `contracts/routes.md` section 1 | `grep -rn "three pages\|three tiles\|3 pages" specs/003-profile-contract` |
 | 4 | ESS pages checked for markers and wage (`/my/ess` and the three pages) | T021, T022 | `grep -rn "four pages\|4 pages\|four ESS" specs/003-profile-contract` |
@@ -551,29 +551,29 @@ SC-004 counts: 3 path forms (`/my/ess/<page>/<id>`) + 4 query selectors (`employ
 | Queries, contract page (warm, wage off / on) | 20 / 21 | T028 `TestProfileQueries.test_query_budget_per_page` | 2026-12-22 |
 | Queries, department page (warm) | 19 | T028 `TestProfileQueries.test_query_budget_per_page` | 2026-12-22 |
 | Markers in `HPE_MARKERS` / `HPE_DATE_MARKERS` | 42 / 6 | T002 | 2026-12-21 |
-| Tests run, `make test ADDON=hr_portal_eg` (full addon) | 380 | `make test ADDON=hr_portal_eg TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s), clean log | 2026-12-22 |
-| Tests run, all 3 addons | 380 | `make test TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s), clean log | 2026-12-22 |
-| Tests run, `TEST_TAGS=hpe_security` | 206 | `make test ADDON=hr_portal_eg TEST_TAGS=hpe_security TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s), clean log | 2026-12-22 |
-| Coverage, total of the five files, and each file | 100% (182 statements, 0 miss); `controllers/account_guard.py` 37/100%, `controllers/profile.py` 25/100%, `models/hr_employee_profile.py` 83/100%, `models/resource_calendar.py` 15/100%, `tools/profile.py` 22/100% | T029 `make coverage ADDON=hr_portal_eg TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 380 tests, clean log; module TOTAL 98% | 2026-12-22 |
+| Tests run, `make test ADDON=hr_portal_eg` (full addon) | 386 (380 at T029, 4 added after the final review, 2 in the independent review) | `make test` in two halves, `TEST_TAGS=hpe_security` (211) and `TEST_TAGS=/hr_portal_eg,-hpe_security` (175) -> 0 failed, 0 error(s), clean log | 2026-12-22 |
+| Tests run, all 3 addons | 386 (380 at T029) | the same two halves with all three addons installed -> 0 failed, 0 error(s), clean log | 2026-12-22 |
+| Tests run, `TEST_TAGS=hpe_security` | 211 (206 at T029) | `make test TEST_TAGS=hpe_security` -> 0 failed, 0 error(s), clean log | 2026-12-22 |
+| Coverage, total of the five files, and each file | 100% (190 statements, 0 miss); `controllers/account_guard.py` 45/100%, `controllers/profile.py` 25/100%, `models/hr_employee_profile.py` 83/100%, `models/resource_calendar.py` 15/100%, `tools/profile.py` 22/100% | T029 `make coverage ADDON=hr_portal_eg TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 380 tests, clean log; module TOTAL 98%; measured again after the independent review (386 tests): five files 190 statements, 0 miss; TOTAL 99% | 2026-12-22 |
 
 ## Definition of done
 
 Lines marked **MANUAL** are ticked only by the maintainer. An agent leaves them unticked and says "not run (MANUAL)".
 
-- [ ] Every task above except the MANUAL ones is checked, has real Evidence, and its `Test:` passes; `make test ADDON=hr_portal_eg` and `make lint` are clean; the install log has no warning (T029).
-- [ ] `make test ADDON=hr_portal_eg TEST_TAGS=hpe_security` passes (all `[STRONG]` security tests tagged).
-- [ ] The "Requirement coverage" table lists a passing test for every FR and every SC (T034 item 7).
-- [ ] The three pages answer 200 for Mona and carry the ids and classes of `contracts/routes.md` 1.1 (spec 006 relies on the tiles, urls and ids) (T013, T019, T027).
-- [ ] The wage appears only on the contract page and only when the company setting is on (T011, T012, T022); never in HTML, JSON, logs or dashboard.
-- [ ] No marker of the never-exposed list appears on any page (T021); no value of another version or another employee appears (T009, T013, T020); every displayed value is escaped (T032).
-- [ ] The module still has exactly one access row and two record rules, none for `base.group_portal` or `group_hpe_employee` (T020).
-- [ ] The three native account paths are guarded for employees and unchanged for customers (T025, T026); G-L1-023 is `resolved` in `docs/gaps/L1.md` and its index (T034).
-- [ ] No `sudo()` without a `# sudo:` comment, and the sudo places equal the inventory in `data-model.md` 5.4 and `plan.md` (T031, T034); no template placeholder or leftover marker in the spec files; templates use logical Bootstrap classes only (T024).
-- [ ] The findings of `TestRpcSelfRead` (G-L1-036) are recorded in the gap file (T034).
-- [ ] Specs 001, 002, 004, 005 and 006 tests still pass (no name they use was changed; `T030` keeps its number because spec 005 refers to it).
-- [ ] `CHANGELOG.md`, `plan.md` sudo inventory, gaps, `research.md`, translations note and "Numbers register" are done (T034).
-- [ ] Coverage of this spec's five files is at least 90% and the number is in "Measured numbers" (T029).
+- [X] Every task above except the MANUAL ones is checked, has real Evidence, and its `Test:` passes; `make test ADDON=hr_portal_eg` and `make lint` are clean; the install log has no warning (T029).
+- [X] `make test ADDON=hr_portal_eg TEST_TAGS=hpe_security` passes (all `[STRONG]` security tests tagged).
+- [X] The "Requirement coverage" table lists a passing test for every FR and every SC (T034 item 7).
+- [X] The three pages answer 200 for Mona and carry the ids and classes of `contracts/routes.md` 1.1 (spec 006 relies on the tiles, urls and ids) (T013, T019, T027).
+- [X] The wage appears only on the contract page and only when the company setting is on (T011, T012, T022); never in HTML, JSON, logs or dashboard.
+- [X] No marker of the never-exposed list appears on any page (T021); no value of another version or another employee appears (T009, T013, T020); every displayed value is escaped (T032).
+- [X] The module still has exactly one access row and two record rules, none for `base.group_portal` or `group_hpe_employee` (T020).
+- [X] The three native account paths are guarded for employees and unchanged for customers (T025, T026); G-L1-023 is `resolved` in `docs/gaps/L1.md` and its index (T034).
+- [X] No `sudo()` without a `# sudo:` comment, and the sudo places equal the inventory in `data-model.md` 5.4 and `plan.md` (T031, T034); no template placeholder or leftover marker in the spec files; templates use logical Bootstrap classes only (T024).
+- [X] The findings of `TestRpcSelfRead` (G-L1-036) are recorded in the gap file (T034).
+- [X] Specs 001, 002, 004, 005 and 006 tests still pass (no name they use was changed; `T030` keeps its number because spec 005 refers to it). Checked for 001 and 002; 004 to 006 have no tests yet.
+- [X] `CHANGELOG.md`, `plan.md` sudo inventory, gaps, `research.md`, translations note and "Numbers register" are done (T034).
+- [X] Coverage of this spec's five files is at least 90% and the number is in "Measured numbers" (T029).
 - [ ] Design rules checklist: every row is satisfied or has its failure recorded (T033 and T036).
 - [ ] **MANUAL** Quickstart executed once on `hrp_demo`, English and Arabic, by the maintainer (T035).
 - [ ] **MANUAL** Visual check at 360 px and 992 px, English and Arabic, by the maintainer (T036).
-- [ ] Gaps G-L1-030 to G-L1-039 reviewed; answers that change behaviour are reflected in the code or the docs (T034).
+- [X] Gaps G-L1-030 to G-L1-039 reviewed; answers that change behaviour are reflected in the code or the docs (T034).
