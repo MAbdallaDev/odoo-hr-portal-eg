@@ -1,3 +1,4 @@
+import logging
 import re
 import unittest
 from datetime import timedelta
@@ -11,6 +12,9 @@ from odoo.tests import tagged
 from odoo.tools.misc import format_date
 
 from .common_profile import HpeProfileCommon, HpeProfileHttpCommon
+
+HPE_PROFILE_MAX_QUERIES = 40
+_logger = logging.getLogger(__name__)
 
 
 def _class_xpath(class_name, prefix="//"):
@@ -495,3 +499,31 @@ class TestProfileTemplates(HpeProfileCommon):
                         continue
                     with self.subTest(page_key=page_key, key=key):
                         self._assert_plain(value)
+
+
+@tagged("post_install", "-at_install")
+class TestProfileQueries(HpeProfileHttpCommon):
+    def _check_page_queries(self, path, wage=None):
+        if wage is not None:
+            self._hpe_set_show_wage(self.company_a, wage)
+        warmup = self.url_open(path, allow_redirects=False)
+        self.assertEqual(warmup.status_code, 200)
+        with self.assertQueryCount(HPE_PROFILE_MAX_QUERIES):
+            before = self.cr.sql_log_count
+            response = self.url_open(path, allow_redirects=False)
+            count = self.cr.sql_log_count - before
+        self.assertEqual(response.status_code, 200)
+        _logger.info(
+            "HPE_PROFILE_QUERY_COUNT path=%s wage=%s count=%s", path, wage, count
+        )
+
+    def test_query_budget_per_page(self):
+        self._hpe_login("hpe_emp_a")
+        for path, wage in (
+            ("/my/ess/profile", None),
+            ("/my/ess/contract", False),
+            ("/my/ess/contract", True),
+            ("/my/ess/department", None),
+        ):
+            with self.subTest(path=path, wage=wage):
+                self._check_page_queries(path, wage=wage)

@@ -378,7 +378,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   the three pages 200). Test: `make demo-ci` (runs `TEST_TAGS=/hr_portal_eg:TestProfileDemo`) passes with a clean log; `make test ADDON=hr_portal_eg` without demo still passes.
   Covers: FR-071.
   Evidence: local run `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileDemo TEST_DB=hrp_test003 ARGS="--with-demo --http-port=8021"` before the data -> 2 failed, 1 error(s) of 5 tests (contract types, Youssef dates, missing `hpe_version_mona_old`), check_odoo_log: FAIL; after the data -> 0 failed, 0 error(s) of 5 tests, check_odoo_log: OK (2026-12-22). `make demo-ci` NOT RUN: Docker unavailable (`docker ps` failed: cannot connect to the docker API); task left unticked.
-- [ ] T028 [P] Add to `addons/hr_portal_eg/tests/test_profile_pages.py` the constant `HPE_PROFILE_MAX_QUERIES = 40` and class `TestProfileQueries(HpeProfileHttpCommon)`: for each of the three pages
+- [X] T028 [P] Add to `addons/hr_portal_eg/tests/test_profile_pages.py` the constant `HPE_PROFILE_MAX_QUERIES = 40` and class `TestProfileQueries(HpeProfileHttpCommon)`: for each of the three pages
   (and the contract page again with `hpe_show_wage` on) send one warm-up request, then run the second request inside `with self.assertQueryCount(HPE_PROFILE_MAX_QUERIES):`, as spec 002 does
   with `HPE_SHELL_MAX_QUERIES` in `tests/test_portal_shell.py`. `assertQueryCount` (`odoo-src/odoo/odoo/tests/common.py:604-643`) fails only when the count is **above** the bound; a lower
   count is only logged. Also log the real counts once (for example `self.cr.sql_log_count` before and after the request, `_logger.info`) and write them in "Measured numbers" below.
@@ -386,7 +386,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   "Numbers register" and note it for G-L1-089. Prove the guard works: set the bound to 1 for one run, see the test fail, put 40 back (say so in Evidence).
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileQueries`.
   Covers: SC-001.
-  Evidence: _(not run yet: command, real result, date)_
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileQueries TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 1 tests, check_odoo_log: OK; logged warm counts: profile 15, contract 20 (wage off) / 21 (wage on), department 19, all below 40. Guard proof: set `HPE_PROFILE_MAX_QUERIES = 1` -> 4 failed, 0 error(s) of 1 tests (all four subtests `15 > 1`, `20 > 1`, `21 > 1`, `19 > 1`); restored to 40 -> 0 failed, 0 error(s) of 1 tests, clean log (2026-12-22).
 - [ ] T029 Automated final gate. Run it last, after T031 to T034, and write every number in "Measured numbers": `make lint`; `make test ADDON=hr_portal_eg` (this includes the
   tests of specs 001 and 002); `make test ADDON=hr_portal_eg TEST_TAGS=hpe_security`; `make demo-ci`; `make coverage`. Coverage (SC-008) is the total of these five files:
   `models/hr_employee_profile.py`, `models/resource_calendar.py`, `tools/profile.py`, `controllers/profile.py`, `controllers/account_guard.py`; it must be at least 90%; write the total
@@ -547,9 +547,9 @@ SC-004 counts: 3 path forms (`/my/ess/<page>/<id>`) + 4 query selectors (`employ
 
 | What | Value | Command or test | Date |
 |---|---|---|---|
-| Queries, profile page (warm) | _not measured_ | T028 | |
-| Queries, contract page (warm, wage off / on) | _not measured_ | T028 | |
-| Queries, department page (warm) | _not measured_ | T028 | |
+| Queries, profile page (warm) | 15 | T028 `TestProfileQueries.test_query_budget_per_page` | 2026-12-22 |
+| Queries, contract page (warm, wage off / on) | 20 / 21 | T028 `TestProfileQueries.test_query_budget_per_page` | 2026-12-22 |
+| Queries, department page (warm) | 19 | T028 `TestProfileQueries.test_query_budget_per_page` | 2026-12-22 |
 | Markers in `HPE_MARKERS` / `HPE_DATE_MARKERS` | 42 / 6 | T002 | 2026-12-21 |
 | Tests run, `make test ADDON=hr_portal_eg` | _not measured_ | T029 | |
 | Coverage, total of the five files, and each file | _not measured_ | T029 `make coverage` | |
