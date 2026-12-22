@@ -1,3 +1,4 @@
+import re
 import time
 from unittest.mock import patch
 
@@ -240,3 +241,81 @@ class TestAttendanceController(HpeAttendancePageMixin, HpeAttendanceHttpCommon):
         )
         self.assertEqual(response.status_code, 200)
         self.assertNotIn("forged", response.text)
+
+
+@tagged("post_install", "-at_install")
+class TestAttendanceTemplate(HpeAttendancePageMixin, HpeAttendanceHttpCommon):
+    MESSAGE_KEYS = (
+        "denied",
+        "unavailable",
+        "timeout",
+        "unsupported",
+        "insecure",
+        "network",
+        "sending",
+    )
+
+    def _section(self):
+        html = self._page()
+        start = html.index('<section class="o_hpe_page o_hpe_attendance"')
+        return html[start : html.index("</section>", start)]
+
+    def test_messages_present(self):
+        self._hpe_login("hpe_emp_a")
+        section = self._section()
+        for key in self.MESSAGE_KEYS:
+            self.assertIn(f'class="o_hpe_msg" data-key="{key}"', section)
+        self.assertIn("Checking your location...", section)
+        self.assertIn("Location permission is blocked.", section)
+
+    def test_no_left_right_classes(self):
+        self.assertTrue(self._hpe_check(self.employee_a)["ok"])
+        self._hpe_login("hpe_emp_a")
+        section = self._section()
+        classes = " ".join(re.findall(r'class="([^"]*)"', section)).split()
+        self.assertTrue(classes)
+        for name in classes:
+            self.assertNotIn(
+                name, ("text-left", "text-right", "float-left", "float-right")
+            )
+            self.assertIsNone(re.match(r"^[mp][lr]-", name), name)
+
+    def test_security_statement_texts(self):
+        self._hpe_login("hpe_emp_a")
+        section = self._section()
+        self.assertIn("read only when you press the button", section)
+        self.assertIn("can be faked", section)
+        self.assertIn("Allowed locations:", section)
+
+    def test_no_location_shows_empty_state_without_button(self):
+        self.employee_a.work_location_id = False
+        self._hpe_login("hpe_emp_a")
+        section = self._section()
+        self.assertIn("No work location is set for you. Please contact HR.", section)
+        self.assertNotIn("o_hpe_punch", section)
+        self.assertNotIn("Allowed locations:", section)
+
+    def test_no_attendance_shows_empty_history(self):
+        self._hpe_login("hpe_emp_a")
+        section = self._section()
+        self.assertIn("You have no attendance yet. Press Check in to start.", section)
+        self.assertNotIn("o_hpe_weeks", section)
+
+    def test_rows_and_four_week_tabs(self):
+        self.assertTrue(self._hpe_check(self.employee_a)["ok"])
+        self._hpe_login("hpe_emp_a")
+        section = self._section()
+        self.assertEqual(section.count('role="tab"'), 4)
+        self.assertEqual(section.count('class="tab-pane active"'), 1)
+        for label in ("This week", "Last week", "2 weeks ago", "3 weeks ago"):
+            self.assertIn(label, section)
+        self.assertIn('class="table table-sm mb-0"', section)
+        self.assertNotIn("You have no attendance yet.", section)
+
+    def test_location_names_are_escaped(self):
+        self.loc_cairo.name = "<b>Cairo</b>"
+        self.assertTrue(self._hpe_check(self.employee_a)["ok"])
+        self._hpe_login("hpe_emp_a")
+        section = self._section()
+        self.assertNotIn("<b>Cairo</b>", section)
+        self.assertIn("&lt;b&gt;Cairo&lt;/b&gt;", section)
