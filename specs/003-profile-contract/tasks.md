@@ -361,12 +361,12 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestAccountGuard` (fails until T026).
   Covers: FR-060, FR-061, FR-062, FR-063, SC-007.
   Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestAccountGuard TEST_DB=hrp_test003 ARGS="--http-port=8021"` before T026 -> 10 failed, 1 error(s) of 17 tests, check_odoo_log: FAIL (account redirects missing, address submit not refused, deactivate not refused for the employee, `test_notice_codes` KeyError `contact_managed`, and the three overrides missing from `HrPortalAccountGuard`; the customer, CSRF, non-numeric, child, new-address and password tests already passed). (2026-12-22)
-- [ ] T026 [US6] [STRONG] Implement `addons/hr_portal_eg/controllers/account_guard.py` exactly as `contracts/methods.md` section 3.2 and `routes.md` section 2: `_hpe_user_has_employee`,
+- [X] T026 [US6] [STRONG] Implement `addons/hr_portal_eg/controllers/account_guard.py` exactly as `contracts/methods.md` section 3.2 and `routes.md` section 2: `_hpe_user_has_employee`,
   `_hpe_partner_is_employee_contact`, `_hpe_contact_managed_message`, `_hpe_notice_messages` (calls `super()` first), and the three overrides each decorated with a bare `@route()` imported from `odoo.http`;
-  `partner_id` parsed with `int()` inside `try/except (TypeError, ValueError)`; refusals never call `super()` and never write; `# sudo:` comments on the two sudo uses; JSON built with `json.dumps`. Check the
+  `partner_id` parsed with `int()` inside `try/except (TypeError, ValueError)`; refusals never call `super()` and never write; `# sudo:` comments on every `sudo()` use (the two helper bools and `browse(pid).exists()`); JSON built with `json.dumps`. Check the
   Odoo log of `make test` has no "is not decorated by @route()" warning. Test: `TestAccountGuard` passes.
   Covers: FR-060, FR-061, FR-062, FR-063, SC-007.
-  Evidence: _(not run yet: command, real result, date)_
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestAccountGuard TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 17 tests, check_odoo_log: OK (no "is not decorated by @route()" warning); whole addon -> 0 failed, 0 error(s) of 354 tests, clean log. Guards seen red then restored: `account` employee-contact check disabled -> 3 failed (`test_account_page_redirects_employee`, `test_account_redirect_with_query`, `test_account_flag_off_goes_home`); `portal_address_submit` guard disabled -> 2 failed (`test_address_submit_refused_for_own_contact`, `test_address_submit_refused_for_other_employee_contact`); `deactivate_account` guard disabled -> 2 failed (`test_deactivate_refused_for_employee`, `test_deactivate_wrong_password_still_refused`). (2026-12-22)
 
 ## Phase 9: Demo data and polish
 

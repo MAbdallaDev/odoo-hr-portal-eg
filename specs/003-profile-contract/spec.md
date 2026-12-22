@@ -307,8 +307,9 @@ and, for Mona, an older and a future-dated version so that every rule above can 
   manager's name, and no database id of an employee, version, partner or user in text, links or attributes.
 - **FR-051**: The spec MUST add no `ir.model.access` row and no `ir.rule`; `group_hpe_employee` and `base.group_portal`
   keep zero model access (brief section 6 rules 2 and 3).
-- **FR-052**: Every `sudo()` MUST live inside the three model methods (and the two small guard helpers of FR-061), carry
-  a `# sudo:` comment, and its result MUST be reduced to plain values before leaving the method.
+- **FR-052**: Every `sudo()` MUST live inside the three model methods (and the account guard helpers and the
+  existence check of `portal_address_submit`), carry a `# sudo:` comment, and its result MUST be reduced to plain
+  values before leaving the method.
 - **FR-053**: A portal user must not read, through any RPC on their own user, a field that Odoo limits to a group.
 
 **Account guard (G-L1-023, G-L1-030)**
