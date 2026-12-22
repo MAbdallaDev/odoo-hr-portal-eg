@@ -3,6 +3,7 @@ from decimal import Decimal
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.tools import SQL
 
 from odoo.addons.hr_portal_eg.tools.validation import parse_float, parse_int
 
@@ -163,5 +164,19 @@ class HrEmployee(models.Model):
             return self._hpe_attendance_result("stale_position", False)
         if age < -MAX_FUTURE_SKEW_MS:
             return self._hpe_attendance_result("invalid_timestamp", False)
-        # Steps 4-9 (lock, state, locations, write) come with T014, T016 and T018.
-        return self._hpe_attendance_result("error", False)
+        # sudo: no ACL on hr.employee/hr.attendance for portal employees;
+        # bounded by self.id and the checks above.
+        employee = self.sudo()
+        # 4. Waiting row lock, so two taps cannot open two attendances (D7)
+        self.env.cr.execute(
+            SQL("SELECT id FROM hr_employee WHERE id = %s FOR UPDATE", employee.id)
+        )
+        employee.invalidate_recordset(["last_attendance_id", "attendance_state"])
+        # 5. State against the action
+        state = employee.attendance_state
+        if action == "check_in" and state == "checked_in":
+            return self._hpe_attendance_result("already_checked_in", False, state=state)
+        if action == "check_out" and state == "checked_out":
+            return self._hpe_attendance_result("not_checked_in", False, state=state)
+        # Steps 6-9 (locations, decision, write) come with T016 and T018.
+        return self._hpe_attendance_result("error", False, state=state)
