@@ -37,6 +37,10 @@ ACL (`security/ir.model.access.csv`): see section 6. Record rules: none new (nat
 |---|---|
 | `hpe_extra_work_location_ids` | `Many2many("hr.work.location", relation="hr_employee_hpe_extra_work_location_rel", column1="employee_id", column2="work_location_id", string="Extra allowed work locations", domain="[('company_id', '=', company_id)]", check_company=True, copy=False, groups="hr.group_hr_user")` |
 
+Constraint: `@api.constrains("hpe_extra_work_location_ids", "company_id")` `_check_hpe_extra_work_location_company` raises
+`ValidationError("The extra work locations must belong to the employee's company.")`, because `check_company=True` is
+not enforced on `hr.employee` (no `_check_company_auto`, research).
+
 Methods: `_hpe_allowed_work_locations`, `_hpe_attendance_check`, `_hpe_attendance_page_values`,
 `_hpe_attendance_status_card`, `_hpe_service_tiles` (override), `_hpe_dashboard_cards` (override).
 No ACL change: `hr.employee` is already read/write for `hr.group_hr_user` (so for `group_hpe_officer`).

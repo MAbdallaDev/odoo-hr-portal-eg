@@ -178,6 +178,7 @@ G-GEN-011). Paths are relative to `odoo-src/odoo/`. Facts already listed in
 | Native menu `menu_hr_work_location_tree` under HR configuration | `addons/hr/views/hr_views.xml:66-67` |
 | ACL on `hr.work.location`: read for `base.group_user`, full for `hr.group_hr_manager` | `addons/hr/security/ir.model.access.csv:16-17` |
 | `work_location_id` is a field of `hr.version` (employee reads it through `_inherits`) | `addons/hr/models/hr_version.py:142` |
+| `check_company=True` is enforced on write and create only when the model sets `_check_company_auto = True` (default `False`); `hr.employee` does not set it, so `hpe_extra_work_location_ids` needs its own `@api.constrains` (T006) | `odoo/orm/models.py:451,4522,4749`; `grep _check_company_auto addons/hr/models` finds nothing |
 | `hr.employee._get_tz()`: calendar tz, then employee tz, then company calendar tz, then UTC | `addons/hr/models/hr_employee.py:1580-1585` |
 | `hr.attendance.in_mode` selection `kiosk`, `systray`, `manual`, `technical`, default `manual`; `out_mode` adds `auto_check_out` | `addons/hr_attendance/models/hr_attendance.py:65-83` |
 | Native position fields `in_latitude`, `in_longitude` (digits (10,7)), `in_location`, `in_ip_address`, `in_browser` and `out_*` equivalents | `addons/hr_attendance/models/hr_attendance.py:60-76` |
