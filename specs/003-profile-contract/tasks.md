@@ -300,7 +300,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   no marker and no money). Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestNeverExposed`.
   Covers: FR-050, SC-002.
   Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestNeverExposed TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 7 tests, check_odoo_log: OK - clean log. Guard: `_hpe_profile_values` returns only the listed profile fields; replacing `work_email` with `employee.private_email` leaked marker `mark-private-23@example.test` on `/my/ess/profile` -> 2 failed, 0 error(s) of 7 tests (`TestNeverExposed.test_string_markers_absent`, `show=True` and `show=False`, key `private_email`), restoring it -> 0 failed, 0 error(s) of 7 tests, check_odoo_log: OK - clean log (2026-12-22).
-- [ ] T022 [US3] [STRONG] In the same file add class `TestWageExposure(HpeProfileHttpCommon)` tagged `hpe_security`: `test_wage_absent_everywhere_by_default` (4 pages x headers
+- [X] T022 [US3] [STRONG] In the same file add class `TestWageExposure(HpeProfileHttpCommon)` tagged `hpe_security`: `test_wage_absent_everywhere_by_default` (4 pages x headers
   `Accept: text/html` and `Accept: application/json`: neither `5,233`, `5233`, `7,311`, `9,477` nor the lower-case word "wage" in the response body, status 200 and HTML content type),
   `test_wage_only_on_contract_page_when_on` (setting on: contract page has exactly one `5,233.00`; `/my/ess`, profile, department have none), `test_company_b_unaffected` (on for A: `hpe_emp_c`
   contract page has no wage; on for B only: A's page has none), `test_wage_not_in_my_home_or_counters` (`/my` HTML and a POST of `/my/counters` JSON-RPC contain no amount), `test_rpc_wage_read_denied`
@@ -309,7 +309,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   `test_setting_change_takes_effect_without_login` (on then off in one session: second GET has no wage). Test:
   `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestWageExposure`.
   Covers: FR-031, FR-032, SC-003.
-  Evidence: _(not run yet: command, real result, date)_
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestWageExposure TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 7 tests, check_odoo_log: OK - clean log. Guard: `_hpe_contract_values` adds `wage` only when `employee.company_id.hpe_show_wage` is true; replacing that condition with `if True:` -> 4 failed, 0 error(s) of 7 tests (`test_wage_absent_everywhere_by_default` on `/my/ess/contract` for `text/html` and `application/json`, `test_company_b_unaffected`, `test_setting_change_takes_effect_without_login`), restoring it -> 0 failed, 0 error(s) of 7 tests, check_odoo_log: OK - clean log (2026-12-22).
 - [X] T037 [US4] [STRONG] Close gap G-L1-036 (FR-053): a portal user must not read own fields of `res.users` that Odoo limits to a group. Extend `TestRpcSelfRead` in
   `addons/hr_portal_eg/tests/test_profile_security.py` first and see it fail: also check `private_street2`, `private_city`, `private_zip`, `private_state_id`,
   `private_country_id`, `km_home_work`, `visa_expire`, `bank_account_ids`, `employee_bank_account_ids` and `category_ids`; for every field of `res.users` in

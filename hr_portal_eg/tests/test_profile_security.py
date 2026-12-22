@@ -1,5 +1,7 @@
 import json
+import logging
 import re
+from contextlib import contextmanager
 
 from odoo import Command
 from odoo.tests import tagged
@@ -407,6 +409,143 @@ class TestNeverExposed(HpeProfileHttpCommon):
             ):
                 with self.subTest(key=key, form=form):
                     self.assertNotIn(form, response.text, form)
+
+
+@tagged("post_install", "-at_install", "hpe_security")
+class TestWageExposure(HpeProfileHttpCommon):
+    PAGES = ALL_PAGES
+
+    @contextmanager
+    def _capture_logs(self):
+        records = []
+
+        class Handler(logging.Handler):
+            def emit(self, record):
+                records.append(record.getMessage())
+
+        handler = Handler()
+        loggers = (
+            logging.getLogger(),
+            logging.getLogger("odoo"),
+            logging.getLogger("werkzeug"),
+        )
+        for logger in loggers:
+            logger.addHandler(handler)
+        try:
+            yield records
+        finally:
+            for logger in loggers:
+                logger.removeHandler(handler)
+
+    def test_wage_absent_everywhere_by_default(self):
+        self._hpe_set_show_wage(self.company_a, False)
+        for accept in ("text/html", "application/json"):
+            for page in self.PAGES:
+                with self.subTest(page=page, accept=accept):
+                    response = self._hpe_get_page(page, headers={"Accept": accept})
+                    self.assertEqual(response.status_code, 200)
+                    self.assertIn("text/html", response.headers.get("Content-Type", ""))
+                    self.assertNotIn("wage", response.text.lower())
+                    for amount in ("5,233", "5233", "7,311", "9,477"):
+                        self.assertNotIn(amount, response.text, amount)
+
+    def test_wage_only_on_contract_page_when_on(self):
+        self._hpe_set_show_wage(self.company_a, True)
+        page = "/my/ess/contract"
+        response = self._hpe_get_page(page)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.text.count("5,233.00"), 1)
+        self.assertNotIn("7,311", response.text)
+        self.assertNotIn("9,477", response.text)
+        for other in ("/my/ess", "/my/ess/profile", "/my/ess/department"):
+            with self.subTest(page=other):
+                response = self._hpe_get_page(other)
+                self.assertEqual(response.status_code, 200)
+                self.assertNotIn("5,233", response.text)
+                self.assertNotIn("wage", response.text.lower())
+
+    def test_company_b_unaffected(self):
+        self.employee_c.sudo().write({"wage": 5233.0})
+        self._hpe_set_show_wage(self.company_a, True)
+        response = self._hpe_get_page("/my/ess/contract", login="hpe_emp_c")
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("5,233", response.text)
+        self.assertNotIn("wage", response.text.lower())
+        self._hpe_set_show_wage(self.company_a, False)
+        self._hpe_set_show_wage(self.company_b, True)
+        response = self._hpe_get_page("/my/ess/contract")
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("5,233", response.text)
+        self.assertNotIn("wage", response.text.lower())
+        response = self._hpe_get_page("/my/ess/contract", login="hpe_emp_c")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("5,233", response.text)
+
+    def test_wage_not_in_my_home_or_counters(self):
+        self._hpe_set_show_wage(self.company_a, True)
+        self._hpe_login("hpe_emp_a")
+        response = self.url_open("/my", allow_redirects=False)
+        self.assertEqual(response.status_code, 200)
+        for amount in ("5,233", "5233", "7,311", "9,477"):
+            self.assertNotIn(amount, response.text, amount)
+        payload = {
+            "jsonrpc": "2.0",
+            "method": "call",
+            "params": {"counters": []},
+            "id": 1,
+        }
+        response = self.url_open("/my/counters", json=payload, allow_redirects=False)
+        self.assertEqual(response.status_code, 200)
+        for amount in ("5,233", "5233", "7,311", "9,477"):
+            self.assertNotIn(amount, response.text, amount)
+        self.assertNotIn("wage", response.text.lower())
+        self.assertIn('"result"', response.text)
+
+    def test_rpc_wage_read_denied(self):
+        self._hpe_set_show_wage(self.company_a, True)
+        self.assertCallKwDenied(
+            "hpe_emp_a",
+            "hr.version",
+            "read",
+            [[self.current_version.id], ["wage"]],
+        )
+        self.assertCallKwDenied(
+            "hpe_emp_a",
+            "hr.employee",
+            "read",
+            [[self.employee_a.id], ["contract_wage"]],
+        )
+        self.assertCallKwDenied(
+            "hpe_emp_a",
+            "hr.version",
+            "search_read",
+            [[["wage", ">", 0]], ["wage"]],
+        )
+
+    def test_wage_not_in_logs(self):
+        self._hpe_set_show_wage(self.company_a, True)
+        self._hpe_login("hpe_emp_a")
+        with self._capture_logs() as records:
+            for page in self.PAGES:
+                response = self.url_open(page, allow_redirects=False)
+                self.assertEqual(response.status_code, 200)
+                if page.endswith("/contract"):
+                    self.assertIn("5,233.00", response.text)
+        for message in records:
+            self.assertNotIn("5,233", message)
+            self.assertNotIn("5233", message)
+
+    def test_setting_change_takes_effect_without_login(self):
+        self._hpe_login("hpe_emp_a")
+        self._hpe_set_show_wage(self.company_a, True)
+        response = self.url_open("/my/ess/contract", allow_redirects=False)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("5,233.00", response.text)
+        self._hpe_set_show_wage(self.company_a, False)
+        response = self.url_open("/my/ess/contract", allow_redirects=False)
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("5,233", response.text)
+        self.assertNotIn("wage", response.text.lower())
 
 
 @tagged("post_install", "-at_install", "hpe_security")
