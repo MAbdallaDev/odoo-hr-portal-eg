@@ -1,7 +1,9 @@
+import ast
 import json
 import logging
 import re
 from contextlib import contextmanager
+from pathlib import Path
 
 from odoo import Command
 from odoo.tests import tagged
@@ -762,3 +764,83 @@ class TestRpcSelfRead(HpeProfileHttpCommon):
         for key, marker in self.HPE_MARKERS.items():
             with self.subTest(key=key):
                 self.assertNotIn(marker, text, marker)
+
+
+@tagged("post_install", "-at_install", "hpe_security")
+class TestSudoInventory(HpeProfileHttpCommon):
+    SOURCE_FILES = (
+        "models/hr_employee_profile.py",
+        "models/resource_calendar.py",
+        "controllers/profile.py",
+        "controllers/account_guard.py",
+        "tools/profile.py",
+    )
+    EXPECTED = {
+        ("models/hr_employee_profile.py", "_hpe_profile_values"),
+        ("models/hr_employee_profile.py", "_hpe_contract_values"),
+        ("models/hr_employee_profile.py", "_hpe_department_values"),
+        ("controllers/account_guard.py", "_hpe_partner_is_employee_contact"),
+        ("controllers/account_guard.py", "_hpe_user_has_employee"),
+    }
+
+    @classmethod
+    def _addon_root(cls):
+        return Path(__file__).resolve().parents[1]
+
+    def _sudo_calls(self, relative_path):
+        tree = ast.parse((self._addon_root() / relative_path).read_text())
+
+        class Visitor(ast.NodeVisitor):
+            def __init__(self):
+                self.functions = []
+                self.calls = []
+
+            def visit_FunctionDef(self, node):
+                self.functions.append(node.name)
+                self.generic_visit(node)
+                self.functions.pop()
+
+            def visit_Call(self, node):
+                if isinstance(node.func, ast.Attribute) and node.func.attr == "sudo":
+                    enclosing = self.functions[-1] if self.functions else None
+                    self.calls.append((relative_path, enclosing, node.lineno))
+                self.generic_visit(node)
+
+        visitor = Visitor()
+        visitor.visit(tree)
+        return visitor.calls
+
+    def _sudo_lines(self, relative_path):
+        path = self._addon_root() / relative_path
+        return path.read_text().splitlines()
+
+    def test_every_sudo_has_comment(self):
+        for relative_path in self.SOURCE_FILES:
+            lines = self._sudo_lines(relative_path)
+            for lineno, line in enumerate(lines, start=1):
+                if "sudo(" not in line:
+                    continue
+                with self.subTest(file=relative_path, line=lineno):
+                    same = line.split("# sudo:", 1)
+                    has_same = len(same) == 2 and same[1].strip()
+                    above = lines[lineno - 2] if lineno >= 2 else ""
+                    has_above = (
+                        "# sudo:" in above and above.split("# sudo:", 1)[1].strip()
+                    )
+                    self.assertTrue(
+                        has_same or has_above,
+                        f"{relative_path}:{lineno} lacks a # sudo: comment",
+                    )
+
+    def test_sudo_only_in_inventory_functions(self):
+        actual = set()
+        for relative_path in self.SOURCE_FILES:
+            for path, function, _lineno in self._sudo_calls(relative_path):
+                actual.add((path, function))
+        self.assertEqual(actual, self.EXPECTED)
+
+    def test_no_sudo_in_templates(self):
+        template = (
+            self._addon_root() / "views/portal_profile_templates.xml"
+        ).read_text()
+        self.assertNotIn("sudo", template.lower())

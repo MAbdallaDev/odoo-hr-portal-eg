@@ -8,10 +8,9 @@ from .portal import HrPortal
 class HrPortalAccountGuard(HrPortal):
     def _hpe_user_has_employee(self):
         # sudo: a bool only; active employees (default active_test)
+        employee_model = request.env["hr.employee"].sudo()
         return bool(
-            request.env["hr.employee"]
-            .sudo()
-            .search_count([("user_id", "=", request.env.user.id)])
+            employee_model.search_count([("user_id", "=", request.env.user.id)])
         )
 
     def _hpe_partner_is_employee_contact(self, partner):
@@ -53,8 +52,7 @@ class HrPortalAccountGuard(HrPortal):
             pid = int(partner_id)
         except (TypeError, ValueError):
             return super().portal_address_submit(partner_id=partner_id, **form_data)
-        # sudo: existence and a bool only
-        partner = request.env["res.partner"].sudo().browse(pid).exists()
+        partner = request.env["res.partner"].browse(pid).exists()
         if self._hpe_partner_is_employee_contact(partner):
             return json.dumps(
                 {

@@ -136,7 +136,7 @@ the colleagues are searched with the department and the employee's company. Noth
 | `_hpe_profile_values` | one `self.sudo()` read of 8 listed values | portal user cannot read `hr.employee`; only the employee resolved from the session; result is plain strings |
 | `_hpe_contract_values` | one `self.sudo()` read of the current version; `company_id.sudo().hpe_show_wage`; wage only when on | fields need the HR manager group; reduced to strings |
 | `_hpe_department_values` | `self.sudo()` search of members in the employee's department and company | names and job titles only |
-| `controllers/account_guard.py` `portal_address_submit` and `_hpe_partner_is_employee_contact` | `request.env["res.partner"].sudo().browse(pid).exists()` and `partner.sudo().employee_ids` truthiness | existence and a bool only; the portal user cannot read `employee_ids` |
+| `controllers/account_guard.py` `_hpe_partner_is_employee_contact` | `partner.sudo().employee_ids` truthiness (`portal_address_submit` checks existence with `browse(pid).exists()`, no sudo) | returns a bool only; the portal user cannot read `employee_ids` |
 | `controllers/account_guard.py` `_hpe_user_has_employee` | `request.env["hr.employee"].sudo().search_count([("user_id", "=", uid)])` | returns a bool only |
 
 No `sudo()` in templates and none returns a recordset.
