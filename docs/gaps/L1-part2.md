@@ -227,3 +227,15 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A. The work session changes no task text except to fix a wrong fact.
 - Blocking: no.
 - Resolve when: the main session adds the missing tables before the review of spec 004.
+
+## G-L1-120: Security model disagrees with spec 004 on stored accuracy and on clearing the browser
+- Spec: 004
+- Context: `docs/security-model.md` (personal data table) says the accuracy is "Request only, not stored", and its
+  retention rule says the cron clears "the coordinates, IP and browser". Spec 004 stores the accuracy
+  (`hpe_in_accuracy_m`, `hpe_out_accuracy_m`, data-model §3, FR-010) and its cron clears the accuracy but keeps the
+  browser (`contracts/methods.md` §4, research D9). Found in the work session of 2026-12-22 (T006).
+- Options: A) follow spec 004 and correct `docs/security-model.md`; B) change spec 004 to match the security model.
+- Default chosen in the docs: A for the code (the spec is the more detailed source); `docs/security-model.md` is left
+  unchanged by the work session.
+- Blocking: no (it decides T029 only).
+- Resolve when: the main session corrects one of the two documents, before T029.
