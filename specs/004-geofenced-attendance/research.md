@@ -217,6 +217,9 @@ G-GEN-011). Paths are relative to `odoo-src/odoo/`. Facts already listed in
 | `selection_add` accepts `ondelete={'value': 'set default'}`; `set default` needs a field default (`in_mode` and `out_mode` default `manual`) | `odoo/orm/fields_selection.py:51,139-162`; `addons/hr_attendance/models/hr_attendance.py:65-83` |
 | Test CSRF token on an `HttpCase`: `Request.csrf_token(self)` | `addons/portal/tests/test_addresses.py:85` |
 | `hr.work.location` list/form/action ids and menu are reused for the officer menu | `addons/hr/views/hr_work_location_views.xml:4,17,40` |
+| Project fact: `parse_float` / `parse_int` read strings only (`_text()` gives `""` for numbers, so a Python `float` or `int` is refused); `_hpe_attendance_check` turns `int` and `float` into text first (`format(Decimal(repr(x)), "f")`, because `str(0.00001)` is `"1e-05"`); `NaN`, infinity, `True` and `False` still give text the parsers refuse (T012) | `hr_portal_eg/tools/validation.py:46-89` |
+| `fields.Datetime.now()` is `datetime.now()` without microseconds (naive UTC), so the server time in ms can be up to 999 ms early | `odoo/orm/fields_temporal.py:197-203`; process TZ forced to UTC in `odoo/_monkeypatches/__init__.py:57-59` |
+| `env._(source)` with no arguments returns the translated text without formatting, so `%(...)s` placeholders survive for a later `%` | `odoo/orm/environments.py:315-348`; `odoo/tools/translate.py:419-430` |
 
 ## Browser facts (W3C Geolocation API, not Odoo)
 
