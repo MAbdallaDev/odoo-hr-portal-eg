@@ -224,6 +224,90 @@ class TestAccountGuard(HpeProfileHttpCommon):
         created = self.env["res.partner"].search([("name", "=", "HPE New Address")])
         self.assertEqual(len(created), 1)
 
+    def test_new_address_cannot_fill_contact_vat(self):
+        contact = self.employee_a.work_contact_id
+        self.assertFalse(contact.vat)
+        self._hpe_login("hpe_emp_a")
+
+        # A missing, an empty and a zero id all reach the native creation path.
+        for partner_id in (None, "", "0"):
+            with self.subTest(partner_id=partner_id):
+                data = self._address_data("HPE Tax Address")
+                data["vat"] = "HPE-TAX-1"
+                if partner_id is not None:
+                    data["partner_id"] = partner_id
+                response = self._hpe_post("/my/address/submit", data=data)
+
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(
+                    response.json(),
+                    {"invalid_fields": [], "messages": [CONTACT_MANAGED]},
+                )
+                contact.invalidate_recordset()
+                self.assertFalse(contact.vat)
+                self.assertFalse(
+                    self.env["res.partner"].search([("name", "=", "HPE Tax Address")])
+                )
+
+    def test_vat_sent_as_file_refused(self):
+        # Odoo stores the text of any value, so a file part writes a Tax ID too. A
+        # part without a file name counts as false in Python.
+        contact = self.employee_a.work_contact_id
+        self._hpe_login("hpe_emp_a")
+
+        for file_name in ("", "tax.txt"):
+            with self.subTest(file_name=file_name):
+                response = self._hpe_post(
+                    "/my/address/submit",
+                    data=self._address_data("HPE File Tax Address"),
+                    files={"vat": (file_name, b"x", "HPE/TAX")},
+                )
+
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(
+                    response.json(),
+                    {"invalid_fields": [], "messages": [CONTACT_MANAGED]},
+                )
+                contact.invalidate_recordset()
+                self.assertFalse(contact.vat)
+
+    def test_new_address_with_unchanged_vat_accepted(self):
+        # The native form always sends the current Tax ID as a read-only value.
+        contact = self.employee_a.work_contact_id
+        contact.sudo().write({"vat": "HPE-HR-TAX"})
+        data = self._address_data("HPE Same Tax Address")
+        data["vat"] = "HPE-HR-TAX"
+        self._hpe_login("hpe_emp_a")
+
+        response = self._hpe_post("/my/address/submit", data=data)
+
+        self.assertIn("redirectUrl", response.json())
+        contact.invalidate_recordset()
+        self.assertEqual(contact.vat, "HPE-HR-TAX")
+
+    def test_new_address_with_padded_hr_vat_accepted(self):
+        # Odoo keeps spaces that HR saved, but strips the value the form sends.
+        self.employee_a.work_contact_id.sudo().write({"vat": " HPE-HR-TAX "})
+        data = self._address_data("HPE Padded Tax Address")
+        data["vat"] = " HPE-HR-TAX "
+        self._hpe_login("hpe_emp_a")
+
+        response = self._hpe_post("/my/address/submit", data=data)
+
+        self.assertIn("redirectUrl", response.json())
+
+    def test_customer_new_address_vat_native(self):
+        data = self._address_data("HPE Customer Tax Address")
+        data["vat"] = "HPE-TAX-2"
+        self._hpe_login("hpe_customer")
+
+        response = self._hpe_post("/my/address/submit", data=data)
+
+        self.assertIn("redirectUrl", response.json())
+        partner = self.user_customer.partner_id
+        partner.invalidate_recordset()
+        self.assertEqual(partner.vat, "HPE-TAX-2")
+
     def test_deactivate_refused_for_employee(self):
         self._hpe_login("hpe_emp_a")
 

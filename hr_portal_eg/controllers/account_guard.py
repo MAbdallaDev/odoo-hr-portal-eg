@@ -17,6 +17,25 @@ class HrPortalAccountGuard(HrPortal):
         # sudo: a bool only
         return bool(partner) and bool(partner.sudo().employee_ids)
 
+    def _hpe_changes_contact_vat(self, vat):
+        """Odoo copies the Tax ID of a new address to an empty one on its parent."""
+        # Odoo stores str(value), so a file part (false without a name) counts too.
+        vat = "" if vat is None else str(vat).strip()
+        contact = request.env.user.partner_id.commercial_partner_id
+        return (
+            bool(vat)
+            and vat != (contact.vat or "").strip()
+            and self._hpe_user_has_employee()
+        )
+
+    def _hpe_contact_managed_refusal(self):
+        return json.dumps(
+            {
+                "invalid_fields": [],
+                "messages": [self._hpe_contact_managed_message()],
+            }
+        )
+
     def _hpe_contact_managed_message(self):
         return request.env._(
             "Your contact details are managed by HR. Please contact HR to change them."
@@ -48,18 +67,15 @@ class HrPortalAccountGuard(HrPortal):
 
     @route()
     def portal_address_submit(self, partner_id=None, **form_data):
+        if self._hpe_changes_contact_vat(form_data.get("vat")):
+            return self._hpe_contact_managed_refusal()
         try:
             pid = int(partner_id)
         except (TypeError, ValueError):
             return super().portal_address_submit(partner_id=partner_id, **form_data)
         partner = request.env["res.partner"].browse(pid).exists()
         if self._hpe_partner_is_employee_contact(partner):
-            return json.dumps(
-                {
-                    "invalid_fields": [],
-                    "messages": [self._hpe_contact_managed_message()],
-                }
-            )
+            return self._hpe_contact_managed_refusal()
         return super().portal_address_submit(partner_id=partner_id, **form_data)
 
     @route()

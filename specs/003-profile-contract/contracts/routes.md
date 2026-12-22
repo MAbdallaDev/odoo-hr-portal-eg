@@ -125,7 +125,8 @@ def portal_address_submit(self, partner_id=None, **form_data): ...
 | Case | Answer |
 |---|---|
 | `partner_id` converts to an int and that partner is the work contact of an active employee (`employee_ids`, sudo, bool) | HTTP 200, body `{"invalid_fields": [], "messages": ["Your contact details are managed by HR. Please contact HR to change them."]}` (string produced by `json.dumps`, like the native method); nothing is written |
-| `partner_id` missing, not a number, unknown, or a partner that is not an employee contact (for example a child delivery address, a customer's own partner) | native `super().portal_address_submit(partner_id=partner_id, **form_data)` |
+| An active employee is linked to the user and `vat` is sent with a value other than the Tax ID of the user's main contact (`commercial_partner_id`), whatever `partner_id` is, also when `vat` is sent as a file part | the same refusal; nothing is written (G-L1-118). The native form sends the current value, so normal edits pass |
+| Otherwise: `partner_id` missing, not a number, unknown, or a partner that is not an employee contact (for example a child delivery address, a customer's own partner) | native `super().portal_address_submit(partner_id=partner_id, **form_data)` |
 | No CSRF token | Odoo's native 400 (unchanged: the route keeps CSRF) |
 
 The guard runs before the native code, so native validation, `sudo()` writes and creation of new addresses are not

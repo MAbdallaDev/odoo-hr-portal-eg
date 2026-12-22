@@ -235,7 +235,8 @@ and, for Mona, an older and a future-dated version so that every rule above can 
   (the model field is a monetary field of the company currency).
 - A manager who is archived: the name is still shown (the many2one value), no link.
 - `/my/account?redirect=/my/addresses` (the native link on the addresses page): the redirect still leads to the profile.
-- An employee posts `/my/address/submit` without `partner_id` (a new delivery address): unaffected, native behaviour.
+- An employee posts `/my/address/submit` without `partner_id` (a new delivery address): unaffected, native behaviour,
+  unless a different Tax ID is sent (FR-061).
 - A `partner_id` that is not a number: the guard ignores it and native code answers as before.
 - Contract documents and attachments exist natively only as chatter attachments of the employee or Enterprise
   documents: none is shown (gap G-L1-033).
@@ -260,8 +261,8 @@ and, for Mona, an older and a future-dated version so that every rule above can 
 
 **Profile**
 
-- **FR-010**: The profile page MUST show exactly: photo (or generated initials), name, job title, company, work email,
-  work phone, work mobile, and the fixed sentence "These details are managed by HR. To change them, please contact
+- **FR-010**: The profile page MUST show exactly: photo (or generated initials), name, job title, company, department,
+  work email, work phone, work mobile, and the fixed sentence "These details are managed by HR. To change them, please contact
   HR."; empty values show "Not set".
 - **FR-011**: The profile page MUST NOT offer any way to change a value (decision G-L1-031).
 
@@ -275,7 +276,7 @@ and, for Mona, an older and a future-dated version so that every rule above can 
 - **FR-020**: The contract page MUST show, from the employee's current `hr.version` only: job title (the version's job
   title, else the job position name), department, manager name, work location name, hours per week and daily hours
   (the schedule name only when there are no day rows, FR-024), contract type name, contract status, contract start date, contract end date ("Open-ended"
-  when empty and a start date exists), trial period end date when set, and the wage only under FR-030.
+  when empty and a start date exists), trial period end date ("Not set" when empty), and the wage only under FR-030.
 - **FR-021**: The current version MUST be `employee.current_version_id` (the latest active version whose
   `date_version` is not after today, else the earliest one); the code MUST NOT use `employee.version_id`, a context key
   or any other version.
@@ -318,7 +319,9 @@ and, for Mona, an older and a future-dated version so that every rule above can 
   resolves); other users MUST get the native page.
 - **FR-061**: `POST /my/address/submit` MUST answer, without writing anything, the JSON
   `{"invalid_fields": [], "messages": ["Your contact details are managed by HR. Please contact HR to change them."]}`
-  when `partner_id` is the work contact of an active employee; otherwise the native method MUST run unchanged.
+  when `partner_id` is the work contact of an active employee, or when a user linked to an active employee sends a Tax ID
+  (`vat`) that differs from the one on their main contact (Odoo copies the Tax ID of an address to an empty one on its
+  parent, G-L1-118); otherwise the native method MUST run unchanged.
 - **FR-062**: `POST /my/deactivate_account` MUST redirect (303) to `/my?hpe_notice=account_managed` without deactivating
   anything when an active employee is linked to the current user; otherwise native behaviour.
 - **FR-063**: The two notice codes `contact_managed` and `account_managed` MUST be added through

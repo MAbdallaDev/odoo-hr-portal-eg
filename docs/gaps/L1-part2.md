@@ -193,6 +193,24 @@ at `G-L1-101` so they never collide with `L1.md`.
   but `hr.version.wage` goes through the field descriptor's `__get__` (`odoo/orm/fields.py:1643`) and never calls
   `__getitem__`. The spy therefore sees `"wage"` only when the field is read with bracket access.
 - Options: A) read the wage with `version["wage"]` so the spy sees it; B) patch the field descriptor in the test.
-- Default chosen in the docs: A; `_hpe_contract_values` reads `version["wage"]` only inside the switch.
+- Status: resolved (2026-12-22)
+- Decision: B. The spy of `TestWageRule` patches `fields.Monetary.__get__`, which sees both forms, so a read outside the
+  switch fails the test. `_hpe_contract_values` still reads `version["wage"]` only inside the switch.
 - Blocking: no.
-- Resolve when: the wording of T011 and `contracts/methods.md` 1.3 is reviewed.
+- Resolve when: resolved.
+
+## G-L1-118: A new address could fill an empty Tax ID on the work contact
+- Spec: 003
+- Status: resolved (2026-12-22)
+- Context: `POST /my/address/submit` without `partner_id` creates a child of the user's main contact. When a `vat` is sent
+  and the main contact has none, Odoo copies it up (`odoo/addons/base/models/res_partner.py:814-824`). An employee could
+  so write one field of a contact that HR manages. Found in the final review of spec 003 (F-05).
+- Options: A) refuse a different Tax ID for linked employees; B) accept the native behaviour.
+- Decision (2026-12-22, maintainer): A, in `HrPortalAccountGuard._hpe_changes_contact_vat` (FR-061). The unchanged value,
+  which the native form always sends, is accepted. Customers keep the native behaviour. Tests in `TestAccountGuard`.
+- Update (2026-12-22, independent review): a `vat` sent as a file part without a file name passed the first version of the
+  guard, and Odoo wrote its text form to the contact. The guard now compares `str(value)`, as Odoo stores it. Checked and
+  safe: `company_name` (Odoo clears it on a child, `res_partner.py:954-955`) and the address of the contact (only children
+  of type `contact` write upwards, and the portal creates `invoice`, `delivery` or `other`).
+- Blocking: no.
+- Resolve when: resolved.
