@@ -146,5 +146,9 @@ class TestPortalEmployee(TransactionCase):
     def test_hooks_return_empty_lists(self):
         employee = self._resolve(self.user_a)
 
-        self.assertEqual(employee._hpe_service_tiles(), [])
+        # Spec 003 overrides _hpe_service_tiles to add its three tiles; the base
+        # hook of spec 001 still returns an empty list.
+        from ..models.hr_employee import HrEmployee as HpeBaseEmployee
+
+        self.assertEqual(HpeBaseEmployee._hpe_service_tiles(employee), [])
         self.assertEqual(employee._hpe_dashboard_cards(), [])

@@ -9,6 +9,38 @@ from ..tools import profile as hpe_profile
 class HrEmployee(models.Model):
     _inherit = "hr.employee"
 
+    def _hpe_service_tiles(self):
+        tiles = super()._hpe_service_tiles()
+        tiles.extend(
+            [
+                {
+                    "key": "contract",
+                    "sequence": 10,
+                    "title": self.env._("My Contract"),
+                    "url": "/my/ess/contract",
+                    "icon": "fa-file-text-o",
+                    "badge": False,
+                },
+                {
+                    "key": "department",
+                    "sequence": 20,
+                    "title": self.env._("My Department"),
+                    "url": "/my/ess/department",
+                    "icon": "fa-sitemap",
+                    "badge": False,
+                },
+                {
+                    "key": "profile",
+                    "sequence": 30,
+                    "title": self.env._("My Profile"),
+                    "url": "/my/ess/profile",
+                    "icon": "fa-user",
+                    "badge": False,
+                },
+            ]
+        )
+        return tiles
+
     def _hpe_profile_values(self):
         """Return the plain strings of the My Profile page."""
         self.ensure_one()

@@ -39,7 +39,11 @@ class TestPortalController(HpeHttpCommon):
     def test_dashboard_ok_for_employee(self):
         self._hpe_login("hpe_emp_a")
 
-        response = self._get("/my/ess")
+        # Spec 003 adds its tiles to the hook; patch them away to check the
+        # empty dashboard of a user without any service.
+        model = type(self.env["hr.employee"])
+        with patch.object(model, "_hpe_service_tiles", return_value=[]):
+            response = self._get("/my/ess")
 
         self.assertEqual(response.status_code, 200)
         self.assertIn("HPE Employee A", response.text)

@@ -263,7 +263,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
 
 ## Phase 6: US7 Tiles (P2)
 
-- [ ] T019 [US7] Write failing tests in `addons/hr_portal_eg/tests/test_profile_tiles.py` class `TestProfileTiles(HpeProfileHttpCommon)` then implement the override
+- [X] T019 [US7] Write failing tests in `addons/hr_portal_eg/tests/test_profile_tiles.py` class `TestProfileTiles(HpeProfileHttpCommon)` then implement the override
   `_hpe_service_tiles` in `models/hr_employee_profile.py` (`contracts/methods.md` 1.1). Tests: `test_three_tiles` (`employee_a._hpe_service_tiles()` keys `contract`, `department`,
   `profile`, sequences 10/20/30, exact urls, icons `fa-file-text-o`, `fa-sitemap`, `fa-user`, titles "My Contract", "My Department", "My Profile", `badge` False),
   `test_appends_to_super` (patch the core hook to return one extra tile: it stays first and the three follow), `test_dashboard_shows_tiles_in_order` (GET `/my/ess`: the three titles
@@ -271,7 +271,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   `test_tiles_have_no_badge_or_money`, `test_tile_urls_pass_spec_002_filter` (each url starts with `/my/ess`). Test:
   `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileTiles`.
   Covers: FR-070.
-  Evidence: _(not run yet: command, real result, date)_
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileTiles TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 6 tests, check_odoo_log: OK - clean log; `make test ADDON=hr_portal_eg TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 294 tests, check_odoo_log: OK - clean log; `make lint` passed (2026-12-22).
 
 ## Phase 7: US4 Security proof (P1)
 
