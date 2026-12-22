@@ -1,5 +1,12 @@
+from unittest.mock import patch
+
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import tagged
 from odoo.tools import SQL
+
+from odoo.addons.hr_attendance.models.hr_employee import (
+    HrEmployee as HrEmployeeAttendance,
+)
 
 from .common import ALEXANDRIA, CAIRO, HpeAttendanceCommon
 
@@ -303,3 +310,71 @@ class TestCheckDecision(HpeAttendanceCommon):
         self.assertEqual(len(attendance), 1)
         self.assertEqual(attendance.in_mode, "hpe_portal")
         self.assertEqual(attendance.hpe_in_work_location_id, self.loc_cairo)
+
+
+@tagged("post_install", "-at_install")
+class TestCheckError(HpeAttendanceCommon):
+    # Stands for a native message that may name other employees.
+    SECRET = "secret detail"
+    LOGGER = "odoo.addons.hr_portal_eg_attendance.models.hr_employee"
+    ERROR = "Something went wrong. Please try again or contact HR."
+
+    def _attendances(self):
+        return self.env["hr.attendance"].search(
+            [("employee_id", "=", self.employee_a.id)]
+        )
+
+    def _assert_error(self, result, logs, state="checked_out"):
+        self.assertIs(result["ok"], False)
+        self.assertEqual(result["code"], "error")
+        self.assertEqual(result["message"], self.ERROR)
+        self.assertNotIn(self.SECRET, result["message"])
+        self.assertEqual(result["state"], state)
+        output = "\n".join(logs.output)
+        self.assertNotIn(self.SECRET, output)
+        self.assertNotIn("30.07", output)
+        self.assertNotIn("31.01", output)
+
+    def test_native_validation_error_returns_error_code(self):
+        def refuse(employee, geo_information=None):
+            raise ValidationError(self.SECRET)
+
+        with (
+            patch.object(HrEmployeeAttendance, "_attendance_action_change", refuse),
+            self.assertLogs(self.LOGGER, "WARNING") as logs,
+        ):
+            result = self._hpe_check(self.employee_a)
+        self._assert_error(result, logs)
+        self.assertFalse(self._attendances())
+
+    def test_native_user_error_returns_error_code(self):
+        def refuse(employee, geo_information=None):
+            raise UserError(self.SECRET)
+
+        self._hpe_check(self.employee_a)
+        with (
+            patch.object(HrEmployeeAttendance, "_attendance_action_change", refuse),
+            self.assertLogs(self.LOGGER, "WARNING") as logs,
+        ):
+            result = self._hpe_check(self.employee_a, action="check_out")
+        self._assert_error(result, logs, state="checked_in")
+        self.assertFalse(self._attendances().check_out)
+
+    def test_partial_write_is_undone(self):
+        native = HrEmployeeAttendance._attendance_action_change
+
+        def create_then_refuse(employee, geo_information=None):
+            native(employee, geo_information)
+            raise ValidationError(self.SECRET)
+
+        with (
+            patch.object(
+                HrEmployeeAttendance, "_attendance_action_change", create_then_refuse
+            ),
+            self.assertLogs(self.LOGGER, "WARNING") as logs,
+        ):
+            result = self._hpe_check(self.employee_a)
+        self._assert_error(result, logs)
+        self.assertFalse(self._attendances())
+        # The employee can check in afterwards.
+        self.assertEqual(self._hpe_check(self.employee_a)["code"], "checked_in")
