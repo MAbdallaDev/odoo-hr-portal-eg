@@ -101,3 +101,4 @@ Add one row per gap here when the level files are written:
 | G-L1-116 | [L1-part2.md](L1-part2.md) | The PIN marker `MARK-PIN-29` is refused by Odoo's PIN constraint | 003 | no |
 | G-L1-117 | [L1-part2.md](L1-part2.md) | `BaseModel.__getitem__` does not see dot-access field reads | 003 | no (resolved 2026-12-22) |
 | G-L1-118 | [L1-part2.md](L1-part2.md) | A new address could fill an empty Tax ID on the work contact | 003 | no (resolved 2026-12-22) |
+| G-L1-119 | [L1-part2.md](L1-part2.md) | Spec 004 `tasks.md` is not in the format of implementation-guide §2.1 | 004 | no |

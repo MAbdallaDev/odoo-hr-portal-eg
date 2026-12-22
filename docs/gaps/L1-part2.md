@@ -214,3 +214,16 @@ at `G-L1-101` so they never collide with `L1.md`.
   of type `contact` write upwards, and the portal creates `invoice`, `delivery` or `other`).
 - Blocking: no.
 - Resolve when: resolved.
+
+## G-L1-119: Spec 004 `tasks.md` is not in the format of implementation-guide §2.1
+- Spec: 004
+- Context: `specs/004-geofenced-attendance/tasks.md` was written before the §2.1 rules. It has no `Evidence:` or
+  `Covers:` lines, no `[MANUAL]` marks, no "Requirement coverage" table, no "Numbers register", no "Measured numbers"
+  table, no design rules checklist, no close-out task and no preflight command. The maintainer decided on 2026-12-22 to
+  start spec 004 anyway.
+- Options: A) the work session adds an `Evidence:` line under each task it finishes, marks the person-only steps
+  `[MANUAL]` (T032 and its Definition of done line) and leaves the rest to the main session; B) stop until the main
+  session rewrites `tasks.md`.
+- Default chosen in the docs: A. The work session changes no task text except to fix a wrong fact.
+- Blocking: no.
+- Resolve when: the main session adds the missing tables before the review of spec 004.

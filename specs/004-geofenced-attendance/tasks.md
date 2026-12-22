@@ -11,11 +11,14 @@ Every task: write the test first, see it fail, implement, run the `Test:` comman
 and `make lint`. Test command pattern: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:<Class>[.<method>]`.
 Test classes are `@tagged("post_install", "-at_install")`; security classes add `"hpe_security"`.
 Names, messages and signatures come from `contracts/methods.md` and `contracts/routes.md`; do not invent others.
+Evidence and MANUAL (gap G-L1-119): before a task is ticked, an `Evidence:` line under it gives the exact command, the real
+result and the date. A task or line marked `[MANUAL]` needs a person; an agent never ticks it or writes evidence for it.
 
 ## Phase 1: Setup and shared test base
 
 - [ ] T001 Create `addons/hr_portal_eg_attendance/tests/common.py` as described in plan.md "Test fixtures": `HpeAttendanceMixin` (`_hpe_attendance_setup`, `_hpe_offset_lat`, `_hpe_check`), `HpeAttendanceCommon(HpeAttendanceMixin, HpeTestCommon)`, `HpeAttendanceHttpCommon(HpeAttendanceMixin, HpeHttpCommon)` (imports from `odoo.addons.hr_portal_eg.tests.common`). Add `from . import common` to `tests/__init__.py`. Temporary smoke test in `tests/test_work_location.py` class `TestWorkLocationFixtures` method `test_fixtures_exist` asserting `employee_a.work_location_id == loc_cairo` (this requires the fields of T003; create the file now, the test passes after T003).
   Test: `TestWorkLocationFixtures.test_fixtures_exist`
+  Evidence: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestWorkLocationFixtures TEST_DB=hrp_test004 ARGS="--http-port=8024"` -> 1 error in setUpClass, `ValueError: Invalid field 'hpe_latitude' in 'hr.work.location'`: red for the expected reason until T003 (2026-12-22). Not ticked until the test passes (T003).
 - [ ] T002 [P] Write `addons/hr_portal_eg_attendance/tests/test_geo.py` class `TestHaversine` (`TransactionCase`-free, use `odoo.tests.BaseCase` tagged `post_install`, `-at_install`): `test_same_point_is_zero`, `test_known_distance` (Cairo HQ 30.0712,31.0175 to Alexandria 31.2001,29.9187 is about 168.2 km, assert within 0.5 %), `test_one_degree_latitude` (111195 m +/- 50), `test_symmetric`, `test_antimeridian` (179.9999 to -179.9999 at lat 0 is about 22 m). Then create `addons/hr_portal_eg_attendance/tools/__init__.py` (`from . import geo`) and `tools/geo.py` with the constants and `haversine_m` of `contracts/methods.md` §1 (use `math` only; `a = sin^2(dlat/2) + cos(lat1) cos(lat2) sin^2(dlon/2)`, `2 * R * asin(min(1, sqrt(a)))`). Make `addons/hr_portal_eg_attendance/__init__.py` import `tools`.
   Test: `TestHaversine`
 
@@ -93,7 +96,7 @@ Names, messages and signatures come from `contracts/methods.md` and `contracts/r
 - [ ] T030 [P] Demo file `demo/hr_portal_eg_attendance_demo.xml` (in the manifest `demo` list): write coordinates, radius and accuracy on `hr_portal_eg.hpe_work_location_cairo_hq` (30.0712, 31.0175, 150, 50), `..._alexandria` (31.2001, 29.9187, 200, 50), `..._riyadh` (24.7136, 46.6753, 150, 50) and leave `..._home` geofence disabled; add `hr_attendance.group_hr_attendance_user` to Hala (`res.groups` record with `user_ids` `Command.link(ref('hr_portal_eg.hpe_user_hala'))`); closed attendances for Mona and Youssef on the three previous working days (`eval` dates with `DateTime.today() + relativedelta(days=-N)`, 08:55 to 17:05 local, `in_mode` `hpe_portal`, `hpe_in_work_location_id` their office). Records use explicit ids `hpe_attendance_mona_1..3`, `hpe_attendance_youssef_1..3`. Test: `make demo` finishes with a clean log; `tests/test_work_location.py` class `TestDemoData` is NOT used (tests never rely on demo data).
   Test: `make demo` (clean log)
 - [ ] T031 [P] Documentation: add to `addons/hr_portal_eg_attendance/README.rst` (created by 001) a section "Geofenced attendance" stating the browser rules (HTTPS or localhost), that location is read only on a button press, that GPS can be faked, and the retention setting. No test; checked in review.
-- [ ] T032 Run the quickstart (`quickstart.md`) on a fresh `make demo` database, English and Arabic; record the result in the pull request.
+- [ ] T032 [MANUAL] Run the quickstart (`quickstart.md`) on a fresh `make demo` database, English and Arabic; record the result in the pull request.
 - [ ] T033 Coverage and lint: `make coverage ADDON=hr_portal_eg_attendance` (>= 90 %), `make lint`, `make test ADDON=hr_portal_eg_attendance` with a clean log (no WARNING). Fix gaps by adding tests, not by excluding files.
 
 ## Dependencies and order
@@ -110,5 +113,5 @@ T001, T002 first (T002 independent). T003 -> T004. T003 -> T006 -> T007 -> T008.
 - [ ] `grep -rn "sudo(" addons/hr_portal_eg_attendance` lists only the five methods of the sudo inventory in plan.md.
 - [ ] No ACL row names `base.group_portal` or `group_hpe_employee`; no `str(exception)` in any response.
 - [ ] No `publicWidget`, no external JS, no `console.log`; location read only on a button press.
-- [ ] `make demo` is clean and the quickstart passed in English and Arabic (including the two-tab concurrency step).
+- [ ] [MANUAL] `make demo` is clean and the quickstart passed in English and Arabic (including the two-tab concurrency step).
 - [ ] New gaps are in `docs/gaps/L1.md`; the plan's sudo inventory matches the code.
