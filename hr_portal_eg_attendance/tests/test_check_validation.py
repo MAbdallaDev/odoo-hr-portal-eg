@@ -49,8 +49,9 @@ class TestCheckValidation(HpeAttendanceCommon):
             0,
         )
 
-    def _assert_input_accepted(self, result):
+    def _assert_input_accepted(self, result, code="checked_in"):
         self.assertNotIn(result["code"], INPUT_CODES)
+        self.assertEqual(result["code"], code)
 
     # Step 1: action
 
@@ -206,4 +207,5 @@ class TestCheckValidation(HpeAttendanceCommon):
         result = employee._hpe_attendance_check(
             "check_in", 0.00001, 0.00001, 10, self._now_ms()
         )
-        self._assert_input_accepted(result)
+        # Parsed, then refused because it is far from Cairo.
+        self._assert_input_accepted(result, "outside")

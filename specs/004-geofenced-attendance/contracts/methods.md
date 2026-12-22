@@ -95,7 +95,7 @@ Pure, no ORM. `haversine_m(a, b, a, b) == 0.0`. Raises nothing for finite inputs
      (placeholders `distance`, `location`, `radius`). For `low_accuracy` and `outside` the result carries the nearest
      `location_name` and `distance_m`.
   8. Write inside `with self.env.cr.savepoint():`
-     `attendance = employee._attendance_action_change({"mode": "hpe_portal", "location": matched.name, "latitude": latitude, "longitude": longitude, "ip_address": ip_address or False, "browser": (browser or False) and browser[:255]})`
+     `attendance = employee._attendance_action_change({"mode": "hpe_portal", "location": matched.name, "latitude": latitude, "longitude": longitude, "ip_address": ip_address if isinstance(ip_address, str) else False, "browser": browser[:255] if isinstance(browser, str) else False})`
      then `attendance.write({"hpe_in_work_location_id": matched.id, "hpe_in_distance_m": distance, "hpe_in_accuracy_m": round(accuracy)})`
      for check-in, or the `hpe_out_*` equivalents for check-out. `ValidationError`/`UserError` from the native code ->
      `_logger.warning(...)` without coordinates, result `error`. `# sudo:` comment on the `self.sudo()` of step 0:

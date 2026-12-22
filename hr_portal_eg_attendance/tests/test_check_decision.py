@@ -108,6 +108,23 @@ class TestCheckDecision(HpeAttendanceCommon):
         self.assertEqual(attendance.in_ip_address, "10.0.0.1")
         self.assertEqual(attendance.hpe_in_distance_m, 0)
 
+    def test_check_in_as_portal_user(self):
+        # The portal employee has no ACL on hr.employee, hr.attendance or
+        # hr.work.location: the method reads and writes under its own sudo.
+        employee = self.employee_a.with_user(self.user_a)
+        result = self._hpe_check(employee)
+        self.assertEqual(result["code"], "checked_in")
+        out = self._hpe_check(employee, action="check_out")
+        self.assertEqual(out["code"], "checked_out")
+        self.assertEqual(len(self._attendances()), 1)
+        self.assertFalse(self._attendances(self.employee_b))
+
+    def test_non_text_ip_and_browser_not_stored(self):
+        result = self._hpe_check(self.employee_a, ip_address=123, browser=["x"])
+        self.assertEqual(result["code"], "checked_in")
+        self.assertFalse(self._attendances().in_ip_address)
+        self.assertFalse(self._attendances().in_browser)
+
     def test_browser_truncated_to_255(self):
         result = self._hpe_check(self.employee_a, browser="b" * 300)
         self.assertEqual(result["code"], "checked_in")

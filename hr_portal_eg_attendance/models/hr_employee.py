@@ -1,3 +1,4 @@
+import logging
 from datetime import timezone
 from decimal import Decimal
 
@@ -8,6 +9,8 @@ from odoo.tools import SQL
 from odoo.addons.hr_portal_eg.tools.validation import parse_float, parse_int
 
 from ..tools.geo import MAX_FUTURE_SKEW_MS, MAX_POSITION_AGE_MS, haversine_m
+
+_logger = logging.getLogger(__name__)
 
 HPE_CHECK_ACTIONS = ("check_in", "check_out")
 HPE_MAX_POSITION_TS = 4102444800000
@@ -262,5 +265,50 @@ class HrEmployee(models.Model):
         )
         if refusal:
             return refusal
-        # Steps 8-9 (write and success) come with T018.
-        return self._hpe_attendance_result("error", False, state=state)
+        # 8. Open or close the native attendance; a native refusal undoes the
+        # savepoint and answers the fixed "error" text (S-12).
+        geo_information = {
+            "mode": "hpe_portal",
+            "location": matched.name,
+            "latitude": values["latitude"],
+            "longitude": values["longitude"],
+            "ip_address": ip_address if isinstance(ip_address, str) else False,
+            "browser": browser[:255] if isinstance(browser, str) else False,
+        }
+        prefix = "hpe_in_" if action == "check_in" else "hpe_out_"
+        try:
+            with self.env.cr.savepoint():
+                attendance = employee._attendance_action_change(geo_information)
+                attendance.write(
+                    {
+                        prefix + "work_location_id": matched.id,
+                        prefix + "distance_m": distance,
+                        prefix + "accuracy_m": round(values["accuracy"]),
+                    }
+                )
+        except (UserError, ValidationError):
+            # No coordinates in the log.
+            _logger.warning(
+                "Portal %s of employee %s was refused by hr_attendance.",
+                action,
+                employee.id,
+            )
+            return self._hpe_attendance_result("error", False, state=state)
+        # 9. Success
+        employee.invalidate_recordset(["last_attendance_id", "attendance_state"])
+        if action == "check_in":
+            return self._hpe_attendance_result(
+                "checked_in",
+                True,
+                params={"location": matched.name},
+                state=employee.attendance_state,
+                location_name=matched.name,
+                distance_m=distance,
+            )
+        return self._hpe_attendance_result(
+            "checked_out",
+            True,
+            state=employee.attendance_state,
+            location_name=matched.name,
+            distance_m=distance,
+        )
