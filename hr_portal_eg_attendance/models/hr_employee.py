@@ -418,3 +418,46 @@ class HrEmployee(models.Model):
             "week_total": weeks[0]["total"],
             "weeks": weeks,
         }
+
+    def _hpe_attendance_status_card(self):
+        """Dashboard card of the attendance state; contracts/methods.md §3.4."""
+        self.ensure_one()
+        # sudo: no ACL for portal employees; reads self's last attendance only
+        employee = self.sudo()
+        card = {
+            "key": "attendance_status",
+            "sequence": 30,
+            "title": self.env._("Attendance"),
+            "value": self.env._("Not checked in"),
+            "subtitle": "",
+            "url": "/my/ess/attendance",
+            "tone": "neutral",
+        }
+        if employee.attendance_state == "checked_in":
+            attendance = employee.last_attendance_id
+            since = self._hpe_attendance_since(attendance, self._hpe_today())
+            card.update(
+                value=self.env._("Checked in since %(time)s", time=since),
+                subtitle=attendance.hpe_in_work_location_id.name or "",
+                tone="success",
+            )
+        return card
+
+    def _hpe_service_tiles(self):
+        tiles = super()._hpe_service_tiles()
+        tiles.append(
+            {
+                "key": "attendance",
+                "sequence": 40,
+                "title": self.env._("Attendance"),
+                "url": "/my/ess/attendance",
+                "icon": "fa-clock-o",
+                "badge": False,
+            }
+        )
+        return tiles
+
+    def _hpe_dashboard_cards(self):
+        cards = super()._hpe_dashboard_cards()
+        cards.append(self._hpe_attendance_status_card())
+        return cards

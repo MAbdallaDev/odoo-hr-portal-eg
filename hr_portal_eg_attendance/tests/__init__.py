@@ -7,4 +7,5 @@ from . import test_check_validation
 from . import test_geo
 from . import test_page_values
 from . import test_retention
+from . import test_status_card
 from . import test_work_location
