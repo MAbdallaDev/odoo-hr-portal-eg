@@ -5,7 +5,7 @@ from unittest.mock import patch
 import psycopg2
 
 from odoo.tests import tagged
-from odoo.tools import mute_logger
+from odoo.tools import file_open, mute_logger
 
 from odoo.addons.hr_portal_eg_attendance.models.hr_employee import HrEmployee
 
@@ -319,3 +319,56 @@ class TestAttendanceTemplate(HpeAttendancePageMixin, HpeAttendanceHttpCommon):
         section = self._section()
         self.assertNotIn("<b>Cairo</b>", section)
         self.assertIn("&lt;b&gt;Cairo&lt;/b&gt;", section)
+
+
+@tagged("post_install", "-at_install")
+class TestAttendanceAssets(HpeAttendanceHttpCommon):
+    JS = "hr_portal_eg_attendance/static/src/interactions/attendance_punch.js"
+    SCSS = "hr_portal_eg_attendance/static/src/scss/hpe_attendance.scss"
+
+    def _bundle(self):
+        return self.env["ir.qweb"]._get_asset_bundle("web.assets_frontend")
+
+    def test_interaction_file_is_in_frontend_bundle(self):
+        urls = [asset["url"] for asset in self._bundle().files]
+        self.assertIn("/" + self.JS, urls)
+        self.assertIn("/" + self.SCSS, urls)
+
+    def test_interaction_source_rules(self):
+        with file_open(self.JS) as source:
+            code = source.read()
+        for text in (
+            '.category("public.interactions")',
+            '"hr_portal_eg_attendance.punch"',
+            'static selector = ".o_hpe_attendance"',
+            "enableHighAccuracy: true",
+            "maximumAge: 0",
+            "timeout: TIMEOUT_MS",
+            "odoo.csrf_token",
+            '"/my/ess/attendance/check"',
+        ):
+            self.assertIn(text, code)
+        for text in (
+            "publicWidget",
+            "console.log",
+            "jQuery",
+            "$(",
+            "http://",
+            "https://",
+        ):
+            self.assertNotIn(text, code)
+        # The position is read only inside the click handler.
+        self.assertEqual(code.count("getCurrentPosition"), 1)
+        self.assertNotIn("watchPosition", code)
+        self.assertLess(code.index("async onPunch"), code.index("readPosition()"))
+
+    def test_scss_uses_no_left_or_right(self):
+        with file_open(self.SCSS) as source:
+            code = source.read()
+        self.assertIsNone(re.search(r"\b(left|right)\b", code))
+
+    def test_frontend_css_compiles(self):
+        css = self._bundle().css()
+        self.assertTrue(css)
+        with file_open(self.SCSS) as source:
+            self.assertIn("o_hpe_week_total", source.read())

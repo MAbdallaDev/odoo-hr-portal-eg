@@ -16,6 +16,12 @@
         "views/menus.xml",
         "views/portal_templates.xml",
     ],
+    "assets": {
+        "web.assets_frontend": [
+            "hr_portal_eg_attendance/static/src/interactions/**/*",
+            "hr_portal_eg_attendance/static/src/scss/**/*",
+        ],
+    },
     "installable": True,
     "auto_install": False,
 }
