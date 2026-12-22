@@ -109,3 +109,32 @@ class TestWorkLocationMethods(HpeAttendanceCommon):
     def test_open_map_without_coordinates_raises(self):
         with self.assertRaises(UserError):
             self.loc_home.action_hpe_open_map()
+
+
+@tagged("post_install", "-at_install")
+class TestWorkLocationViews(HpeAttendanceCommon):
+    def test_form_view_has_geofence_fields(self):
+        arch = self.env["hr.work.location"].get_view(view_type="form")["arch"]
+        for name in (
+            "hpe_geofence_enabled",
+            "hpe_latitude",
+            "hpe_longitude",
+            "hpe_radius_m",
+            "hpe_max_accuracy_m",
+            "action_hpe_open_map",
+        ):
+            self.assertIn(f'name="{name}"', arch)
+
+    def test_list_view_has_geofence_column(self):
+        arch = self.env["hr.work.location"].get_view(view_type="list")["arch"]
+        self.assertIn('name="hpe_geofence_enabled"', arch)
+        self.assertIn('name="hpe_radius_m"', arch)
+
+    def test_menu_visible_to_officer_only(self):
+        menu = self.env.ref("hr_portal_eg_attendance.menu_hpe_work_locations")
+        menus = self.env["ir.ui.menu"]
+        self.assertIn(menu.id, menus.with_user(self.user_officer)._visible_menu_ids())
+        self.assertNotIn(
+            menu.id, menus.with_user(self.user_internal_plain)._visible_menu_ids()
+        )
+        self.assertEqual(menu.action, self.env.ref("hr.hr_work_location_action"))

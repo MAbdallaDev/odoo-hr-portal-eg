@@ -9,6 +9,8 @@
     "depends": ["hr_portal_eg", "hr_attendance"],
     "data": [
         "security/ir.model.access.csv",
+        "views/hr_work_location_views.xml",
+        "views/menus.xml",
     ],
     "installable": True,
     "auto_install": False,

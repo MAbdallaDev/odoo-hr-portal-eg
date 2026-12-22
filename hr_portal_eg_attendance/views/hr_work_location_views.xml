@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="hr_work_location_view_form_hpe" model="ir.ui.view">
+        <field name="name">hr.work.location.view.form.hpe</field>
+        <field name="model">hr.work.location</field>
+        <field name="inherit_id" ref="hr.hr_work_location_form_view" />
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Geofence" name="hpe_geofence">
+                    <field name="hpe_geofence_enabled" />
+                    <field name="hpe_latitude" invisible="not hpe_geofence_enabled" />
+                    <field name="hpe_longitude" invisible="not hpe_geofence_enabled" />
+                    <field name="hpe_radius_m" invisible="not hpe_geofence_enabled" />
+                    <field
+            name="hpe_max_accuracy_m"
+            invisible="not hpe_geofence_enabled"
+          />
+                    <button
+            name="action_hpe_open_map"
+            type="object"
+            string="Open in map"
+            class="btn btn-link"
+            invisible="not hpe_geofence_enabled or (not hpe_latitude and not hpe_longitude)"
+          />
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr_work_location_view_list_hpe" model="ir.ui.view">
+        <field name="name">hr.work.location.view.list.hpe</field>
+        <field name="model">hr.work.location</field>
+        <field name="inherit_id" ref="hr.hr_work_location_tree_view" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="hpe_geofence_enabled" />
+                <field name="hpe_radius_m" optional="show" />
+            </xpath>
+        </field>
+    </record>
+</odoo>
