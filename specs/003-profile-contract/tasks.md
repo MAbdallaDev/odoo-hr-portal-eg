@@ -290,7 +290,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileAccess`. (Passes only after T008, T014, T018; run it at the end of Phase 5.)
   Covers: FR-001, FR-002, FR-051, SC-004, SC-005, SC-006.
   Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileAccess TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 17 tests, check_odoo_log: OK - clean log. Guard: `_hpe_get_portal_employee` in `models/hr_employee.py` requires `("hpe_portal_enabled", "=", True)`; removing that domain leaf -> 3 failed, 0 error(s) of 17 tests (`TestProfileAccess.test_flag_off_redirected` on `/my/ess/profile`, `/my/ess/contract`, `/my/ess/department`), restoring it -> 0 failed, 0 error(s) of 17 tests, check_odoo_log: OK - clean log (2026-12-22).
-- [ ] T021 [US4] [STRONG] In the same file add class `TestNeverExposed(HpeProfileHttpCommon)` tagged `hpe_security`: `test_string_markers_absent` (fetch the four pages `/my/ess`,
+- [X] T021 [US4] [STRONG] In the same file add class `TestNeverExposed(HpeProfileHttpCommon)` tagged `hpe_security`: `test_string_markers_absent` (fetch the four pages `/my/ess`,
   `/my/ess/profile`, `/my/ess/contract`, `/my/ess/department` as `hpe_emp_a` with the switch on **and** off; for every value of `HPE_MARKERS` `assertNotIn(marker, html)` with
   `subTest(marker)`; the allowed exceptions are only the values listed as shown in `data-model.md` sections 1 and 2), `test_date_markers_absent` (each `HPE_DATE_MARKERS` date
   in `format_date(env, d)`, ISO form and `%d/%m/%Y` absent), `test_label_markers_absent` (the labels "Passport", "Identification", "Bank", "Emergency", "Birthday", "Marital", "Nationality",
@@ -299,7 +299,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   `/web/image/hr.employee`, `/hr.version/`, `data-employee-id`, `data-res-id`; the login `hpe_emp_a` absent from the content), `test_dashboard_shows_nothing_sensitive` (`/my/ess` HTML has
   no marker and no money). Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestNeverExposed`.
   Covers: FR-050, SC-002.
-  Evidence: _(not run yet: command, real result, date)_
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestNeverExposed TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 7 tests, check_odoo_log: OK - clean log. Guard: `_hpe_profile_values` returns only the listed profile fields; replacing `work_email` with `employee.private_email` leaked marker `mark-private-23@example.test` on `/my/ess/profile` -> 2 failed, 0 error(s) of 7 tests (`TestNeverExposed.test_string_markers_absent`, `show=True` and `show=False`, key `private_email`), restoring it -> 0 failed, 0 error(s) of 7 tests, check_odoo_log: OK - clean log (2026-12-22).
 - [ ] T022 [US3] [STRONG] In the same file add class `TestWageExposure(HpeProfileHttpCommon)` tagged `hpe_security`: `test_wage_absent_everywhere_by_default` (4 pages x headers
   `Accept: text/html` and `Accept: application/json`: neither `5,233`, `5233`, `7,311`, `9,477` nor the lower-case word "wage" in the response body, status 200 and HTML content type),
   `test_wage_only_on_contract_page_when_on` (setting on: contract page has exactly one `5,233.00`; `/my/ess`, profile, department have none), `test_company_b_unaffected` (on for A: `hpe_emp_c`

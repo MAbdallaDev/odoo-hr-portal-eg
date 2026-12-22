@@ -1,11 +1,20 @@
 import json
+import re
 
 from odoo import Command
 from odoo.tests import tagged
 from odoo.tests.common import JsonRpcException
 from odoo.tools import mute_logger
+from odoo.tools.misc import format_date
 
 from .common_profile import HpeProfileHttpCommon
+
+ALL_PAGES = (
+    "/my/ess",
+    "/my/ess/profile",
+    "/my/ess/contract",
+    "/my/ess/department",
+)
 
 
 @tagged("post_install", "-at_install", "hpe_security")
@@ -278,6 +287,126 @@ class TestProfileAccess(HpeProfileHttpCommon):
                 "rule_hr_portal_access_wizard_own",
             },
         )
+
+
+@tagged("post_install", "-at_install", "hpe_security")
+class TestNeverExposed(HpeProfileHttpCommon):
+    PAGES = ALL_PAGES
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        # `new_test_user` names the user after the login; the portal header shows
+        # that name, so give the employee a human name to check the login itself.
+        cls.user_a.sudo().write({"name": "HPE Employee A"})
+
+    LABELS = (
+        "Passport",
+        "Identification",
+        "Bank",
+        "Emergency",
+        "Birthday",
+        "Marital",
+        "Nationality",
+        "Badge",
+        "PIN",
+        "Spouse",
+        "Visa",
+        "Permit",
+        "Private",
+    )
+
+    def _page_texts(self):
+        for page in self.PAGES:
+            response = self._hpe_get_page(page)
+            self.assertEqual(response.status_code, 200)
+            yield page, response.text
+
+    def test_string_markers_absent(self):
+        for show in (True, False):
+            self._hpe_set_show_wage(self.company_a, show)
+            for page in self.PAGES:
+                response = self._hpe_get_page(page)
+                self.assertEqual(response.status_code, 200)
+                for key, marker in self.HPE_MARKERS.items():
+                    with self.subTest(page=page, show=show, key=key):
+                        self.assertNotIn(marker, response.text, marker)
+
+    def test_date_markers_absent(self):
+        for page, text in self._page_texts():
+            for key, value in self.HPE_DATE_MARKERS.items():
+                forms = (
+                    format_date(self.env, value),
+                    value.isoformat(),
+                    value.strftime("%d/%m/%Y"),
+                )
+                for form in forms:
+                    with self.subTest(page=page, key=key, form=form):
+                        self.assertNotIn(form, text, form)
+
+    def test_label_markers_absent(self):
+        for page, text in self._page_texts():
+            for label in self.LABELS:
+                with self.subTest(page=page, label=label):
+                    self.assertNotIn(label, text, label)
+
+    def test_other_people_absent(self):
+        for page, text in self._page_texts():
+            for key in (
+                "employee_b_name",
+                "employee_b_email",
+                "employee_c_name",
+                "employee_d_name",
+            ):
+                with self.subTest(page=page, key=key):
+                    self.assertNotIn(self.HPE_MARKERS[key], text, key)
+
+    def test_manager_only_name_shown(self):
+        response = self._hpe_get_page("/my/ess/contract")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("HPE Manager Mia", response.text)
+        for key in (
+            "manager_email",
+            "manager_work_phone",
+            "manager_mobile_phone",
+            "manager_private_phone",
+        ):
+            with self.subTest(key=key):
+                self.assertNotIn(self.HPE_MARKERS[key], response.text, key)
+
+    def test_no_database_ids_in_html(self):
+        patterns = (
+            r"employee_id=",
+            r"version_id=",
+            r"/web/image/hr\.employee",
+            r"/hr\.version/",
+            r"data-employee-id",
+            r"data-res-id",
+        )
+        for page, text in self._page_texts():
+            for pattern in patterns:
+                with self.subTest(page=page, pattern=pattern):
+                    self.assertIsNone(re.search(pattern, text), pattern)
+            with self.subTest(page=page, pattern="login"):
+                self.assertNotIn("hpe_emp_a", text)
+
+    def test_dashboard_shows_nothing_sensitive(self):
+        response = self._hpe_get_page("/my/ess")
+        self.assertEqual(response.status_code, 200)
+        for key, marker in self.HPE_MARKERS.items():
+            with self.subTest(key=key):
+                self.assertNotIn(marker, response.text, marker)
+        for amount in ("5,233", "5233", "7,311", "9,477"):
+            with self.subTest(amount=amount):
+                self.assertNotIn(amount, response.text, amount)
+        for key, value in self.HPE_DATE_MARKERS.items():
+            for form in (
+                format_date(self.env, value),
+                value.isoformat(),
+                value.strftime("%d/%m/%Y"),
+            ):
+                with self.subTest(key=key, form=form):
+                    self.assertNotIn(form, response.text, form)
 
 
 @tagged("post_install", "-at_install", "hpe_security")
