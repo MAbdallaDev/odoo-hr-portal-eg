@@ -53,6 +53,8 @@ and add it here.
 | `odoo.tools.mail.html_sanitize`, `html2plaintext`, `plaintext2html(text, container_tag=None)` | `odoo/odoo/tools/mail.py:423`, `546`, `629` |
 | `odoo.tools.mimetypes.guess_mimetype(bin_data, default=None)` (content sniffing) | `odoo/odoo/tools/mimetypes.py:192` |
 | `odoo.tools.image.IMAGE_MAX_RESOLUTION = 50e6`, `image_process(...)` | `odoo/odoo/tools/image.py:57`, `295` |
+| `image_data_uri(base64_source: bytes)` returns a data URI; `avatar_128` is a base64 field whose empty image is generated | `odoo/odoo/tools/image.py:563-570`; `odoo/odoo/addons/base/models/avatar_mixin.py:33`, `62-70` |
+| `res.users.SELF_READABLE_FIELDS`, `SELF_WRITEABLE_FIELDS` and `_self_accessible_fields()` -> `(readable, writeable)`; own-record field access uses the readable set | `odoo/odoo/addons/base/models/res_users.py:176`, `197-199`; `hr/models/res_users.py:15`, `27`, `119-124` |
 | `res.lang.direction` selection `ltr` / `rtl` | `odoo/odoo/addons/base/models/res_lang.py:85` |
 | `res.users.share` (computed: not internal), `group_ids` (**renamed from `groups_id`**), `all_group_ids` | `odoo/odoo/addons/base/models/res_users.py:234`, `257`, `258` |
 | `res.users.has_group(xmlid)`, `has_groups(spec)`, `_is_internal()`, `_is_portal()`, `_is_public()` | `odoo/odoo/addons/base/models/res_users.py:1072`, `1040`, `1171`, `1175`, `1179` |
@@ -83,6 +85,7 @@ and add it here.
 | How `portal` uses it: `class PortalHomeCounters extends Interaction`, `static selector = ".o_portal_my_home"`, `willStart()` calls `rpc("/my/counters", {counters})`, registered with `registry.category("public.interactions").add("portal.portal_home_counters", PortalHomeCounters)` | `portal/static/src/interactions/portal_home_counters.js:1-54` |
 | `rpc` from `@web/core/network/rpc`; `registry` from `@web/core/registry` | `portal/static/src/interactions/portal_home_counters.js:2-3` |
 | Other portal interactions (examples to read): `portal_composer.js`, `portal_details.js`, `portal_security.js`, `sidebar.js` | `portal/static/src/interactions/` |
+| Font Awesome 4.7.0 classes `fa`, `fa-user`, `fa-sitemap`, `fa-file-text-o` | `web/static/src/libs/fontawesome/css/font-awesome.css:2`, `161`, `786`, `826` |
 | `portal` adds its interactions to `web.assets_frontend` (`portal/static/src/interactions/**/*`) | `portal/__manifest__.py:38-45` |
 | Legacy `publicWidget` still exists but is **forbidden** in this project | `web/static/src/legacy/js/public/public_widget.js` |
 | Generic RPC entry point: `/web/dataset/call_kw` and `/web/dataset/call_kw/<path>` (`type='jsonrpc'`, `auth='user'`) | `web/controllers/dataset.py:28-29` |

@@ -17,6 +17,10 @@ numbering: `19.0.x.y.z` in the manifest, tagged `vx.y.z` in git.
   "Employee Portal".
 - `hr_portal_eg`: the page `/my/ess` for employees with portal access; everyone else is sent to `/my`
   with a notice.
+- `hr_portal_eg`: the read-only pages `/my/ess/profile`, `/my/ess/contract` and `/my/ess/department`,
+  with their three dashboard tiles; the second schedule `resource.calendar.hpe_second_calendar_id`
+  shown on the contract page; demo contract types, Youssef's fixed-term dates and Mona's older
+  version in `data/hpe_demo_contracts.xml`.
 - `hr_portal_eg`: shared base for the next addons: employee resolution, portal controller, page
   layout, checks of form values and uploads, and test classes.
 - `hr_portal_eg`: demo data with two companies and eight people.
@@ -28,3 +32,7 @@ numbering: `19.0.x.y.z` in the manifest, tagged `vx.y.z` in git.
 - `hr_portal_eg`: portal users can no longer read fields limited to a group on their own `res.users`
   record through RPC (`_self_accessible_fields` override, G-L1-036, FR-053); the write protection of
   spec 002 is unchanged.
+- `hr_portal_eg`: the native employee contact paths `/my/account`, `/my/address/submit` and
+  `/my/deactivate_account` are guarded for employees (G-L1-023); customers keep the native behaviour.
+- `hr_portal_eg`: the wage is shown only on the contract page and only when the company setting
+  `hpe_show_wage` is on; when off the field is not read and the key is absent.

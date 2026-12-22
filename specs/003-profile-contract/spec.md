@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-12
 
-**Status**: Draft
+**Status**: Implemented, quickstart pending (T035)
 
 **Input**: User description: "Level 1, spec 003 of the HR Self-Service Portal: give a portal employee three read-only
 pages inside `/my/ess`: My Profile (who I am and how to reach me), My Contract (job, department, manager, work

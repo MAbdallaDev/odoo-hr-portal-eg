@@ -132,8 +132,8 @@ purpose, one template file for the three pages, pure helpers in `tools/` so that
 
 ## Sudo inventory
 
-See `data-model.md` section 5.4 (five entries). No `sudo()` in templates; none returns a record; every call carries a
-`# sudo:` comment.
+See `data-model.md` section 5.4 (five entries, six calls). No `sudo()` in templates; none returns a record; every call
+carries a `# sudo:` comment.
 
 ## Risks and mitigations
 

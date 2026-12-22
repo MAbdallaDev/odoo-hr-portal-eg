@@ -118,7 +118,7 @@ None. The module keeps exactly one access row and two record rules (spec 002); a
 ### 5.2 Wage rule (single place of decision)
 
 ```text
-show = employee.company_id.sudo().hpe_show_wage      # per company, default False
+show = employee.company_id.hpe_show_wage      # employee is the sudo recordset; per company, default False
 if show and version.wage > 0:  values["wage"] = format_amount(env, version.wage, version.currency_id)
 else:                          the key "wage" does not exist, and the field was not read when `show` is False
 ```
@@ -129,15 +129,18 @@ There is no id in any URL. The employee is the session's (`_hpe_get_portal_emplo
 `employee.current_version_id` and is checked to belong to the employee; the department is that version's department;
 the colleagues are searched with the department and the employee's company. Nothing in the request selects data.
 
-### 5.4 sudo inventory (all in `models/hr_employee_profile.py` unless stated)
+### 5.4 sudo inventory
+
+Five functions make six `.sudo()` calls in four files; `controllers/profile.py` and
+`models/resource_calendar.py` have none.
 
 | Where | What | Why it is safe |
 |---|---|---|
-| `_hpe_profile_values` | one `self.sudo()` read of 8 listed values | portal user cannot read `hr.employee`; only the employee resolved from the session; result is plain strings |
-| `_hpe_contract_values` | one `self.sudo()` read of the current version; `company_id.sudo().hpe_show_wage`; wage only when on | fields need the HR manager group; reduced to strings |
-| `_hpe_department_values` | `self.sudo()` search of members in the employee's department and company | names and job titles only |
-| `controllers/account_guard.py` `_hpe_partner_is_employee_contact` | `partner.sudo().employee_ids` truthiness (`portal_address_submit` checks existence with `browse(pid).exists()`, no sudo) | returns a bool only; the portal user cannot read `employee_ids` |
-| `controllers/account_guard.py` `_hpe_user_has_employee` | `request.env["hr.employee"].sudo().search_count([("user_id", "=", uid)])` | returns a bool only |
+| `models/hr_employee_profile.py` `_hpe_profile_values` | one `self.sudo()` read of 8 listed values | portal user cannot read `hr.employee`; only the employee resolved from the session; result is plain strings |
+| `models/hr_employee_profile.py` `_hpe_contract_values` | one `self.sudo()` read of the current version and `employee.company_id.hpe_show_wage`; wage only when on | fields need the HR manager group; reduced to strings |
+| `models/hr_employee_profile.py` `_hpe_department_values` | two calls: `self.sudo()` for the department name and manager, then `self.env["hr.employee"].sudo()` for the member count and search in the employee's department and company | names and job titles only |
+| `controllers/account_guard.py` `_hpe_partner_is_employee_contact` | one `partner.sudo()` call for `employee_ids` truthiness (`portal_address_submit` checks existence with `browse(pid).exists()`, no sudo) | returns a bool only; the portal user cannot read `employee_ids` |
+| `controllers/account_guard.py` `_hpe_user_has_employee` | one `request.env["hr.employee"].sudo()` call for `search_count([("user_id", "=", uid)])` | returns a bool only |
 
 No `sudo()` in templates and none returns a recordset.
 
