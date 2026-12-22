@@ -275,7 +275,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
 
 ## Phase 7: US4 Security proof (P1)
 
-- [ ] T020 [US4] [STRONG] Create `addons/hr_portal_eg/tests/test_profile_security.py` class `TestProfileAccess(HpeProfileHttpCommon)` tagged `hpe_security`; a class constant
+- [X] T020 [US4] [STRONG] Create `addons/hr_portal_eg/tests/test_profile_security.py` class `TestProfileAccess(HpeProfileHttpCommon)` tagged `hpe_security`; a class constant
   `PAGES = ("/my/ess/profile", "/my/ess/contract", "/my/ess/department")` and loops with `subTest`: `test_anonymous_redirected_to_login` (`assertRedirectsToLogin`), `test_customer_redirected`
   (login `hpe_customer`: 303, `Location` ends with `/my?hpe_notice=no_access`), `test_flag_off_redirected` (employee A flag off by `sudo().write`), `test_internal_user_without_flag_redirected`
   (`user_internal_plain`), `test_user_without_group_redirected` (remove `group_hpe_employee` from `user_a`), `test_revoked_mid_session` (GET 200, officer revokes with
@@ -289,7 +289,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   has exactly the one row and two rules of spec 002: reuse its scan helper or count `ir.model.access`/`ir.rule` with `ir.model.data` module `hr_portal_eg`). Test:
   `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileAccess`. (Passes only after T008, T014, T018; run it at the end of Phase 5.)
   Covers: FR-001, FR-002, FR-051, SC-004, SC-005, SC-006.
-  Evidence: _(not run yet: command, real result, date)_
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileAccess TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 17 tests, check_odoo_log: OK - clean log. Guard: `_hpe_get_portal_employee` in `models/hr_employee.py` requires `("hpe_portal_enabled", "=", True)`; removing that domain leaf -> 3 failed, 0 error(s) of 17 tests (`TestProfileAccess.test_flag_off_redirected` on `/my/ess/profile`, `/my/ess/contract`, `/my/ess/department`), restoring it -> 0 failed, 0 error(s) of 17 tests, check_odoo_log: OK - clean log (2026-12-22).
 - [ ] T021 [US4] [STRONG] In the same file add class `TestNeverExposed(HpeProfileHttpCommon)` tagged `hpe_security`: `test_string_markers_absent` (fetch the four pages `/my/ess`,
   `/my/ess/profile`, `/my/ess/contract`, `/my/ess/department` as `hpe_emp_a` with the switch on **and** off; for every value of `HPE_MARKERS` `assertNotIn(marker, html)` with
   `subTest(marker)`; the allowed exceptions are only the values listed as shown in `data-model.md` sections 1 and 2), `test_date_markers_absent` (each `HPE_DATE_MARKERS` date

@@ -1,10 +1,283 @@
 import json
 
+from odoo import Command
 from odoo.tests import tagged
 from odoo.tests.common import JsonRpcException
 from odoo.tools import mute_logger
 
 from .common_profile import HpeProfileHttpCommon
+
+
+@tagged("post_install", "-at_install", "hpe_security")
+class TestProfileAccess(HpeProfileHttpCommon):
+    PAGES = ("/my/ess/profile", "/my/ess/contract", "/my/ess/department")
+    OWN_VALUES = {
+        "/my/ess/profile": (
+            "HPE Employee A",
+            "HPE Sales Rep",
+            "emp.a@example.test",
+        ),
+        "/my/ess/contract": (
+            "HPE Sales Rep",
+            "HPE Sales",
+            "HPE Manager Mia",
+            "HPE Cairo HQ",
+        ),
+        "/my/ess/department": (
+            "HPE Sales",
+            "HPE Manager Mia",
+            "HPE Employee A",
+            "HPE Colleague Col",
+        ),
+    }
+
+    def test_anonymous_redirected_to_login(self):
+        for page in self.PAGES:
+            with self.subTest(page=page):
+                self.assertRedirectsToLogin(page)
+
+    def test_customer_redirected(self):
+        self._hpe_login("hpe_customer")
+        for page in self.PAGES:
+            with self.subTest(page=page):
+                response = self.url_open(page, allow_redirects=False)
+                self.assertEqual(response.status_code, 303)
+                self.assertTrue(
+                    response.headers.get("Location", "").endswith(
+                        "/my?hpe_notice=no_access"
+                    )
+                )
+
+    def test_flag_off_redirected(self):
+        self.employee_a.sudo().write({"hpe_portal_enabled": False})
+        self._hpe_login("hpe_emp_a")
+        for page in self.PAGES:
+            with self.subTest(page=page):
+                response = self.url_open(page, allow_redirects=False)
+                self.assertEqual(response.status_code, 303)
+                self.assertTrue(
+                    response.headers.get("Location", "").endswith(
+                        "/my?hpe_notice=no_access"
+                    )
+                )
+
+    def test_internal_user_without_flag_redirected(self):
+        self._hpe_login("hpe_plain")
+        for page in self.PAGES:
+            with self.subTest(page=page):
+                response = self.url_open(page, allow_redirects=False)
+                self.assertEqual(response.status_code, 303)
+                self.assertTrue(
+                    response.headers.get("Location", "").endswith(
+                        "/my?hpe_notice=no_access"
+                    )
+                )
+
+    def test_user_without_group_redirected(self):
+        group = self.env.ref("hr_portal_eg.group_hpe_employee")
+        self.user_a.sudo().write({"group_ids": [Command.unlink(group.id)]})
+        self._hpe_login("hpe_emp_a")
+        for page in self.PAGES:
+            with self.subTest(page=page):
+                response = self.url_open(page, allow_redirects=False)
+                self.assertEqual(response.status_code, 303)
+                self.assertTrue(
+                    response.headers.get("Location", "").endswith(
+                        "/my?hpe_notice=no_access"
+                    )
+                )
+
+    def test_revoked_mid_session(self):
+        self._hpe_login("hpe_emp_a")
+        for page in self.PAGES:
+            with self.subTest(page=page):
+                before = self.url_open(page, allow_redirects=False)
+                self.assertEqual(before.status_code, 200)
+                self.employee_a.with_user(
+                    self.user_officer
+                ).action_hpe_revoke_portal_access()
+                after = self.url_open(page, allow_redirects=False)
+                self.assertEqual(after.status_code, 303)
+                self.assertTrue(
+                    after.headers.get("Location", "").endswith(
+                        "/my?hpe_notice=no_access"
+                    )
+                )
+                self._hpe_grant(
+                    self.user_officer, self.employee_a, send_invitation=False
+                )
+                again = self.url_open(page, allow_redirects=False)
+                self.assertEqual(again.status_code, 200)
+
+    def test_archived_employee_redirected(self):
+        self.employee_a.sudo().write({"active": False})
+        self._hpe_login("hpe_emp_a")
+        for page in self.PAGES:
+            with self.subTest(page=page):
+                response = self.url_open(page, allow_redirects=False)
+                self.assertEqual(response.status_code, 303)
+                self.assertTrue(
+                    response.headers.get("Location", "").endswith(
+                        "/my?hpe_notice=no_access"
+                    )
+                )
+
+    def test_id_paths_are_404(self):
+        self._hpe_login("hpe_emp_a")
+        for page in self.PAGES:
+            with self.subTest(page=page):
+                self.assertHpeNotFound(f"{page}/{self.employee_b.id}")
+
+    def test_query_selectors_ignored(self):
+        old_title = self.HPE_MARKERS["old_job_title"]
+        old_department = self.HPE_MARKERS["old_department"]
+        old_location = self.HPE_MARKERS["old_work_location"]
+        selectors = (
+            f"employee_id={self.employee_b.id}",
+            f"id={self.employee_b.id}",
+            f"version_id={self.old_version.id}",
+            f"department_id={self.dept_other.id}",
+        )
+        for page in self.PAGES:
+            for selector in selectors:
+                with self.subTest(page=page, selector=selector):
+                    response = self._hpe_get_page(f"{page}?{selector}")
+                    self.assertEqual(response.status_code, 200)
+                    for value in self.OWN_VALUES[page]:
+                        self.assertIn(value, response.text, value)
+                    for marker in (
+                        self.HPE_MARKERS["employee_b_name"],
+                        self.HPE_MARKERS["employee_b_email"],
+                        self.HPE_MARKERS["employee_d_name"],
+                        old_title,
+                        old_department,
+                        old_location,
+                    ):
+                        self.assertNotIn(marker, response.text, marker)
+
+    def test_post_not_served(self):
+        self._hpe_login("hpe_emp_a")
+        for page in self.PAGES:
+            with self.subTest(page=page):
+                response = self._hpe_post(
+                    page,
+                    data={
+                        "name": "HPE Hacked",
+                        "job_title": "HPE Hacked",
+                        "department_id": self.dept_other.id,
+                        "wage": 1,
+                    },
+                )
+                self.assertIn(response.status_code, (400, 404, 405))
+                self.employee_a.invalidate_recordset()
+                self.assertEqual(self.employee_a.name, "HPE Employee A")
+                self.assertEqual(self.employee_a.job_title, "HPE Sales Rep")
+                self.assertEqual(self.employee_a.department_id, self.dept_sales)
+
+    def test_wrong_method_put_delete(self):
+        self._hpe_login("hpe_emp_a")
+        for page in self.PAGES:
+            for method in ("PUT", "DELETE"):
+                with self.subTest(page=page, method=method):
+                    response = self.url_open(page, method=method, allow_redirects=False)
+                    self.assertIn(response.status_code, (400, 404, 405))
+                    self.employee_a.invalidate_recordset()
+                    self.assertEqual(self.employee_a.name, "HPE Employee A")
+                    self.assertEqual(self.employee_a.job_title, "HPE Sales Rep")
+                    self.assertEqual(self.employee_a.department_id, self.dept_sales)
+
+    def test_other_company_user_sees_only_own(self):
+        self._hpe_login("hpe_emp_c")
+        texts = []
+        for page in self.PAGES:
+            with self.subTest(page=page):
+                response = self.url_open(page, allow_redirects=False)
+                self.assertEqual(response.status_code, 200)
+                texts.append(response.text)
+                self.assertNotIn("HPE Employee A", response.text)
+                self.assertNotIn("emp.a@example.test", response.text)
+        self.assertIn("HPE Marker Cyd", " ".join(texts))
+
+    def test_two_employees_one_user_uses_current_company(self):
+        self.user_a.sudo().write({"company_ids": [Command.link(self.company_b.id)]})
+        twin = self.env["hr.employee"].create(
+            {
+                "name": "HPE Company B Twin",
+                "user_id": self.user_a.id,
+                "company_id": self.company_b.id,
+                "hpe_portal_enabled": True,
+            }
+        )
+        self.assertTrue(twin)
+        self._hpe_login("hpe_emp_a")
+        for page in self.PAGES:
+            with self.subTest(page=page):
+                response = self.url_open(page, allow_redirects=False)
+                self.assertEqual(response.status_code, 200)
+                for value in self.OWN_VALUES[page]:
+                    self.assertIn(value, response.text, value)
+                self.assertNotIn("HPE Company B Twin", response.text)
+
+    def _rpc_denied_calls(self, login):
+        records = {
+            "hr.employee": self.employee_a.id,
+            "hr.version": self.current_version.id,
+            "hr.department": self.dept_sales.id,
+            "hr.job": self.job_sales.id,
+            "hr.work.location": self.location.id,
+            "hr.contract.type": self.contract_type.id,
+            "resource.calendar": self.calendar.id,
+        }
+        for model, record_id in records.items():
+            for method, args in (
+                ("read", [[record_id], ["name"]]),
+                ("search_read", [[]]),
+                ("write", [[record_id], {"name": "HPE RPC Hacked"}]),
+            ):
+                with self.subTest(login=login, model=model, method=method):
+                    self.assertCallKwDenied(login, model, method, args)
+
+    def test_rpc_denied_for_employee(self):
+        self._rpc_denied_calls("hpe_emp_a")
+
+    def test_rpc_denied_for_customer(self):
+        self._rpc_denied_calls("hpe_customer")
+
+    def test_private_methods_not_callable(self):
+        for method in (
+            "_hpe_profile_values",
+            "_hpe_contract_values",
+            "_hpe_department_values",
+        ):
+            with self.subTest(method=method):
+                self.assertCallKwDenied(
+                    "hpe_emp_a",
+                    "hr.employee",
+                    method,
+                    [[self.employee_a.id]],
+                )
+
+    def test_no_access_rows_added(self):
+        access_data = self.env["ir.model.data"].search(
+            [
+                ("module", "=", "hr_portal_eg"),
+                ("model", "=", "ir.model.access"),
+            ]
+        )
+        self.assertEqual(
+            {row.name for row in access_data},
+            {"access_hr_portal_access_wizard_officer"},
+        )
+        rule_data = self.env["ir.model.data"].search(
+            [("module", "=", "hr_portal_eg"), ("model", "=", "ir.rule")]
+        )
+        self.assertEqual(
+            {row.name for row in rule_data},
+            {
+                "rule_hr_portal_access_wizard_company",
+                "rule_hr_portal_access_wizard_own",
+            },
+        )
 
 
 @tagged("post_install", "-at_install", "hpe_security")
