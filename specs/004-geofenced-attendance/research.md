@@ -227,6 +227,7 @@ G-GEN-011). Paths are relative to `odoo-src/odoo/`. Facts already listed in
 | RPC test on `hr.attendance`: a `write` of `check_out` also recomputes overtime (`_update_overtime`, model `hr.attendance.overtime.line`), which raises on its own for a portal user; write `in_mode` to test the `hr.attendance` ACL itself. A portal user matches only the global company rule `hr_attendance_rule_employee_company` | `addons/hr_attendance/models/hr_attendance.py:326,385-402`; `addons/hr_attendance/security/hr_attendance_security.xml:43-47` |
 | `from odoo.fields import Domain`: `Domain(field, operator, value)`, `&` and `\|` between domains and `Domain.OR(list)` build the cron search domain (T029); a numeric field is tested with `> 0` or `< 0`, which excludes `NULL` rows | `odoo/fields/__init__.py:20`; `odoo/orm/domains.py:196,308,318,324` |
 | Project fact: the OCA lint (`oca-checks-odoo-module`, `xml-deprecated-data-node`) refuses `<odoo><data noupdate="1">`; data files use `<odoo noupdate="1">` (T029) | `make lint` output of 2026-12-22 |
+| XML `eval` context of data files: `Command`, `time`, `DateTime`/`datetime`, `timedelta`, `relativedelta`, `ref`, `pytz`; the demo attendances pick the previous Sun-Thu days and convert 08:55/17:05 Cairo time to UTC with `pytz` (T030) | `odoo/tools/convert.py:43-55` |
 
 ## Browser facts (W3C Geolocation API, not Odoo)
 

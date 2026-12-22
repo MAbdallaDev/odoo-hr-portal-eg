@@ -17,6 +17,7 @@
         "views/menus.xml",
         "views/portal_templates.xml",
     ],
+    "demo": ["demo/hr_portal_eg_attendance_demo.xml"],
     "assets": {
         "web.assets_frontend": [
             "hr_portal_eg_attendance/static/src/interactions/**/*",
