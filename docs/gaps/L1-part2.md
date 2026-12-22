@@ -239,3 +239,17 @@ at `G-L1-101` so they never collide with `L1.md`.
   unchanged by the work session.
 - Blocking: no (it decides T029 only).
 - Resolve when: the main session corrects one of the two documents, before T029.
+
+## G-L1-121: `format_duration` writes "08:06", spec 004 writes "8:06" and "0:00"
+- Spec: 004
+- Context: `contracts/methods.md` §3.3 and research D17 say the attendance hours and totals are formatted with
+  `format_duration`, and the same contract, spec US4 and `docs/design/portal-level-1.html` show "8:06", "40:22" and
+  "0:00". Odoo's `format_duration` (`odoo/tools/misc.py:1659-1670`) pads the hours to two digits: "08:06", "00:00".
+  The `since` example "09 Dec 08:57" also differs from `format_datetime(..., dt_format="short")`, which uses the date
+  format of the language (en_US: "12/09/2026 08:57"). Found in the work session of 2026-12-22 (T021).
+- Options: A) keep `format_duration` for the rounding and drop the leading zero of the hours (`_hpe_hours_text`);
+  B) show "08:06" and correct the documents; C) a custom date pattern for `since`.
+- Default chosen in the docs: A for hours; `since` uses `format_datetime` short as the contract names it, so the date
+  follows the language. The contract comments now say so.
+- Blocking: no.
+- Resolve when: the review of spec 004 accepts or changes the display.

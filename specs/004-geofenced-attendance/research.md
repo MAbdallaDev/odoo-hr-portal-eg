@@ -166,7 +166,7 @@ G-GEN-011). Paths are relative to `odoo-src/odoo/`. Facts already listed in
 
 ### D17. Hours shown are the native `worked_hours`
 
-- **Decision**: totals sum the stored native `worked_hours` (calendar-aware), formatted with `format_duration`; an open
+- **Decision**: totals sum the stored native `worked_hours` (calendar-aware), formatted with `format_duration` without the leading zero of the hours ("8:06", gap G-L1-121); an open
   attendance counts 0 (`worked_hours` is `False` while `check_out` is empty).
 
 ## Verified Odoo 19 facts
@@ -211,6 +211,8 @@ G-GEN-011). Paths are relative to `odoo-src/odoo/`. Facts already listed in
 | Employee form: `work_location_id` inside the group "Location" (anchor for the extra locations field) | `addons/hr/views/hr_employee_views.xml:165-172` |
 | Work location form: first group holds `name`, `address_id`, `location_type`; list view `hr_work_location_tree_view` | `addons/hr/views/hr_work_location_views.xml:4,17-36` |
 | `format_date(env, value, lang_code=None, date_format=False)`, `format_datetime(env, value, tz=False, dt_format='medium')`, `format_time(env, value, tz=False, time_format='medium')`, `format_duration(value)` | `odoo/tools/misc.py:1417,1480,1531,1659` |
+| `dt_format="short"` / `time_format="short"` remove `:%S` from the language `time_format` (12- or 24-hour clock follows `res.lang`); `format_duration` pads hours to two digits ("08:06") | `odoo/tools/misc.py:1520-1523,1572-1573,1659-1670` |
+| `hr.employee._get_tz()` reads the working calendar timezone before the employee `tz`; the native `hr.attendance.date` uses it | `addons/hr/models/hr_employee.py:1580-1585`, `addons/hr_attendance/models/hr_attendance.py:88-95` |
 | `res.lang._lang_get(code)` returns the active language record | `odoo/addons/base/models/res_lang.py:309` |
 | `request.geoip.ip` is the remote address (`GeoIP(httprequest.remote_addr)`) | `odoo/http.py:1346-1374,1881` |
 | `ir.cron` data record pattern: `model_id`, `state=code`, `code`, `interval_number`, `interval_type` | `addons/hr_attendance/data/hr_attendance_data.xml:4-10` |

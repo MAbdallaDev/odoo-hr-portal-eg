@@ -29,7 +29,8 @@ class TestPageValues(HpeAttendanceCommon):
                 {"resource_calendar_id": calendar.id, "tz": "Africa/Cairo"}
             )
         cls.lang = cls.env["res.lang"]._lang_get("en_US")
-        cls.lang.week_start = "7"
+        # en_US ships with a 12-hour clock; times follow the language format.
+        cls.lang.write({"week_start": "7", "time_format": "%H:%M:%S"})
 
     def _attend(self, employee, check_in, hours=1.0, **values):
         """A closed attendance from check_in (UTC text) lasting hours."""
@@ -222,6 +223,14 @@ class TestPageValues(HpeAttendanceCommon):
         self.assertEqual(values["state"], "checked_in")
         self.assertIn("08:00", values["since"])
         self.assertIn(format_date(self.env, date(2026, 12, 15)), values["since"])
+
+    @freeze_time(NOW)
+    def test_times_follow_language_format(self):
+        self._attend(self.employee_a, "2026-12-16 06:00:00", 1)
+        self.lang.time_format = "%I:%M:%S %p"
+        row = self._values()["today_rows"][0]
+        self.assertEqual(row["check_in"], "08:00 AM")
+        self.assertEqual(row["check_out"], "09:00 AM")
 
     @freeze_time(NOW)
     def test_values_are_plain(self):

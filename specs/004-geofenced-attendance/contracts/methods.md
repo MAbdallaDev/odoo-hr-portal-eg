@@ -113,12 +113,12 @@ the user's language):
 ```python
 {
     "state": "checked_in" | "checked_out",
-    "since": str | False,          # "08:57" today, "09 Dec 08:57" otherwise (format_time / format_datetime short)
+    "since": str | False,          # "08:57" today, else the language date and the time (format_time / format_datetime short, G-L1-121)
     "since_location": str | False, # hpe_in_work_location_id name of the open attendance
     "can_punch": bool,             # True when at least one allowed location exists
     "location_names": [str],       # names of the allowed locations (for the info line)
     "today_rows": [row],
-    "today_total": str,            # format_duration of the sum of worked_hours dated today
+    "today_total": str,            # sum of worked_hours dated today as "H:MM" (format_duration without the leading zero, G-L1-121)
     "week_total": str,             # sum from the week start (res.lang.week_start of the user's language) to today
     "weeks": [{"label": str, "dates": str, "total": str, "days": [{"date": str, "total": str, "rows": [row]}]}],
     # always four: this week first; labels "This week", "Last week", "2 weeks ago", "3 weeks ago";

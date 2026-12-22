@@ -1,10 +1,11 @@
 import logging
-from datetime import timezone
+from datetime import timedelta, timezone
 from decimal import Decimal
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import SQL
+from odoo.tools.misc import format_date, format_datetime, format_duration, format_time
 
 from odoo.addons.hr_portal_eg.tools.validation import parse_float, parse_int
 
@@ -15,6 +16,8 @@ _logger = logging.getLogger(__name__)
 HPE_CHECK_ACTIONS = ("check_in", "check_out")
 HPE_MAX_POSITION_TS = 4102444800000
 HPE_MAX_ACCURACY_INPUT = 100000
+HPE_PAGE_ROW_LIMIT = 300
+HPE_PAGE_WEEKS = 4
 
 
 def _hpe_number_text(value):
@@ -29,6 +32,12 @@ def _hpe_number_text(value):
     if isinstance(value, float):
         return format(Decimal(repr(value)), "f")
     return value
+
+
+def _hpe_hours_text(hours):
+    """Worked hours as "8:06": format_duration gives "08:06" (gap G-L1-121)."""
+    whole, minutes = format_duration(hours or 0.0).split(":")
+    return f"{int(whole)}:{minutes}"
 
 
 class HrEmployee(models.Model):
@@ -312,3 +321,100 @@ class HrEmployee(models.Model):
             location_name=matched.name,
             distance_m=distance,
         )
+
+    def _hpe_attendance_since(self, attendance, today):
+        """Check-in time of an open attendance: the time alone when it is dated
+        today in the employee's timezone, otherwise the date and the time."""
+        tz = attendance.employee_id._get_tz()
+        if attendance.date == today:
+            return format_time(
+                self.env, attendance.check_in, tz=tz, time_format="short"
+            )
+        return format_datetime(self.env, attendance.check_in, tz=tz, dt_format="short")
+
+    def _hpe_attendance_row(self, attendance, tz):
+        return {
+            "check_in": format_time(
+                self.env, attendance.check_in, tz=tz, time_format="short"
+            ),
+            "check_out": attendance.check_out
+            and format_time(self.env, attendance.check_out, tz=tz, time_format="short"),
+            "hours": _hpe_hours_text(attendance.worked_hours),
+            "location": attendance.hpe_in_work_location_id.name or False,
+        }
+
+    def _hpe_attendance_page_values(self):
+        """Plain values of the attendance page; contracts/methods.md §3.3."""
+        self.ensure_one()
+        env = self.env
+        # sudo: no ACL for portal employees; domain pinned to self.id
+        employee = self.sudo()
+        tz = employee._get_tz()
+        today = self._hpe_today()
+        lang = env["res.lang"]._lang_get(env.lang or "en_US")
+        week_start = int(lang.week_start or 7)
+        first_day = today - timedelta(days=(today.weekday() + 1 - week_start) % 7)
+        attendances = employee.env["hr.attendance"].search(
+            [
+                ("employee_id", "=", self.id),
+                ("date", ">=", first_day - timedelta(weeks=HPE_PAGE_WEEKS - 1)),
+            ],
+            order="check_in desc, id desc",
+            limit=HPE_PAGE_ROW_LIMIT,
+        )
+        rows_by_day = {}
+        hours_by_day = {}
+        for attendance in attendances:
+            day = attendance.date
+            rows_by_day.setdefault(day, []).append(
+                self._hpe_attendance_row(attendance, tz)
+            )
+            hours_by_day[day] = hours_by_day.get(day, 0.0) + (
+                attendance.worked_hours or 0.0
+            )
+        labels = [
+            env._("This week"),
+            env._("Last week"),
+            env._("2 weeks ago"),
+            env._("3 weeks ago"),
+        ]
+        weeks = []
+        for index, label in enumerate(labels):
+            start = first_day - timedelta(weeks=index)
+            end = today if index == 0 else start + timedelta(days=6)
+            days = sorted(
+                (day for day in rows_by_day if start <= day <= end), reverse=True
+            )
+            weeks.append(
+                {
+                    "label": label,
+                    "dates": f"{format_date(env, start)} - {format_date(env, end)}",
+                    "total": _hpe_hours_text(sum(hours_by_day[day] for day in days)),
+                    "days": [
+                        {
+                            "date": format_date(env, day),
+                            "total": _hpe_hours_text(hours_by_day[day]),
+                            "rows": rows_by_day[day],
+                        }
+                        for day in days
+                    ],
+                }
+            )
+        open_attendance = (
+            employee.last_attendance_id
+            if employee.attendance_state == "checked_in"
+            else employee.env["hr.attendance"]
+        )
+        locations = employee._hpe_allowed_work_locations()
+        return {
+            "state": employee.attendance_state or "checked_out",
+            "since": bool(open_attendance)
+            and self._hpe_attendance_since(open_attendance, today),
+            "since_location": open_attendance.hpe_in_work_location_id.name or False,
+            "can_punch": bool(locations),
+            "location_names": locations.mapped("name"),
+            "today_rows": rows_by_day.get(today, []),
+            "today_total": _hpe_hours_text(hours_by_day.get(today, 0.0)),
+            "week_total": weeks[0]["total"],
+            "weeks": weeks,
+        }
