@@ -393,7 +393,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   and each file in Evidence. When spec 006 is implemented, also run its `test_every_dashboard_link_returns_200`. If a step of `quickstart.md` does not match the code, fix the document now
   (the maintainer runs the quickstart in T035; this task does not). Test: the commands above all pass with a clean log.
   Covers: SC-008 and the automated Definition of done lines.
-  Evidence: _(not run yet: command, real result, date)_
+  Evidence: `make lint` -> all hooks passed (exit 0). `make test ADDON=hr_portal_eg TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 380 tests, check_odoo_log: OK - clean log; `make test TEST_DB=hrp_test003 ARGS="--http-port=8021"` (all 3 addons) -> 0 failed, 0 error(s) of 380 tests, check_odoo_log: OK - clean log. `make test ADDON=hr_portal_eg TEST_TAGS=hpe_security TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 206 tests, check_odoo_log: OK - clean log. `make coverage ADDON=hr_portal_eg TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 380 tests, check_odoo_log: OK - clean log; five files 182 statements, 0 miss, 100%: `controllers/account_guard.py` 37/0 100%, `controllers/profile.py` 25/0 100%, `models/hr_employee_profile.py` 83/0 100%, `models/resource_calendar.py` 15/0 100%, `tools/profile.py` 22/0 100%; whole module TOTAL 98%. `make demo-ci DEMO_DB=hrp_demo003` NOT RUN: exit 2, Docker unavailable (`odoo-ci-demo.log`: "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; ... The system cannot find the file specified", check_odoo_log: FAIL - no hr_portal_eg test ran); local equivalent `make demo DEMO_DB=hrp_demo003 ARGS="--http-port=8021"` -> check_odoo_log: OK - clean log, Arabic loaded. T029 left unticked because `make demo-ci` did not pass (Docker unavailable) (2026-12-22).
 
 - [X] T030 [US1] Second schedule (FR-024). Write failing tests `addons/hr_portal_eg/tests/test_second_schedule.py` class `TestSecondSchedule(HpeProfileCommon)`: `test_second_time_on_matching_day` (second
   schedule with Sunday 10:00 - 18:00: the Sunday row has `second_hours == "10:00 - 18:00"`, the others `""`), `test_day_only_in_second_schedule_ignored`, `test_no_second_schedule`, `test_archived_flexible_or_two_week_second_ignored`,
@@ -551,8 +551,10 @@ SC-004 counts: 3 path forms (`/my/ess/<page>/<id>`) + 4 query selectors (`employ
 | Queries, contract page (warm, wage off / on) | 20 / 21 | T028 `TestProfileQueries.test_query_budget_per_page` | 2026-12-22 |
 | Queries, department page (warm) | 19 | T028 `TestProfileQueries.test_query_budget_per_page` | 2026-12-22 |
 | Markers in `HPE_MARKERS` / `HPE_DATE_MARKERS` | 42 / 6 | T002 | 2026-12-21 |
-| Tests run, `make test ADDON=hr_portal_eg` | _not measured_ | T029 | |
-| Coverage, total of the five files, and each file | _not measured_ | T029 `make coverage` | |
+| Tests run, `make test ADDON=hr_portal_eg` (full addon) | 380 | `make test ADDON=hr_portal_eg TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s), clean log | 2026-12-22 |
+| Tests run, all 3 addons | 380 | `make test TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s), clean log | 2026-12-22 |
+| Tests run, `TEST_TAGS=hpe_security` | 206 | `make test ADDON=hr_portal_eg TEST_TAGS=hpe_security TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s), clean log | 2026-12-22 |
+| Coverage, total of the five files, and each file | 100% (182 statements, 0 miss); `controllers/account_guard.py` 37/100%, `controllers/profile.py` 25/100%, `models/hr_employee_profile.py` 83/100%, `models/resource_calendar.py` 15/100%, `tools/profile.py` 22/100% | T029 `make coverage ADDON=hr_portal_eg TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 380 tests, clean log; module TOTAL 98% | 2026-12-22 |
 
 ## Definition of done
 
