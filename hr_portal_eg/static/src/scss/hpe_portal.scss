@@ -74,6 +74,11 @@ body:has(.o_hpe_page) header .navbar a:focus-visible {
   flex-wrap: wrap;
 }
 
+.o_hpe_page .o_hpe_breadcrumbs .breadcrumb-item {
+  display: flex;
+  align-items: center;
+}
+
 .o_hpe_page .o_hpe_breadcrumbs .breadcrumb-item > a {
   display: inline-flex;
   align-items: center;

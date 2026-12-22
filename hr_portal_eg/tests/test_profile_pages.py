@@ -754,3 +754,8 @@ class TestProfileDesign(HpeProfileHttpCommon):
             rules,
             r"#hpe_contract_wage\s*\{[^}]*display:\s*contents",
         )
+        # The links are 44 px high: center the separators and the page name on them.
+        self.assertRegex(
+            rules,
+            r"\.breadcrumb-item\s*\{\s*display:\s*flex;\s*align-items:\s*center",
+        )
