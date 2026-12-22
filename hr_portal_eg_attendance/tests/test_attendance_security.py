@@ -1,10 +1,24 @@
 import csv
+from unittest.mock import patch
 
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 from odoo.tools import file_open
 
-from .common import HpeAttendanceCommon
+from odoo.addons.hr_attendance.models.hr_employee import (
+    HrEmployee as HrEmployeeAttendance,
+)
+
+from .common import ALEXANDRIA, CAIRO, HpeAttendanceCommon, HpeAttendanceHttpCommon
+from .test_attendance_controller import (
+    CHECK,
+    GENERIC_ERROR,
+    NO_ACCESS,
+    PAGE,
+    HpeAttendancePageMixin,
+)
+
+MODEL_LOGGER = "odoo.addons.hr_portal_eg_attendance.models.hr_employee"
 
 
 @tagged("post_install", "-at_install", "hpe_security")
@@ -52,3 +66,162 @@ class TestAttendanceAcl(HpeAttendanceCommon):
         forbidden = {"base.group_portal", "hr_portal_eg.group_hpe_employee"}
         for row in rows:
             self.assertNotIn(row["group_id:id"], forbidden, row["id"])
+
+
+@tagged("post_install", "-at_install", "hpe_security")
+class TestAttendanceSecurity(HpeAttendancePageMixin, HpeAttendanceHttpCommon):
+    def _assert_no_access(self, login):
+        """No page and no punch: a redirect, a JSON refusal, nothing stored."""
+        attendance = self.env["hr.attendance"].sudo()
+        before = attendance.search_count([])
+        self._hpe_login(login)
+        response = self.url_open(PAGE, allow_redirects=False)
+        self.assertEqual(response.status_code, 303)
+        self.assertTrue(
+            response.headers.get("Location", "").endswith("/my?hpe_notice=no_access")
+        )
+        self.assertNotIn("Cairo HQ Test", response.text)
+        response = self._hpe_post(CHECK, self._position())
+        self.assertEqual(response.json()["code"], "no_access")
+        self.assertIs(response.json()["ok"], False)
+        self.assertEqual(attendance.search_count([]), before)
+
+    def test_anonymous_redirected_to_login(self):
+        self.assertRedirectsToLogin(PAGE)
+        attendance = self.env["hr.attendance"].sudo()
+        before = attendance.search_count([])
+        self.authenticate(None, None)
+        response = self.url_open(CHECK, data=self._position(), allow_redirects=False)
+        self.assertIn(response.status_code, (302, 303))
+        self.assertIn("/web/login", response.headers.get("Location", ""))
+        self.assertEqual(attendance.search_count([]), before)
+
+    def test_customer_redirected_from_page(self):
+        self._assert_no_access("hpe_customer")
+        followed = self.url_open(PAGE)
+        self.assertEqual(followed.status_code, 200)
+        self.assertIn(NO_ACCESS, followed.text)
+        self.assertNotIn("o_hpe_punch", followed.text)
+
+    def test_internal_plain_user_gets_no_page(self):
+        self._assert_no_access("hpe_plain")
+
+    def _assert_rpc_denied(self, model, calls):
+        for login in ("hpe_emp_a", "hpe_customer"):
+            for method, args in calls:
+                with self.subTest(login=login, model=model, method=method):
+                    self.assertCallKwDenied(login, model, method, args)
+
+    def test_call_kw_denied_attendance(self):
+        self.assertTrue(self._hpe_check(self.employee_a)["ok"])
+        attendance = self._attendances(self.employee_a)
+        self._assert_rpc_denied(
+            "hr.attendance",
+            (
+                ("search_read", [[], ["employee_id", "check_in"]]),
+                (
+                    "create",
+                    [{"employee_id": self.employee_a.id, "check_in": "2026-12-01"}],
+                ),
+                ("write", [attendance.ids, {"in_mode": "manual"}]),
+                ("unlink", [attendance.ids]),
+            ),
+        )
+        self.assertTrue(attendance.exists())
+        self.assertEqual(attendance.in_mode, "hpe_portal")
+
+    def test_call_kw_denied_work_location(self):
+        self._assert_rpc_denied(
+            "hr.work.location",
+            (
+                ("search_read", [[], ["name", "hpe_latitude"]]),
+                ("write", [self.loc_cairo.ids, {"hpe_radius_m": 5000}]),
+            ),
+        )
+        self.assertEqual(self.loc_cairo.hpe_radius_m, 150)
+
+    def test_call_kw_denied_employee(self):
+        self._assert_rpc_denied("hr.employee", (("search_read", [[], ["name"]]),))
+
+    def test_private_methods_not_callable(self):
+        for method, args in (
+            ("_hpe_attendance_check", ["check_in", CAIRO[0], CAIRO[1], 10, 0]),
+            ("_hpe_attendance_page_values", []),
+            ("_hpe_attendance_status_card", []),
+            ("_hpe_allowed_work_locations", []),
+        ):
+            with self.subTest(method=method):
+                self.assertCallKwDenied(
+                    "hpe_emp_a", "hr.employee", method, [self.employee_a.ids, *args]
+                )
+        self.assertFalse(self._attendances(self.employee_a))
+
+    def test_other_employee_attendance_not_on_page(self):
+        self.loc_alex.name = "Alexandria Marker"
+        result = self._hpe_check(self.employee_b, lat=ALEXANDRIA[0], lon=ALEXANDRIA[1])
+        self.assertTrue(result["ok"])
+        self._hpe_login("hpe_emp_a")
+        html = self._page()
+        self.assertNotIn("Alexandria Marker", html)
+        self.assertNotIn("HPE Employee B", html)
+        self.assertIn('data-action="check_in"', html)
+        self.assertIn("You have no attendance yet.", html)
+
+    def test_other_company_location_not_listed(self):
+        # As old or imported data could: employee C (company B) at company A's office.
+        self.employee_c.work_location_id = self.loc_cairo
+        self._hpe_login("hpe_emp_c")
+        html = self._page()
+        self.assertNotIn("Cairo HQ Test", html)
+        self.assertNotIn('data-action="check_in"', html)
+
+    def test_cross_company_check_in_refused(self):
+        self.employee_c.work_location_id = self.loc_cairo
+        self._hpe_login("hpe_emp_c")
+        response = self._hpe_post(CHECK, self._position())
+        result = response.json()
+        self.assertIs(result["ok"], False)
+        self.assertIn(result["code"], ("no_location", "outside"))
+        self.assertNotIn("Cairo HQ Test", response.text)
+        self.assertFalse(self._attendances(self.employee_c))
+
+    def test_check_does_not_touch_other_employee(self):
+        # Same office, so a forged employee id would really check employee B in.
+        self.employee_b.work_location_id = self.loc_cairo
+        self._hpe_login("hpe_emp_a")
+        response = self._hpe_post(
+            CHECK, self._position(employee_id=str(self.employee_b.id))
+        )
+        self.assertEqual(response.json()["code"], "checked_in")
+        self.assertEqual(len(self._attendances(self.employee_a)), 1)
+        self.assertFalse(self._attendances(self.employee_b))
+        self.employee_b.invalidate_recordset()
+        self.assertEqual(self.employee_b.attendance_state, "checked_out")
+
+    def test_script_in_location_name_is_escaped(self):
+        script = "<script>alert(1)</script>"
+        self.loc_cairo.name = script
+        self.assertTrue(self._hpe_check(self.employee_a)["ok"])
+        self._hpe_login("hpe_emp_a")
+        html = self._page()
+        self.assertNotIn(script, html)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", html)
+
+    def test_error_message_is_fixed_text(self):
+        secret = "secret native detail of HPE Employee B"
+
+        def refuse(employee, geo_information=None):
+            raise UserError(secret)
+
+        self._hpe_login("hpe_emp_a")
+        with (
+            patch.object(HrEmployeeAttendance, "_attendance_action_change", refuse),
+            self.assertLogs(MODEL_LOGGER, "WARNING") as logs,
+        ):
+            response = self._hpe_post(CHECK, self._position())
+        result = response.json()
+        self.assertEqual(result["code"], "error")
+        self.assertEqual(result["message"], GENERIC_ERROR)
+        self.assertNotIn("secret", response.text)
+        self.assertNotIn("secret", "\n".join(logs.output))
+        self.assertFalse(self._attendances(self.employee_a))
