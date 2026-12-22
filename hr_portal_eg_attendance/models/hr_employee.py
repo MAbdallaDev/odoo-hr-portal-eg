@@ -7,7 +7,7 @@ from odoo.tools import SQL
 
 from odoo.addons.hr_portal_eg.tools.validation import parse_float, parse_int
 
-from ..tools.geo import MAX_FUTURE_SKEW_MS, MAX_POSITION_AGE_MS
+from ..tools.geo import MAX_FUTURE_SKEW_MS, MAX_POSITION_AGE_MS, haversine_m
 
 HPE_CHECK_ACTIONS = ("check_in", "check_out")
 HPE_MAX_POSITION_TS = 4102444800000
@@ -120,6 +120,96 @@ class HrEmployee(models.Model):
         result.update(values)
         return result
 
+    def _hpe_attendance_inputs(
+        self, action, latitude, longitude, accuracy, position_ts
+    ):
+        """Steps 1-3: parse the raw inputs.
+
+        Returns (code, values): the refusal code or False, and the parsed
+        latitude, longitude and accuracy.
+        """
+        if action not in HPE_CHECK_ACTIONS:
+            return "invalid_action", {}
+        try:
+            latitude = parse_float(_hpe_number_text(latitude), -90, 90)
+            longitude = parse_float(_hpe_number_text(longitude), -180, 180)
+        except UserError:
+            return "invalid_position", {}
+        try:
+            accuracy = parse_float(
+                _hpe_number_text(accuracy), 0, HPE_MAX_ACCURACY_INPUT
+            )
+        except UserError:
+            return "invalid_accuracy", {}
+        try:
+            position_ts = parse_int(
+                _hpe_number_text(position_ts), 0, HPE_MAX_POSITION_TS
+            )
+        except UserError:
+            return "invalid_timestamp", {}
+        # Server clock and position time, both UTC in ms
+        now = fields.Datetime.now().replace(tzinfo=timezone.utc)
+        age = int(now.timestamp() * 1000) - position_ts
+        if age > MAX_POSITION_AGE_MS:
+            return "stale_position", {}
+        if age < -MAX_FUTURE_SKEW_MS:
+            return "invalid_timestamp", {}
+        return False, {
+            "latitude": latitude,
+            "longitude": longitude,
+            "accuracy": accuracy,
+        }
+
+    def _hpe_attendance_decide(self, usable, latitude, longitude, accuracy, state):
+        """Step 7: the nearest geofenced location decides; a location without
+        geofence is the fallback (D15).
+
+        Returns (matched, distance, refusal): the accepted location and its
+        rounded distance, or False and the refusal result.
+        """
+        geofenced = usable.filtered("hpe_geofence_enabled")
+        distances = {
+            location.id: haversine_m(
+                latitude, longitude, location.hpe_latitude, location.hpe_longitude
+            )
+            for location in geofenced
+        }
+        geofenced = geofenced.sorted(
+            lambda location: (distances[location.id], location.id)
+        )
+        nearest = geofenced[:1]
+        distance = round(distances[nearest.id]) if nearest else 0
+        accuracy_ok = not nearest or accuracy <= nearest.hpe_max_accuracy_m
+        if nearest and accuracy_ok and distance <= nearest.hpe_radius_m:
+            return nearest, distance, False
+        open_locations = usable - geofenced
+        if open_locations:
+            return open_locations[0], 0, False
+        refusal = {
+            "state": state,
+            "location_name": nearest.name,
+            "distance_m": distance,
+        }
+        if not accuracy_ok:
+            params = {"accuracy": round(accuracy), "max": nearest.hpe_max_accuracy_m}
+            return (
+                False,
+                distance,
+                self._hpe_attendance_result(
+                    "low_accuracy", False, params=params, **refusal
+                ),
+            )
+        params = {
+            "distance": distance,
+            "location": nearest.name,
+            "radius": nearest.hpe_radius_m,
+        }
+        return (
+            False,
+            distance,
+            self._hpe_attendance_result("outside", False, params=params, **refusal),
+        )
+
     def _hpe_attendance_check(
         self,
         action,
@@ -133,37 +223,16 @@ class HrEmployee(models.Model):
         """Check in or out from the portal; contracts/methods.md §3.2.
 
         Every input is a raw request value and is never trusted. Answers a result
-        dict and never raises for business reasons.
+        dict and never raises for business reasons. Nothing is written before
+        step 8.
         """
         self.ensure_one()
-        # 1. Action
-        if action not in HPE_CHECK_ACTIONS:
-            return self._hpe_attendance_result("invalid_action", False)
-        # 2. Position and accuracy
-        try:
-            latitude = parse_float(_hpe_number_text(latitude), -90, 90)
-            longitude = parse_float(_hpe_number_text(longitude), -180, 180)
-        except UserError:
-            return self._hpe_attendance_result("invalid_position", False)
-        try:
-            accuracy = parse_float(
-                _hpe_number_text(accuracy), 0, HPE_MAX_ACCURACY_INPUT
-            )
-        except UserError:
-            return self._hpe_attendance_result("invalid_accuracy", False)
-        # 3. Position time against the server clock (both UTC, in ms)
-        try:
-            position_ts = parse_int(
-                _hpe_number_text(position_ts), 0, HPE_MAX_POSITION_TS
-            )
-        except UserError:
-            return self._hpe_attendance_result("invalid_timestamp", False)
-        now = fields.Datetime.now().replace(tzinfo=timezone.utc)
-        age = int(now.timestamp() * 1000) - position_ts
-        if age > MAX_POSITION_AGE_MS:
-            return self._hpe_attendance_result("stale_position", False)
-        if age < -MAX_FUTURE_SKEW_MS:
-            return self._hpe_attendance_result("invalid_timestamp", False)
+        # 1-3. Action, position, accuracy and position time
+        code, values = self._hpe_attendance_inputs(
+            action, latitude, longitude, accuracy, position_ts
+        )
+        if code:
+            return self._hpe_attendance_result(code, False)
         # sudo: no ACL on hr.employee/hr.attendance for portal employees;
         # bounded by self.id and the checks above.
         employee = self.sudo()
@@ -178,5 +247,20 @@ class HrEmployee(models.Model):
             return self._hpe_attendance_result("already_checked_in", False, state=state)
         if action == "check_out" and state == "checked_out":
             return self._hpe_attendance_result("not_checked_in", False, state=state)
-        # Steps 6-9 (locations, decision, write) come with T016 and T018.
+        # 6. Allowed locations, then those ready for a punch
+        locations = employee._hpe_allowed_work_locations()
+        if not locations:
+            return self._hpe_attendance_result("no_location", False, state=state)
+        usable = locations.filtered(lambda location: location._hpe_is_usable())
+        if not usable:
+            return self._hpe_attendance_result(
+                "location_not_configured", False, state=state
+            )
+        # 7. Decision
+        matched, distance, refusal = self._hpe_attendance_decide(
+            usable, values["latitude"], values["longitude"], values["accuracy"], state
+        )
+        if refusal:
+            return refusal
+        # Steps 8-9 (write and success) come with T018.
         return self._hpe_attendance_result("error", False, state=state)
