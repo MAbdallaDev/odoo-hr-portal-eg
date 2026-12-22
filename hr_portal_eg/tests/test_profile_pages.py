@@ -1,15 +1,16 @@
 import re
 import unittest
 from datetime import timedelta
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from lxml import html
 
-from odoo import Command
+from odoo import Command, models
 from odoo.tests import tagged
 from odoo.tools.misc import format_date
 
-from .common_profile import HpeProfileHttpCommon
+from .common_profile import HpeProfileCommon, HpeProfileHttpCommon
 
 
 def _class_xpath(class_name, prefix="//"):
@@ -391,3 +392,108 @@ class TestDepartmentPage(HpeProfileHttpCommon):
         markup = html.tostring(section, encoding="unicode")
         for tag in ("<form", "<input", "<textarea", "<select", "<button"):
             self.assertNotIn(tag, markup)
+
+
+@tagged("post_install", "-at_install")
+class TestProfileTemplates(HpeProfileCommon):
+    VIEW_XML_IDS = (
+        "hr_portal_eg.portal_hpe_profile",
+        "hr_portal_eg.portal_hpe_contract",
+        "hr_portal_eg.portal_hpe_department",
+        "hr_portal_eg.portal_hpe_info_row",
+    )
+    PHYSICAL_PATTERN = re.compile(
+        r"\b(?:ml|mr|pl|pr)-[0-9]"
+        r"|text-left|text-right|float-left|float-right"
+        r"|border-left|border-right|rounded-left|rounded-right"
+    )
+
+    def _archs(self):
+        for xml_id in self.VIEW_XML_IDS:
+            view = self.env.ref(xml_id)
+            self.assertTrue(view.arch_db, xml_id)
+            yield xml_id, view.arch_db
+
+    def test_templates_exist(self):
+        for xml_id in self.VIEW_XML_IDS:
+            with self.subTest(xml_id=xml_id):
+                view = self.env.ref(xml_id)
+                self.assertTrue(view.arch_db, xml_id)
+
+    def test_no_physical_direction_classes(self):
+        for xml_id, arch in self._archs():
+            with self.subTest(xml_id=xml_id):
+                self.assertIsNone(self.PHYSICAL_PATTERN.search(arch))
+
+    def test_no_inline_style_or_script(self):
+        for xml_id, arch in self._archs():
+            with self.subTest(xml_id=xml_id):
+                self.assertNotIn("style=", arch.lower())
+                self.assertNotIn("<script", arch.lower())
+
+    def test_output_is_escaped(self):
+        for xml_id, arch in self._archs():
+            with self.subTest(xml_id=xml_id):
+                self.assertNotIn("t-raw", arch)
+                self.assertNotIn("t-esc", arch)
+                self.assertNotIn("|safe", arch)
+                self.assertNotIn("Markup", arch)
+                self.assertIn("t-out", arch)
+
+    def test_no_form_in_arch(self):
+        for xml_id, arch in self._archs():
+            with self.subTest(xml_id=xml_id):
+                lowered = arch.lower()
+                for tag in ("<form", "<input", "<button"):
+                    self.assertNotIn(tag, lowered, tag)
+
+    def _assert_plain(self, value):
+        if isinstance(value, dict):
+            for item in value.values():
+                self._assert_plain(item)
+        elif isinstance(value, (list, tuple)):
+            for item in value:
+                self._assert_plain(item)
+        else:
+            self.assertNotIsInstance(value, models.BaseModel)
+
+    def test_values_not_records(self):
+        from ..controllers.portal import HrPortal
+        from ..controllers.profile import HrPortalProfile
+
+        captured = []
+
+        def capture(controller, template, values, page_key):
+            captured.append((page_key, values))
+            return None
+
+        fake_request = SimpleNamespace(env=self.env(user=self.user_a))
+        with (
+            patch(
+                "odoo.addons.hr_portal_eg.controllers.portal.request",
+                fake_request,
+            ),
+            patch(
+                "odoo.addons.hr_portal_eg.controllers.profile.request",
+                fake_request,
+            ),
+            patch.object(HrPortal, "_hpe_render", new=capture),
+        ):
+            controller = HrPortalProfile()
+            controller.hpe_profile()
+            controller.hpe_contract()
+            controller.hpe_department()
+
+        self.assertEqual(
+            [page_key for page_key, _values in captured],
+            ["profile", "contract", "department"],
+        )
+        for page_key, values in captured:
+            with self.subTest(page_key=page_key):
+                self.assertIn("employee", values)
+                self.assertEqual(values["employee"].id, self.employee_a.id)
+                for key, value in values.items():
+                    if key == "employee":
+                        continue
+                    with self.subTest(page_key=page_key, key=key):
+                        self._assert_plain(value)

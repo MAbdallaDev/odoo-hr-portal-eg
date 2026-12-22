@@ -333,14 +333,14 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestRpcSelfRead`.
   Covers: US4 scenario 6 (G-L1-036).
   Evidence: initial failure (2026-12-22, before T037): `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestRpcSelfRead TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 8 failed, 0 error(s) of 3 tests (markers returned for `pin`, `barcode`, `additional_note`, `private_street`, `private_phone`, `private_email`, `emergency_contact`, `emergency_phone`), recorded under G-L1-036; strict marker test left unchanged. After T037: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestRpcSelfRead TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 6 tests, check_odoo_log: OK - clean log. Guard: `res.users._self_accessible_fields` override; removing it (T037 mutation) made 36 failed, 0 error(s) of 4 tests (including `TestRpcSelfRead.test_sensitive_fields_not_returned` for the group-limited markers), and restoring it made the class green again (2026-12-22).
-- [ ] T024 [P] [US4] Add to `addons/hr_portal_eg/tests/test_profile_pages.py` class `TestProfileTemplates(HpeProfileCommon)`: `test_templates_exist` (XML ids `hr_portal_eg.portal_hpe_profile`,
+- [X] T024 [P] [US4] Add to `addons/hr_portal_eg/tests/test_profile_pages.py` class `TestProfileTemplates(HpeProfileCommon)`: `test_templates_exist` (XML ids `hr_portal_eg.portal_hpe_profile`,
   `portal_hpe_contract`, `portal_hpe_department`, `portal_hpe_info_row`), `test_no_physical_direction_classes` (regex over the `arch_db` of the four views finds none of `\b(ml|mr|pl|pr)-[0-9]`,
   `text-left`, `text-right`, `float-left`, `float-right`, `border-left`, `border-right`, `rounded-left`, `rounded-right`), `test_no_inline_style_or_script` (no `style=`, no `<script`), `test_output_is_escaped`
   (no `t-raw` and no `t-out` with `Markup` or `|safe`: scan `arch_db` for `t-raw` and `t-esc` absent, `t-out` only), `test_no_form_in_arch` (no `<form`, `<input`, `<button` tag), `test_values_not_records`
   (the controller passes only dict values: patch `HrPortal._hpe_render` to capture `values` and assert no value is a `models.BaseModel` except the popped `employee`). Test:
   `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileTemplates`.
   Covers: FR-003, FR-004, FR-072.
-  Evidence: _(not run yet: command, real result, date)_
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileTemplates TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 6 tests, check_odoo_log: OK - clean log; `make lint` passed (2026-12-22).
 
 ## Phase 8: US6 Account guard (P2)
 
