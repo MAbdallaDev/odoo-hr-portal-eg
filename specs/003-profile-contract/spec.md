@@ -321,8 +321,9 @@ and, for Mona, an older and a future-dated version so that every rule above can 
   when `partner_id` is the work contact of an active employee; otherwise the native method MUST run unchanged.
 - **FR-062**: `POST /my/deactivate_account` MUST redirect (303) to `/my?hpe_notice=account_managed` without deactivating
   anything when an active employee is linked to the current user; otherwise native behaviour.
-- **FR-063**: The two notice codes `contact_managed` and `account_managed` MUST be added to
-  `HrPortal._hpe_notice_messages()` with `super()`.
+- **FR-063**: The two notice codes `contact_managed` and `account_managed` MUST be added through
+  `HrPortalAccountGuard._hpe_notice_messages()`, which calls `super()` first; `HrPortal._hpe_notice_messages()` keeps
+  its base `no_access` code.
 
 **Tiles and demo**
 

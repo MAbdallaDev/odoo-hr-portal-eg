@@ -344,7 +344,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
 
 ## Phase 8: US6 Account guard (P2)
 
-- [ ] T025 [US6] [STRONG] Write failing tests `addons/hr_portal_eg/tests/test_account_guard.py` class `TestAccountGuard(HpeProfileHttpCommon)` tagged `hpe_security`: `test_account_page_redirects_employee`
+- [X] T025 [US6] [STRONG] Write failing tests `addons/hr_portal_eg/tests/test_account_guard.py` class `TestAccountGuard(HpeProfileHttpCommon)` tagged `hpe_security`: `test_account_page_redirects_employee`
   (`hpe_emp_a` GET `/my/account`: 303 to `/my/ess/profile?hpe_notice=contact_managed`; following it shows "Your contact details are managed by HR. Please contact HR to change them."),
   `test_account_redirect_with_query` (`/my/account?redirect=/my/addresses` also redirects), `test_account_flag_off_goes_home` (flag off: 303 to `/my?hpe_notice=contact_managed`),
   `test_customer_account_page_native` (`hpe_customer` GET `/my/account`: 200), `test_address_submit_refused_for_own_contact` (POST `/my/address/submit` with CSRF, `partner_id` = `employee_a.work_contact_id.id`,
@@ -355,12 +355,12 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   A's work contact and post its id: not refused by the guard; skip with `unittest.SkipTest` if native refuses for another reason), `test_new_address_unaffected` (no `partner_id`), `test_deactivate_refused_for_employee`
   (POST `/my/deactivate_account` with `validation=hpe_emp_a`, `password=hpe_emp_ax...` per `_hpe_login` rule: 303 to `/my?hpe_notice=account_managed`; `user_a.active` still True; `employee_a.user_id == user_a`),
   `test_deactivate_wrong_password_still_refused` (the guard runs before the password check), `test_deactivate_native_for_customer` (`hpe_customer` with a wrong password: no `account_managed` in `Location`,
-  user still active), `test_password_change_still_works` (employee POST `/my/security` with the right old password changes it: the new password authenticates), `test_notice_codes` (`HrPortal()._hpe_notice_messages()`
+  user still active), `test_password_change_still_works` (employee POST `/my/security` with the right old password changes it: the new password authenticates), `test_notice_codes` (`HrPortalAccountGuard()._hpe_notice_messages()`
   contains `contact_managed` and `account_managed` plus `no_access`), `test_overrides_are_decorated` (`hasattr(HrPortalAccountGuard.<name>, "original_routing")` for `account`, `portal_address_submit`, `deactivate_account`:
   the missing-decorator warning is also caught by the install log check of T001). Test:
   `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestAccountGuard` (fails until T026).
   Covers: FR-060, FR-061, FR-062, FR-063, SC-007.
-  Evidence: _(not run yet: command, real result, date)_
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestAccountGuard TEST_DB=hrp_test003 ARGS="--http-port=8021"` before T026 -> 10 failed, 1 error(s) of 17 tests, check_odoo_log: FAIL (account redirects missing, address submit not refused, deactivate not refused for the employee, `test_notice_codes` KeyError `contact_managed`, and the three overrides missing from `HrPortalAccountGuard`; the customer, CSRF, non-numeric, child, new-address and password tests already passed). (2026-12-22)
 - [ ] T026 [US6] [STRONG] Implement `addons/hr_portal_eg/controllers/account_guard.py` exactly as `contracts/methods.md` section 3.2 and `routes.md` section 2: `_hpe_user_has_employee`,
   `_hpe_partner_is_employee_contact`, `_hpe_contact_managed_message`, `_hpe_notice_messages` (calls `super()` first), and the three overrides each decorated with a bare `@route()` imported from `odoo.http`;
   `partner_id` parsed with `int()` inside `try/except (TypeError, ValueError)`; refusals never call `super()` and never write; `# sudo:` comments on the two sudo uses; JSON built with `json.dumps`. Check the
