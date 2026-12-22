@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_hr_work_location_hpe_officer,hr.work.location hpe officer,hr.model_hr_work_location,hr_portal_eg.group_hpe_officer,1,1,1,0
