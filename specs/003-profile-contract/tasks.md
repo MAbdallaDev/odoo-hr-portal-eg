@@ -310,6 +310,19 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestWageExposure`.
   Covers: FR-031, FR-032, SC-003.
   Evidence: _(not run yet: command, real result, date)_
+- [X] T037 [US4] [STRONG] Close gap G-L1-036 (FR-053): a portal user must not read own fields of `res.users` that Odoo limits to a group. Extend `TestRpcSelfRead` in
+  `addons/hr_portal_eg/tests/test_profile_security.py` first and see it fail: also check `private_street2`, `private_city`, `private_zip`, `private_state_id`,
+  `private_country_id`, `km_home_work`, `visa_expire`, `bank_account_ids`, `employee_bank_account_ids` and `category_ids`; for every field of `res.users` in
+  `SELF_READABLE_FIELDS` that has `groups` (list built from the model, not by hand) a portal read must raise `AccessError`; cover `read`, `search_read`, `web_read`
+  and a search domain on `pin`; keep a test that an internal user still reads their own private fields. Implement in `addons/hr_portal_eg/models/res_users.py`
+  (owner decision; spec 002's `write()` protection unchanged): override `_self_accessible_fields` with `@api.model`, call `super()`, and when `self.env.user.share`
+  return `readable` without the fields that have `groups` in `self._fields`; do not cache the override, do not use `sudo()`. Run
+  `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestRpcSelfRead` and `make test TEST_DB=hrp_test003 ARGS="--http-port=8021"` (spec 001 and 002 tests,
+  `/my`, `/my/account` and `/my/security` must still work); remove the override to see `TestRpcSelfRead` fail, restore it. Same commit: `spec.md` FR-053,
+  Requirement coverage row, `data-model.md` section 5, `plan.md`, `CHANGELOG.md` under Security, `docs/gaps/L1.md` G-L1-036 resolved and its index row.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestRpcSelfRead`.
+  Covers: FR-053, US4 scenario 6 (G-L1-036).
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestRpcSelfRead TEST_DB=hrp_test003 ARGS="--http-port=8021"` before the override -> 36 failed, 0 error(s) of the T037 tests (6 tests were present at that moment); after the override -> 0 failed, 0 error(s) of 4 tests, check_odoo_log: OK - clean log; override removed (guard broken) -> 36 failed, 0 error(s) of 4 tests (`private_city`, `private_country_id`, `private_email`, `private_phone`, `private_state_id`, `private_street`, `private_street2`, `private_zip`, `pin`, `barcode`, `additional_note`, `emergency_contact`, `emergency_phone`, `km_home_work`, `visa_expire`, `web_read` and `read` on `pin`); override restored -> 0 failed, 0 error(s) of 4 tests, check_odoo_log: OK - clean log; `make test TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 331 tests, check_odoo_log: OK - clean log; `/my`, `/my/account` and `/my/security` returned 200 for `hpe_emp_a` (temporary targeted test); `make lint` passed (2026-12-22).
 - [ ] T023 [US4] [STRONG] In the same file add class `TestRpcSelfRead(HpeProfileHttpCommon)` tagged `hpe_security` (gap G-L1-036): for each field of `["pin", "barcode", "additional_note",
   "private_street", "private_phone", "private_email", "emergency_contact", "emergency_phone", "km_home_work", "visa_expire", "work_email", "job_title", "work_location_id"]` call
   `res.users` `read` for the user's own id as `hpe_emp_a` (`subTest(field)`) with `self.make_jsonrpc_request("/web/dataset/call_kw/res.users/read", {"model": "res.users",
@@ -319,7 +332,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   employee data). If any marker is returned, the test fails: do NOT weaken it; record the finding in `docs/gaps/L1.md` under G-L1-036 and raise it to the project owner before merging.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestRpcSelfRead`.
   Covers: US4 scenario 6 (G-L1-036).
-  Evidence: _(not run yet: command, real result, date)_
+  Evidence: FAILED, not ticked (2026-12-22): `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestRpcSelfRead TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 8 failed, 0 error(s) of 3 tests (markers returned for `pin`, `barcode`, `additional_note`, `private_street`, `private_phone`, `private_email`, `emergency_contact`, `emergency_phone`); recorded under G-L1-036, owner decision needed before merge.
 - [ ] T024 [P] [US4] Add to `addons/hr_portal_eg/tests/test_profile_pages.py` class `TestProfileTemplates(HpeProfileCommon)`: `test_templates_exist` (XML ids `hr_portal_eg.portal_hpe_profile`,
   `portal_hpe_contract`, `portal_hpe_department`, `portal_hpe_info_row`), `test_no_physical_direction_classes` (regex over the `arch_db` of the four views finds none of `\b(ml|mr|pl|pr)-[0-9]`,
   `text-left`, `text-right`, `float-left`, `float-right`, `border-left`, `border-right`, `rounded-left`, `rounded-right`), `test_no_inline_style_or_script` (no `style=`, no `<script`), `test_output_is_escaped`
@@ -451,7 +464,7 @@ design rules that tests can see, the documents that are always forgotten, and th
 
 T001 first. T002 and T003 can run in parallel; T003 -> T004. T002 -> T005 -> T006 -> T007 -> T008. T002 -> T009 -> T010 -> T011 -> T012 -> T013 -> T014 (T013 needs T008 for the helper template and T012 for the wage row).
 T002 -> T015 -> T016 -> T017 -> T018. T019 after T004 and T018. T020 to T023 after T008, T014, T018 (T020 may start earlier with skipped pages only if they do not exist; run it after Phase 5).
-T024 after T018. T025 -> T026 after T001 (independent of the pages). T027 after T014. T028 after T008, T014, T018. T030 after T010, its page test after T014, its demo part after T027.
+T037 before T023 after T002 (it fixes the `res.users` self-read leak of G-L1-036; T023 proves the fix). T024 after T018. T025 -> T026 after T001 (independent of the pages). T027 after T014. T028 after T008, T014, T018. T030 after T010, its page test after T014, its demo part after T027.
 T031 after T006, T010, T012, T016, T026. T032 and T033 after T008, T014, T018. T034 after T028, T030, T031, T032, T033 and the code tasks it documents.
 T029 after T034 (the final automated gate). T035 and T036 (MANUAL) after T029; only the maintainer ticks them.
 
@@ -476,6 +489,7 @@ Every row needs at least one named test. A row with only a MANUAL task is not al
 | FR-050 exposure | T013, T015, T021, T032 | `TestNeverExposed.*`, `TestHostileValues.*` |
 | FR-051 no access row or rule | T020 | `TestProfileAccess.test_no_access_rows_added` |
 | FR-052 sudo inventory | T006, T010, T016, T031 | `TestSudoInventory.*` |
+| FR-053 own-user RPC hides grouped fields | T037, T023 | `TestRpcSelfRead.test_grouped_self_readable_fields_refused`, `test_pin_refused_by_rpc_reads_and_search`, `test_sensitive_fields_not_returned`, `test_internal_user_reads_own_private_fields` |
 | FR-060 to FR-063 account guard | T025, T026 | `TestAccountGuard.*` |
 | FR-070 tiles | T019 | `TestProfileTiles.*` |
 | FR-071 demo data | T027 | `TestProfileDemo.*` |

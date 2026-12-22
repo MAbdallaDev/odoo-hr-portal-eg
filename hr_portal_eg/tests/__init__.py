@@ -26,3 +26,4 @@ from . import test_profile_pages
 from . import test_contract_values
 from . import test_department_values
 from . import test_profile_tiles
+from . import test_profile_security

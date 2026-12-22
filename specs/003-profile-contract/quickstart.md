@@ -101,7 +101,7 @@ make demo-ci                                                                   #
 make lint
 ```
 
-Expected: all green and a clean log. `TestRpcSelfRead` reports gap G-L1-036: if it fails, do not weaken it; record the finding.
+Expected: all green and a clean log. `TestRpcSelfRead` proves FR-053 (G-L1-036 resolved): group-limited own-user fields are refused and no marker is returned.
 
 ## 9. Record the result
 

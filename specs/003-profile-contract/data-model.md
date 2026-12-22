@@ -141,6 +141,15 @@ the colleagues are searched with the department and the employee's company. Noth
 
 No `sudo()` in templates and none returns a recordset.
 
+### 5.5 Portal self-read of `res.users` (FR-053, G-L1-036)
+
+`models/res_users.py` overrides `_self_accessible_fields()` (no cache, no `sudo()`): it calls `super()` and, when
+`self.env.user.share` is true, removes from the readable set every field of `self._fields` that has `groups`. A portal
+user therefore gets the native field-access refusal (`AccessError`) for every group-limited field of their own user
+through any RPC (`read`, `search_read`, `web_read`, a search domain on the field). Internal users keep the native
+self-read. The `write()` protection of spec 002 and its 35 protected fields are unchanged. No access row or record rule
+is added.
+
 ## 6. The never-exposed list
 
 No portal page of this spec (and no dashboard card or tile) shows any of the following. Each row is a marker in the test
@@ -189,7 +198,7 @@ not shown because the methods read an explicit list; the test list is the docume
 |---|---|
 | JSON-RPC `call_kw` read/search on `hr.employee`, `hr.version`, `hr.department`, `hr.job`, `hr.work.location`, `hr.contract.type`, `resource.calendar` | refused for the employee and for Sara |
 | `call_kw` on the private methods `_hpe_profile_values`, `_hpe_contract_values`, `_hpe_department_values` | refused (leading underscore) |
-| `res.users` read of own sensitive fields | none of the markers returned (gap G-L1-036) |
+| `res.users` read of own sensitive fields | grouped fields refused with `AccessError`; none of the markers returned (gap G-L1-036, FR-053) |
 | Responses with `Accept: application/json` | still HTML, wage absent |
 
 ## 7. Constants

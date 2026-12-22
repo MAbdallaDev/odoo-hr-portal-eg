@@ -83,6 +83,7 @@ Add one row per gap here when the level files are written:
 
 | Id | File | Title | Spec | Blocking |
 |---|---|---|---|---|
+| G-L1-036 | [L1.md](L1.md) | Native `res.users` self-read returns own confidential employee fields | 003 | no (resolved 2026-12-22) |
 | G-L1-090 | [L1.md](L1.md) | `hr_homeworking` adds seven self-writable weekday location fields | 002 | no (resolved 2026-12-19) |
 | G-L1-116 | [L1-part2.md](L1-part2.md) | The PIN marker `MARK-PIN-29` is refused by Odoo's PIN constraint | 003 | no |
 | G-L1-117 | [L1-part2.md](L1-part2.md) | `BaseModel.__getitem__` does not see dot-access field reads | 003 | no |

@@ -65,10 +65,9 @@ only, nothing written.
 **Where work stands (2026-12-12).** **Level 1 is fully specified**: all six specs, 001 to 006, are
 complete and consistent with each other, and implementation can start at 001 and follow the order
 in `roadmap.md`. Open decisions are in `gaps/L1.md` and `gaps/L1-part2.md`; none of them blocks the
-start of implementation. Two are marked `Blocking: yes` for a later moment only: `G-L1-036` blocks
-the security sign-off of spec 003 until its RPC test has run, and `G-L1-088` blocks publication to
-the Apps Store, which needs the author's written approval anyway. The security finding `G-L1-008`
-is resolved in spec 002. Levels 2 and 3 were paused on purpose so that level 1 could be finished first;
+start of implementation. One is marked `Blocking: yes` for a later moment only: `G-L1-088` blocks
+publication to the Apps Store, which needs the author's written approval anyway. The security finding
+`G-L1-008` is resolved in spec 002 and `G-L1-036` is resolved in spec 003 (T037, FR-053). Levels 2 and 3 were paused on purpose so that level 1 could be finished first;
 their complete, partial and template folders are kept as they were and are not ready to implement.
 
 Spec Kit templates live in `.specify/templates/`, the Spec Kit skills in `.claude/skills/`.

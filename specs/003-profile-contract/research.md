@@ -204,7 +204,7 @@ Facts about specs 001 and 002 come from their own `research.md` and contracts.
 
 | Item | Why | Gap | Fallback |
 |---|---|---|---|
-| Reading `res.users` own sensitive fields by RPC returns nothing sensitive (F33-F35) | needs a running database | G-L1-036 | test `TestRpcSelfRead`; if a marker leaks, record the finding and add a `res.users._read_format` restriction in a follow-up task |
+| Reading `res.users` own sensitive fields by RPC returns nothing sensitive (F33-F35) | verified at runtime by `TestRpcSelfRead` (T037, 2026-12-22) | G-L1-036 resolved | `_self_accessible_fields` hides group-limited fields for `share` users (FR-053) |
 | `employee.create_version` and `hr.version.create` with explicit dates in fixtures (F17, F18) | runtime behaviour | none | T002 adjusts the fixture; the test only needs three versions with distinct data |
 | Bytes versus str of `avatar_128` passed to `image_data_uri` (F15, F56) | runtime | none | task T006 converts with `.decode()` if the field returns bytes; test `test_avatar_is_data_uri` |
 | Font Awesome class files (D13) | path not found by grep | none | spec 006 test renders the dashboard |

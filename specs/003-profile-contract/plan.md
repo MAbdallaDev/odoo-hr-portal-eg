@@ -11,8 +11,9 @@ contract page reads the employee's **current `hr.version`** (Odoo 19 has no `hr.
 company setting `hpe_show_wage` of spec 002 is on, and is proven by sentinel tests never to show other people's data,
 other versions or any of the 48 marker values. The spec contributes the three dashboard tiles, closes the native
 write paths that would let an employee change HR-managed contact data (`/my/account`, `/my/address/submit`,
-`/my/deactivate_account`; gap G-L1-023 decision B) and adds demo contract data. No model, field, access row, record rule
-or JavaScript is added.
+`/my/deactivate_account`; gap G-L1-023 decision B) and adds demo contract data. It also closes G-L1-036 by overriding
+`res.users._self_accessible_fields()` so portal users cannot read group-limited fields of their own user by RPC
+(FR-053). No model, field, access row, record rule or JavaScript is added.
 
 ## Technical Context
 
@@ -26,7 +27,8 @@ or JavaScript is added.
 **Project Type**: Odoo addon (`hr_portal_eg`)
 **Performance Goals**: each page at most `HPE_PROFILE_MAX_QUERIES = 40` SQL queries (regression guard)
 **Constraints**: no ACL for `base.group_portal` or `group_hpe_employee`; employee from the session only; every `sudo()`
-commented; no wage unless the company allows it; logical Bootstrap classes only; every message translated
+commented; no wage unless the company allows it; portal self-read of `res.users` hides fields with `groups` (FR-053);
+logical Bootstrap classes only; every message translated
 **Scale/Scope**: one employee per request; department list capped at 100 rows
 
 ## Constitution Check
@@ -72,6 +74,8 @@ addons/hr_portal_eg/
   __manifest__.py                          edit: data += views/portal_profile_templates.xml, views/resource_calendar_views.xml ; demo += data/hpe_demo_contracts.xml
   models/
     __init__.py                            edit: import hr_employee_profile, resource_calendar
+    res_users.py                           edit: _self_accessible_fields override for portal users (G-L1-036, FR-053);
+                                                spec 002 write() protection unchanged
     resource_calendar.py                   new: hpe_second_calendar_id and its constraint
     hr_employee_profile.py                 new: _hpe_service_tiles override, _hpe_profile_values, _hpe_contract_values,
                                                 _hpe_schedule_rows, _hpe_empty_contract_values, _hpe_department_values
@@ -122,6 +126,9 @@ purpose, one template file for the three pages, pure helpers in `tools/` so that
    company.
 7. **Frozen names for spec 006**: tile keys `contract`, `department`, `profile`, sequences 10, 20, 30, urls, icons,
    titles; page ids `hpe_profile`, `hpe_contract`, `hpe_department`; wage row id `hpe_contract_wage`.
+8. **Own-user RPC restriction.** `res.users._self_accessible_fields()` removes group-limited fields from the readable
+   set for `share` users only (portal and public), with no cache and no `sudo()`; internal users and spec 002's write
+   protection are unchanged. Tested by `TestRpcSelfRead` (T037, T023).
 
 ## Sudo inventory
 
@@ -132,7 +139,7 @@ See `data-model.md` section 5.4 (five entries). No `sudo()` in templates; none r
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Native `res.users` self-read exposes own HR private fields by RPC (research F33-F35) | an employee reads own pin, notes | `TestRpcSelfRead` (G-L1-036); the pages are unaffected |
+| Native `res.users` self-read exposes own HR private fields by RPC (research F33-F35) | an employee reads own pin, notes | fixed in T037: `_self_accessible_fields` hides fields with `groups` for `share` users; `TestRpcSelfRead` (G-L1-036, FR-053) |
 | Odoo changes the version selection or field groups | wrong version or a visible wage | tests `TestContractValues.test_current_version_*` and `TestWageRule` fail first |
 | A later spec adds a card showing money | wage on the dashboard | spec 006 test `test_wage_never_on_dashboard`; our `TestWageExposure` loads `/my/ess` too |
 | A bare `@route()` override logs a warning at install | log checker fails | tasks T001 and T026 check the install log; copy the parent arguments if needed |
@@ -144,7 +151,7 @@ See `data-model.md` section 5.4 (five entries). No `sudo()` in templates; none r
 
 Spec 001 (groups, `HrPortal`, layout, helpers, test base, demo personas) and spec 002 (shell, navigation, `hpe_show_wage`,
 access flows, `HpeAccessMixin`) first. Inside 003: T001, T002, helpers T003-T004, profile T005-T008, contract and wage T009-T014,
-department T015-T018, tiles T019, security proof T020-T024, account guard T025-T026, demo and polish T027-T028 and T030, added checks T031-T033
+department T015-T018, tiles T019, self-read fix T037 before security proof T020-T024, account guard T025-T026, demo and polish T027-T028 and T030, added checks T031-T033
 (sudo inventory, hostile values, design), document close-out T034, automated final gate T029, then the two MANUAL tasks T035 (quickstart) and T036 (360 px, 992 px, Arabic) that only
 the maintainer ticks. Spec 006 depends on: the three tiles and
 urls answering 200, the page ids, and the wage rule (`hpe_show_wage` never on the dashboard). Specs 004 and 005 are

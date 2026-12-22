@@ -137,7 +137,7 @@ as that employee and search the HTML for each marker.
    the user, or clearing the flag.
 6. **Given** Mona, **When** she calls `read`, `search_read` or `write` on `hr.employee`, `hr.version`, `hr.department`
    or `hr.job` through `/web/dataset/call_kw`, **Then** every call is refused; **When** she reads sensitive fields of
-   her own user record, **Then** none of the marker values is returned (gap G-L1-036).
+   her own user record, **Then** none of the marker values is returned (FR-053, G-L1-036 resolved).
 7. **Given** an employee who has two employee records (two companies), **When** she opens the pages, **Then** only the
    record of her current company is shown.
 
@@ -309,6 +309,7 @@ and, for Mona, an older and a future-dated version so that every rule above can 
   keep zero model access (brief section 6 rules 2 and 3).
 - **FR-052**: Every `sudo()` MUST live inside the three model methods (and the two small guard helpers of FR-061), carry
   a `# sudo:` comment, and its result MUST be reduced to plain values before leaving the method.
+- **FR-053**: A portal user must not read, through any RPC on their own user, a field that Odoo limits to a group.
 
 **Account guard (G-L1-023, G-L1-030)**
 

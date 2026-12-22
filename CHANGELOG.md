@@ -22,3 +22,9 @@ numbering: `19.0.x.y.z` in the manifest, tagged `vx.y.z` in git.
 - `hr_portal_eg`: demo data with two companies and eight people.
 - `hr_portal_eg_attendance` and `hr_portal_eg_leave`: empty addons that install; their features come
   later.
+
+### Security
+
+- `hr_portal_eg`: portal users can no longer read fields limited to a group on their own `res.users`
+  record through RPC (`_self_accessible_fields` override, G-L1-036, FR-053); the write protection of
+  spec 002 is unchanged.
