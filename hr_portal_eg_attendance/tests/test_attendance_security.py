@@ -1,9 +1,11 @@
+import ast
 import csv
+import os
 from unittest.mock import patch
 
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
-from odoo.tools import file_open
+from odoo.tools import file_open, file_path
 
 from odoo.addons.hr_attendance.models.hr_employee import (
     HrEmployee as HrEmployeeAttendance,
@@ -225,3 +227,71 @@ class TestAttendanceSecurity(HpeAttendancePageMixin, HpeAttendanceHttpCommon):
         self.assertNotIn("secret", response.text)
         self.assertNotIn("secret", "\n".join(logs.output))
         self.assertFalse(self._attendances(self.employee_a))
+
+
+@tagged("post_install", "-at_install", "hpe_security")
+class TestSudoInventory(HpeAttendanceCommon):
+    ADDON = "hr_portal_eg_attendance"
+    # The sudo inventory of plan.md: file -> methods that may call sudo().
+    INVENTORY = {
+        "models/hr_employee.py": {
+            "_hpe_attendance_check",
+            "_hpe_allowed_work_locations",
+            "_hpe_attendance_page_values",
+            "_hpe_attendance_status_card",
+        },
+        "models/hr_attendance.py": {"_cron_hpe_clear_old_locations"},
+    }
+
+    def _sources(self, folder):
+        """Relative path -> text of every .py file of a folder of the addon."""
+        directory = file_path(f"{self.ADDON}/{folder}")
+        sources = {}
+        for name in sorted(os.listdir(directory)):
+            if name.endswith(".py"):
+                with file_open(f"{self.ADDON}/{folder}/{name}") as handle:
+                    sources[f"{folder}/{name}"] = handle.read()
+        return sources
+
+    def _sudo_methods(self, source):
+        """Names of the functions whose body calls sudo()."""
+        names = set()
+        for node in ast.walk(ast.parse(source)):
+            if isinstance(node, ast.FunctionDef):
+                for call in ast.walk(node):
+                    if (
+                        isinstance(call, ast.Call)
+                        and isinstance(call.func, ast.Attribute)
+                        and call.func.attr == "sudo"
+                    ):
+                        names.add(node.name)
+        return names
+
+    def test_sudo_calls_are_documented(self):
+        controllers = self._sources("controllers")
+        self.assertTrue(controllers)
+        for path, source in controllers.items():
+            with self.subTest(path=path):
+                self.assertNotIn("sudo(", source)
+        models = self._sources("models")
+        with_sudo = set()
+        for path, source in models.items():
+            lines = source.splitlines()
+            for number, line in enumerate(lines):
+                if "sudo(" not in line:
+                    continue
+                with_sudo.add(path)
+                previous = lines[number - 1] if number else ""
+                with self.subTest(path=path, line=number + 1):
+                    self.assertTrue(
+                        "# sudo:" in line or "# sudo:" in previous,
+                        f"{path}:{number + 1} has no '# sudo:' comment",
+                    )
+        self.assertLessEqual(with_sudo, set(self.INVENTORY))
+
+    def test_sudo_only_in_inventory_methods(self):
+        for path, source in self._sources("models").items():
+            with self.subTest(path=path):
+                self.assertLessEqual(
+                    self._sudo_methods(source), self.INVENTORY.get(path, set())
+                )

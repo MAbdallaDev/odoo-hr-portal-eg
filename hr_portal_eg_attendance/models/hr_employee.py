@@ -245,8 +245,7 @@ class HrEmployee(models.Model):
         )
         if code:
             return self._hpe_attendance_result(code, False)
-        # sudo: no ACL on hr.employee/hr.attendance for portal employees;
-        # bounded by self.id and the checks above.
+        # sudo: no ACL for portal employees; bounded by self.id and the checks above.
         employee = self.sudo()
         # 4. Waiting row lock, so two taps cannot open two attendances (D7)
         self.env.cr.execute(
