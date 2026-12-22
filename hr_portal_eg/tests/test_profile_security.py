@@ -125,7 +125,20 @@ class TestProfileAccess(HpeProfileHttpCommon):
                 self.assertEqual(again.status_code, 200)
 
     def test_archived_employee_redirected(self):
+        env = self.env(
+            user=self.user_a,
+            context={"allowed_company_ids": self.company_a.ids},
+        )
+        before_archive = env["hr.employee"]._hpe_get_portal_employee()
+        self.assertEqual(before_archive.id, self.employee_a.id)
         self.employee_a.sudo().write({"active": False})
+        self.assertFalse(env["hr.employee"]._hpe_get_portal_employee())
+        # Archiving also revokes the access. Give the flag and the group back, so
+        # that only the active filter can refuse the archived employee.
+        group = self.env.ref("hr_portal_eg.group_hpe_employee")
+        self.employee_a.sudo().write({"hpe_portal_enabled": True})
+        self.user_a.sudo().write({"group_ids": [Command.link(group.id)]})
+        self.assertFalse(env["hr.employee"]._hpe_get_portal_employee())
         self._hpe_login("hpe_emp_a")
         for page in self.PAGES:
             with self.subTest(page=page):
@@ -893,6 +906,24 @@ class TestHostileValues(HpeProfileHttpCommon):
                 "/my/ess/profile",
                 self.company_a,
                 {"name": self.HOSTILE},
+            ),
+            (
+                "work_email",
+                "/my/ess/profile",
+                self.employee_a,
+                {"work_email": self.HOSTILE},
+            ),
+            (
+                "work_phone",
+                "/my/ess/profile",
+                self.employee_a,
+                {"work_phone": self.HOSTILE},
+            ),
+            (
+                "mobile_phone",
+                "/my/ess/profile",
+                self.employee_a,
+                {"mobile_phone": self.HOSTILE},
             ),
             (
                 "department_name",

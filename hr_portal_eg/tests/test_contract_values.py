@@ -2,7 +2,7 @@ import unittest
 from datetime import timedelta
 from unittest.mock import patch
 
-from odoo import Command, models
+from odoo import Command, fields
 from odoo.tests import tagged
 from odoo.tools.misc import format_date
 
@@ -300,19 +300,16 @@ class TestContractValues(HpeProfileCommon):
 @tagged("post_install", "-at_install")
 class TestWageRule(HpeProfileCommon):
     def _seen_field_names(self):
-        original = models.BaseModel.__getitem__
+        # The field descriptor sees both version.wage and version["wage"].
+        original = fields.Monetary.__get__
         seen = []
 
-        def spy(record, key):
-            if record._name == "hr.version":
-                seen.append(key)
-            return original(record, key)
+        def spy(field, record, owner=None):
+            if record is not None and field.model_name == "hr.version":
+                seen.append(field.name)
+            return original(field, record, owner)
 
-        with patch(
-            "odoo.models.BaseModel.__getitem__",
-            autospec=True,
-            side_effect=spy,
-        ):
+        with patch.object(fields.Monetary, "__get__", spy):
             values = self.employee_a._hpe_contract_values()
         return values, seen
 

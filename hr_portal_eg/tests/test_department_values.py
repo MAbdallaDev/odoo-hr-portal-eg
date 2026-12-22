@@ -54,6 +54,23 @@ class TestDepartmentValues(HpeProfileCommon):
         self.assertNotIn("HPE Company B Colleague", repr(values))
         self.assertEqual(values["total"], 2)
 
+    def test_other_company_in_shared_department_not_listed(self):
+        shared = self.env["hr.department"].create(
+            {"name": "HPE Shared Dept", "company_id": False}
+        )
+        self.current_version.sudo().write({"department_id": shared.id})
+        self.env["hr.employee"].create(
+            {
+                "name": "HPE Company B Shared",
+                "company_id": self.company_b.id,
+                "department_id": shared.id,
+            }
+        )
+        values = self.employee_a._hpe_department_values()
+        names = [member["name"] for member in values["members"]]
+        self.assertEqual(names, ["HPE Employee A"])
+        self.assertEqual(values["total"], 1)
+
     def test_archived_colleague_not_listed(self):
         archived = self.env["hr.employee"].create(
             {
