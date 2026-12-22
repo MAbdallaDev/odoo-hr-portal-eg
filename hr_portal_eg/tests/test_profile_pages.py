@@ -2,6 +2,7 @@ import logging
 import re
 import unittest
 from datetime import timedelta
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -527,3 +528,229 @@ class TestProfileQueries(HpeProfileHttpCommon):
         ):
             with self.subTest(path=path, wage=wage):
                 self._check_page_queries(path, wage=wage)
+
+
+@tagged("post_install", "-at_install")
+class TestProfileDesign(HpeProfileHttpCommon):
+    PAGES = (
+        ("hpe_profile", "/my/ess/profile"),
+        ("hpe_contract", "/my/ess/contract"),
+        ("hpe_department", "/my/ess/department"),
+    )
+
+    def _document(self, path):
+        response = self._hpe_get_page(path)
+        self.assertEqual(response.status_code, 200)
+        return html.fromstring(response.text)
+
+    def _section_markup(self, document, section_id):
+        section = document.get_element_by_id(section_id)
+        self.assertIsNotNone(section, section_id)
+        return html.tostring(section, encoding="unicode")
+
+    def test_text_values_in_bdi(self):
+        self._hpe_login("hpe_emp_a")
+        profile = self.employee_a._hpe_profile_values()
+        contract = self.employee_a._hpe_contract_values()
+        department = self.employee_a._hpe_department_values()
+        department_entries = [
+            ("department", department["department"]),
+            ("manager", department["manager"]),
+        ]
+        for index, member in enumerate(department["members"]):
+            department_entries.append((f"member_name_{index}", member["name"]))
+            department_entries.append(
+                (f"member_job_title_{index}", member["job_title"])
+            )
+        expected = {
+            "/my/ess/profile": [
+                ("name", profile["name"]),
+                ("job_title", profile["job_title"]),
+                ("department", profile["department"]),
+                ("company", profile["company"]),
+            ],
+            "/my/ess/contract": [
+                ("job_title", contract["job_title"]),
+                ("department", contract["department"]),
+                ("manager", contract["manager"]),
+                ("work_location", contract["work_location"]),
+            ],
+            "/my/ess/department": department_entries,
+        }
+        for path, entries in expected.items():
+            document = self._document(path)
+            bdi_texts = [
+                element.text_content().strip() for element in document.xpath("//bdi")
+            ]
+            for field, value in entries:
+                with self.subTest(page=path, field=field):
+                    self.assertIn(value, bdi_texts)
+
+    def test_dates_hours_phones_ltr(self):
+        self._hpe_login("hpe_emp_a")
+        profile = self.employee_a._hpe_profile_values()
+        contract = self.employee_a._hpe_contract_values()
+        expected = {
+            "/my/ess/profile": (
+                ("work_phone", profile["work_phone"]),
+                ("mobile_phone", profile["mobile_phone"]),
+            ),
+            "/my/ess/contract": (
+                ("contract_start", contract["contract_start"]),
+                ("trial_end", contract["trial_end"]),
+                ("schedule_hours_per_week", contract["schedule_hours_per_week"]),
+                *(
+                    (f"row_{index}_hours", row["hours"])
+                    for index, row in enumerate(contract["schedule_rows"])
+                ),
+            ),
+        }
+        for path, entries in expected.items():
+            document = self._document(path)
+            ltr_texts = [
+                element.text_content().strip()
+                for element in document.xpath("//bdi[@dir='ltr']")
+            ]
+            for field, value in entries:
+                with self.subTest(page=path, field=field):
+                    self.assertIn(value, ltr_texts)
+
+    def test_decorative_icons_aria_hidden(self):
+        self._hpe_login("hpe_emp_a")
+        for _section_id, path in self.PAGES:
+            document = self._document(path)
+            icons = document.xpath(
+                "//*[contains(concat(' ', normalize-space(@class), ' '), "
+                "' o_hpe_page ')]//*[contains(concat(' ', "
+                "normalize-space(@class), ' '), ' fa ')]"
+            )
+            with self.subTest(page=path):
+                self.assertTrue(icons)
+                for icon in icons:
+                    self.assertEqual(icon.get("aria-hidden"), "true")
+
+    def test_no_links_in_page_sections(self):
+        self._hpe_login("hpe_emp_a")
+        for section_id, path in self.PAGES:
+            with self.subTest(page=path, state="normal"):
+                markup = self._section_markup(self._document(path), section_id)
+                self.assertNotIn("<a ", markup)
+        empty_contract = self.employee_a._hpe_empty_contract_values()
+        model = type(self.env["hr.employee"])
+        with patch.object(model, "_hpe_contract_values", return_value=empty_contract):
+            markup = self._section_markup(
+                self._document("/my/ess/contract"), "hpe_contract"
+            )
+        with self.subTest(page="/my/ess/contract", state="empty"):
+            self.assertNotIn("<a ", markup)
+        self.current_version.sudo().write({"department_id": False})
+        markup = self._section_markup(
+            self._document("/my/ess/department"), "hpe_department"
+        )
+        with self.subTest(page="/my/ess/department", state="empty"):
+            self.assertNotIn("<a ", markup)
+
+    def test_blocks_are_cards(self):
+        self._hpe_login("hpe_emp_a")
+        contract = self._document("/my/ess/contract")
+        department = self._document("/my/ess/department")
+        for document, element_id in (
+            (contract, "hpe_contract_job"),
+            (contract, "hpe_contract_schedule"),
+            (contract, "hpe_contract_contract"),
+            (department, "hpe_department_members"),
+        ):
+            with self.subTest(element_id=element_id):
+                element = document.get_element_by_id(element_id)
+                self.assertIsNotNone(element)
+                classes = (element.get("class") or "").split()
+                in_card = "card" in classes or bool(
+                    element.xpath(
+                        "ancestor::*[contains(concat(' ', "
+                        "normalize-space(@class), ' '), ' card ')]"
+                    )
+                )
+                self.assertTrue(in_card, element_id)
+
+    def test_info_rows_stack_then_sit_beside(self):
+        self._hpe_login("hpe_emp_a")
+        for section_id, path in self.PAGES:
+            document = self._document(path)
+            section = document.get_element_by_id(section_id)
+            labels = section.xpath(
+                ".//dt[contains(concat(' ', normalize-space(@class), ' '), "
+                "' col-sm-4 ')]"
+            )
+            with self.subTest(page=path):
+                self.assertTrue(labels)
+                for label in labels:
+                    value = label.getnext()
+                    self.assertIsNotNone(value)
+                    self.assertEqual(value.tag, "dd")
+                    self.assertIn("col-sm-8", (value.get("class") or "").split())
+            values = section.xpath(
+                ".//dd[contains(concat(' ', normalize-space(@class), ' '), "
+                "' col-sm-8 ')]"
+            )
+            for value in values:
+                with self.subTest(page=path, value=value.text_content().strip()):
+                    label = value.getprevious()
+                    self.assertIsNotNone(label)
+                    self.assertEqual(label.tag, "dt")
+                    self.assertIn("col-sm-4", (label.get("class") or "").split())
+
+    def test_identity_labels_visually_hidden(self):
+        document = self._document("/my/ess/profile")
+        labels = document.xpath(
+            "//*[contains(concat(' ', normalize-space(@class), ' '), "
+            "' o_hpe_identity ')]//dt"
+        )
+        self.assertEqual(
+            [label.text_content().strip() for label in labels],
+            ["Name", "Job title"],
+        )
+        for label in labels:
+            with self.subTest(label=label.text_content().strip()):
+                self.assertIn("visually-hidden", (label.get("class") or "").split())
+
+    def test_week_boxes_markup(self):
+        document = self._document("/my/ess/contract")
+        weeks = document.xpath(
+            _class_xpath("o_hpe_week") + "[ancestor::*[@id='hpe_contract_schedule']]"
+        )
+        self.assertEqual(len(weeks), 1)
+        self.assertEqual(len(weeks[0].xpath("./li")), 5)
+        calendar = self.env["resource.calendar"].create(
+            {
+                "name": "HPE Flex Design",
+                "company_id": self.company_a.id,
+                "schedule_type": "flexible",
+                "hours_per_week": 37.5,
+            }
+        )
+        self.current_version.sudo().write({"resource_calendar_id": calendar.id})
+        document = self._document("/my/ess/contract")
+        self.assertFalse(
+            document.xpath(
+                _class_xpath("o_hpe_week")
+                + "[ancestor::*[@id='hpe_contract_schedule']]"
+            )
+        )
+
+    def test_scss_rules(self):
+        scss_path = (
+            Path(__file__).resolve().parents[1] / "static/src/scss/hpe_portal.scss"
+        )
+        source = scss_path.read_text()
+        source = re.sub(r"/\*.*?\*/", "", source, flags=re.S)
+        lines = [re.sub(r"//.*$", "", line) for line in source.splitlines()]
+        rules = "\n".join(lines)
+        self.assertIsNone(re.search(r"#[0-9a-fA-F]{3,8}\b", rules), "hex colour")
+        self.assertNotIn("--bs-", rules)
+        self.assertNotIn("btn-secondary", rules)
+        self.assertIsNone(re.search(r"--secondary(?![\w-])", rules), "secondary colour")
+        self.assertIsNone(re.search(r"\b(?:left|right)\b", rules), "physical direction")
+        self.assertRegex(
+            rules,
+            r"#hpe_contract_wage\s*\{[^}]*display:\s*contents",
+        )
