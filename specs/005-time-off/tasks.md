@@ -82,8 +82,18 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
 - **Found while building T020, T021, T025, T031 and T035** (for the tasks still open):
   23. T026: `TestSudoInventory` in `hr_portal_eg_attendance/tests/test_attendance_security.py` is stricter than the text check of the
       task: it compares the methods that call `sudo()` with the inventory. Copy it; `_hpe_authorization_limits` is new in the inventory.
-  24. All tests in about 4 minutes: run `make test` twice at the same time, each with its own `TEST_DB`, port and `TEST_LOG`, once with
-      `TEST_TAGS=/hr_portal_eg CHECK_ARGS=hr_portal_eg` and once with the tags and names of the other two addons.
+  24. All tests in about 4 minutes: run `make test` three times at the same time, one per addon, each with its own `TEST_DB`, port and
+      `TEST_LOG`, with `TEST_TAGS=/<addon> CHECK_ARGS=<addon>` and no `ADDON` (all addons are installed in each).
+- **Found while building T032 and T034** (for the tasks still open):
+  25. T026: `tests/test_time_off_security.py` exists with the route lists, `test_route_lists_are_complete`, `test_anonymous_redirected_to_login`,
+      `test_customer_gets_nothing` (all GET and POST routes and the 403 of the preview) and `test_revoked_employee_redirected`. Still to
+      write: the other names of the task. `TestNativeLeaveGuard` already covers the files of a colleague; T026 needs the **own** file.
+  26. `models/native_guard.py` has no `sudo()`. `env.user.employee_id` depends on the company of the environment: in a test use
+      `with_company(self.company_a)`. Odoo answers schedule questions only for an employee with `contract_date_start`: without it a
+      test of a native method passes for the wrong reason.
+  27. Tests in seconds: keep one database with the addon installed, clone it (`createdb -T`) with a hard-linked copy of its filestore
+      (`cp -al`), and run `-u hr_portal_eg_leave --test-tags ...` on the clone. Only the addons named in `-u` run their tests. The phase
+      end still needs `make test`.
 
 ## Phase 1: Setup and shared test base
 
