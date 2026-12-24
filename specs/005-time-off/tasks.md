@@ -583,7 +583,7 @@ Added on 2026-12-24: T034 after T024 and T026. T035 after T025 and T032. T036 af
 | FR-007 preview | T017, T023, T035, T037 | `TestLeavePreview.test_preview_creates_nothing`, `test_balance_is_the_one_of_the_first_day`, `TestTimeOffRoutes.test_preview_ok_json`, `TestPreviewScript.*` |
 | FR-008 checks and their order | T012, T013, T037 | `TestLeaveCheckRules.*`, for the balance `test_balance_is_the_one_of_odoo`; for the order `test_order_of_checks` (overlap before balance only, F-06 of `review.md`) |
 | FR-009 native creation, fixed refusal | T014, T015, T023 | `TestLeaveCreate.*`, `TestLeaveCreateRobustness.*`, `TestTimeOffRoutes.test_post_native_error_shows_fixed_text` |
-| FR-010 document | T013, T014, T022 | `TestLeaveCheckRules.test_document_required_missing`, `test_optional_document_checked_for_every_type` (too large and wrong type), `TestLeaveCreate.test_attachment_linked_server_side` |
+| FR-010 document | T013, T014, T022 | `TestLeaveCheckRules.test_document_required_missing`, `test_optional_document_checked_for_every_type` (too large and wrong type), `TestLeaveCreate.test_attachment_linked_server_side`, `test_attachment_name_ends_with_its_type` |
 | FR-011 withdraw | T010, T018, T024 | `TestDetailValues.test_can_withdraw_matrix`, `TestWithdraw.*`, `TestWithdrawCancelRoutes.test_withdraw_success_redirect` |
 | FR-012 cancel | T010, T019, T024, T037 | `TestDetailValues.test_can_cancel_matrix`, `TestCancel.*` (`test_approver_is_told_with_and_without_a_reason`), `TestWithdrawCancelRoutes.test_cancel_success_redirect` |
 | FR-013 approval stays native | T034 | `TestNativeLeaveGuard.*` |
@@ -653,7 +653,7 @@ A number written in more than one place. Change it only after its grep; fix ever
 
 | Number | Value | Command | Date |
 |---|---|---|---|
-| Tests of `hr_portal_eg_leave` / all addons / `hpe_security` of all addons | 328 / 926 / 442 | T037; the last one is `test_csrf_token_is_not_taken_for_a_wage` in the core | 2026-12-24 |
+| Tests of `hr_portal_eg_leave` / all addons / `hpe_security` of all addons | 329 / 929 / 445 | T037, then one test for the CSRF token (core) and three for the names of uploads (F-07) | 2026-12-24 |
 | Coverage of `hr_portal_eg_leave` | 100 % (600 statements) | T037 | 2026-12-24 |
 | Queries of `GET /my/ess/time-off` with 1 and 20 requests | 31 and 31 (32 and 32 with 3 and 20 requests, one type with an allocation) | T027, T037 | 2026-12-24 |
 

@@ -19,7 +19,10 @@ The maintainer asked for F-01 to F-05. The rest of this report describes `f20da0
 | F-04 | Without a reason the portal gives Odoo the text "The employee gave no reason.", so Odoo tells the approvers | `test_approver_is_told_with_and_without_a_reason` |
 | F-05 | `f20da06` stays the base; the good parts of `e51edb0` are copied: plan, security model, limits in `README.rst` and `CHANGELOG.md`, Odoo reference | read side by side |
 
-F-10 and F-13 are fixed with them, F-08 and F-09 in part. Still open, all minor: F-06, F-07, F-08 (`security-model.md` §4.3 and
+F-07 is fixed on its own branch: an uploaded file is stored under a name without hidden characters that ends with the
+extension of its content (`TestValidation.test_upload_filename_ends_with_its_type`).
+
+F-10 and F-13 are fixed with them, F-08 and F-09 in part. Still open, all minor: F-06, F-08 (`security-model.md` §4.3 and
 G-L1-062), F-09 (`HPE_LEAVE_HOUR_STEPS`), F-11, F-12.
 
 ## Findings

@@ -109,6 +109,13 @@ class TestLeaveCreate(HpeLeaveCreateMixin, HpeLeaveCommon):
         )
         self.assertEqual(self._attachments(leave).name, "passwd.pdf")
 
+    def test_attachment_name_ends_with_its_type(self):
+        """HR downloads the file under this name."""
+        leave = self._create(self._values(), upload=self._upload("run\u202e.exe"))
+        attachment = self._attachments(leave)
+        self.assertEqual(attachment.name, "run.exe.pdf")
+        self.assertEqual(attachment.mimetype, "application/pdf")
+
     def test_optional_attachment_linked(self):
         leave = self._create(self._values(self.type_free), upload=self._upload())
         self.assertEqual(len(self._attachments(leave)), 1)

@@ -47,7 +47,9 @@ fixed message that `_hpe_error_message` must show to an employee.
 
 All messages are built with `LazyTranslate(__name__)`; values are passed to it as keyword arguments at the
 `raise` line, because a lazy string does not support `%` (G-L1-112).
-Filenames are reduced to their basename and truncated to 100 characters.
+File names are reduced to their basename, without control, hidden and direction characters, and cut to 100 characters. The
+name always ends with an extension of the detected type (`HPE_MIME_EXTENSIONS`): `run.exe` with the content of a PDF
+becomes `run.exe.pdf`. A type passed in `allowed_mimetypes` needs an entry there.
 
 ## 4. `HpeTestCommon` and `HpeHttpCommon` (`hr_portal_eg/tests/common.py`)
 

@@ -140,16 +140,16 @@ class TestValidation(TransactionCase):
         )
 
     def test_upload_pdf_png_jpeg_webp_ok(self):
-        for content, mimetype in (
-            (PDF, "application/pdf"),
-            (PNG, "image/png"),
-            (JPEG, "image/jpeg"),
-            (WEBP, "image/webp"),
+        for content, mimetype, name in (
+            (PDF, "application/pdf", "a.txt.pdf"),
+            (PNG, "image/png", "a.txt.png"),
+            (JPEG, "image/jpeg", "a.txt.jpg"),
+            (WEBP, "image/webp", "a.txt.webp"),
         ):
             with self.subTest(mimetype=mimetype):
                 # The name and the browser's content type are not trusted.
                 result = validation.validate_upload(self._upload(content, "a.txt"))
-                self.assertEqual(result, ("a.txt", mimetype, content))
+                self.assertEqual(result, (name, mimetype, content))
         # A caller may narrow the allowed types.
         self._assert_message(
             BAD_TYPE,
@@ -163,9 +163,39 @@ class TestValidation(TransactionCase):
             ("../../etc/a.pdf", "a.pdf"),
             ("C:\\Users\\x\\b.pdf", "b.pdf"),
             ("c\x00\r\n.pdf", "c.pdf"),
-            ("../", "file"),
-            ("n" * 150 + ".pdf", "n" * 100),
+            ("../", "file.pdf"),
+            (" . ", "file.pdf"),
+            ("n" * 150 + ".pdf", "n" * 96 + ".pdf"),
+            ("n" * 150, "n" * 96 + ".pdf"),
         ):
             with self.subTest(sent=sent):
                 upload = self._upload(PDF, sent)
                 self.assertEqual(validation.validate_upload(upload)[0], kept)
+
+    def test_upload_filename_ends_with_its_type(self):
+        """HR opens the file with the program of its extension, so it must be true."""
+        for content, sent, kept in (
+            (PDF, "run.exe", "run.exe.pdf"),
+            (PDF, "page.pdf.html", "page.pdf.html.pdf"),
+            (PDF, "run.exe.", "run.exe.pdf"),
+            (PDF, "photo.png", "photo.png.pdf"),
+            (PDF, "report v1.2", "report v1.2.pdf"),
+            (PDF, ".pdf", "pdf.pdf"),
+            (PDF, "Scan.PDF", "Scan.PDF"),
+            (PDF, "شهادة مرضية.pdf", "شهادة مرضية.pdf"),
+            (JPEG, "a.JPG", "a.JPG"),
+            (JPEG, "a.jpeg", "a.jpeg"),
+            (PNG, "a.png", "a.png"),
+            (WEBP, "a.webp", "a.webp"),
+        ):
+            with self.subTest(sent=sent):
+                upload = self._upload(content, sent)
+                self.assertEqual(validation.validate_upload(upload)[0], kept)
+
+    def test_upload_filename_has_no_hidden_characters(self):
+        """A right-to-left mark can show "annfdp.exe" as "annexe.pdf"."""
+        hidden = "\u202e\u200f\u061c\u2066\u200b\ufeff\u2028\u2029\x85\ud800"
+        for character in hidden:
+            with self.subTest(character=ascii(character)):
+                upload = self._upload(PDF, f"a{character}b.pdf")
+                self.assertEqual(validation.validate_upload(upload)[0], "ab.pdf")

@@ -9,6 +9,7 @@ safe to show to the user. Nothing from the input is echoed in a message.
 
 import math
 import re
+import unicodedata
 from datetime import date, datetime
 
 import pytz
@@ -28,7 +29,15 @@ class HpeUserError(UserError):
     """
 
 
-HPE_ALLOWED_MIMES = ("application/pdf", "image/jpeg", "image/png", "image/webp")
+# The accepted file types and their extensions; the first one is added to a name
+# that ends with none of them.
+HPE_MIME_EXTENSIONS = {
+    "application/pdf": (".pdf",),
+    "image/jpeg": (".jpg", ".jpeg"),
+    "image/png": (".png",),
+    "image/webp": (".webp",),
+}
+HPE_ALLOWED_MIMES = tuple(HPE_MIME_EXTENSIONS)
 HPE_DEFAULT_MAX_BYTES = 10 * 1024 * 1024
 HPE_MAX_FILENAME = 100
 
@@ -127,13 +136,29 @@ def clean_text(value, max_len, required=False):
     return text
 
 
-def _safe_filename(filename):
-    """Keep the last path part only, without control characters."""
+def _safe_filename(filename, mimetype):
+    """Return the last path part, ending with the extension of the detected type.
+
+    HR downloads the file under this name, and the computer opens it by its extension:
+    "run.exe" with the content of a PDF becomes "run.exe.pdf".
+    """
     name = re.split(r"[/\\]", filename)[-1]
-    name = _CONTROL_RE.sub("", name).replace("\n", "").replace("\t", "").strip()
-    if name in ("", ".", ".."):
-        name = "file"
-    return name[:HPE_MAX_FILENAME]
+    # Categories C* are control, hidden, direction and unpaired characters: a
+    # right-to-left mark can show "annfdp.exe" as "annexe.pdf".
+    name = "".join(
+        char
+        for char in name
+        if unicodedata.category(char)[0] != "C"
+        and unicodedata.category(char) not in ("Zl", "Zp")
+    )
+    name = name.strip(". ")
+    extensions = HPE_MIME_EXTENSIONS[mimetype]
+    extension = extensions[0]
+    if name.lower().endswith(extensions):
+        name, dot, ending = name.rpartition(".")
+        extension = dot + ending
+    name = name[: HPE_MAX_FILENAME - len(extension)].rstrip(". ")
+    return (name or "file") + extension
 
 
 def validate_upload(
@@ -144,7 +169,8 @@ def validate_upload(
     """Return (filename, mimetype, content) for an uploaded file.
 
     The type is detected from the content; the name and the type sent by the
-    browser are never trusted.
+    browser are never trusted. Every type in allowed_mimetypes needs its extensions
+    in HPE_MIME_EXTENSIONS.
     """
     if not file_storage or not file_storage.filename:
         raise HpeUserError(_lt("The file is empty."))
@@ -164,4 +190,4 @@ def validate_upload(
         raise HpeUserError(
             _lt("This file type is not allowed. Allowed types: PDF, JPEG, PNG, WEBP.")
         )
-    return _safe_filename(file_storage.filename), mimetype, content
+    return _safe_filename(file_storage.filename, mimetype), mimetype, content
