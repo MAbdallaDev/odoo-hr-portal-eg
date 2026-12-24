@@ -42,16 +42,25 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Second schedule | جدول العمل الثاني | Between two allowed times: أو |
 | Wage | الأجر | Shown only with the company setting; never on the dashboard |
 | Portal access | الدخول إلى البوابة | "Grant access": منح الدخول، "Revoke access": سحب الدخول |
-| Dashboard | الرئيسية | Chosen over لوحة المعلومات: short, mobile tile |
+| Dashboard | الرئيسية (in a sentence: الصفحة الرئيسية) | Chosen over لوحة المعلومات: short, mobile tile |
 | Service tile | خدمة | |
+| HR (the department) | الموارد البشرية | "Please contact HR": تواصل مع الموارد البشرية |
+| Administrator | مدير النظام | |
+| Portal Employee / Officer / Manager (groups) | موظف البوابة / مسؤول البوابة / مدير البوابة | |
+| Needs attention | يحتاج إلى متابعة | State of the portal access |
+| Invitation email | دعوة بالبريد الإلكتروني | |
+| Colleagues | الزملاء | |
+| Trial period end | نهاية فترة الاختبار | |
+| Active / Ended / Not started yet / Open-ended | ساري / منتهي / لم يبدأ بعد / غير محدد المدة | Status of the contract |
+| Not set | غير محدد | |
 
 ## Attendance and location
 
 | English | Arabic | Notes |
 |---|---|---|
 | Attendance | الحضور والانصراف | The app/page name. Single record: سجل حضور |
-| Check in | تسجيل الحضور | Button: سجّل حضورك |
-| Check out | تسجيل الانصراف | Button: سجّل انصرافك |
+| Check in | تسجيل الحضور | The page has one text for the button and the column. If they are split one day, button: سجّل حضورك |
+| Check out | تسجيل الانصراف | As above; button: سجّل انصرافك |
 | Checked in at | حضور الساعة | |
 | Checked out at | انصراف الساعة | |
 | Worked hours | ساعات العمل | |
@@ -73,6 +82,10 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Home / Remote | المنزل / عن بُعد | `location_type = 'home'` |
 | Office | المكتب | |
 | Open attendance | حضور مفتوح | No check-out yet |
+| Checked in since | حضور منذ | Card and page |
+| Not checked in / Tap to check in | لم يتم تسجيل الحضور / اضغط لتسجيل الحضور | Card |
+| Attendance records | سجلات الحضور | |
+| Last week / 2 weeks ago / 3 weeks ago | الأسبوع الماضي / قبل أسبوعين / قبل 3 أسابيع | |
 
 ## Time off
 
@@ -96,6 +109,14 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Reason | السبب | |
 | Supporting document | مستند داعم | |
 | Cancel request | إلغاء الطلب | |
+| Withdraw (a pending request) | سحب الطلب | |
+| Waiting for approval | في انتظار الموافقة | Under the number of pending requests |
+| Leave length / Which half? | مدة الإجازة / أي نصف؟ | |
+| Morning / Afternoon | صباحًا / مساءً | |
+| Period | الفترة | |
+| `%(amount)s days` / `%(amount)s hours` | `%(amount)s يوم` / `%(amount)s ساعة` | One form for every number (G-L1-110) |
+| Accrual plan | خطة استحقاق | |
+| Mandatory working day | يوم عمل إلزامي | |
 
 ## Expenses
 

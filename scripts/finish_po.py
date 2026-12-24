@@ -3,9 +3,11 @@
 
 Usage: scripts/finish_po.py <new ar.po> [<ar.po before the export>]
 
-Odoo writes no Language and no Plural-Forms header, and leaves msgstr empty when the
-translation equals the English text ("PDF", "GPS"). This script sets the two headers and
-takes such a text back from the file as it was before the export.
+Odoo writes no Language and no Plural-Forms header. It also leaves two kinds of texts
+empty: a translation that equals the English text ("GPS"), and every text of the Python
+code, because it empties ar.po before it reads them from there (odoo/cli/i18n.py,
+_export_file). This script sets the two headers and takes those texts back from the file
+as it was before the export.
 """
 
 import sys
@@ -25,14 +27,9 @@ def main(new_path, old_path=None):
     catalog.metadata["Language"] = "ar"
     catalog.metadata["Plural-Forms"] = ARABIC_PLURALS
     if old_path and Path(old_path).exists():
-        same = {
-            entry.msgid
-            for entry in polib.pofile(old_path)
-            if entry.msgstr == entry.msgid
-        }
-        for entry in catalog:
-            if not entry.msgstr and entry.msgid in same:
-                entry.msgstr = entry.msgid
+        old = {entry.msgid: entry.msgstr for entry in polib.pofile(old_path)}
+        for entry in catalog.untranslated_entries():
+            entry.msgstr = old.get(entry.msgid, "")
     catalog.save(new_path)
     empty = len(catalog.untranslated_entries())
     sys.stdout.write(

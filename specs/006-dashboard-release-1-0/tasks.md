@@ -79,7 +79,10 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
       Odoo's own language list when two languages are active (`portal.footer_language_selector`).
   11. `en_US` has a 12-hour clock: a test that expects "08:57" sets the time format first, as `TestStatusCardAndTile.setUpClass` does.
   12. The demo has three closed attendances each for Mona and Youssef and none for Ahmed (spec 004 T030), not five and two.
-  13. Practical rules of `specs/005-time-off/tasks.md` that stay valid: 7 (`git add` before `make lint`), 11 (patch a controller hook with a
+  13. Odoo runs an inherited test method only when the class has `allow_inherited_tests_method = True`
+      (`odoo/odoo/tests/loader.py:30`): without it the tests of a mixin are silently not run. Read the number of tests.
+  14. `odoo-bin i18n export` over a translated `ar.po` empties the Arabic of the Python texts (T013): use `make i18n` only.
+  15. Practical rules of `specs/005-time-off/tasks.md` that stay valid: 7 (`git add` before `make lint`), 11 (patch a controller hook with a
       function, not a mock), 19 and 27 (fast runs on a cloned database), 24 (three test runs at once), 28 (name `TEST_DB` and
       `DEMO_DB` in every `make` call).
 
@@ -267,31 +270,38 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   entries); a second run changes only the two date headers of each file (`diff`). `make i18n` without `ADDON` writes the three
   addons (118, 78 and 106 entries). `make help` lists the target. The headers are set by the new `scripts/finish_po.py`
   (`polib`), which also keeps a text that is the same in Arabic: without that the check (8) of T033 could never pass
-  (2026-12-25).
+  (2026-12-25). Corrected in T013: this run had no Arabic yet, so it did not show that the export empties the Python texts of
+  a translated `ar.po`; the script now takes them back from the copy made before the export (`research.md`, Notes).
 - **T010 and T011 are dropped** (2026-12-24, research D6). Both asked for an `ir.http` override so that `_t()` texts of the scripts reach the
   browser. No script uses `_t()`: the texts are rendered by QWeb in `.o_hpe_msg` elements and are translated with the page (spec 004 D13,
   spec 005 plan). FR-014 is proven by T014 and T015 instead. The numbers are not used again.
-- [ ] T012 [US2] Tests of the catalogs. `hr_portal_eg/tests/translation_helpers.py`: class `HpeTranslationMixin` with `ADDON`, reading
+- [X] T012 [US2] Tests of the catalogs. `hr_portal_eg/tests/translation_helpers.py`: class `HpeTranslationMixin` with `ADDON`, reading
   `i18n/ar.po` and `i18n/<addon>.pot` with `polib` (not `PoFileReader`: it merges the `.pot` and hides a missing entry). Tests of the
   mixin: `test_files_exist`, `test_no_empty_translation` (the message lists the first 10), `test_same_entries_as_template` (the msgids of
   both files are equal), `test_placeholders_match` (`%(name)s`, `%s`, `%d`, `{name}`), `test_header_language`, `test_markup_matches` (the same
   HTML tags in msgid and msgstr), `test_terms_follow_glossary` (at least 8 pairs copied from `docs/translation-glossary.md`; when the
   msgid equals the English term, the msgstr contains the Arabic one). `hr_portal_eg/tests/test_translations.py`: class
-  `TestTranslations(HpeTranslationMixin, TransactionCase)` with `ADDON = "hr_portal_eg"`, and `TestCatalogIsCurrent.test_template_is_current`
-  (every `code` term that Odoo extracts from the addon now is in the `.pot`; find the extractor in `odoo/tools/translate.py` first; if it
-  cannot be called in a test, record that and let T031 run `make i18n` and `git diff`). The tests fail until T013; do not skip them.
+  `TestTranslations(HpeTranslationMixin, TransactionCase)` with `ADDON = "hr_portal_eg"`. The mixin also has `test_template_is_current`
+  (the terms that Odoo extracts from the addon now, of the code and of the records, are the terms of the `.pot`:
+  `TranslationModuleReader` of `odoo/tools/translate.py`), so it guards the three addons. The tests fail until T013; do not skip them.
   Commit T012 together with T013, so that `main` and the branch stay green.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestTranslations`
   Covers: FR-013, FR-015, SC-003.
-  Evidence: _(command, result, date)_
-- [ ] T013 [US2] `hr_portal_eg/i18n/hr_portal_eg.pot` and `ar.po` with `make i18n ADDON=hr_portal_eg`; translate every entry with
+  Evidence: with the untranslated catalog of T009, on a copy: 4 of the 8 tests of `TestTranslations` failed (empty texts, tags,
+  placeholders, glossary) and `TestArabicPages`; the other 4 were seen red on a changed copy of the attendance addon (header, a
+  removed entry, a new text in the code). After T013 on a clone of the installed test database (`odoo-bin -u <addon> --test-tags
+  ...`, rules 19 and 27) -> 0 failed of 9 tests. The first run was green with 1 test only: Odoo skips inherited test methods,
+  rule 13 above (2026-12-25).
+- [X] T013 [US2] `hr_portal_eg/i18n/hr_portal_eg.pot` and `ar.po` with `make i18n ADDON=hr_portal_eg`; translate every entry with
   `docs/translation-glossary.md` (Modern Standard Arabic, imperative buttons, placeholders unchanged). A new term goes into the glossary
   first. A text that stays the same in Arabic gets the English text as `msgstr` by hand after each export (rule 9). Also check G-L1-005:
   a refusal of `tools/validation.py` shown to an Arabic user is Arabic (`tests/test_translations.py`
   `test_validation_message_in_arabic`). The Arabic test in `tests/test_contract_values.py` skips when `ar_001` is not active: leave it.
   Test: `TestTranslations` of the core, then `make lint` (`oca-checks-po`)
   Covers: FR-013, FR-015, SC-003, US2 scenario 1.
-  Evidence: _(command, result, number of entries, date)_
+  Evidence: 118 entries, all with Arabic (`make i18n`: "118 entries, 0 without Arabic"; a second export changes no text).
+  `TestTranslations` and `TestArabicPages` -> 0 failed of 9 tests; `make test ADDON=hr_portal_eg` -> 0 failed, 0 error(s) of 422
+  tests, clean log; `oca-checks-po` passed. New terms are in the glossary (2026-12-25).
 - [ ] T014 [P] [US2] The same for `hr_portal_eg_attendance`, with `tests/test_translations.py`: `TestTranslations` (the mixin) and class
   `TestBrowserMessages(HpeAttendanceHttpCommon)`: `test_messages_in_arabic` (Arabic active and set on the user: the seven `.o_hpe_msg` texts
   of `/my/ess/attendance` equal the `ar.po` entries), `test_script_holds_no_text` (no `_t(` and no text shown to the user in
@@ -550,7 +560,7 @@ A number written in more than one place. Change it only after its grep; fix ever
 | Before this spec: tests of all addons / `hpe_security` | 929 / 445 | `specs/005-time-off/tasks.md` | 2026-12-24 |
 | Tests of all addons / `hpe_security` / `hpe_release` | | T031 | |
 | Queries of `GET /my/ess`, 1 and 25 attendances and requests | 27 / 27 (warm request) | T007 | 2026-12-24 |
-| Entries of `ar.po`: core / attendance / leave | | T013, T014, T015 | |
+| Entries of `ar.po`: core / attendance / leave | 118 / 78 / 106 | T013, T014, T015 (`make i18n`) | 2026-12-25 |
 | Coverage: core / attendance / leave / total | | T030 | |
 | Time to open the dashboard, demo database | | T034 (MANUAL) | |
 

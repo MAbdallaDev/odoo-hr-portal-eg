@@ -109,7 +109,9 @@ at `G-L1-101` so they never collide with `L1.md`.
   code. C. write the unit as a separate label next to the number.
 - Default chosen in the docs: A. The glossary (`docs/translation-glossary.md`) fixes the word; the native Arabic reviewer decides (G-L1-085).
 - Blocking: no
-- Resolve when: the Arabic review of release 1.0.
+- State (2026-12-25, spec 006 T015): A, "%(amount)s يوم" and "%(amount)s ساعة". The duration of a request comes from Odoo and
+  has the right plural ("2 أيام"), so a balance and a duration can show two forms on one page.
+- Resolve when: the Arabic review of release 1.0 (spec 006 T035, MANUAL).
 
 ## G-L1-111: `_hpe_today` as written in the contract fails for portal users
 - Spec: 001

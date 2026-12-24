@@ -215,9 +215,9 @@ English. AI-assisted commits keep the co-author trailer the tool adds.
    ```
 
    The module names stand before `-l`, which takes every word after it. The export writes `<addon>/i18n/<addon>.pot` and
-   `<addon>/i18n/ar.po` and keeps the texts that are already translated. `scripts/finish_po.py` then sets the headers
-   `Language` and `Plural-Forms`, which Odoo leaves out, and keeps a text that is the same in Arabic ("GPS"): Odoo
-   exports it empty.
+   `<addon>/i18n/ar.po`. `scripts/finish_po.py` then sets the headers `Language` and `Plural-Forms`, which Odoo leaves
+   out, and takes back the Arabic that Odoo exports empty: a text that is the same in Arabic ("GPS") and every text of
+   the Python code. So use `make i18n`, never the bare export, on a translated addon.
 3. Translate `ar.po` with [translation-glossary.md](translation-glossary.md): Modern Standard
    Arabic on screens, one Arabic term per English term, placeholders kept as they are.
 4. Load Arabic in a test database with `odoo-bin i18n loadlang -l ar_001` (or `make demo`, which

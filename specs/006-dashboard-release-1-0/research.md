@@ -155,6 +155,9 @@ Odoo source: Odoo 19.0 Community (`docs/odoo19-reference.md`, gap G-GEN-011). Pa
 
 - The file names of `i18n export` are `<addon>/i18n/<addon>.pot` and `<addon>/i18n/ar.po` (the `iso_code` of
   the language): read in `odoo/cli/i18n.py`, `_export`, and seen in a run of `make i18n` (T009) on 2026-12-24.
+- An export over an existing `ar.po` loses the Arabic of the Python texts: `_export_file` opens the file for writing
+  (`odoo/odoo/cli/i18n.py`) before the reader takes the code translations from the same file
+  (`odoo/odoo/tools/translate.py:1861-1903`). Seen on 2026-12-25; `scripts/finish_po.py` takes them back.
 - Whether `_t()` strings reach a portal page without the `website` addon was never tested and is no longer
   needed (D6).
 - The portal footer has Odoo's language list when two languages are active
