@@ -52,7 +52,7 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
 
 ## Phase 1: Setup and shared test base
 
-- [ ] T001 Create `addons/hr_portal_eg_leave/tests/common.py` exactly as in plan.md "Test fixtures": `HpeLeaveMixin`
+- [X] T001 Create `addons/hr_portal_eg_leave/tests/common.py` exactly as in plan.md "Test fixtures": `HpeLeaveMixin`
   (`_hpe_leave_setup`, `_hpe_monday`, `_hpe_day`, `_hpe_values`, `_hpe_make_leave`), `HpeLeaveCommon(HpeLeaveMixin,
   HpeTestCommon)`, `HpeLeaveHttpCommon(HpeLeaveMixin, HpeHttpCommon)` with extra helper `_hpe_csrf(self)` returning
   `odoo.http.Request.csrf_token(self)` (pattern of `portal/tests/test_addresses.py:85`) and `_hpe_post(self, path, data=None,
@@ -62,7 +62,9 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   `type_paid.with_context(employee_id=employee_a.id).virtual_remaining_leaves == 10`); it passes after T003.
   Test: `TestLeaveFixtures`
   Covers: setup (fixtures).
-  Evidence: NOT RUN.
+  Evidence: `make test ADDON=hr_portal_eg_leave`: 1 test, 0 failed, clean log (2026-12-24). `type_hidden` gets its unticked box
+  in T003, when the field exists. `_hpe_csrf` and `_hpe_post` come from `HpeHttpCommon`. No red run: the test only checks the
+  fixtures.
 - [ ] T002 [P] Update `addons/hr_portal_eg_leave/__manifest__.py` with the `data`, `demo` and `assets` lists of plan.md
   (keep `depends = ["hr_portal_eg", "hr_holidays"]`, version `19.0.1.0.0`, license `LGPL-3`), and create the three view files
   and `demo/hr_portal_eg_leave_demo.xml` as valid empty `<odoo/>` files plus an empty `static/src/interactions/` and
