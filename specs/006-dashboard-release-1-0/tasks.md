@@ -85,6 +85,16 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   15. Practical rules of `specs/005-time-off/tasks.md` that stay valid: 7 (`git add` before `make lint`), 11 (patch a controller hook with a
       function, not a mock), 19 and 27 (fast runs on a cloned database), 24 (three test runs at once), 28 (name `TEST_DB` and
       `DEMO_DB` in every `make` call).
+  16. For T020 onwards: Docker runs on this machine, so `make test-ci` and `make demo-ci` can be run (T031). All tests of the
+      three addons take about 6 minutes, `make demo-test` about 2.
+  17. T021: the test `test_template_is_current` reads the manifests and the code: after a new or changed text of an
+      addon run `make i18n` and translate it, or `TestTranslations` fails.
+      The commit hook checks the changed files only: `make lint` on all files found one more warning (T005, fixed on 2026-12-25).
+  18. T029 and T033: `AGENTS.md` §5 has `make demo-test` and `make i18n`; add `make reinstall-check` there (T020), and all three to
+      "Planned commands" of `README.md`. G-L1-083, G-L1-089 and G-L1-005 are resolved in `docs/gaps/L1.md`; G-L1-005 has no row in
+      the index of `docs/gaps/README.md`, and G-L1-101 and G-L1-109 can be closed from what now exists.
+  19. For the maintainer in T035: "Check in" is one text for the button and the column, so both say "تسجيل الحضور" and not the
+      imperative "سجّل حضورك" of the mockup (`docs/translation-glossary.md`).
 
 ## Phase 1: US1 - the dashboard at a glance (P1)
 
