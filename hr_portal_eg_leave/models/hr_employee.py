@@ -29,6 +29,20 @@ _logger = logging.getLogger(__name__)
 class HrEmployee(models.Model):
     _inherit = "hr.employee"
 
+    def _hpe_service_tiles(self):
+        tiles = super()._hpe_service_tiles()
+        tiles.append(
+            {
+                "key": "time_off",
+                "sequence": 50,
+                "title": self.env._("Time Off"),
+                "url": "/my/ess/time-off",
+                "icon": "fa-calendar",
+                "badge": False,
+            }
+        )
+        return tiles
+
     def _hpe_offered_leave_types(self):
         """Return the types this employee may request, as a sudo recordset.
 
