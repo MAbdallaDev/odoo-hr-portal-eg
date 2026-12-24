@@ -16,6 +16,7 @@
     "assets": {
         "web.assets_frontend": [
             "hr_portal_eg_leave/static/src/scss/**/*",
+            "hr_portal_eg_leave/static/src/interactions/**/*",
         ],
     },
     "installable": True,

@@ -193,17 +193,20 @@ import { registry } from "@web/core/registry";
 export class HpeTimeOffPreview extends Interaction {
     static selector = ".o_hpe_time_off_form";
     dynamicContent = {
-        "select, input[type=date], input[type=radio]": { "t-on-change": this.debounced(this.refresh, 300) },
+        "select, input[type=date], input[type=radio]": { "t-on-change": this.onChange },
     };
     // start(): apply the selected type (.o_hpe_choice, .o_hpe_full or .o_hpe_half, balance, document required)
     //   or, on the authorization form, the allowed end times; then refresh().
-    // refresh(): collect the preview fields into FormData with csrf_token, POST /my/ess/time-off/preview,
-    //   write result.display or result.message into .o_hpe_duration (textContent, never innerHTML).
+    // onChange(): the same at once, empty .o_hpe_duration, then refresh() after 300 ms.
+    // refresh(): only when every shown field has a value: collect the preview fields into FormData with csrf_token,
+    //   POST /my/ess/time-off/preview, write result.display or result.message into .o_hpe_duration (textContent, never innerHTML).
 }
 registry.category("public.interactions").add("hr_portal_eg_leave.time_off_preview", HpeTimeOffPreview);
 ```
 
-Rules: `waitFor` around every `fetch`; on a network error write nothing (the server still checks at submit); no `_t()`
+Rules: `waitFor` around every `fetch`; on a network error the area stays empty (the server still checks at submit); an
+expired session (Odoo redirects to the login page, or answers 400 for the token of an older session) shows the hidden text
+`.o_hpe_msg[data-key="expired"]` of the form; an answer that belongs to an older choice is dropped; no `_t()`
 (all texts come from the server), therefore no `ir.http` override is needed for this addon (spec 006 T011 confirms with
 a grep); no `console.log`.
 

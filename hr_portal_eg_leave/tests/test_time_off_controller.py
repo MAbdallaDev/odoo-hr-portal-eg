@@ -5,8 +5,9 @@ from lxml import html
 from psycopg2.errors import SerializationFailure
 
 from odoo.exceptions import ValidationError
-from odoo.tests import tagged
-from odoo.tools import mute_logger
+from odoo.modules import Manifest
+from odoo.tests import TransactionCase, tagged
+from odoo.tools import file_open, mute_logger
 
 from .common import HpeLeaveHttpCommon
 
@@ -714,3 +715,33 @@ class TestWithdrawCancelRoutes(HpeTimeOffPageMixin, HpeLeaveHttpCommon):
         ):
             self._assert_cancelled(leave)
         self.assertEqual(calls, [leave.id, leave.id])
+
+
+@tagged("post_install", "-at_install")
+class TestPreviewAssets(TransactionCase):
+    def test_js_has_no_forbidden_calls(self):
+        with file_open(
+            "hr_portal_eg_leave/static/src/interactions/time_off_preview.js"
+        ) as script:
+            source = script.read()
+        self.assertIn("HpeTimeOffPreview", source)
+        for forbidden in ("innerHTML", "console.log", "publicWidget", "_t("):
+            self.assertNotIn(forbidden, source)
+
+    def test_js_registered_in_manifest_assets(self):
+        assets = Manifest.for_addon("hr_portal_eg_leave")["assets"]
+        self.assertIn(
+            "hr_portal_eg_leave/static/src/interactions/**/*",
+            assets["web.assets_frontend"],
+        )
+
+    def test_script_is_in_the_bundle(self):
+        paths = [
+            path
+            for path, *_rest in self.env["ir.asset"]._get_asset_paths(
+                "web.assets_frontend", {}
+            )
+        ]
+        self.assertIn(
+            "/hr_portal_eg_leave/static/src/interactions/time_off_preview.js", paths
+        )
