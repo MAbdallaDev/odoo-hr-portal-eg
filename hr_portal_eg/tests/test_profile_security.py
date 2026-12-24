@@ -4,10 +4,13 @@ import logging
 import re
 from contextlib import contextmanager
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from lxml import html
 
 from odoo import Command
+from odoo.http import Request
 from odoo.tests import tagged
 from odoo.tests.common import JsonRpcException
 from odoo.tools import mute_logger
@@ -347,9 +350,10 @@ class TestNeverExposed(HpeProfileHttpCommon):
             for page in self.PAGES:
                 response = self._hpe_get_page(page)
                 self.assertEqual(response.status_code, 200)
+                text = self._hpe_text(response)
                 for key, marker in self.HPE_MARKERS.items():
                     with self.subTest(page=page, show=show, key=key):
-                        self.assertNotIn(marker, response.text, marker)
+                        self.assertNotIn(marker, text, marker)
 
     def test_date_markers_absent(self):
         for page, text in self._page_texts():
@@ -412,12 +416,13 @@ class TestNeverExposed(HpeProfileHttpCommon):
     def test_dashboard_shows_nothing_sensitive(self):
         response = self._hpe_get_page("/my/ess")
         self.assertEqual(response.status_code, 200)
+        text = self._hpe_text(response)
         for key, marker in self.HPE_MARKERS.items():
             with self.subTest(key=key):
-                self.assertNotIn(marker, response.text, marker)
+                self.assertNotIn(marker, text, marker)
         for amount in ("5,233", "5233", "7,311", "9,477"):
             with self.subTest(amount=amount):
-                self.assertNotIn(amount, response.text, amount)
+                self.assertNotIn(amount, text, amount)
         for key, value in self.HPE_DATE_MARKERS.items():
             for form in (
                 format_date(self.env, value),
@@ -463,8 +468,9 @@ class TestWageExposure(HpeProfileHttpCommon):
                     self.assertEqual(response.status_code, 200)
                     self.assertIn("text/html", response.headers.get("Content-Type", ""))
                     self.assertNotIn("wage", response.text.lower())
+                    text = self._hpe_text(response)
                     for amount in ("5,233", "5233", "7,311", "9,477"):
-                        self.assertNotIn(amount, response.text, amount)
+                        self.assertNotIn(amount, text, amount)
 
     def test_wage_only_on_contract_page_when_on(self):
         self._hpe_set_show_wage(self.company_a, True)
@@ -503,8 +509,9 @@ class TestWageExposure(HpeProfileHttpCommon):
         self._hpe_login("hpe_emp_a")
         response = self.url_open("/my", allow_redirects=False)
         self.assertEqual(response.status_code, 200)
+        text = self._hpe_text(response)
         for amount in ("5,233", "5233", "7,311", "9,477"):
-            self.assertNotIn(amount, response.text, amount)
+            self.assertNotIn(amount, text, amount)
         payload = {
             "jsonrpc": "2.0",
             "method": "call",
@@ -517,6 +524,16 @@ class TestWageExposure(HpeProfileHttpCommon):
             self.assertNotIn(amount, response.text, amount)
         self.assertNotIn("wage", response.text.lower())
         self.assertIn('"result"', response.text)
+
+    def test_csrf_token_is_not_taken_for_a_wage(self):
+        """A token with "5233" in it once failed the CI. A wage is still found."""
+        token = f"{'5233' * 10}o1829677399"
+        with patch.object(Request, "csrf_token", lambda *args, **kwargs: token):
+            response = self._hpe_get_page("/my/ess")
+        self.assertIn(token, response.text)
+        self.assertNotIn("5233", self._hpe_text(response))
+        page = SimpleNamespace(text=f'csrf_token: "{token}" <span>5233.00</span>')
+        self.assertIn("5233.00", self._hpe_text(page))
 
     def test_rpc_wage_read_denied(self):
         self._hpe_set_show_wage(self.company_a, True)

@@ -653,7 +653,7 @@ A number written in more than one place. Change it only after its grep; fix ever
 
 | Number | Value | Command | Date |
 |---|---|---|---|
-| Tests of `hr_portal_eg_leave` / all addons / `hpe_security` of all addons | 328 / 925 / 441 | T037 | 2026-12-24 |
+| Tests of `hr_portal_eg_leave` / all addons / `hpe_security` of all addons | 328 / 926 / 442 | T037; the last one is `test_csrf_token_is_not_taken_for_a_wage` in the core | 2026-12-24 |
 | Coverage of `hr_portal_eg_leave` | 100 % (600 statements) | T037 | 2026-12-24 |
 | Queries of `GET /my/ess/time-off` with 1 and 20 requests | 31 and 31 (32 and 32 with 3 and 20 requests, one type with an allocation) | T027, T037 | 2026-12-24 |
 

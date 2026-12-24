@@ -3,6 +3,8 @@
 Subclasses call ``cls._hpe_setup_base()`` in their own ``setUpClass``.
 """
 
+import re
+
 from odoo import Command
 from odoo.http import Request
 from odoo.tests import HttpCase, TransactionCase, new_test_user
@@ -10,6 +12,8 @@ from odoo.tests.common import JsonRpcException
 from odoo.tools import mute_logger
 
 PORTAL_EMPLOYEE_GROUPS = "base.group_portal,hr_portal_eg.group_hpe_employee"
+# The CSRF token and the version of an asset: random digits that may hold any number.
+RANDOM_DIGITS = re.compile(r"\b[0-9a-f]{40}o\d+\b|(?<=/web/assets/)[0-9a-f]+(?=/)")
 
 
 class HpeTestCommon(TransactionCase):
@@ -82,6 +86,10 @@ class HpeHttpCommon(HpeTestCommon, HttpCase):
             files=files,
             allow_redirects=False,
         )
+
+    def _hpe_text(self, response):
+        """Return the page without its random digits, to look for a number in it."""
+        return RANDOM_DIGITS.sub("", response.text)
 
     def assertHpeNotFound(self, url, method="GET", data=None):
         """The logged-in user gets a 404: missing and foreign look the same."""
