@@ -80,13 +80,9 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
       by hand has no code, and Odoo then answers 500 (`test_serialization_failure_is_retried`).
   22. After a cancellation the last message of a leave is the tracking of the state, with an empty body: search the reason by its text.
 - **Found while building T020, T021, T025, T031 and T035** (for the tasks still open):
-  23. T032: `_hpe_authorization_form_values` returns everything the page shows, `length_text` included. The form needs the class
-      `o_hpe_time_off_form`, `data-min-hours`, `data-max-hours`, a hidden `form` = `authorization`, an empty first option in both time
-      lists, and `portal_hpe_time_off_duration` (it holds the text for an expired session too). Then replace `AUTHORIZATION_FORM` in
-      `tests/test_preview_script.py` by the real page, and post what the script sends to the server.
-  24. T026: `TestSudoInventory` in `hr_portal_eg_attendance/tests/test_attendance_security.py` is stricter than the text check of the
+  23. T026: `TestSudoInventory` in `hr_portal_eg_attendance/tests/test_attendance_security.py` is stricter than the text check of the
       task: it compares the methods that call `sudo()` with the inventory. Copy it; `_hpe_authorization_limits` is new in the inventory.
-  25. All tests in about 4 minutes: run `make test` twice at the same time, each with its own `TEST_DB`, port and `TEST_LOG`, once with
+  24. All tests in about 4 minutes: run `make test` twice at the same time, each with its own `TEST_DB`, port and `TEST_LOG`, once with
       `TEST_TAGS=/hr_portal_eg CHECK_ARGS=hr_portal_eg` and once with the tags and names of the other two addons.
 
 ## Phase 1: Setup and shared test base
@@ -239,7 +235,7 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   Test: `TestTimeOffPages`
   Covers: FR-002, FR-003, FR-004, FR-015.
   Evidence: red first (404), then update run: `TestTimeOffPages` 9 tests, 0 failed (2026-12-24). New:
-  `test_authorization_button_needs_the_setting`; the pager test also asks for a page number above the limit. Durations are in a
+  `test_authorization_button_needs_the_setting` (since T032 `TestAuthorizationRoutes.test_button_only_with_type`); the pager test also asks for a page number above the limit. Durations are in a
   plain `<bdi>`, because "3 أيام" in a left-to-right one would swap number and word.
 
 ## Phase 4: User Story 2 (P1): request time off
@@ -447,11 +443,17 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   counted length must equal the asked one (`test_outside_schedule_refused`, `test_across_break_refused`,
   `test_second_schedule_not_considered` and two more failed), the posted type is not read (`test_posted_type_ignored`), the limits
   of the company (`test_length_limits`, `test_company_limits_used`).
-- [ ] T032 [US5] [STRONG] Authorization page, routes and button. HTTP tests first in `tests/test_time_off_controller.py` class `TestAuthorizationRoutes(HpeLeaveHttpCommon)`: `test_button_only_with_type`, `test_form_200` (date, two time lists, hint with the working hours, no type, employee or file input), `test_form_without_type_redirects`, `test_post_success_redirects_to_detail`
+- [X] T032 [US5] [STRONG] Authorization page, routes and button. HTTP tests first in `tests/test_time_off_controller.py` class `TestAuthorizationRoutes(HpeLeaveHttpCommon)`: `test_button_only_with_type`, `test_form_200` (date, two time lists, hint with the working hours, no type, employee or file input), `test_form_without_type_redirects`, `test_post_success_redirects_to_detail`
   (detail shows "Date" and "Time"), `test_post_without_type_creates_nothing`, `test_post_invalid_refills_form`, `test_post_extra_parameters_ignored`, `test_post_without_csrf_is_400`, `test_preview_authorization`; add both routes to the route lists of `TestTimeOffSecurity` (anonymous, customer, revoked). Implement `contracts/routes.md` §1.2b, §2.1b and the `form` key
   of §2.4, template `portal_hpe_time_off_authorization`, the button on the list page, and the end times in the Interaction. Test: `TestAuthorizationRoutes`, `TestTimeOffSecurity`
   Covers: FR-022, FR-023.
-  Evidence: NOT RUN.
+  Evidence: red first (404 on both routes; the preview asked for a type), then update run (2026-12-24): `TestAuthorizationRoutes` 11 tests,
+  `TestTimeOffSecurity` 4, `TestPreviewScript` 14, `TestTimeOffTemplates` 10, `TestTimeOffRoutes` 24, 0 failed. New:
+  `test_form_shows_the_balance_of_an_allocation`, `test_post_unexpected_exception_shows_generic_text`. The script test now runs on the
+  rendered page and posts to the server what the script sends. Broken once each, restored: CSRF on the POST route
+  (`test_post_without_csrf_is_400` failed), the employee check of the POST route (`test_customer_gets_nothing`,
+  `test_revoked_employee_redirected`), only the allowed keys and `authorization=True` (`test_post_extra_parameters_ignored`).
+  `sudo()`: none.
 
 ## Phase 8: Checks added on 2026-12-24 (lessons of the reviews of 004)
 
@@ -473,8 +475,8 @@ These tasks add checks; they do not change what T001 to T032 ask for.
   Test: `TestPreviewScript`
   Covers: FR-007, FR-023.
   Evidence: the script exists since T025, so each proof was seen red on a broken copy. Update run: `TestPreviewScript` 14 tests, 0
-  failed (2026-12-24). The runner gets the form of the page the server renders; the end times use a small form written in the test
-  until T032 has the real one. Broken once each, restored: the check for a newer request
+  failed (2026-12-24). The runner gets the form of the page the server renders; the end times used a small form written in the test
+  until T032 had the real one. Broken once each, restored: the check for a newer request
   (`test_late_answer_does_not_replace_newer` and `test_answer_during_the_debounce_is_dropped` failed), the count at a change
   (`test_answer_during_the_debounce_is_dropped`), the redirect (`test_expired_session_is_not_a_network_failure`), the emptied
   duration and the shortest length (`test_authorization_end_times`), the required document
@@ -525,7 +527,7 @@ Added on 2026-12-24: T034 after T024 and T026. T035 after T025 and T032. T036 af
 | FR-020 translatable, fixed texts | T026, T036 | `TestTimeOffSecurity.test_error_text_is_fixed`, `TestTimeOffDesign.*`; the Arabic texts and their test come with spec 006; MANUAL T029 |
 | FR-021 demo data | T028, T036 | `TestTimeOffDemo.*` |
 | FR-022 authorization form | T005, T031, T032 | `TestAuthorization.test_type_from_setting`, `test_posted_type_ignored`, `TestAuthorizationRoutes.*` |
-| FR-023 length and working hours | T031, T035 | `TestAuthorization.test_length_limits`, `test_outside_schedule_refused`, `test_across_break_refused`, `test_bad_hours` |
+| FR-023 length and working hours | T031, T032, T035 | `TestAuthorizationRoutes.test_form_200`, `test_preview_authorization`, `TestPreviewScript.test_authorization_end_times`, `TestAuthorization.test_length_limits`, `test_outside_schedule_refused`, `test_across_break_refused`, `test_bad_hours` |
 | FR-024 monthly balance stays native | T031 | `TestAuthorization.test_no_allocation_no_limit`, `test_balance_with_allocation` |
 | FR-025 days here, hours there | T012, T031 | `TestLeaveCheckInput.test_authorization_type_refused_in_time_off_form`, `test_hours_ignored` |
 | SC-001 request in under 1 minute on a phone | T029 | MANUAL only: it needs a person and a phone |

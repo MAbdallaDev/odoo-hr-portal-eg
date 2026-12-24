@@ -67,11 +67,6 @@ class TestTimeOffPages(HpeTimeOffPageMixin, HpeLeaveHttpCommon):
             len(tree.xpath("//a[contains(@class, 'o_hpe_leave_card')]")), 1
         )
 
-    def test_authorization_button_needs_the_setting(self):
-        self.company_a.hpe_authorization_type_id = False
-        self._hpe_login("hpe_emp_a")
-        self.assertNotIn("Request authorization", self._get())
-
     def test_list_shows_balance_and_status(self):
         self._own_leave()
         self._hpe_login("hpe_emp_a")
@@ -177,7 +172,7 @@ class TestTimeOffPages(HpeTimeOffPageMixin, HpeLeaveHttpCommon):
 
 
 class HpeTimeOffFormMixin(HpeTimeOffPageMixin):
-    NEW = f"{PAGE}/new"
+    NEW = URL = f"{PAGE}/new"
     PDF = b"%PDF-1.4\n%test\n"
 
     def _days(self, leave_type=None, start=0, end=1, **extra):
@@ -189,7 +184,7 @@ class HpeTimeOffFormMixin(HpeTimeOffPageMixin):
         )
 
     def _submit(self, values, files=None):
-        return self._hpe_post(self.NEW, values, files)
+        return self._hpe_post(self.URL, values, files)
 
     def _assert_refused(self, message, values, files=None):
         """The form comes back with the message, and nothing was created."""
@@ -317,7 +312,11 @@ class TestTimeOffTemplates(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
                 self.assertEqual(self._actions(leave), [])
 
     def test_templates_use_logical_classes(self):
-        for url in (self.NEW, f"{PAGE}/{self._own_leave().id}"):
+        for url in (
+            self.NEW,
+            f"{PAGE}/authorization",
+            f"{PAGE}/{self._own_leave().id}",
+        ):
             [section] = self._tree(url).xpath(
                 "//section[contains(@class, 'o_hpe_time_off')]"
             )
@@ -553,6 +552,172 @@ class TestTimeOffRoutes(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
                 "Self-Service. Please contact HR.",
             },
         )
+
+
+@tagged("post_install", "-at_install", "hpe_security")
+class TestAuthorizationRoutes(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
+    """The authorization form (FR-022, FR-023); its rules: test_authorization.py."""
+
+    URL = f"{PAGE}/authorization"
+
+    def setUp(self):
+        super().setUp()
+        self._hpe_login("hpe_emp_a")
+
+    def _hours(self, start="9.0", end="11.0", **extra):
+        return {
+            "request_date_from": self._hpe_day(0).isoformat(),
+            "request_hour_from": start,
+            "request_hour_to": end,
+            **extra,
+        }
+
+    def _assert_no_authorization(self, response):
+        self.assertEqual(response.status_code, 303)
+        self.assertTrue(response.headers["Location"].endswith(PAGE))
+        self.assertFalse(self._leaves())
+
+    def test_button_only_with_type(self):
+        self.assertIn(f'href="{self.URL}"', self._get())
+        self.type_hours.hpe_portal_available = False
+        self.assertNotIn("Request authorization", self._get())
+        self.type_hours.hpe_portal_available = True
+        self.company_a.hpe_authorization_type_id = False
+        self.assertNotIn("Request authorization", self._get())
+
+    def test_form_200(self):
+        self.company_a.hpe_authorization_max_hours = 2.5
+        tree = self._tree(self.URL)
+        [form] = tree.xpath("//form[contains(@class, 'o_hpe_time_off_form')]")
+        self.assertEqual((form.get("method"), form.get("action")), ("post", self.URL))
+        self.assertEqual(
+            form.xpath(".//*[@name]/@name"),
+            [
+                "csrf_token",
+                "form",
+                "request_date_from",
+                "request_hour_from",
+                "request_hour_to",
+                "name",
+            ],
+        )
+        self.assertEqual(form.xpath(".//input[@name='form']/@value"), ["authorization"])
+        self.assertEqual(
+            (form.get("data-min-hours"), form.get("data-max-hours")), ("1.0", "2.5")
+        )
+        for name in ("request_hour_from", "request_hour_to"):
+            times = form.xpath(f".//select[@name='{name}']/option/@value")
+            self.assertEqual((times[0], times[1], times[-1]), ("", "8.0", "17.0"))
+            self.assertEqual(len(times), 20)
+        text = " ".join(form.text_content().split())
+        self.assertIn(
+            "Working hours: 08:00 to 17:00. For another time, please contact HR.", text
+        )
+        self.assertIn("From 1 to 2.50 hours.", text)
+        self.assertNotIn("Available balance", text)
+
+    def test_form_shows_the_balance_of_an_allocation(self):
+        self.type_hours.requires_allocation = True
+        self._hpe_allocate(self.employee_a, self.type_hours, 1)
+        [balance] = self._tree(self.URL).xpath("//form//output")
+        self.assertEqual(balance.text_content().strip(), "8 hours")
+
+    def test_form_without_type_redirects(self):
+        self.company_a.hpe_authorization_type_id = False
+        self._assert_no_authorization(self.url_open(self.URL, allow_redirects=False))
+
+    def test_post_success_redirects_to_detail(self):
+        response = self._submit(self._hours(name="Bank"))
+        [leave] = self._leaves()
+        self.assertEqual(
+            (leave.holiday_status_id, leave.state, leave.private_name),
+            (self.type_hours, "confirm", "Bank"),
+        )
+        self.assertEqual(response.status_code, 303)
+        path = f"{PAGE}/{leave.id}?hpe_notice=time_off_submitted"
+        self.assertTrue(response.headers["Location"].endswith(path))
+        text = " ".join(self._tree(path).text_content().split())
+        for expected in (
+            "request was submitted.",
+            "Date",
+            "09:00 to 11:00",
+            "2:00 hours",
+        ):
+            self.assertIn(expected, text)
+
+    def test_post_without_type_creates_nothing(self):
+        self.company_a.hpe_authorization_type_id = False
+        self._assert_no_authorization(self._submit(self._hours()))
+
+    def test_post_invalid_refills_form(self):
+        values = self._hours("9.0", "15.0", name='A "quoted" <b>reason</b>')
+        tree = self._assert_refused(
+            "An authorization must be from 1 to 3 hours.", values
+        )
+        self.assertEqual(
+            tree.xpath("//input[@name='request_date_from']/@value"),
+            [values["request_date_from"]],
+        )
+        self.assertEqual(tree.xpath("//option[@selected]/@value"), ["9.0", "15.0"])
+        [reason] = tree.xpath("//textarea[@name='name']")
+        self.assertEqual(reason.text_content().strip(), values["name"])
+
+    def test_post_extra_parameters_ignored(self):
+        self._submit(
+            self._hours(
+                holiday_status_id=self.type_free.id,
+                employee_id=self.employee_b.id,
+                request_date_to=self._hpe_day(3).isoformat(),
+                state="validate",
+                company_id=self.company_b.id,
+                user_id=self.employee_b.user_id.id,
+            ),
+            {"attachment": ("note.pdf", self.PDF)},
+        )
+        [leave] = self._leaves()
+        self.assertEqual(leave.holiday_status_id, self.type_hours)
+        self.assertEqual((leave.state, leave.company_id), ("confirm", self.company_a))
+        self.assertEqual(leave.request_date_to, self._hpe_day(0))
+        self.assertFalse(leave.attachment_ids)
+        self.assertFalse(self._leaves(self.employee_b))
+
+    def test_post_unexpected_exception_shows_generic_text(self):
+        with (
+            patch.object(
+                self.registry["hr.leave"], "create", side_effect=RuntimeError("boom")
+            ),
+            self.assertLogs("odoo.addons.hr_portal_eg_leave", "ERROR"),
+        ):
+            tree = self._assert_refused(
+                "Something went wrong. Please try again or contact HR.", self._hours()
+            )
+        self.assertNotIn("boom", tree.text_content())
+
+    def test_post_without_csrf_is_400(self):
+        with self.assertLogs("odoo.http", "WARNING"):
+            response = self.url_open(self.URL, data=self._hours())
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(self._leaves())
+
+    def _preview(self, values):
+        return self._hpe_post(f"{PAGE}/preview", values).json()
+
+    def test_preview_authorization(self):
+        self.assertEqual(
+            self._preview(self._hours(form="authorization")),
+            {"ok": True, "display": "2:00 hours", "days": 0.25, "hours": 2.0},
+        )
+        self.assertEqual(
+            self._preview(self._hours("9.0", "9.5", form="authorization")),
+            {"ok": False, "message": "An authorization must be from 1 to 3 hours."},
+        )
+        # Any other value is the time off form, which needs a type.
+        for form in ({}, {"form": "other"}):
+            self.assertEqual(
+                self._preview(self._hours(**form)),
+                {"ok": False, "message": "This time off type is not available."},
+            )
+        self.assertFalse(self._leaves())
 
 
 @tagged("post_install", "-at_install", "hpe_security")

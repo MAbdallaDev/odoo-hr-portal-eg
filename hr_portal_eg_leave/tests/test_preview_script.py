@@ -23,19 +23,6 @@ NODES = {
     ".o_hpe_balance output": "//*[contains(@class, 'o_hpe_balance')]//output",
     ".o_hpe_support": "//*[contains(@class, 'o_hpe_support')]",
 }
-AUTHORIZATION_FORM = """
-<form class="o_hpe_time_off_form" data-min-hours="1.0" data-max-hours="3.0">
-    <input type="hidden" name="form" value="authorization"/>
-    <input type="date" name="request_date_from"/>
-    <select name="request_hour_from"><option value=""/>{options}</select>
-    <select name="request_hour_to"><option value=""/>{options}</select>
-    <div class="o_hpe_duration"/>
-</form>
-""".format(
-    options="".join(
-        f'<option value="{half_hours / 2}"/>' for half_hours in range(16, 35)
-    )
-)
 
 
 def camel_case(name):
@@ -93,8 +80,8 @@ class TestPreviewScript(HpeLeaveHttpCommon):
         super().setUp()
         self._hpe_login("hpe_emp_a")
 
-    def _form(self):
-        response = self.url_open(f"{PAGE}/new", allow_redirects=False)
+    def _form(self, page="new"):
+        response = self.url_open(f"{PAGE}/{page}", allow_redirects=False)
         return read_form(html.fromstring(response.text))
 
     def _run(self, *steps, form=None, responses=None, **scenario):
@@ -343,14 +330,15 @@ class TestPreviewScript(HpeLeaveHttpCommon):
         self.assertEqual(self._shown(seen), ["", "", "", ""])
 
     def test_authorization_end_times(self):
-        form = read_form(html.fromstring(AUTHORIZATION_FORM))
+        token = self._hpe_csrf()
         seen = self._run(
             {"set": {"request_hour_from": "9.0"}},
             {"set": {"request_hour_to": "12.0"}},
             {"set": {"request_date_from": self._hpe_day(0).isoformat()}},
             {"set": {"request_hour_from": "8.0"}},
-            form=form,
+            form=self._form("authorization"),
             responses=[self._duration("3 hours")],
+            csrf_token=token,
         )
         self.assertEqual(
             [
@@ -367,10 +355,12 @@ class TestPreviewScript(HpeLeaveHttpCommon):
         self.assertEqual(
             sent["fields"],
             {
-                "csrf_token": "token",
+                "csrf_token": token,
                 "form": "authorization",
                 "request_date_from": self._hpe_day(0).isoformat(),
                 "request_hour_from": "9.0",
                 "request_hour_to": "12.0",
             },
         )
+        answer = self.url_open(sent["url"], data=sent["fields"], allow_redirects=False)
+        self.assertEqual(answer.json()["display"], "3:00 hours")

@@ -326,6 +326,137 @@
         </t>
     </template>
 
+    <!-- Authorization form: one date and two half-hour times, no type and no file. -->
+    <template id="portal_hpe_time_off_authorization" name="ESS: Request Authorization">
+        <t t-call="hr_portal_eg.portal_hpe_layout">
+            <section class="o_hpe_time_off o_hpe_narrow">
+                <h2 class="h4 mb-3">Request authorization</h2>
+                <div
+          t-if="hpe_error"
+          class="alert alert-danger"
+          role="alert"
+          t-out="hpe_error"
+        />
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <form
+              method="post"
+              action="/my/ess/time-off/authorization"
+              class="o_hpe_time_off_form o_hpe_authorization_form"
+              t-att-data-min-hours="min_hours"
+              t-att-data-max-hours="max_hours"
+            >
+                            <input
+                type="hidden"
+                name="csrf_token"
+                t-att-value="request.csrf_token()"
+              />
+                            <input type="hidden" name="form" value="authorization" />
+                            <div class="mb-3">
+                                <label
+                  class="form-label"
+                  for="hpe_authorization_date"
+                >Date</label>
+                                <input
+                  type="date"
+                  class="form-control"
+                  id="hpe_authorization_date"
+                  name="request_date_from"
+                  required="required"
+                  t-att-value="form.get('request_date_from')"
+                />
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <label
+                    class="form-label"
+                    for="hpe_hour_from"
+                  >Start time</label>
+                                    <select
+                    class="form-select"
+                    id="hpe_hour_from"
+                    name="request_hour_from"
+                    required="required"
+                    aria-describedby="hpe_hours_help"
+                  >
+                                        <option value="">Choose a time</option>
+                                        <option
+                      t-foreach="hour_options"
+                      t-as="hour"
+                      t-att-value="hour['value']"
+                      t-att-selected="'selected' if form.get('request_hour_from') == hour['value'] else None"
+                      t-out="hour['label']"
+                    />
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <label
+                    class="form-label"
+                    for="hpe_hour_to"
+                  >End time</label>
+                                    <select
+                    class="form-select"
+                    id="hpe_hour_to"
+                    name="request_hour_to"
+                    required="required"
+                    aria-describedby="hpe_hours_help"
+                  >
+                                        <option value="">Choose a time</option>
+                                        <option
+                      t-foreach="hour_options"
+                      t-as="hour"
+                      t-att-value="hour['value']"
+                      t-att-selected="'selected' if form.get('request_hour_to') == hour['value'] else None"
+                      t-out="hour['label']"
+                    />
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-text mb-3" id="hpe_hours_help">
+                                <div t-out="length_text" />
+                                <div>Working hours: <bdi t-out="work_start" /> to <bdi
+                    t-out="work_end"
+                  />. For another time, please contact HR.</div>
+                            </div>
+                            <div t-if="remaining_text" class="mb-3">
+                                <label
+                  class="form-label"
+                  for="hpe_authorization_balance"
+                >Available balance</label>
+                                <output
+                  class="form-control"
+                  id="hpe_authorization_balance"
+                  t-out="remaining_text"
+                />
+                            </div>
+                            <t
+                t-call="hr_portal_eg_leave.portal_hpe_time_off_duration"
+              />
+                            <div class="mb-3">
+                                <label class="form-label" for="hpe_name">Reason</label>
+                                <textarea
+                  class="form-control"
+                  id="hpe_name"
+                  name="name"
+                  rows="3"
+                  t-att-maxlength="description_max"
+                  t-out="form.get('name') or ''"
+                />
+                            </div>
+                            <div class="o_hpe_actions">
+                                <button
+                  type="submit"
+                  class="btn btn-primary"
+                >Send request</button>
+                                <a href="/my/ess/time-off" class="btn btn-link">Back</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </t>
+    </template>
+
     <!-- One own request. A second press confirms: no script is needed for it. -->
     <template id="portal_hpe_time_off_detail" name="ESS: Time Off Request">
         <t t-call="hr_portal_eg.portal_hpe_layout">

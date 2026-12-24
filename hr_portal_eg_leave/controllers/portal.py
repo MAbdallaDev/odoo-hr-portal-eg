@@ -27,6 +27,12 @@ HPE_LEAVE_PREVIEW_KEYS = (
     "half_day_period",
 )
 ALLOWED_KEYS = (*HPE_LEAVE_PREVIEW_KEYS, "name")
+HPE_AUTHORIZATION_PREVIEW_KEYS = (
+    "request_date_from",
+    "request_hour_from",
+    "request_hour_to",
+)
+HPE_AUTHORIZATION_KEYS = (*HPE_AUTHORIZATION_PREVIEW_KEYS, "name")
 
 
 class HrPortalLeave(HrPortal):
@@ -136,21 +142,75 @@ class HrPortalLeave(HrPortal):
         upload = request.httprequest.files.get("attachment")
         if not upload or not upload.filename:
             upload = None
+        response, message = self._hpe_create_request(employee, values, upload=upload)
+        return response or self._hpe_render_time_off_form(
+            employee, form=values, error=message
+        )
+
+    def _hpe_create_request(self, employee, values, **options):
+        """Create the request. Return (redirect to it, None) or (None, fixed text)."""
         try:
-            leave_id = employee._hpe_leave_create(values, upload)
+            leave_id = employee._hpe_leave_create(values, **options)
         except HpeUserError as error:
-            message = self._hpe_error_message(error)
+            return None, self._hpe_error_message(error)
         except psycopg2.OperationalError:
             # Odoo runs the request again after a serialization failure.
             raise
         except Exception:
             _logger.exception("time off submit failed")
-            message = self._hpe_generic_error()
-        else:
-            return self._hpe_redirect(
-                f"{HPE_TIME_OFF_URL}/{leave_id}", notice="time_off_submitted"
-            )
-        return self._hpe_render_time_off_form(employee, form=values, error=message)
+            return None, self._hpe_generic_error()
+        url = f"{HPE_TIME_OFF_URL}/{leave_id}"
+        return self._hpe_redirect(url, notice="time_off_submitted"), None
+
+    def _hpe_render_authorization_form(self, employee, form=None, error=False):
+        values = employee._hpe_authorization_form_values()
+        if values is None:
+            return self._hpe_redirect(HPE_TIME_OFF_URL)
+        return self._hpe_render(
+            "hr_portal_eg_leave.portal_hpe_time_off_authorization",
+            {
+                **values,
+                "employee": employee,
+                "hpe_title": request.env._("Request authorization"),
+                "hpe_error": error,
+                "form": form or {},
+            },
+            "time_off",
+        )
+
+    @route(
+        f"{HPE_TIME_OFF_URL}/authorization",
+        type="http",
+        auth="user",
+        methods=["GET"],
+        website=True,
+        readonly=True,
+    )
+    def hpe_time_off_authorization(self, **kwargs):
+        employee = self._hpe_employee_or_redirect()
+        if not isinstance(employee, models.BaseModel):
+            return employee
+        return self._hpe_render_authorization_form(employee)
+
+    @route(
+        f"{HPE_TIME_OFF_URL}/authorization",
+        type="http",
+        auth="user",
+        methods=["POST"],
+        website=True,
+    )
+    def hpe_time_off_authorization_submit(self, **kwargs):
+        employee = self._hpe_employee_or_redirect()
+        if not isinstance(employee, models.BaseModel):
+            return employee
+        values = self._hpe_posted_values(HPE_AUTHORIZATION_KEYS)
+        response, message = self._hpe_create_request(
+            employee, values, authorization=True
+        )
+        # Without an authorization type nothing was created and the form redirects.
+        return response or self._hpe_render_authorization_form(
+            employee, form=values, error=message
+        )
 
     @route(
         f"{HPE_TIME_OFF_URL}/preview",
@@ -166,8 +226,13 @@ class HrPortalLeave(HrPortal):
             return request.make_json_response(
                 {"ok": False, "message": message}, status=403
             )
-        values = self._hpe_posted_values(HPE_LEAVE_PREVIEW_KEYS)
-        return request.make_json_response(employee._hpe_leave_preview(values))
+        authorization = request.params.get("form") == "authorization"
+        values = self._hpe_posted_values(
+            HPE_AUTHORIZATION_PREVIEW_KEYS if authorization else HPE_LEAVE_PREVIEW_KEYS
+        )
+        return request.make_json_response(
+            employee._hpe_leave_preview(values, authorization=authorization)
+        )
 
     @route(
         f"{HPE_TIME_OFF_URL}/<int:leave_id>",
