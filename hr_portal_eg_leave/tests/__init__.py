@@ -14,3 +14,4 @@ from . import test_leave_create
 from . import test_preview
 from . import test_withdraw_cancel
 from . import test_tiles
+from . import test_preview_script

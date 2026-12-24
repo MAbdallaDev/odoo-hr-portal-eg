@@ -452,13 +452,19 @@ These tasks add checks; they do not change what T001 to T032 ask for.
   Test: `TestNativeLeaveGuard`
   Covers: FR-013, FR-019, SC-002.
   Evidence: NOT RUN.
-- [ ] T035 Run the real script. `tests/time_off_preview_runner.js` and `tests/test_preview_script.py` class `TestPreviewScript(HpeLeaveHttpCommon)`, as `attendance_punch_runner.js` and `test_punch_script.py` of
+- [X] T035 Run the real script. `tests/time_off_preview_runner.js` and `tests/test_preview_script.py` class `TestPreviewScript(HpeLeaveHttpCommon)`, as `attendance_punch_runner.js` and `test_punch_script.py` of
   spec 004 (Node, stubbed browser, with `setup`, `willStart` and `start`): `test_registered_on_the_form`, `test_blocks_follow_the_type`, `test_document_required_follows_the_type`, `test_balance_follows_the_type`,
   `test_request_fields` (never the description or the file), `test_server_accepts_what_the_script_sends`, `test_message_written_as_text`, `test_network_failure_writes_nothing`,
   `test_expired_session_is_not_a_network_failure` (redirect to the login page), `test_late_answer_does_not_replace_newer`, `test_authorization_end_times`.
   Test: `TestPreviewScript`
   Covers: FR-007, FR-023.
-  Evidence: NOT RUN.
+  Evidence: the script exists since T025, so each proof was seen red on a broken copy. Update run: `TestPreviewScript` 14 tests, 0
+  failed (2026-12-24). The runner gets the form of the page the server renders; the end times use a small form written in the test
+  until T032 has the real one. Broken once each, restored: the check for a newer request
+  (`test_late_answer_does_not_replace_newer` and `test_answer_during_the_debounce_is_dropped` failed), the count at a change
+  (`test_answer_during_the_debounce_is_dropped`), the redirect (`test_expired_session_is_not_a_network_failure`), the emptied
+  duration and the shortest length (`test_authorization_end_times`), the required document
+  (`test_document_required_follows_the_type`).
 - [ ] T036 Checks no earlier task asks for. `tests/test_time_off_design.py` class `TestTimeOffDesign(HpeLeaveHttpCommon)`: `test_hostile_values_are_escaped` (type name, description, file name with HTML on every page),
   `test_dates_and_durations_in_ltr_bdi`, `test_names_in_bdi`, `test_decorative_icons_aria_hidden`, `test_status_shown_without_actions`, `test_scss_rules` (no hex colour, `--bs-`, `left`, `right`).
   `tests/test_time_off_demo.py` class `TestTimeOffDemo`: `test_demo_allocations_and_requests`, `test_demo_settings_and_roles`; skipped without demo data and run by `make demo-ci` like
