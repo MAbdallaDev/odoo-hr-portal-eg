@@ -258,14 +258,16 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   native errors (`test_native_validation_error_becomes_fixed_message`), the savepoint (`test_no_leave_when_attachment_fails`,
   the savepoint test under a clearer name). The planned `FOR UPDATE` lock did not work: two real simultaneous submits made 2
   leaves; with the update they make 1 (research D9).
-- [ ] T017 [US2] Duration preview and SC-004. Tests in `tests/test_preview.py` class `TestLeavePreview(HpeLeaveCommon)`: `test_full_days` (Monday-Tuesday: `{"ok": True, "display": "2 days", "days": 2.0, "hours": 16.0}`), `test_range_with_weekend_counts_working_days_only` (Friday to Monday -> 2 days),
+- [X] T017 [US2] Duration preview and SC-004. Tests in `tests/test_preview.py` class `TestLeavePreview(HpeLeaveCommon)`: `test_full_days` (Monday-Tuesday: `{"ok": True, "display": "2 days", "days": 2.0, "hours": 16.0}`), `test_range_with_weekend_counts_working_days_only` (Friday to Monday -> 2 days),
   `test_half_day` (`leave_length=half`, `am` -> 0.5 day), `test_no_working_time_message` (`ok` False, message of the spec), `test_invalid_input_returns_message_not_exception` (bad date -> `{"ok": False, "message": "Please enter a valid date."}`),
   `test_preview_creates_nothing` (counts of `hr.leave`, `mail.message`, `mail.activity` unchanged), `test_preview_skips_overlap_balance_mandatory` (overlapping and over-balance request still `ok` True), `test_preview_equals_created_duration` (SC-004: for full days, half day and a range with a weekend inside; T031 adds the authorization, preview `days`/`hours` equal `number_of_days`/`number_of_hours` of the leave created with `_hpe_leave_create`
   with the same values; this test also confirms research fact "UNVERIFIED: `new()` computes durations" - when it fails, record the finding as a gap and fix `_hpe_leave_check` step 5), `test_unexpected_error_returns_fixed_message` (patch `_hpe_leave_check` to raise `RuntimeError`: `{"ok": False, "message": "The duration could not be calculated."}` and one ERROR log).
   Implement `_hpe_leave_preview(values)` per `contracts/methods.md` §1.11.
   Test: `TestLeavePreview`
   Covers: FR-007, SC-004.
-  Evidence: NOT RUN.
+  Evidence: update run: `TestLeavePreview` 10 tests, 0 failed (2026-12-24). The preview equals the created duration for full
+  days, a range with a weekend, half-day types over two days, a morning and an afternoon (SC-004); `new()` computes durations,
+  G-L1-062 resolved. New: `test_operational_error_is_left_to_odoo`. Test and method were written together; no red run.
 - [ ] T022 [US2] Form and detail templates. Extend `tests/test_time_off_controller.py` with class `TestTimeOffTemplates(HpeLeaveHttpCommon)` (these tests use the routes of T023, so write the tests now and run them after T023): `test_form_lists_only_offered_types`
   (hidden and other-company type names absent), `test_form_has_csrf_and_enctype` (`enctype="multipart/form-data"` and a `csrf_token` input), `test_form_has_length_choice_and_document` (both `leave_length` radios and the file input exist), `test_balance_not_in_type_label`, `test_form_has_no_employee_or_state_field` (no input named `employee_id`, `state`, `company_id`, `user_id`), `test_detail_shows_fields` (type, dates, duration, "Pending", native label "To Approve"),
   `test_detail_buttons_for_confirm_future` (withdraw form present, cancel form absent), `test_detail_buttons_for_validate_future` (cancel present, withdraw absent), `test_detail_no_buttons_for_past_or_refused`, `test_templates_use_logical_classes` (body of form and detail has no `text-left`, `text-right`, `ml-`, `mr-`, `float-left`, `float-right`).

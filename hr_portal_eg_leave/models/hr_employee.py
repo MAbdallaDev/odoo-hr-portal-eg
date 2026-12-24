@@ -1,6 +1,8 @@
 import logging
 from datetime import timedelta
 
+from psycopg2 import OperationalError
+
 from odoo import models
 from odoo.exceptions import UserError
 from odoo.tools import SQL, float_compare, formatLang
@@ -470,3 +472,30 @@ class HrEmployee(models.Model):
                 "res_id": leave.id,
             }
         )
+
+    def _hpe_leave_preview(self, values):
+        """Return the duration Odoo will count for the posted values, creating nothing.
+
+        An answer for the page: {"ok": True, display, days, hours} or
+        {"ok": False, "message": fixed text}.
+        """
+        self.ensure_one()
+        try:
+            new_leave = self._hpe_leave_check(values, full=False)[2]
+            return {
+                "ok": True,
+                "display": new_leave.duration_display,
+                "days": new_leave.number_of_days,
+                "hours": new_leave.number_of_hours,
+            }
+        except HpeUserError as error:
+            return {"ok": False, "message": str(error)}
+        except OperationalError:
+            # Odoo runs the request again after a serialization failure.
+            raise
+        except Exception:
+            _logger.exception("time off preview failed")
+            return {
+                "ok": False,
+                "message": self.env._("The duration could not be calculated."),
+            }

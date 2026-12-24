@@ -206,8 +206,8 @@ Paths are relative to `odoo-src/odoo/addons/` unless they start with `odoo/` (fr
 | A day that already has an approved leave counts 0 in the duration of a new leave, a pending one does not (proven by `TestLeaveCheckRules.test_overlap_with_approved`) | `hr_leave.py:585-686` |
 | `_check_validity` reads the balance on the first day of the leave, not today | `hr_leave.py:808-846` |
 
-UNVERIFIED items (see gaps): behaviour of `new()` computed fields for `number_of_days` on a transient leave is expected from the
-native form onchange but must be confirmed by task T017's test (G-L1-062).
+The two items that were UNVERIFIED are proven: the unit of an hour balance (`TestBalances.test_hour_type_balance_unit`) and the
+duration of a transient leave built with `new()` (`TestLeavePreview.test_preview_equals_created_duration`), G-L1-062.
 
 ## Native routes and methods a portal employee can call
 
