@@ -104,7 +104,7 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
 
 ## Phase 3: User Story 1 (P1): see my balances and my requests
 
-- [ ] T005 [US1] [STRONG] Offered types. Tests in `tests/test_offered_types.py` class `TestOfferedTypes(HpeLeaveCommon)`:
+- [X] T005 [US1] [STRONG] Offered types. Tests in `tests/test_offered_types.py` class `TestOfferedTypes(HpeLeaveCommon)`:
   `test_returns_free_and_allocated_types` (for `employee_a`: `type_paid`, `type_free`, `type_half`, `type_hours`, `type_doc`,
   `type_auto` present), `test_type_without_allocation_hidden` (`type_noalloc` absent), `test_hidden_flag_removes_type`
   (`type_hidden` absent), `test_other_company_type_absent` (`type_other_company` absent for `employee_a`, present for
@@ -115,7 +115,12 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   `contracts/methods.md` §1.4 (`_inherit = "hr.employee"`; `@api.model` is NOT used, the method uses `self.ensure_one()`).
   Test: `TestOfferedTypes`
   Covers: FR-005, FR-022.
-  Evidence: NOT RUN.
+  Evidence: update run: `TestOfferedTypes` 10 tests, 0 failed (2026-12-24). Each guard broken alone, each made its test fail,
+  then restored: company (`test_other_company_type_absent`), portal box (`test_hidden_flag_removes_type`), country
+  (`test_country_rule`), allocation (`test_type_without_allocation_hidden`), authorization type
+  (`test_hour_type_only_when_authorization`), cache reset (`test_no_allocation_for_other_employee`). The reset is needed: Odoo
+  caches `has_valid_allocation` without the employee (`hr_leave_type.py:213`, no `depends_context`). `sudo()`: as in the plan
+  inventory.
 - [ ] T006 [US1] Balances. Tests in `tests/test_balances.py` class `TestBalances(HpeLeaveCommon)`: `test_only_allocation_types`
   (result has one dict, `type_id == type_paid.id`, `name`, `remaining == 10.0`, `unit == "days"`, `remaining_text == "10 days"`),
   `test_pending_request_reduces_balance` (a `confirm` request of 2 days -> 8.0), `test_approved_request_reduces_balance`,
