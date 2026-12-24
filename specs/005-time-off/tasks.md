@@ -75,7 +75,7 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
 
 ## Phase 2: Foundational data (blocks all stories)
 
-- [ ] T003 [US4] Field and view for the type checkbox. Tests in `tests/test_leave_type_field.py` class
+- [X] T003 [US4] Field and view for the type checkbox. Tests in `tests/test_leave_type_field.py` class
   `TestLeaveTypeField(HpeLeaveCommon)`: `test_default_true` (new type: `hpe_portal_available is True`),
   `test_copy_keeps_value` (copy of a type with False stays False), `test_form_view_has_group` (`env.ref("hr_holidays.edit_holiday_status_form")`
   combined arch of `hr.leave.type` `get_view` contains `hpe_portal_available`), `test_field_follows_native_acl` (a user with only
@@ -83,7 +83,7 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   `data-model.md` §1.1, `views/hr_leave_type_views.xml` (record id `hr_leave_type_view_form_hpe`), imports in `models/__init__.py`.
   Test: `TestLeaveTypeField`
   Covers: FR-016.
-  Evidence: NOT RUN.
+  Evidence: red first (`Invalid field hpe_portal_available`), then update run of the addon: 5 tests, 0 failed (2026-12-24).
 - [ ] T004 [US4] [STRONG] Company field, constraint and settings. Tests in `tests/test_company_setting.py` class
   `TestAnnualLeaveSetting(HpeLeaveCommon)`: `test_default_empty`, `test_shared_type_accepted` (type without company),
   `test_own_company_type_accepted`, `test_other_company_type_refused` (company A with `type_other_company` raises

@@ -27,7 +27,7 @@ class HpeLeaveMixin:
         cls.type_hours = cls._hpe_new_type("HPE Hours", request_unit="hour")
         cls.type_hours_other = cls._hpe_new_type("HPE Other Hours", request_unit="hour")
         cls.type_doc = cls._hpe_new_type("HPE Doc", support_document=True)
-        cls.type_hidden = cls._hpe_new_type("HPE Hidden")
+        cls.type_hidden = cls._hpe_new_type("HPE Hidden", hpe_portal_available=False)
         cls.type_other_company = cls._hpe_new_type(
             "HPE Other", company_id=cls.company_b.id
         )
