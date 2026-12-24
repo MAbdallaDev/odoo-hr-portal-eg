@@ -65,13 +65,13 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   Evidence: `make test ADDON=hr_portal_eg_leave`: 1 test, 0 failed, clean log (2026-12-24). `type_hidden` gets its unticked box
   in T003, when the field exists. `_hpe_csrf` and `_hpe_post` come from `HpeHttpCommon`. No red run: the test only checks the
   fixtures.
-- [ ] T002 [P] Update `addons/hr_portal_eg_leave/__manifest__.py` with the `data`, `demo` and `assets` lists of plan.md
+- [X] T002 [P] Update `addons/hr_portal_eg_leave/__manifest__.py` with the `data`, `demo` and `assets` lists of plan.md
   (keep `depends = ["hr_portal_eg", "hr_holidays"]`, version `19.0.1.0.0`, license `LGPL-3`), and create the three view files
   and `demo/hr_portal_eg_leave_demo.xml` as valid empty `<odoo/>` files plus an empty `static/src/interactions/` and
   `static/src/scss/hpe_time_off.scss` (one comment line) so the module installs after every later task. Test:
   `make test ADDON=hr_portal_eg_leave` installs and the log is clean (`TestLeaveFixtures` keeps passing).
   Covers: setup (manifest, empty files).
-  Evidence: NOT RUN.
+  Evidence: `make test ADDON=hr_portal_eg_leave`: installs, 1 test, 0 failed, clean log (2026-12-24).
 
 ## Phase 2: Foundational data (blocks all stories)
 
