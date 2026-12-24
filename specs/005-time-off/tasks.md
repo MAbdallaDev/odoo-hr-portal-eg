@@ -147,7 +147,7 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   Evidence: red first (no such method), then update run: `TestFindOwnLeave` 7 tests, 0 failed (2026-12-24). Guards broken once
   each: the owner in the domain (`test_foreign_leave_returns_empty`, `test_other_company_leave_returns_empty` failed) and the
   type check (`test_non_int_returns_empty` failed); restored. `sudo()`: as in the plan inventory.
-- [ ] T008 [US1] Module constants and status helpers. Tests in `tests/test_detail_values.py` class `TestStatusMapping(HpeLeaveCommon)`:
+- [X] T008 [US1] Module constants and status helpers. Tests in `tests/test_detail_values.py` class `TestStatusMapping(HpeLeaveCommon)`:
   `test_status_map_all_states` (`HPE_LEAVE_STATUS_MAP` equals the dict of `data-model.md` §2 and covers every key of
   `hr.leave._fields["state"].selection`), `test_portal_status_per_leave` (records in `confirm`, `validate1`, `validate`, `refuse`, `cancel` give
   `pending`, `pending`, `approved`, `refused`, `cancelled`), `test_state_labels` (`_hpe_time_off_state_labels()` maps `confirm` to "To Approve"
@@ -155,7 +155,7 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   `_hpe_portal_status` in `models/hr_leave.py`; replace the literals of T006 by `HPE_LEAVE_*`.
   Test: `TestStatusMapping`
   Covers: FR-004.
-  Evidence: NOT RUN.
+  Evidence: update run: `TestStatusMapping` 3 tests, 0 failed (2026-12-24). T006 used no literal, so nothing to replace.
 - [ ] T009 [US1] Page values. Tests in `tests/test_page_values.py` class `TestPageValues(HpeLeaveCommon)`: `test_empty` (no leave: `rows == []`,
   `total == 0`, `step == 20`, balances present), `test_rows_of_other_employee_excluded`, `test_order_start_date_desc`, `test_row_shape` (keys exactly
   `id, type_name, date_from, date_to, duration, portal_status, status_label, state_label, url`; `url == "/my/ess/time-off/%d" % id`; dates are strings
