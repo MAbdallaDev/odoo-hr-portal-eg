@@ -73,6 +73,7 @@ View `views/res_config_settings_views.xml` inherits `hr_portal_eg.res_config_set
 |---|---|
 | `HPE_LEAVE_STATUS_MAP` | `{'confirm': 'pending', 'validate1': 'pending', 'validate': 'approved', 'refuse': 'refused', 'cancel': 'cancelled'}` (keys of `hr.leave.state`, values of brief §12 `portal_status`) |
 | `HPE_LEAVE_PAGE_SIZE` | `20` |
+| `HPE_LEAVE_MAX_DAYS` | `1096` (longest request, first and last day included; G-L1-124) |
 | `HPE_LEAVE_DESCRIPTION_MAX` | `1000` |
 | `HPE_LEAVE_REASON_MAX` | `500` |
 | `HPE_LEAVE_HOUR_STEPS` | `[i / 2 for i in range(0, 48)]` (0.0, 0.5 ... 23.5); the form offers only those inside the working hours |

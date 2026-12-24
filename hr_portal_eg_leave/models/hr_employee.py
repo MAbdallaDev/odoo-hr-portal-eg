@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 from odoo import models
-from odoo.tools import formatLang
+from odoo.tools import float_compare, formatLang
 from odoo.tools.misc import format_date
 
 from odoo.addons.hr_portal_eg.tools.validation import (
@@ -9,9 +9,14 @@ from odoo.addons.hr_portal_eg.tools.validation import (
     clean_text,
     parse_date,
     parse_int,
+    validate_upload,
 )
 
-from .hr_leave import HPE_LEAVE_DESCRIPTION_MAX, HPE_LEAVE_PAGE_SIZE
+from .hr_leave import (
+    HPE_LEAVE_DESCRIPTION_MAX,
+    HPE_LEAVE_MAX_DAYS,
+    HPE_LEAVE_PAGE_SIZE,
+)
 
 
 class HrEmployee(models.Model):
@@ -305,6 +310,9 @@ class HrEmployee(models.Model):
                 raise HpeUserError(
                     self.env._("The end date must be on or after the start date.")
                 )
+            # Odoo works out the duration day by day: a far end would block the server.
+            if (date_to - date_from).days >= HPE_LEAVE_MAX_DAYS:
+                raise HpeUserError(self.env._("Please enter a valid date."))
             period_from, period_to = "am", "pm"
         vals = {"request_date_from": date_from, "request_date_to": date_to}
         if leave_type.request_unit == "half_day":
@@ -323,11 +331,13 @@ class HrEmployee(models.Model):
                 )
             ) from None
 
-    def _hpe_leave_check(self, values, full=True):
-        """Validate the posted strings and return (type id, native values).
+    def _hpe_leave_check(self, values, full=True, upload=None):
+        """Validate a posted request; the only gate before a leave is created.
 
-        Only the keys read here count; every other posted key is ignored. Raises
-        HpeUserError with a fixed text at the first problem.
+        Return (type id, native values, transient sudo leave, document); the document is
+        the answer of validate_upload, or None. Only the keys read here count, every
+        other posted key is ignored. Raises HpeUserError with a fixed text at the first
+        problem. Without `full` (the preview) it stops after the duration.
         """
         self.ensure_one()
         leave_type = self._hpe_leave_check_type(values)
@@ -336,4 +346,69 @@ class HrEmployee(models.Model):
             **self._hpe_leave_check_dates(values, leave_type),
             "private_name": self._hpe_leave_check_description(values),
         }
-        return leave_type.id, vals
+        # sudo: the transient record reads the type, the schedule and other leaves of
+        # this employee, who has no ACL on them; the employee is always self
+        new_leave = self.env["hr.leave"].sudo().new({**vals, "employee_id": self.id})
+        if new_leave.number_of_days <= 0:
+            # Odoo counts days that are already approved as free: name the real reason.
+            self._hpe_leave_check_overlap(new_leave)
+            raise HpeUserError(
+                self.env._("The selected dates contain no working time.")
+            )
+        document = None
+        if full:
+            self._hpe_leave_check_rules(leave_type, new_leave)
+            document = self._hpe_leave_check_document(leave_type, upload)
+        return leave_type.id, vals, new_leave, document
+
+    def _hpe_leave_check_overlap(self, new_leave):
+        # Only its truth is used: the native text lists the other leaves.
+        if new_leave.dashboard_warning_message:
+            raise HpeUserError(
+                self.env._("You already have time off on some of these days.")
+            )
+
+    def _hpe_leave_check_rules(self, leave_type, new_leave):
+        """Refuse an overlap, a missing balance and a mandatory day.
+
+        Odoo checks the same at create, but its texts may name employees.
+        """
+        self._hpe_leave_check_overlap(new_leave)
+        if leave_type.requires_allocation:
+            employee = new_leave.employee_id._origin
+            [(_name, data, _requires, _type_id)] = leave_type.get_allocation_data(
+                employee, new_leave.request_date_from
+            )[employee]
+            available = data["virtual_remaining_leaves"]
+            if leave_type.allows_negative:
+                available += leave_type.max_allowed_negative
+            requested = (
+                new_leave.number_of_hours
+                if leave_type.request_unit == "hour"
+                else new_leave.number_of_days
+            )
+            if float_compare(requested, available, precision_digits=2) > 0:
+                raise HpeUserError(
+                    self.env._("You do not have enough balance for this time off type.")
+                )
+        if new_leave.has_mandatory_day:
+            raise HpeUserError(
+                self.env._("These dates include a mandatory working day.")
+            )
+
+    def _hpe_leave_check_document(self, leave_type, upload):
+        """Return (name, mimetype, content) of the upload, or None without one.
+
+        The upload is a stream: it can be read only once, so callers reuse the result.
+        """
+        if upload is None:
+            if leave_type.support_document:
+                raise HpeUserError(
+                    self.env._(
+                        "Please attach a supporting document for this time off type."
+                    )
+                )
+            return None
+        # sudo: no ACL on the company settings; one number of the own company is read
+        max_mb = self.sudo().company_id.hpe_max_upload_mb
+        return validate_upload(upload, max_bytes=max_mb * 1024 * 1024)

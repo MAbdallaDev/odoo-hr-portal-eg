@@ -230,6 +230,8 @@ The classes `o_hpe_choice`, `o_hpe_half`, `o_hpe_balance`,
 | `models/hr_employee.py` | `_hpe_time_off_page_values` | no ACL on `hr.leave` | `employee_id = self.id` |
 | `models/hr_employee.py` | `_hpe_find_own_leave` | no ACL on `hr.leave` | `employee_id = self.id` in the domain |
 | `models/hr_employee.py` | `_hpe_leave_check` | transient `hr.leave` needs type, calendar, mandatory days | `employee_id` forced to `self.id` |
+| `models/hr_employee.py` | `_hpe_leave_check_document` | no ACL on company settings | upload limit of the company of `self`; one number |
+| `models/hr_employee.py` | `_hpe_leave_detail_values` | no ACL on `resource.calendar` | timezone of `self` only |
 | `models/hr_employee.py` | `_hpe_leave_create` | native create without ACL; attachment link | `employee_id` forced, allow-listed vals, row lock |
 | `models/hr_employee.py` | `_hpe_annual_leave_balance`, `_hpe_pending_leave_count` | no ACL on types / `hr.leave` | `self.id`, company of the employee |
 | `models/res_company.py` | `_check_hpe_annual_leave_type_company`, `_check_hpe_authorization_type` | settings user may not read every type | reads `company_id` and `request_unit` of the validated type only |

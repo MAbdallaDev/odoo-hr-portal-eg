@@ -9,6 +9,8 @@ HPE_LEAVE_STATUS_MAP = {
     "cancel": "cancelled",
 }
 HPE_LEAVE_PAGE_SIZE = 20
+# Longest request in days, first and last included (three years, G-L1-124)
+HPE_LEAVE_MAX_DAYS = 1096
 HPE_LEAVE_DESCRIPTION_MAX = 1000
 HPE_LEAVE_REASON_MAX = 500
 # 0.0, 0.5 ... 23.5

@@ -1,3 +1,8 @@
+import io
+from datetime import timedelta
+
+from werkzeug.datastructures import FileStorage
+
 from odoo.tests import tagged
 
 from odoo.addons.hr_portal_eg.tools.validation import HpeUserError
@@ -141,3 +146,169 @@ class TestLeaveCheckInput(HpeLeaveCheckMixin, HpeLeaveCommon):
             employee_id=str(self.employee_b.id), state="validate", user_id="1"
         )
         self.assertEqual(self._check(values)[1], expected)
+
+    def test_very_long_range_refused(self):
+        """Odoo works out the duration day by day: a far end would block the server."""
+        start = self._hpe_day(0)
+        for days, accepted in ((1095, True), (1096, False)):
+            values = self._hpe_values(
+                self.type_free, start, start + timedelta(days=days)
+            )
+            with self.subTest(days=days):
+                if accepted:
+                    self._check(values)
+                else:
+                    self.assertRefused(DATE, values)
+
+
+@tagged("post_install", "-at_install", "hpe_security")
+class TestLeaveCheckRules(HpeLeaveCheckMixin, HpeLeaveCommon):
+    OVERLAP = "You already have time off on some of these days."
+    BALANCE = "You do not have enough balance for this time off type."
+    MANDATORY = "These dates include a mandatory working day."
+    MISSING = "Please attach a supporting document for this time off type."
+
+    def _check(self, values, **kw):
+        kw.setdefault("full", True)
+        return super()._check(values, **kw)
+
+    def _values(self, leave_type=None, start=0, end=None, **extra):
+        end = start if end is None else end
+        return self._hpe_values(
+            leave_type or self.type_free,
+            self._hpe_day(start),
+            self._hpe_day(end),
+            **extra,
+        )
+
+    def _leave(self, start, end, **kw):
+        leave_type = kw.pop("leave_type", self.type_free)
+        return self._hpe_make_leave(
+            self.employee_a, leave_type, self._hpe_day(start), self._hpe_day(end), **kw
+        )
+
+    def _upload(self, content=b"%PDF-1.4 test", name="a.pdf"):
+        return FileStorage(stream=io.BytesIO(content), filename=name)
+
+    def test_no_working_time(self):
+        for full in (True, False):
+            self.assertRefused(
+                "The selected dates contain no working time.",
+                self._values(start=5, end=6),
+                full=full,
+            )
+
+    def test_overlap_with_pending(self):
+        self._leave(0, 1)
+        self.assertRefused(self.OVERLAP, self._values(start=1, end=2))
+        self._check(self._values(start=2, end=3))
+
+    def test_overlap_with_approved(self):
+        self._leave(0, 1, state="validate")
+        self.assertRefused(self.OVERLAP, self._values(start=0))
+
+    def test_no_overlap_with_refused_or_cancelled(self):
+        self._leave(0, 0, state="refuse")
+        self._leave(1, 1, state="cancel")
+        self._check(self._values(start=0, end=1))
+
+    def test_no_overlap_with_other_employee(self):
+        self._hpe_make_leave(
+            self.employee_b, self.type_free, self._hpe_day(0), self._hpe_day(0)
+        )
+        self._check(self._values())
+
+    def test_overlap_not_checked_when_full_false(self):
+        self._leave(0, 1)
+        self._check(self._values(start=0, end=1), full=False)
+
+    def test_balance_enough(self):
+        self._check(self._values(self.type_paid, 0, 11))
+
+    def test_balance_not_enough(self):
+        self.assertRefused(self.BALANCE, self._values(self.type_paid, 0, 14))
+        self._check(self._values(self.type_paid, 0, 14), full=False)
+
+    def test_balance_counts_pending(self):
+        self._leave(0, 9, leave_type=self.type_paid)
+        self.assertRefused(self.BALANCE, self._values(self.type_paid, 14, 16))
+        self._check(self._values(self.type_paid, 14, 15))
+
+    def test_balance_on_the_day_of_the_leave(self):
+        """An allocation that ends before the leave does not cover it."""
+        ending = self._hpe_new_type("HPE Ending", requires_allocation=True)
+        self._hpe_allocate(self.employee_a, ending, 5).date_to = self._hpe_day(1)
+        self._check(self._values(ending, 0, 1))
+        self.assertRefused(self.BALANCE, self._values(ending, 7, 8))
+
+    def test_balance_negative_cap(self):
+        capped = self._hpe_new_type(
+            "HPE Capped",
+            requires_allocation=True,
+            allows_negative=True,
+            max_allowed_negative=2,
+        )
+        self._hpe_allocate(self.employee_a, capped, 10)
+        self._check(self._values(capped, 0, 15))  # 12 working days
+        self.assertRefused(self.BALANCE, self._values(capped, 0, 16))
+
+    def _mandatory_day(self, company):
+        self.env["hr.leave.mandatory.day"].create(
+            {
+                "name": "HPE Stocktaking",
+                "start_date": self._hpe_day(1),
+                "end_date": self._hpe_day(1),
+                "company_id": company.id,
+            }
+        )
+
+    def test_mandatory_day(self):
+        self._mandatory_day(self.company_a)
+        self.assertRefused(self.MANDATORY, self._values(start=0, end=2))
+        self._check(self._values(start=2))
+
+    def test_mandatory_day_other_company_ignored(self):
+        self._mandatory_day(self.company_b)
+        self._check(self._values(start=0, end=2))
+
+    def test_document_required_missing(self):
+        self.assertRefused(self.MISSING, self._values(self.type_doc))
+
+    def test_document_valid_pdf_accepted(self):
+        document = self._check(self._values(self.type_doc), upload=self._upload())[3]
+        self.assertEqual(document, ("a.pdf", "application/pdf", b"%PDF-1.4 test"))
+
+    def test_optional_document_checked_for_every_type(self):
+        self.company_a.hpe_max_upload_mb = 1
+        cases = (
+            (
+                b"%PDF-1.4" + b"0" * 1024 * 1024,
+                "The file is too large. The maximum size is 1 MB.",
+            ),
+            (
+                b"MZ\x90\x00 not a document",
+                "This file type is not allowed. Allowed types: PDF, JPEG, PNG, WEBP.",
+            ),
+        )
+        for leave_type in (self.type_doc, self.type_free):
+            for content, message in cases:
+                with self.subTest(name=leave_type.name, message=message):
+                    self.assertRefused(
+                        message,
+                        self._values(leave_type),
+                        upload=self._upload(content),
+                    )
+        self.assertIsNone(self._check(self._values(self.type_free))[3])
+
+    def test_order_of_checks(self):
+        self._leave(0, 0)
+        self.assertRefused(self.OVERLAP, self._values(self.type_paid, 0, 14))
+
+    def test_returns_transient_record(self):
+        before = self.env["hr.leave"].sudo().search_count([])
+        new_leave = self._check(self._values(start=0, end=1))[2]
+        self.assertFalse(new_leave.id)
+        self.assertEqual(new_leave.employee_id.id, self.employee_a.id)
+        self.assertEqual(new_leave.number_of_days, 2)
+        self.env.flush_all()
+        self.assertEqual(self.env["hr.leave"].sudo().search_count([]), before)

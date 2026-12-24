@@ -285,3 +285,11 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A (more restrictive).
 - Blocking: no.
 - Resolve when: spec 008 shows the conversation and its files.
+
+## G-L1-124: Longest period of one time off request
+- Spec: 005
+- Context: Odoo works out the duration day by day. Measured on 2026-12-24: a 10-year request takes 0.4 s, a 99-year one 3.6 s, and one that ends in the year 9999 blocks a worker for minutes. An employee could do that by typing a wrong year, also in the preview. The spec sets no limit.
+- Options: A) at most three years (1096 days), answered with "Please enter a valid date."; B) a limit per type; C) no limit.
+- Default chosen in the docs: A.
+- Blocking: no.
+- Resolve when: a company needs a longer single request (HR can always create it in the Time Off app).

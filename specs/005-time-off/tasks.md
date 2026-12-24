@@ -218,7 +218,7 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   from all types instead of the offered ones (`test_type_not_offered`, `test_authorization_type_refused_in_time_off_form`
   failed), the authorization type left in (`test_authorization_type_refused_in_time_off_form` failed). The tests compare
   `str(exception)`: the texts of `tools.validation` are lazy translations, so `args[0]` is not a string.
-- [ ] T013 [US2] [STRONG] `_hpe_leave_check` part 2: duration, overlap, balance, mandatory day, document. Tests in `tests/test_leave_check.py` class `TestLeaveCheckRules(HpeLeaveCommon)`:
+- [X] T013 [US2] [STRONG] `_hpe_leave_check` part 2: duration, overlap, balance, mandatory day, document. Tests in `tests/test_leave_check.py` class `TestLeaveCheckRules(HpeLeaveCommon)`:
   `test_no_working_time` (Saturday and Sunday only -> "The selected dates contain no working time."), `test_overlap_with_pending` (`confirm` leave on the same days -> "You already have time off on some of these days."),
   `test_overlap_with_approved`, `test_no_overlap_with_refused_or_cancelled`, `test_overlap_not_checked_when_full_false`, `test_balance_enough`, `test_balance_not_enough` (11 days of `type_paid` -> "You do not have enough balance for this time off type."),
   `test_balance_counts_pending` (8 pending days + 3 new -> refused), `test_balance_negative_cap` (type with `allows_negative=True`, `max_allowed_negative=2`: 12 days accepted, 13 refused),
@@ -229,7 +229,12 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   balance from `get_allocation_data`, `has_mandatory_day`, `validate_upload` of 002).
   Test: `TestLeaveCheckRules`
   Covers: FR-008, FR-010.
-  Evidence: NOT RUN.
+  Evidence: red first, then update run: `TestLeaveCheckRules` 18 tests and `TestLeaveCheckInput` 15, 0 failed (2026-12-24).
+  Guards broken once each, restored: overlap (`test_overlap_with_pending`, `test_order_of_checks`), balance (4
+  `test_balance_*`), the day of the balance (`test_balance_on_the_day_of_the_leave`), mandatory day (`test_mandatory_day`),
+  required document (`test_document_required_missing`), `validate_upload` (`test_optional_document_checked_for_every_type`),
+  longest range (`test_very_long_range_refused` did not end). Too large and wrong type are one table-driven test. New: G-L1-124.
+  `sudo()`: also in `_hpe_leave_check_document` (one number of the own company).
 - [ ] T014 [US2] [STRONG] `_hpe_leave_create`. Tests in `tests/test_leave_create.py` class `TestLeaveCreate(HpeLeaveCommon)`: `test_creates_confirm_leave_for_session_employee` (`hr.leave` exists with `employee_id == employee_a`, `state == "confirm"`, type, dates, `number_of_days == 2.0`),
   `test_employee_id_in_values_is_ignored` (`values["employee_id"] = employee_b.id` -> leave still belongs to `employee_a`), `test_state_in_values_is_ignored`, `test_description_stored` (`private_name`), `test_half_day_leave_created` (both periods `"pm"`, `number_of_days == 0.5`),
   `test_attachment_linked_server_side` (`ir.attachment` with `res_model == "hr.leave"`, `res_id`, safe `name`, mimetype `application/pdf`),
