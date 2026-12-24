@@ -1,0 +1,110 @@
+"""Fixtures shared by the attendance tests of spec 004.
+
+Tests never use demo data and never rely on the real clock except through ``age_s``.
+"""
+
+import time
+
+from odoo.addons.hr_portal_eg.tests.common import HpeHttpCommon, HpeTestCommon
+
+CAIRO = (30.0712, 31.0175)
+ALEXANDRIA = (31.2001, 29.9187)
+RIYADH = (24.7136, 46.6753)
+
+
+class HpeAttendanceMixin:
+    @classmethod
+    def _hpe_attendance_setup(cls):
+        cls._hpe_setup_base()
+        location = cls.env["hr.work.location"]
+        address_a = cls.company_a.partner_id
+        cls.loc_cairo = location.create(
+            {
+                "name": "Cairo HQ Test",
+                "location_type": "office",
+                "company_id": cls.company_a.id,
+                "address_id": address_a.id,
+                "hpe_latitude": CAIRO[0],
+                "hpe_longitude": CAIRO[1],
+                "hpe_radius_m": 150,
+                "hpe_max_accuracy_m": 50,
+            }
+        )
+        cls.loc_alex = location.create(
+            {
+                "name": "Alexandria Test",
+                "location_type": "office",
+                "company_id": cls.company_a.id,
+                "address_id": address_a.id,
+                "hpe_latitude": ALEXANDRIA[0],
+                "hpe_longitude": ALEXANDRIA[1],
+                "hpe_radius_m": 200,
+                "hpe_max_accuracy_m": 50,
+            }
+        )
+        cls.loc_home = location.create(
+            {
+                "name": "Home Test",
+                "location_type": "home",
+                "company_id": cls.company_a.id,
+                "address_id": address_a.id,
+                "hpe_geofence_enabled": False,
+            }
+        )
+        cls.loc_riyadh = location.create(
+            {
+                "name": "Riyadh Test",
+                "location_type": "office",
+                "company_id": cls.company_b.id,
+                "address_id": cls.company_b.partner_id.id,
+                "hpe_latitude": RIYADH[0],
+                "hpe_longitude": RIYADH[1],
+                "hpe_radius_m": 150,
+                "hpe_max_accuracy_m": 50,
+            }
+        )
+        cls.employee_a.work_location_id = cls.loc_cairo
+        cls.employee_b.work_location_id = cls.loc_alex
+        cls.employee_c.work_location_id = cls.loc_riyadh
+
+    @staticmethod
+    def _hpe_offset_lat(lat, metres):
+        """Latitude ``metres`` north of ``lat`` (one degree is about 111194.9 m)."""
+        return lat + metres / 111194.9
+
+    def _hpe_check(
+        self,
+        employee,
+        action="check_in",
+        lat=None,
+        lon=None,
+        accuracy=10,
+        age_s=1,
+        **extra,
+    ):
+        lat = CAIRO[0] if lat is None else lat
+        lon = CAIRO[1] if lon is None else lon
+        position_ts = extra.pop("position_ts", int(time.time() * 1000) - age_s * 1000)
+        return employee._hpe_attendance_check(
+            action,
+            lat,
+            lon,
+            accuracy,
+            position_ts,
+            extra.pop("ip_address", "10.0.0.1"),
+            extra.pop("browser", "chrome"),
+        )
+
+
+class HpeAttendanceCommon(HpeAttendanceMixin, HpeTestCommon):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._hpe_attendance_setup()
+
+
+class HpeAttendanceHttpCommon(HpeAttendanceMixin, HpeHttpCommon):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._hpe_attendance_setup()

@@ -1,0 +1,389 @@
+import re
+import time
+from unittest.mock import patch
+
+import psycopg2
+
+from odoo.tests import tagged
+from odoo.tools import file_open, mute_logger
+
+from odoo.addons.hr_portal_eg_attendance.models.hr_employee import HrEmployee
+
+from .common import CAIRO, HpeAttendanceHttpCommon
+
+PAGE = "/my/ess/attendance"
+CHECK = "/my/ess/attendance/check"
+CONTROLLER_LOGGER = "odoo.addons.hr_portal_eg_attendance.controllers.portal"
+GENERIC_ERROR = "Something went wrong. Please try again or contact HR."
+NO_ACCESS = (
+    "Your account does not have access to Employee Self-Service. Please contact HR."
+)
+
+
+class HpeAttendancePageMixin:
+    def _position(self, action="check_in", lat=None, **values):
+        return {
+            "action": action,
+            "latitude": str(CAIRO[0] if lat is None else lat),
+            "longitude": str(CAIRO[1]),
+            "accuracy": "10",
+            "position_ts": str(int(time.time() * 1000)),
+            **values,
+        }
+
+    def _attendances(self, employee):
+        return (
+            self.env["hr.attendance"].sudo().search([("employee_id", "=", employee.id)])
+        )
+
+    def _page(self):
+        response = self.url_open(PAGE, allow_redirects=False)
+        self.assertEqual(response.status_code, 200)
+        return response.text
+
+
+@tagged("post_install", "-at_install")
+class TestAttendanceController(HpeAttendancePageMixin, HpeAttendanceHttpCommon):
+    def test_page_renders_for_employee(self):
+        self._hpe_login("hpe_emp_a")
+        html = self._page()
+        self.assertIn("o_hpe_punch", html)
+        self.assertIn("Check in", html)
+        self.assertIn('data-action="check_in"', html)
+        self.assertIn("Cairo HQ Test", html)
+
+    def test_page_shows_check_out_when_checked_in(self):
+        self.assertTrue(self._hpe_check(self.employee_a)["ok"])
+        self._hpe_login("hpe_emp_a")
+        html = self._page()
+        self.assertIn('data-action="check_out"', html)
+        self.assertIn("Check out", html)
+        self.assertIn("Checked in since", html)
+        self.assertIn('data-hpe-state="checked_in"', html)
+
+    def test_page_is_not_cached(self):
+        self._hpe_login("hpe_emp_a")
+        response = self.url_open(PAGE, allow_redirects=False)
+        self.assertEqual(response.headers.get("Cache-Control"), "no-store")
+
+    def test_post_check_in_success_json(self):
+        self._hpe_login("hpe_emp_a")
+        response = self._hpe_post(CHECK, self._position())
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("application/json", response.headers.get("Content-Type"))
+        result = response.json()
+        self.assertIs(result["ok"], True)
+        self.assertEqual(result["code"], "checked_in")
+        self.assertEqual(result["message"], "You are checked in at Cairo HQ Test.")
+        self.assertEqual(result["state"], "checked_in")
+        self.assertEqual(result["location_name"], "Cairo HQ Test")
+        attendance = self._attendances(self.employee_a)
+        self.assertEqual(len(attendance), 1)
+        self.assertEqual(attendance.in_mode, "hpe_portal")
+
+    def test_post_check_out_success_json(self):
+        self.assertTrue(self._hpe_check(self.employee_a)["ok"])
+        self._hpe_login("hpe_emp_a")
+        result = self._hpe_post(CHECK, self._position("check_out")).json()
+        self.assertEqual(result["code"], "checked_out")
+        self.assertTrue(self._attendances(self.employee_a).check_out)
+
+    def test_post_outside_returns_json_refusal(self):
+        self._hpe_login("hpe_emp_a")
+        far = self._hpe_offset_lat(CAIRO[0], 900)
+        response = self._hpe_post(CHECK, self._position(lat=far))
+        self.assertEqual(response.status_code, 200)
+        result = response.json()
+        self.assertIs(result["ok"], False)
+        self.assertEqual(result["code"], "outside")
+        self.assertEqual(result["location_name"], "Cairo HQ Test")
+        self.assertFalse(self._attendances(self.employee_a))
+
+    def test_post_invalid_values_return_json_refusal(self):
+        self._hpe_login("hpe_emp_a")
+        for values, code in (
+            ({"action": "delete"}, "invalid_action"),
+            ({"latitude": ""}, "invalid_position"),
+            ({"latitude": "abc"}, "invalid_position"),
+            ({"longitude": "0x10"}, "invalid_position"),
+            ({"accuracy": "-1"}, "invalid_accuracy"),
+            ({"position_ts": "now"}, "invalid_timestamp"),
+            ({"position_ts": "0"}, "stale_position"),
+        ):
+            with self.subTest(values=values):
+                result = self._hpe_post(CHECK, self._position(**values)).json()
+                self.assertEqual(result["code"], code)
+        data = self._position()
+        del data["latitude"]
+        self.assertEqual(self._hpe_post(CHECK, data).json()["code"], "invalid_position")
+        self.assertFalse(self._attendances(self.employee_a))
+
+    def test_post_values_as_file_parts(self):
+        # A file part has no text value for kwargs.get: nothing is recorded.
+        self._hpe_login("hpe_emp_a")
+        data = self._position()
+        latitude = data.pop("latitude")
+        response = self.url_open(
+            CHECK,
+            data={**data, "csrf_token": self._hpe_csrf()},
+            files={"latitude": ("", latitude)},
+            allow_redirects=False,
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["code"], "invalid_position")
+        self.assertFalse(self._attendances(self.employee_a))
+
+    def test_post_extra_fields_ignored(self):
+        self._hpe_login("hpe_emp_a")
+        result = self._hpe_post(
+            CHECK,
+            self._position(
+                employee_id=str(self.employee_b.id),
+                state="checked_out",
+                company_id=str(self.company_b.id),
+                distance="0",
+            ),
+        ).json()
+        self.assertEqual(result["code"], "checked_in")
+        self.assertEqual(len(self._attendances(self.employee_a)), 1)
+        self.assertFalse(self._attendances(self.employee_b))
+
+    def test_post_ip_and_browser_from_request(self):
+        self._hpe_login("hpe_emp_a")
+        self._hpe_post(
+            CHECK, self._position(browser="evil", ip_address="6.6.6.6")
+        ).json()
+        attendance = self._attendances(self.employee_a)
+        self.assertEqual(len(attendance), 1)
+        self.assertNotEqual(attendance.in_browser, "evil")
+        self.assertEqual(attendance.in_ip_address, "127.0.0.1")
+
+    def test_post_without_csrf_is_400(self):
+        self._hpe_login("hpe_emp_a")
+        with mute_logger("odoo.http"):
+            response = self.url_open(
+                CHECK, data=self._position(), allow_redirects=False
+            )
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(self._attendances(self.employee_a))
+
+    def test_get_check_route_is_405(self):
+        self._hpe_login("hpe_emp_a")
+        response = self.url_open(CHECK, allow_redirects=False)
+        self.assertEqual(response.status_code, 405)
+        self.assertFalse(self._attendances(self.employee_a))
+
+    def test_customer_post_returns_no_access_json(self):
+        attendance = self.env["hr.attendance"].sudo()
+        before = attendance.search_count([])
+        self._hpe_login("hpe_customer")
+        response = self._hpe_post(CHECK, self._position())
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json(),
+            {
+                "ok": False,
+                "code": "no_access",
+                "message": NO_ACCESS,
+                "state": False,
+                "location_name": False,
+                "distance_m": False,
+            },
+        )
+        self.assertEqual(attendance.search_count([]), before)
+
+    def test_customer_page_redirects_with_notice(self):
+        self._hpe_login("hpe_customer")
+        response = self.url_open(PAGE, allow_redirects=False)
+        self.assertEqual(response.status_code, 303)
+        self.assertIn("/my?hpe_notice=no_access", response.headers["Location"])
+
+    def test_unexpected_exception_returns_fixed_error(self):
+        self._hpe_login("hpe_emp_a")
+        with (
+            patch.object(
+                HrEmployee,
+                "_hpe_attendance_check",
+                side_effect=RuntimeError("secret detail"),
+            ),
+            self.assertLogs(CONTROLLER_LOGGER, level="ERROR") as logs,
+        ):
+            response = self._hpe_post(CHECK, self._position())
+        self.assertEqual(response.status_code, 200)
+        result = response.json()
+        self.assertEqual(result["code"], "error")
+        self.assertEqual(result["message"], GENERIC_ERROR)
+        self.assertIs(result["ok"], False)
+        self.assertNotIn("secret", response.text)
+        self.assertIn("Attendance check failed", logs.output[0])
+        self.assertFalse(self._attendances(self.employee_a))
+
+    def test_operational_error_is_reraised(self):
+        self._hpe_login("hpe_emp_a")
+        with (
+            patch.object(
+                HrEmployee,
+                "_hpe_attendance_check",
+                side_effect=psycopg2.OperationalError("secret detail"),
+            ),
+            mute_logger("odoo.http", CONTROLLER_LOGGER),
+        ):
+            response = self._hpe_post(CHECK, self._position())
+        self.assertEqual(response.status_code, 500)
+        self.assertNotIn('"code": "error"', response.text)
+        self.assertNotIn("secret detail", response.text)
+
+    def test_hpe_notice_not_needed(self):
+        # The page shows results in place: an unknown notice code is not echoed.
+        self._hpe_login("hpe_emp_a")
+        response = self.url_open(
+            PAGE + "?hpe_notice=<b>forged</b>", allow_redirects=False
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("forged", response.text)
+
+
+@tagged("post_install", "-at_install")
+class TestAttendanceTemplate(HpeAttendancePageMixin, HpeAttendanceHttpCommon):
+    MESSAGE_KEYS = (
+        "denied",
+        "unavailable",
+        "timeout",
+        "unsupported",
+        "insecure",
+        "network",
+        "sending",
+    )
+
+    def _section(self):
+        html = self._page()
+        start = html.index('<section class="o_hpe_page o_hpe_attendance"')
+        return html[start : html.index("</section>", start)]
+
+    def test_messages_present(self):
+        self._hpe_login("hpe_emp_a")
+        section = self._section()
+        for key in self.MESSAGE_KEYS:
+            self.assertIn(f'class="o_hpe_msg" data-key="{key}"', section)
+        self.assertIn("Checking your location...", section)
+        self.assertIn("Location permission is blocked.", section)
+
+    def test_no_left_right_classes(self):
+        self.assertTrue(self._hpe_check(self.employee_a)["ok"])
+        self._hpe_login("hpe_emp_a")
+        section = self._section()
+        classes = " ".join(re.findall(r'class="([^"]*)"', section)).split()
+        self.assertTrue(classes)
+        for name in classes:
+            self.assertNotIn(
+                name, ("text-left", "text-right", "float-left", "float-right")
+            )
+            self.assertIsNone(re.match(r"^[mp][lr]-", name), name)
+
+    def test_security_statement_texts(self):
+        self._hpe_login("hpe_emp_a")
+        section = self._section()
+        self.assertIn("read only when you press the button", section)
+        self.assertIn("can be faked", section)
+        self.assertIn("Allowed locations:", section)
+
+    def test_no_location_shows_empty_state_without_button(self):
+        self.employee_a.work_location_id = False
+        self._hpe_login("hpe_emp_a")
+        section = self._section()
+        self.assertIn("No work location is set for you. Please contact HR.", section)
+        self.assertNotIn("o_hpe_punch", section)
+        self.assertNotIn("Allowed locations:", section)
+
+    def test_status_shown_without_location(self):
+        # FR-006: HR may remove the location while the employee is checked in.
+        self.employee_a.work_location_id = False
+        self._hpe_login("hpe_emp_a")
+        self.assertIn("Not checked in", self._section())
+        self.employee_a.work_location_id = self.loc_cairo
+        self.assertTrue(self._hpe_check(self.employee_a)["ok"])
+        self.employee_a.work_location_id = False
+        section = self._section()
+        self.assertIn('data-hpe-state="checked_in"', section)
+        self.assertIn("Checked in since", section)
+        self.assertNotIn("Not checked in", section)
+        self.assertIn("No work location is set for you. Please contact HR.", section)
+        self.assertNotIn("o_hpe_punch", section)
+
+    def test_no_attendance_shows_empty_history(self):
+        self._hpe_login("hpe_emp_a")
+        section = self._section()
+        self.assertIn("You have no attendance yet. Press Check in to start.", section)
+        self.assertNotIn("o_hpe_weeks", section)
+
+    def test_rows_and_four_week_tabs(self):
+        self.assertTrue(self._hpe_check(self.employee_a)["ok"])
+        self._hpe_login("hpe_emp_a")
+        section = self._section()
+        self.assertEqual(section.count('role="tab"'), 4)
+        self.assertEqual(section.count('class="tab-pane active"'), 1)
+        for label in ("This week", "Last week", "2 weeks ago", "3 weeks ago"):
+            self.assertIn(label, section)
+        self.assertIn('class="table table-sm mb-0"', section)
+        self.assertNotIn("You have no attendance yet.", section)
+
+    def test_location_names_are_escaped(self):
+        self.loc_cairo.name = "<b>Cairo</b>"
+        self.assertTrue(self._hpe_check(self.employee_a)["ok"])
+        self._hpe_login("hpe_emp_a")
+        section = self._section()
+        self.assertNotIn("<b>Cairo</b>", section)
+        self.assertIn("&lt;b&gt;Cairo&lt;/b&gt;", section)
+
+
+@tagged("post_install", "-at_install")
+class TestAttendanceAssets(HpeAttendanceHttpCommon):
+    JS = "hr_portal_eg_attendance/static/src/interactions/attendance_punch.js"
+    SCSS = "hr_portal_eg_attendance/static/src/scss/hpe_attendance.scss"
+
+    def _bundle(self):
+        return self.env["ir.qweb"]._get_asset_bundle("web.assets_frontend")
+
+    def test_interaction_file_is_in_frontend_bundle(self):
+        urls = [asset["url"] for asset in self._bundle().files]
+        self.assertIn("/" + self.JS, urls)
+        self.assertIn("/" + self.SCSS, urls)
+
+    def test_interaction_source_rules(self):
+        with file_open(self.JS) as source:
+            code = source.read()
+        for text in (
+            '.category("public.interactions")',
+            '"hr_portal_eg_attendance.punch"',
+            'static selector = ".o_hpe_attendance"',
+            "enableHighAccuracy: true",
+            "maximumAge: 0",
+            "timeout: TIMEOUT_MS",
+            "odoo.csrf_token",
+            '"/my/ess/attendance/check"',
+        ):
+            self.assertIn(text, code)
+        for text in (
+            "publicWidget",
+            "console.log",
+            "jQuery",
+            "$(",
+            "http://",
+            "https://",
+        ):
+            self.assertNotIn(text, code)
+        # The position is read only inside the click handler.
+        self.assertEqual(code.count("getCurrentPosition"), 1)
+        self.assertNotIn("watchPosition", code)
+        self.assertLess(code.index("async onPunch"), code.index("readPosition()"))
+
+    def test_scss_uses_no_left_or_right(self):
+        with file_open(self.SCSS) as source:
+            code = source.read()
+        self.assertIsNone(re.search(r"\b(left|right)\b", code))
+
+    def test_frontend_css_compiles(self):
+        css = self._bundle().css()
+        self.assertTrue(css)
+        with file_open(self.SCSS) as source:
+            self.assertIn("o_hpe_week_total", source.read())

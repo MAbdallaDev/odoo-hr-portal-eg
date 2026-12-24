@@ -95,7 +95,7 @@ Pure, no ORM. `haversine_m(a, b, a, b) == 0.0`. Raises nothing for finite inputs
      (placeholders `distance`, `location`, `radius`). For `low_accuracy` and `outside` the result carries the nearest
      `location_name` and `distance_m`.
   8. Write inside `with self.env.cr.savepoint():`
-     `attendance = employee._attendance_action_change({"mode": "hpe_portal", "location": matched.name, "latitude": latitude, "longitude": longitude, "ip_address": ip_address or False, "browser": (browser or False) and browser[:255]})`
+     `attendance = employee._attendance_action_change({"mode": "hpe_portal", "location": matched.name, "latitude": latitude, "longitude": longitude, "ip_address": ip_address if isinstance(ip_address, str) else False, "browser": browser[:255] if isinstance(browser, str) else False})`
      then `attendance.write({"hpe_in_work_location_id": matched.id, "hpe_in_distance_m": distance, "hpe_in_accuracy_m": round(accuracy)})`
      for check-in, or the `hpe_out_*` equivalents for check-out. `ValidationError`/`UserError` from the native code ->
      `_logger.warning(...)` without coordinates, result `error`. `# sudo:` comment on the `self.sudo()` of step 0:
@@ -113,12 +113,12 @@ the user's language):
 ```python
 {
     "state": "checked_in" | "checked_out",
-    "since": str | False,          # "08:57" today, "09 Dec 08:57" otherwise (format_time / format_datetime short)
+    "since": str | False,          # "08:57" today, else the language date and the time (format_time / format_datetime short, G-L1-121)
     "since_location": str | False, # hpe_in_work_location_id name of the open attendance
     "can_punch": bool,             # True when at least one allowed location exists
     "location_names": [str],       # names of the allowed locations (for the info line)
     "today_rows": [row],
-    "today_total": str,            # format_duration of the sum of worked_hours dated today
+    "today_total": str,            # sum of worked_hours dated today as "H:MM" (format_duration without the leading zero, G-L1-121)
     "week_total": str,             # sum from the week start (res.lang.week_start of the user's language) to today
     "weeks": [{"label": str, "dates": str, "total": str, "days": [{"date": str, "total": str, "rows": [row]}]}],
     # always four: this week first; labels "This week", "Last week", "2 weeks ago", "3 weeks ago";

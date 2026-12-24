@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="hr_attendance_view_form_hpe" model="ir.ui.view">
+        <field name="name">hr.attendance.view.form.hpe</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.hr_attendance_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='check_in_group']" position="after">
+                <group
+          name="hpe_in_group"
+          string="Portal check-in"
+          invisible="in_mode != 'hpe_portal'"
+        >
+                    <field name="hpe_in_work_location_id" />
+                    <field name="hpe_in_distance_m" />
+                    <field name="hpe_in_accuracy_m" />
+                </group>
+            </xpath>
+            <xpath expr="//group[@name='check_out_group']" position="after">
+                <group
+          name="hpe_out_group"
+          string="Portal check-out"
+          invisible="out_mode != 'hpe_portal'"
+        >
+                    <field name="hpe_out_work_location_id" />
+                    <field name="hpe_out_distance_m" />
+                    <field name="hpe_out_accuracy_m" />
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr_attendance_view_list_hpe" model="ir.ui.view">
+        <field name="name">hr.attendance.view.list.hpe</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.view_attendance_tree" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='in_mode']" position="after">
+                <field name="hpe_in_work_location_id" optional="hide" />
+                <field name="hpe_in_distance_m" optional="hide" />
+            </xpath>
+        </field>
+    </record>
+</odoo>

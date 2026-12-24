@@ -166,8 +166,19 @@ G-GEN-011). Paths are relative to `odoo-src/odoo/`. Facts already listed in
 
 ### D17. Hours shown are the native `worked_hours`
 
-- **Decision**: totals sum the stored native `worked_hours` (calendar-aware), formatted with `format_duration`; an open
+- **Decision**: totals sum the stored native `worked_hours` (calendar-aware), formatted with `format_duration` without the leading zero of the hours ("8:06", gap G-L1-121); an open
   attendance counts 0 (`worked_hours` is `False` while `check_out` is empty).
+
+### D18. The native systray routes refuse portal users
+
+- **Decision**: `/hr_attendance/systray_check_in_out` and `/hr_attendance/attendance_user_data` answer 404 when the user is not
+  internal, and `ir.http.lazy_session_info()` drops `attendance_user_data` for them. Internal users keep the native
+  behaviour (gap G-L1-040).
+- **Rationale**: both routes are `auth='user'` and use `request.env.user`, which is a sudo record, so no access right stops a
+  portal employee: the review of 2026-12-22 recorded an attendance without a position this way (FR-014).
+- **Alternatives**: refuse in `_attendance_action_change` (also used by the kiosk and by our own check); switch off the
+  "Attendances from backend" company setting (it only hides the button).
+- **Not covered**: the native kiosk routes. They are public and need only the kiosk key (gap G-L1-040).
 
 ## Verified Odoo 19 facts
 
@@ -178,7 +189,11 @@ G-GEN-011). Paths are relative to `odoo-src/odoo/`. Facts already listed in
 | Native menu `menu_hr_work_location_tree` under HR configuration | `addons/hr/views/hr_views.xml:66-67` |
 | ACL on `hr.work.location`: read for `base.group_user`, full for `hr.group_hr_manager` | `addons/hr/security/ir.model.access.csv:16-17` |
 | `work_location_id` is a field of `hr.version` (employee reads it through `_inherits`) | `addons/hr/models/hr_version.py:142` |
+| `check_company=True` is enforced on write and create only when the model sets `_check_company_auto = True` (default `False`); `hr.employee` does not set it, so `hpe_extra_work_location_ids` needs its own `@api.constrains` (T006) | `odoo/orm/models.py:451,4522,4749`; `grep _check_company_auto addons/hr/models` finds nothing |
 | `hr.employee._get_tz()`: calendar tz, then employee tz, then company calendar tz, then UTC | `addons/hr/models/hr_employee.py:1580-1585` |
+| Native `jsonrpc` routes `/hr_attendance/systray_check_in_out` and `/hr_attendance/attendance_user_data`, `auth="user"`, no group check | `addons/hr_attendance/controllers/main.py:241-254` |
+| `ir.http.lazy_session_info()` adds `attendance_user_data` for any user with an employee | `addons/hr_attendance/models/ir_http.py:10-16` |
+| Kiosk routes are `auth="public"` and need only `res.company.attendance_kiosk_key` (field limited to `hr_attendance.group_hr_attendance_user`); `/hr_attendance/manual_selection` asks for the PIN only when `attendance_kiosk_use_pin` is on (default off) | `addons/hr_attendance/controllers/main.py:139-211`, `models/res_company.py:32-34` |
 | `hr.attendance.in_mode` selection `kiosk`, `systray`, `manual`, `technical`, default `manual`; `out_mode` adds `auto_check_out` | `addons/hr_attendance/models/hr_attendance.py:65-83` |
 | Native position fields `in_latitude`, `in_longitude` (digits (10,7)), `in_location`, `in_ip_address`, `in_browser` and `out_*` equivalents | `addons/hr_attendance/models/hr_attendance.py:60-76` |
 | `check_in` required, default now; `check_out`; `date` stored compute, `worked_hours` stored compute | `addons/hr_attendance/models/hr_attendance.py:50-53` |
@@ -210,12 +225,23 @@ G-GEN-011). Paths are relative to `odoo-src/odoo/`. Facts already listed in
 | Employee form: `work_location_id` inside the group "Location" (anchor for the extra locations field) | `addons/hr/views/hr_employee_views.xml:165-172` |
 | Work location form: first group holds `name`, `address_id`, `location_type`; list view `hr_work_location_tree_view` | `addons/hr/views/hr_work_location_views.xml:4,17-36` |
 | `format_date(env, value, lang_code=None, date_format=False)`, `format_datetime(env, value, tz=False, dt_format='medium')`, `format_time(env, value, tz=False, time_format='medium')`, `format_duration(value)` | `odoo/tools/misc.py:1417,1480,1531,1659` |
+| `dt_format="short"` / `time_format="short"` remove `:%S` from the language `time_format` (12- or 24-hour clock follows `res.lang`); `format_duration` pads hours to two digits ("08:06") | `odoo/tools/misc.py:1520-1523,1572-1573,1659-1670` |
+| `hr.employee._get_tz()` reads the working calendar timezone before the employee `tz`; the native `hr.attendance.date` uses it | `addons/hr/models/hr_employee.py:1580-1585`, `addons/hr_attendance/models/hr_attendance.py:88-95` |
 | `res.lang._lang_get(code)` returns the active language record | `odoo/addons/base/models/res_lang.py:309` |
 | `request.geoip.ip` is the remote address (`GeoIP(httprequest.remote_addr)`) | `odoo/http.py:1346-1374,1881` |
 | `ir.cron` data record pattern: `model_id`, `state=code`, `code`, `interval_number`, `interval_type` | `addons/hr_attendance/data/hr_attendance_data.xml:4-10` |
 | `selection_add` accepts `ondelete={'value': 'set default'}`; `set default` needs a field default (`in_mode` and `out_mode` default `manual`) | `odoo/orm/fields_selection.py:51,139-162`; `addons/hr_attendance/models/hr_attendance.py:65-83` |
 | Test CSRF token on an `HttpCase`: `Request.csrf_token(self)` | `addons/portal/tests/test_addresses.py:85` |
 | `hr.work.location` list/form/action ids and menu are reused for the officer menu | `addons/hr/views/hr_work_location_views.xml:4,17,40` |
+| Project fact: `parse_float` / `parse_int` read strings only (`_text()` gives `""` for numbers, so a Python `float` or `int` is refused); `_hpe_attendance_check` turns `int` and `float` into text first (`format(Decimal(repr(x)), "f")`, because `str(0.00001)` is `"1e-05"`); `NaN`, infinity, `True` and `False` still give text the parsers refuse (T012) | `hr_portal_eg/tools/validation.py:46-89` |
+| `fields.Datetime.now()` is `datetime.now()` without microseconds (naive UTC), so the server time in ms can be up to 999 ms early | `odoo/orm/fields_temporal.py:197-203`; process TZ forced to UTC in `odoo/_monkeypatches/__init__.py:57-59` |
+| `env._(source)` with no arguments returns the translated text without formatting, so `%(...)s` placeholders survive for a later `%` | `odoo/orm/environments.py:315-348`; `odoo/tools/translate.py:419-430` |
+| `/web/dataset/call_kw` refuses any method whose name starts with `_` (or is `@api.private`) with `AccessError` before the model runs; tests can lift this check for a guard run by patching `odoo.service.model.get_public_method` | `odoo/service/model.py:45-79` |
+| RPC test on `hr.employee`: `work_location_id` is stored on `hr.version` (`hr.employee` reads it through the current version), so `search_read` of it fails on `hr.version` even if `hr.employee` were readable; read `name` to test the `hr.employee` ACL itself. Without read access, `hr.employee.search_fetch` falls back to `hr.employee.public` | `addons/hr/models/hr_version.py:142`; `addons/hr/models/hr_employee.py:1122-1137` |
+| RPC test on `hr.attendance`: a `write` of `check_out` also recomputes overtime (`_update_overtime`, model `hr.attendance.overtime.line`), which raises on its own for a portal user; write `in_mode` to test the `hr.attendance` ACL itself. A portal user matches only the global company rule `hr_attendance_rule_employee_company` | `addons/hr_attendance/models/hr_attendance.py:326,385-402`; `addons/hr_attendance/security/hr_attendance_security.xml:43-47` |
+| `from odoo.fields import Domain`: `Domain(field, operator, value)`, `&` and `\|` between domains and `Domain.OR(list)` build the cron search domain (T029); a numeric field is tested with `> 0` or `< 0`, which excludes `NULL` rows | `odoo/fields/__init__.py:20`; `odoo/orm/domains.py:196,308,318,324` |
+| Project fact: the OCA lint (`oca-checks-odoo-module`, `xml-deprecated-data-node`) refuses `<odoo><data noupdate="1">`; data files use `<odoo noupdate="1">` (T029) | `make lint` output of 2026-12-22 |
+| XML `eval` context of data files: `Command`, `time`, `DateTime`/`datetime`, `timedelta`, `relativedelta`, `ref`, `pytz`; the demo attendances pick the previous Sun-Thu days and convert 08:55/17:05 Cairo time to UTC with `pytz` (T030) | `odoo/tools/convert.py:43-55` |
 
 ## Browser facts (W3C Geolocation API, not Odoo)
 

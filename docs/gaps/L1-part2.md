@@ -214,3 +214,63 @@ at `G-L1-101` so they never collide with `L1.md`.
   of type `contact` write upwards, and the portal creates `invoice`, `delivery` or `other`).
 - Blocking: no.
 - Resolve when: resolved.
+
+## G-L1-119: Spec 004 `tasks.md` is not in the format of implementation-guide §2.1
+- Spec: 004
+- Context: `specs/004-geofenced-attendance/tasks.md` was written before the §2.1 rules. It has no `Evidence:` or
+  `Covers:` lines, no `[MANUAL]` marks, no "Requirement coverage" table, no "Numbers register", no "Measured numbers"
+  table, no design rules checklist, no close-out task and no preflight command. The maintainer decided on 2026-12-22 to
+  start spec 004 anyway.
+- Options: A) the work session adds an `Evidence:` line under each task it finishes, marks the person-only steps
+  `[MANUAL]` (T032 and its Definition of done line) and leaves the rest to the main session; B) stop until the main
+  session rewrites `tasks.md`.
+- Default chosen in the docs: A. The work session changes no task text except to fix a wrong fact.
+- Blocking: no.
+- Resolve when: the main session adds the missing tables before the review of spec 004.
+- Status: resolved (2026-12-24)
+- Decision: A, then after the review (finding F4) the requirement coverage table, design rules checklist, numbers
+  register and measured numbers were added to `tasks.md`. The task texts keep their old form (no `Covers:` lines; the
+  coverage table gives the tasks of each requirement).
+
+## G-L1-120: Security model disagrees with spec 004 on stored accuracy and on clearing the browser
+- Spec: 004
+- Context: `docs/security-model.md` (personal data table) says the accuracy is "Request only, not stored", and its
+  retention rule says the cron clears "the coordinates, IP and browser". Spec 004 stores the accuracy
+  (`hpe_in_accuracy_m`, `hpe_out_accuracy_m`, data-model §3, FR-010) and its cron clears the accuracy but keeps the
+  browser (`contracts/methods.md` §4, research D9). Found in the work session of 2026-12-22 (T006).
+- Options: A) follow spec 004 and correct `docs/security-model.md`; B) change spec 004 to match the security model.
+- Default chosen in the docs: A for the code (the spec is the more detailed source); `docs/security-model.md` is left
+  unchanged by the work session.
+- Blocking: no (it decides T029 only).
+- Resolve when: the main session corrects one of the two documents, before T029.
+- Applied (T029, 2026-12-22): default A. The cron stores and clears the accuracy and keeps the browser, as spec 004
+  says; `docs/security-model.md` §6 (personal data table and retention rule) now says the same.
+
+## G-L1-121: `format_duration` writes "08:06", spec 004 writes "8:06" and "0:00"
+- Spec: 004
+- Context: `contracts/methods.md` §3.3 and research D17 say the attendance hours and totals are formatted with
+  `format_duration`, and the same contract, spec US4 and `docs/design/portal-level-1.html` show "8:06", "40:22" and
+  "0:00". Odoo's `format_duration` (`odoo/tools/misc.py:1659-1670`) pads the hours to two digits: "08:06", "00:00".
+  The `since` example "09 Dec 08:57" also differs from `format_datetime(..., dt_format="short")`, which uses the date
+  format of the language (en_US: "12/09/2026 08:57"). Found in the work session of 2026-12-22 (T021).
+- Options: A) keep `format_duration` for the rounding and drop the leading zero of the hours (`_hpe_hours_text`);
+  B) show "08:06" and correct the documents; C) a custom date pattern for `since`.
+- Default chosen in the docs: A for hours; `since` uses `format_datetime` short as the contract names it, so the date
+  follows the language. The contract comments now say so.
+- Blocking: no.
+- Resolve when: the review of spec 004 accepts or changes the display.
+
+## G-L1-122: `make coverage ADDON=<addon>` fails on the total of all three addons
+- Spec: 004 (also any later spec of a non-core addon)
+- Context: tasks.md T033 and the Definition of done ask for `make coverage ADDON=hr_portal_eg_attendance` at least
+  90 %. `ADDON` narrows the tests that run, but `.coveragerc` (`source` lists all three addons, `fail_under = 90`)
+  reports and checks the total of all three. With only the attendance tests, `hr_portal_eg` (tested by its own tests)
+  is mostly unexecuted, so the run of 2026-12-22 printed TOTAL 66 % and exited 2, while every file of
+  `hr_portal_eg_attendance` was at 100 % (291 statements, 0 missed). Spec 003 did not meet this: its `ADDON` was the
+  core addon itself. Found in T033.
+- Options: A) read the addon's own total from the same data (`venv/bin/coverage report --include='<addon>/*'`) and
+  check the 90 % on all addons with plain `make coverage`; B) change the `Makefile` so that `ADDON` also limits the
+  report (`--include=$(ADDON)/*`); C) run the dependency's tests too.
+- Default chosen in the docs: A for spec 004 (no tooling change in a work session); the evidence gives both numbers.
+- Blocking: no.
+- Resolve when: the main session decides B or keeps A, before the next non-core spec (005).

@@ -80,7 +80,7 @@ addons/hr_portal_eg/
 
 addons/hr_portal_eg_attendance/
 ├── models/hr_employee_dashboard.py          (N) _hpe_dashboard_cards, _hpe_attendance_card
-├── models/ir_http.py                        (N) frontend translation module hook
+├── models/ir_http.py                        (M) frontend translation module hook (file created by 004)
 ├── models/__init__.py                       (C) import both
 ├── i18n/hr_portal_eg_attendance.pot, ar.po  (N)
 ├── tests/test_dashboard_card.py             (N)

@@ -1,0 +1,462 @@
+import logging
+from datetime import timedelta, timezone
+from decimal import Decimal
+
+from odoo import api, fields, models
+from odoo.exceptions import UserError, ValidationError
+from odoo.tools import SQL
+from odoo.tools.misc import format_date, format_datetime, format_duration, format_time
+
+from odoo.addons.hr_portal_eg.tools.validation import parse_float, parse_int
+
+from ..tools.geo import MAX_FUTURE_SKEW_MS, MAX_POSITION_AGE_MS, haversine_m
+
+_logger = logging.getLogger(__name__)
+
+HPE_CHECK_ACTIONS = ("check_in", "check_out")
+HPE_MAX_POSITION_TS = 4102444800000
+HPE_MAX_ACCURACY_INPUT = 100000
+HPE_PAGE_ROW_LIMIT = 300
+HPE_PAGE_WEEKS = 4
+
+
+def _hpe_number_text(value):
+    """Numbers as text: parse_float and parse_int read strings only.
+
+    repr() through Decimal avoids the exponent form (str(0.00001) is "1e-05").
+    NaN and infinity become "NaN" and "Infinity", True and False become "True"
+    and "False": the parsers refuse all four.
+    """
+    if isinstance(value, int):
+        return str(value)
+    if isinstance(value, float):
+        return format(Decimal(repr(value)), "f")
+    return value
+
+
+def _hpe_hours_text(hours):
+    """Worked hours as "8:06": format_duration gives "08:06" (gap G-L1-121)."""
+    whole, minutes = format_duration(hours or 0.0).split(":")
+    return f"{int(whole)}:{minutes}"
+
+
+class HrEmployee(models.Model):
+    _inherit = "hr.employee"
+
+    hpe_extra_work_location_ids = fields.Many2many(
+        "hr.work.location",
+        relation="hr_employee_hpe_extra_work_location_rel",
+        column1="employee_id",
+        column2="work_location_id",
+        string="Extra allowed work locations",
+        domain="[('company_id', '=', company_id)]",
+        check_company=True,
+        copy=False,
+        groups="hr.group_hr_user",
+    )
+
+    @api.constrains("hpe_extra_work_location_ids", "company_id")
+    def _check_hpe_extra_work_location_company(self):
+        # hr.employee has no _check_company_auto, so check_company alone checks nothing.
+        for employee in self:
+            companies = employee.hpe_extra_work_location_ids.company_id
+            if companies - employee.company_id:
+                raise ValidationError(
+                    self.env._(
+                        "The extra work locations must belong to the "
+                        "employee's company."
+                    )
+                )
+
+    def _hpe_allowed_work_locations(self):
+        """Active work locations of the employee's company where they may punch."""
+        self.ensure_one()
+        # sudo: no ACL on hr.employee/hr.work.location for portal employees; self only.
+        employee = self.sudo()
+        locations = employee.work_location_id | employee.hpe_extra_work_location_ids
+        return locations.filtered(
+            lambda location: location.active
+            and location.company_id == employee.company_id
+        ).sorted("id")
+
+    def _hpe_attendance_messages(self):
+        return {
+            "checked_in": self.env._("You are checked in at %(location)s."),
+            "checked_out": self.env._("You are checked out."),
+            "invalid_action": self.env._("This action is not valid."),
+            "invalid_position": self.env._(
+                "Your location could not be read correctly. Please try again."
+            ),
+            "invalid_accuracy": self.env._(
+                "The accuracy of your location is not valid. Please try again."
+            ),
+            "invalid_timestamp": self.env._(
+                "The time of your device looks wrong. Please check the date and "
+                "time of your device and try again."
+            ),
+            "stale_position": self.env._("Your location is too old. Please try again."),
+            "already_checked_in": self.env._("You are already checked in."),
+            "not_checked_in": self.env._("You are not checked in."),
+            "no_location": self.env._(
+                "No work location is set for you. Please contact HR."
+            ),
+            "location_not_configured": self.env._(
+                "Your work location is not set up for check-in yet. Please contact HR."
+            ),
+            "low_accuracy": self.env._(
+                "Your location is not accurate enough (%(accuracy)s m, maximum "
+                "%(max)s m). Move to an open area and try again."
+            ),
+            "outside": self.env._(
+                "You are %(distance)s m away from %(location)s. "
+                "The allowed distance is %(radius)s m."
+            ),
+            "error": self.env._(
+                "Something went wrong. Please try again or contact HR."
+            ),
+        }
+
+    def _hpe_attendance_result(self, code, ok, params=None, **values):
+        """The result dict of _hpe_attendance_check, with the fixed message of code."""
+        message = self._hpe_attendance_messages()[code]
+        if params:
+            message %= params
+        result = {
+            "ok": ok,
+            "code": code,
+            "message": message,
+            "state": False,
+            "location_name": False,
+            "distance_m": False,
+        }
+        result.update(values)
+        return result
+
+    def _hpe_attendance_inputs(
+        self, action, latitude, longitude, accuracy, position_ts
+    ):
+        """Steps 1-3: parse the raw inputs.
+
+        Returns (code, values): the refusal code or False, and the parsed
+        latitude, longitude and accuracy.
+        """
+        if action not in HPE_CHECK_ACTIONS:
+            return "invalid_action", {}
+        try:
+            latitude = parse_float(_hpe_number_text(latitude), -90, 90)
+            longitude = parse_float(_hpe_number_text(longitude), -180, 180)
+        except UserError:
+            return "invalid_position", {}
+        try:
+            accuracy = parse_float(
+                _hpe_number_text(accuracy), 0, HPE_MAX_ACCURACY_INPUT
+            )
+        except UserError:
+            return "invalid_accuracy", {}
+        try:
+            position_ts = parse_int(
+                _hpe_number_text(position_ts), 0, HPE_MAX_POSITION_TS
+            )
+        except UserError:
+            return "invalid_timestamp", {}
+        # Server clock and position time, both UTC in ms
+        now = fields.Datetime.now().replace(tzinfo=timezone.utc)
+        age = int(now.timestamp() * 1000) - position_ts
+        if age > MAX_POSITION_AGE_MS:
+            return "stale_position", {}
+        if age < -MAX_FUTURE_SKEW_MS:
+            return "invalid_timestamp", {}
+        return False, {
+            "latitude": latitude,
+            "longitude": longitude,
+            "accuracy": accuracy,
+        }
+
+    def _hpe_attendance_decide(self, usable, latitude, longitude, accuracy, state):
+        """Step 7: the nearest geofenced location decides; a location without
+        geofence is the fallback (D15).
+
+        Returns (matched, distance, refusal): the accepted location and its
+        rounded distance, or False and the refusal result.
+        """
+        geofenced = usable.filtered("hpe_geofence_enabled")
+        distances = {
+            location.id: haversine_m(
+                latitude, longitude, location.hpe_latitude, location.hpe_longitude
+            )
+            for location in geofenced
+        }
+        geofenced = geofenced.sorted(
+            lambda location: (distances[location.id], location.id)
+        )
+        nearest = geofenced[:1]
+        distance = round(distances[nearest.id]) if nearest else 0
+        accuracy_ok = not nearest or accuracy <= nearest.hpe_max_accuracy_m
+        if nearest and accuracy_ok and distance <= nearest.hpe_radius_m:
+            return nearest, distance, False
+        open_locations = usable - geofenced
+        if open_locations:
+            return open_locations[0], 0, False
+        refusal = {
+            "state": state,
+            "location_name": nearest.name,
+            "distance_m": distance,
+        }
+        if not accuracy_ok:
+            params = {"accuracy": round(accuracy), "max": nearest.hpe_max_accuracy_m}
+            return (
+                False,
+                distance,
+                self._hpe_attendance_result(
+                    "low_accuracy", False, params=params, **refusal
+                ),
+            )
+        params = {
+            "distance": distance,
+            "location": nearest.name,
+            "radius": nearest.hpe_radius_m,
+        }
+        return (
+            False,
+            distance,
+            self._hpe_attendance_result("outside", False, params=params, **refusal),
+        )
+
+    def _hpe_attendance_check(
+        self,
+        action,
+        latitude,
+        longitude,
+        accuracy,
+        position_ts,
+        ip_address=False,
+        browser=False,
+    ):
+        """Check in or out from the portal; contracts/methods.md §3.2.
+
+        Every input is a raw request value and is never trusted. Answers a result
+        dict and never raises for business reasons. Nothing is written before
+        step 8.
+        """
+        self.ensure_one()
+        # 1-3. Action, position, accuracy and position time
+        code, values = self._hpe_attendance_inputs(
+            action, latitude, longitude, accuracy, position_ts
+        )
+        if code:
+            return self._hpe_attendance_result(code, False)
+        # sudo: no ACL for portal employees; bounded by self.id and the checks above.
+        employee = self.sudo()
+        # 4. Waiting row lock, so two taps cannot open two attendances (D7)
+        self.env.cr.execute(
+            SQL("SELECT id FROM hr_employee WHERE id = %s FOR UPDATE", employee.id)
+        )
+        employee.invalidate_recordset(["last_attendance_id", "attendance_state"])
+        # 5. State against the action
+        state = employee.attendance_state
+        if action == "check_in" and state == "checked_in":
+            return self._hpe_attendance_result("already_checked_in", False, state=state)
+        if action == "check_out" and state == "checked_out":
+            return self._hpe_attendance_result("not_checked_in", False, state=state)
+        # 6. Allowed locations, then those ready for a punch
+        locations = employee._hpe_allowed_work_locations()
+        if not locations:
+            return self._hpe_attendance_result("no_location", False, state=state)
+        usable = locations.filtered(lambda location: location._hpe_is_usable())
+        if not usable:
+            return self._hpe_attendance_result(
+                "location_not_configured", False, state=state
+            )
+        # 7. Decision
+        matched, distance, refusal = self._hpe_attendance_decide(
+            usable, values["latitude"], values["longitude"], values["accuracy"], state
+        )
+        if refusal:
+            return refusal
+        # 8. Open or close the native attendance; a native refusal undoes the
+        # savepoint and answers the fixed "error" text (S-12).
+        geo_information = {
+            "mode": "hpe_portal",
+            "location": matched.name,
+            "latitude": values["latitude"],
+            "longitude": values["longitude"],
+            "ip_address": ip_address if isinstance(ip_address, str) else False,
+            "browser": browser[:255] if isinstance(browser, str) else False,
+        }
+        prefix = "hpe_in_" if action == "check_in" else "hpe_out_"
+        try:
+            with self.env.cr.savepoint():
+                attendance = employee._attendance_action_change(geo_information)
+                attendance.write(
+                    {
+                        prefix + "work_location_id": matched.id,
+                        prefix + "distance_m": distance,
+                        prefix + "accuracy_m": round(values["accuracy"]),
+                    }
+                )
+        except (UserError, ValidationError):
+            # No coordinates in the log.
+            _logger.warning(
+                "Portal %s of employee %s was refused by hr_attendance.",
+                action,
+                employee.id,
+            )
+            return self._hpe_attendance_result("error", False, state=state)
+        # 9. Success
+        employee.invalidate_recordset(["last_attendance_id", "attendance_state"])
+        if action == "check_in":
+            return self._hpe_attendance_result(
+                "checked_in",
+                True,
+                params={"location": matched.name},
+                state=employee.attendance_state,
+                location_name=matched.name,
+                distance_m=distance,
+            )
+        return self._hpe_attendance_result(
+            "checked_out",
+            True,
+            state=employee.attendance_state,
+            location_name=matched.name,
+            distance_m=distance,
+        )
+
+    def _hpe_attendance_since(self, attendance, today):
+        """Check-in time of an open attendance: the time alone when it is dated
+        today in the employee's timezone, otherwise the date and the time."""
+        tz = attendance.employee_id._get_tz()
+        if attendance.date == today:
+            return format_time(
+                self.env, attendance.check_in, tz=tz, time_format="short"
+            )
+        return format_datetime(self.env, attendance.check_in, tz=tz, dt_format="short")
+
+    def _hpe_attendance_row(self, attendance, tz):
+        return {
+            "check_in": format_time(
+                self.env, attendance.check_in, tz=tz, time_format="short"
+            ),
+            "check_out": attendance.check_out
+            and format_time(self.env, attendance.check_out, tz=tz, time_format="short"),
+            "hours": _hpe_hours_text(attendance.worked_hours),
+            "location": attendance.hpe_in_work_location_id.name or False,
+        }
+
+    def _hpe_attendance_page_values(self):
+        """Plain values of the attendance page; contracts/methods.md §3.3."""
+        self.ensure_one()
+        env = self.env
+        # sudo: no ACL for portal employees; domain pinned to self.id
+        employee = self.sudo()
+        tz = employee._get_tz()
+        today = self._hpe_today()
+        lang = env["res.lang"]._lang_get(env.lang or "en_US")
+        week_start = int(lang.week_start or 7)
+        first_day = today - timedelta(days=(today.weekday() + 1 - week_start) % 7)
+        attendances = employee.env["hr.attendance"].search(
+            [
+                ("employee_id", "=", self.id),
+                ("date", ">=", first_day - timedelta(weeks=HPE_PAGE_WEEKS - 1)),
+            ],
+            order="check_in desc, id desc",
+            limit=HPE_PAGE_ROW_LIMIT,
+        )
+        rows_by_day = {}
+        hours_by_day = {}
+        for attendance in attendances:
+            day = attendance.date
+            rows_by_day.setdefault(day, []).append(
+                self._hpe_attendance_row(attendance, tz)
+            )
+            hours_by_day[day] = hours_by_day.get(day, 0.0) + (
+                attendance.worked_hours or 0.0
+            )
+        labels = [
+            env._("This week"),
+            env._("Last week"),
+            env._("2 weeks ago"),
+            env._("3 weeks ago"),
+        ]
+        weeks = []
+        for index, label in enumerate(labels):
+            start = first_day - timedelta(weeks=index)
+            end = today if index == 0 else start + timedelta(days=6)
+            days = sorted(
+                (day for day in rows_by_day if start <= day <= end), reverse=True
+            )
+            weeks.append(
+                {
+                    "label": label,
+                    "dates": f"{format_date(env, start)} - {format_date(env, end)}",
+                    "total": _hpe_hours_text(sum(hours_by_day[day] for day in days)),
+                    "days": [
+                        {
+                            "date": format_date(env, day),
+                            "total": _hpe_hours_text(hours_by_day[day]),
+                            "rows": rows_by_day[day],
+                        }
+                        for day in days
+                    ],
+                }
+            )
+        open_attendance = (
+            employee.last_attendance_id
+            if employee.attendance_state == "checked_in"
+            else employee.env["hr.attendance"]
+        )
+        locations = employee._hpe_allowed_work_locations()
+        return {
+            "state": employee.attendance_state or "checked_out",
+            "since": bool(open_attendance)
+            and self._hpe_attendance_since(open_attendance, today),
+            "since_location": open_attendance.hpe_in_work_location_id.name or False,
+            "can_punch": bool(locations),
+            "location_names": locations.mapped("name"),
+            "today_rows": rows_by_day.get(today, []),
+            "today_total": _hpe_hours_text(hours_by_day.get(today, 0.0)),
+            "week_total": weeks[0]["total"],
+            "weeks": weeks,
+        }
+
+    def _hpe_attendance_status_card(self):
+        """Dashboard card of the attendance state; contracts/methods.md §3.4."""
+        self.ensure_one()
+        # sudo: no ACL for portal employees; reads self's last attendance only
+        employee = self.sudo()
+        card = {
+            "key": "attendance_status",
+            "sequence": 30,
+            "title": self.env._("Attendance"),
+            "value": self.env._("Not checked in"),
+            "subtitle": "",
+            "url": "/my/ess/attendance",
+            "tone": "neutral",
+        }
+        if employee.attendance_state == "checked_in":
+            attendance = employee.last_attendance_id
+            since = self._hpe_attendance_since(attendance, self._hpe_today())
+            card.update(
+                value=self.env._("Checked in since %(time)s", time=since),
+                subtitle=attendance.hpe_in_work_location_id.name or "",
+                tone="success",
+            )
+        return card
+
+    def _hpe_service_tiles(self):
+        tiles = super()._hpe_service_tiles()
+        tiles.append(
+            {
+                "key": "attendance",
+                "sequence": 40,
+                "title": self.env._("Attendance"),
+                "url": "/my/ess/attendance",
+                "icon": "fa-clock-o",
+                "badge": False,
+            }
+        )
+        return tiles
+
+    def _hpe_dashboard_cards(self):
+        cards = super()._hpe_dashboard_cards()
+        cards.append(self._hpe_attendance_status_card())
+        return cards
