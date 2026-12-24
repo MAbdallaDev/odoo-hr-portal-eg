@@ -204,7 +204,7 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   Covers: SC-002 (queries).
   Evidence: the command of T006 -> 0 failed of 8 tests; log line `HPE_DASHBOARD_QUERY_COUNT 1 row: 27, 25 rows: 27`. With the
   bound set to 1 on a copy: `test_query_count_within_bound` failed with "27 not less than or equal to 1" (2026-12-24).
-- [ ] T008 [P] [US1] Long words in a card. The tones, the odd card and the 992 px row exist in
+- [X] T008 [P] [US1] Long words in a card. The tones, the odd card and the 992 px row exist in
   `hr_portal_eg/static/src/scss/hpe_portal.scss`; compare them once with `docs/design/design-guide.md` §1 to §3 and with the mockup, and
   add only `overflow-wrap: anywhere` to the card title, value and subtitle and to the tile label. Test first, in
   `tests/test_dashboard.py` class `TestDashboardDesign(HpeAccessCommon)`: `test_card_and_tile_text_can_wrap` (the four rules in the SCSS),
@@ -212,7 +212,10 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   `test_no_coloured_side_border` (no `border-inline-start` or `border-inline-end` in an `o_hpe_card` rule).
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestDashboardDesign`
   Covers: FR-016 (part), design rules D-01 to D-04.
-  Evidence: _(command, result, date)_
+  Evidence: `TestDashboardDesign` on a clone of the installed test database, `odoo-bin -u <addon> --test-tags <the classes>
+  --stop-after-init` (rules 19 and 27): before the SCSS `test_card_and_tile_text_can_wrap` failed for the four selectors, after
+  -> 0 failed of 3 tests; `make test ADDON=hr_portal_eg` -> 0 failed, 0 error(s) of 410 tests, clean log. Tones, odd card, 992
+  px row and sizes compared with `design-guide.md` §1 to §3: no difference (2026-12-24).
 
 **Checkpoint US1**: `/my/ess` shows the three cards and five tiles; security, isolation and query tests are green.
 

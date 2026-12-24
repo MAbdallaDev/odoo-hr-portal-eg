@@ -1,6 +1,7 @@
 """Dashboard of spec 006: cleaned cards, isolation of failures, hostile values."""
 
 import re
+from pathlib import Path
 from unittest.mock import patch
 
 import psycopg2
@@ -8,7 +9,7 @@ from lxml import html
 
 from odoo.tests import tagged
 
-from ..controllers.portal import HrPortal
+from ..controllers.portal import HPE_CARD_TONES, HrPortal
 from .common_access import HpeAccessCommon, HpeAccessHttpCommon
 
 # Upper bound of `GET /my/ess` with the three level 1 addons (G-L1-089). The test
@@ -333,3 +334,47 @@ class TestDashboardSecurity(HpeDashboardHooksMixin, HpeAccessHttpCommon):
             self.assertEqual(self.url_open("/my/ess").status_code, 200)
 
         self.assertEqual(counts(), before)
+
+
+@tagged("post_install", "-at_install")
+class TestDashboardDesign(HpeAccessCommon):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        path = Path(__file__).parents[1] / "static/src/scss/hpe_portal.scss"
+        cls.rules = re.findall(r"([^{}]+)\{([^{}]*)\}", path.read_text())
+
+    def _declarations(self, selector):
+        """All declarations of the rules that name this selector as a whole."""
+        return "".join(
+            body
+            for selectors, body in self.rules
+            if selector in [part.strip() for part in selectors.split(",")]
+        )
+
+    def test_card_and_tile_text_can_wrap(self):
+        for selector in (
+            ".o_hpe_card .o_hpe_card_title",
+            ".o_hpe_card .o_hpe_card_value",
+            ".o_hpe_card .o_hpe_card_subtitle",
+            ".o_hpe_tile > span",
+        ):
+            with self.subTest(selector=selector):
+                self.assertIn("overflow-wrap: anywhere", self._declarations(selector))
+
+    def test_every_tone_has_a_style(self):
+        for tone in HPE_CARD_TONES:
+            if tone == "neutral":  # the plain card, without a dot
+                continue
+            with self.subTest(tone=tone):
+                for part in ("title::before", "subtitle"):
+                    self.assertIn(
+                        f"var(--{tone}",
+                        self._declarations(f".o_hpe_card_{tone} .o_hpe_card_{part}"),
+                    )
+
+    def test_no_coloured_side_border(self):
+        for selectors, body in self.rules:
+            if "o_hpe_card" in selectors:
+                with self.subTest(selectors=selectors.strip()):
+                    self.assertNotRegex(body, r"border-inline-(start|end)\b")
