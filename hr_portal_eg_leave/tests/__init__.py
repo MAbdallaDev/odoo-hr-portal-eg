@@ -6,3 +6,4 @@ from . import test_balances
 from . import test_find_own_leave
 from . import test_detail_values
 from . import test_page_values
+from . import test_form_values

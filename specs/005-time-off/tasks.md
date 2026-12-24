@@ -181,13 +181,14 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   (`test_attachment_of_hr_not_shown`), the date in withdraw (`test_can_withdraw_matrix`, `test_today_is_employee_timezone`), the
   states of cancel (`test_can_cancel_matrix`, `test_shape`); the owner was broken in T007. New: only files added by the employee
   are listed (S-09, G-L1-123).
-- [ ] T011 [US2] Form values. Tests in `tests/test_form_values.py` class `TestFormValues(HpeLeaveCommon)`: `test_types_are_offered_types_only`, `test_type_dict_shape` (`id`, `name`,
+- [X] T011 [US2] Form values. Tests in `tests/test_form_values.py` class `TestFormValues(HpeLeaveCommon)`: `test_types_are_offered_types_only`, `test_type_dict_shape` (`id`, `name`,
   `request_unit` in `day`/`half_day`, `support_document`, `requires_allocation`, `remaining_text`), `test_authorization_type_absent`, `test_remaining_text_only_for_allocation_types`,
   `test_half_day_hours` (standard calendar: "08:00 - 12:00" and "13:00 - 17:00"), `test_half_day_hours_empty_when_days_differ`, `test_today_is_iso_date_of_employee_timezone`, `test_description_max` (1000).
   Implement `_hpe_half_day_hours()` and `_hpe_leave_form_values()` per `contracts/methods.md` §1.4c and §1.9.
   Test: `TestFormValues`
   Covers: FR-005, FR-006, FR-010.
-  Evidence: NOT RUN.
+  Evidence: red first (no such method), then update run: `TestFormValues` 9 tests, 0 failed (2026-12-24). New:
+  `test_half_day_hours_empty_without_fixed_schedule`.
 - [ ] T016 [US1] List page: template and route. HTTP tests first in `tests/test_time_off_controller.py` class `TestTimeOffPages(HpeLeaveHttpCommon)`: `test_list_renders_for_employee`
   (login `hpe_emp_a`, GET `/my/ess/time-off` 200, contains "Time Off" and "Request time off"), `test_list_shows_balance_and_status` (`type_paid` name, "10 days", a `confirm` leave shows "Pending"),
   `test_list_empty_state` (text "You have no time off requests yet."), `test_list_shows_only_own_requests` (a leave of `employee_b` with a unique description-free type name is absent),

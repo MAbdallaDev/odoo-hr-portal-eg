@@ -1,8 +1,10 @@
+from datetime import timedelta
+
 from odoo import models
 from odoo.tools import formatLang
 from odoo.tools.misc import format_date
 
-from .hr_leave import HPE_LEAVE_PAGE_SIZE
+from .hr_leave import HPE_LEAVE_DESCRIPTION_MAX, HPE_LEAVE_PAGE_SIZE
 
 
 class HrEmployee(models.Model):
@@ -209,4 +211,55 @@ class HrEmployee(models.Model):
             "can_withdraw": self._hpe_leave_can_withdraw(leave),
             "can_cancel": self._hpe_leave_can_cancel(leave),
             "created": format_date(tz_env, leave.create_date),
+        }
+
+    def _hpe_half_day_hours(self):
+        """Return {"am": "08:00 - 12:00", "pm": ...}, or {} if the days differ."""
+        self.ensure_one()
+        # sudo: no ACL on resource.calendar; only the hours of the own schedule are read
+        calendar = self.sudo().resource_calendar_id
+        if not calendar or calendar.flexible_hours:
+            return {}
+        today = self._hpe_today()
+        found = set()
+        for offset in range(7):
+            day = today + timedelta(days=offset)
+            if calendar._works_on_date(day):
+                found.add(
+                    tuple(
+                        calendar._get_hours_for_date(day, period)
+                        for period in ("morning", "afternoon")
+                    )
+                )
+        if len(found) != 1:
+            return {}
+        [periods] = found
+        return {
+            key: " - ".join(self._hpe_hour_text(hour) for hour in hours)
+            for key, hours in zip(("am", "pm"), periods, strict=True)
+        }
+
+    def _hpe_leave_form_values(self):
+        """Return the plain values of the request form."""
+        self.ensure_one()
+        leave_types = self._hpe_offered_leave_types() - self._hpe_authorization_type()
+        remaining = {
+            balance["type_id"]: balance["remaining_text"]
+            for balance in self._hpe_time_off_balances()
+        }
+        return {
+            "types": [
+                {
+                    "id": leave_type.id,
+                    "name": leave_type.name,
+                    "request_unit": leave_type.request_unit,
+                    "support_document": leave_type.support_document,
+                    "requires_allocation": leave_type.requires_allocation,
+                    "remaining_text": remaining.get(leave_type.id, ""),
+                }
+                for leave_type in leave_types
+            ],
+            "half_day_hours": self._hpe_half_day_hours(),
+            "today": self._hpe_today().isoformat(),
+            "description_max": HPE_LEAVE_DESCRIPTION_MAX,
         }
