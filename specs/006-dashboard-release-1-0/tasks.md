@@ -221,7 +221,7 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
 
 ## Phase 2: US3 - demo data for every persona (P2)
 
-- [ ] T017 [US3] Demo tests that are missing. `hr_portal_eg/tests/test_demo_data.py` exists and stays as it is (ids, companies, groups,
+- [X] T017 [US3] Demo tests that are missing. `hr_portal_eg/tests/test_demo_data.py` exists and stays as it is (ids, companies, groups,
   flags, managers, locations; it covers the core only). Add: (1) `hr_portal_eg_attendance/tests/test_attendance_demo.py`, class
   `TestAttendanceDemo` (skip unless `loaded_demo_data`): `test_geofences` (the coordinates and radius of brief §13; Home has no geofence),
   `test_closed_attendances` (three closed attendances each for Mona and Youssef in the last 7 days, mode `hpe_portal`, none open; none for
@@ -234,7 +234,11 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   `$(TEST_DB)` without Docker (not `$(DEMO_DB)`: that one keeps the Arabic language for the quickstart).
   Test: `make demo-test`; `make demo-ci` when Docker is running
   Covers: FR-017, FR-018, SC-005, US3 scenarios 1 to 3.
-  Evidence: _(command, result, date)_
+  Evidence: `make demo-test` -> 0 failed, 0 error(s) of 24 tests (17 existed, 7 new), clean log, tests of the three addons ran;
+  `make demo-ci` in Docker -> the same check is OK. The demo data was already right, so the tests were seen red on a clone of
+  the demo database with wrong rows (radius, open attendance, 20 days, no work location, Hala without the group, Sara as an
+  employee, another login): 7 of 7 failed. The method is `_hpe_allowed_work_locations`. Without demo data the classes are
+  skipped (2026-12-24).
 - [ ] T018 [US3] For every failing assertion of T017 fix the demo file of the **owning** addon: `hr_portal_eg/data/hpe_demo_*.xml` (specs 001
   and 003), `hr_portal_eg_attendance/demo/hr_portal_eg_attendance_demo.xml` (004), `hr_portal_eg_leave/demo/hr_portal_eg_leave_demo.xml`
   (005). No new demo file, no renamed id (FR-018), `noupdate="1"` stays, dates stay relative. If nothing fails, write that and change
