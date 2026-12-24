@@ -325,7 +325,7 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   352 tests, clean log (`test_tile_title_translated_string` included). Red on a copy with three changed texts:
   `test_template_is_current`, `test_messages_in_arabic` and `test_preview_answer_in_arabic` failed. The last line of
   `README.rst` is gone (2026-12-25).
-- [ ] T016 [US2] One scan for all addons: `hr_portal_eg/tests/test_logical_properties.py`, class `TestLogicalProperties(TransactionCase)`,
+- [X] T016 [US2] One scan for all addons: `hr_portal_eg/tests/test_logical_properties.py`, class `TestLogicalProperties(TransactionCase)`,
   over `views/*.xml`, `static/src/**/*.scss` and `static/src/**/*.js` of every `hr_portal_eg*` folder beside the core addon:
   `test_no_physical_classes_in_templates` (`ml-`, `mr-`, `pl-`, `pr-` with a number, `text-left`, `text-right`, `float-left`, `float-right`,
   `border-left`, `border-right`, `rounded-left`, `rounded-right`, `pull-left`, `pull-right`), `test_no_physical_properties_in_scss` (the words
@@ -333,7 +333,10 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   tests). A search on 2026-12-24 found no hit, so prove each test with one wrong line, then remove it.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestLogicalProperties`
   Covers: FR-016 (part), SC-004 (part).
-  Evidence: _(command, result, date)_
+  Evidence: `TestLogicalProperties` on a clone of the installed test database (`odoo-bin -u <addon> --test-tags ...`, rules 19
+  and 27) -> 0 failed of 3 tests; `make test ADDON=hr_portal_eg` -> 0 failed, 0 error(s) of 422 tests, clean log. Wrong lines
+  tried on a copy: `ml-2 text-md-right` in a template of the leave addon, `margin-left` in the SCSS of the attendance addon, the
+  company name in a `<span>` of the dashboard -> 3 of 3 failed (2026-12-25).
 
 **Checkpoint US2**: the three catalogs are complete and their tests are green. The look in Arabic is T034 and T035 (MANUAL).
 

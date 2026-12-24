@@ -18,6 +18,7 @@ from . import test_portal_shell
 from . import test_dashboard
 from . import translation_helpers
 from . import test_translations
+from . import test_logical_properties
 from . import test_backend_views
 from . import test_settings
 from . import test_isolation
