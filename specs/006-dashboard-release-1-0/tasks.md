@@ -239,13 +239,16 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   the demo database with wrong rows (radius, open attendance, 20 days, no work location, Hala without the group, Sara as an
   employee, another login): 7 of 7 failed. The method is `_hpe_allowed_work_locations`. Without demo data the classes are
   skipped (2026-12-24).
-- [ ] T018 [US3] For every failing assertion of T017 fix the demo file of the **owning** addon: `hr_portal_eg/data/hpe_demo_*.xml` (specs 001
+- [X] T018 [US3] For every failing assertion of T017 fix the demo file of the **owning** addon: `hr_portal_eg/data/hpe_demo_*.xml` (specs 001
   and 003), `hr_portal_eg_attendance/demo/hr_portal_eg_attendance_demo.xml` (004), `hr_portal_eg_leave/demo/hr_portal_eg_leave_demo.xml`
   (005). No new demo file, no renamed id (FR-018), `noupdate="1"` stays, dates stay relative. If nothing fails, write that and change
   nothing. Then compare `data-model.md` §4 and `quickstart.md` §2 with the database.
   Test: `make demo` (clean log), then `make demo-test`
   Covers: FR-017, FR-018.
-  Evidence: _(command, result, date)_
+  Evidence: nothing failed, so no demo file was changed. `make demo DEMO_DB=hrp_test006_demo2` -> clean log, English and Arabic
+  active; `make demo-test` -> 0 failed of 24 tests. Compared with the database: every id of `data-model.md` §4 exists, 3 closed
+  attendances each for Mona and Youssef and none for the others, Mona 1 approved and 1 pending request of 2 days, both companies
+  with the two time off types and the wage switch off; `quickstart.md` §2 agrees (2026-12-24).
 
 **Checkpoint US3**: every persona works on a fresh demo database with no manual setup.
 
