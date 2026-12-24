@@ -56,4 +56,3 @@ Limits
   country, or a shared type without a country.
 - Files that HR adds to a request are not shown on the portal. Employees see
   only the names of the files they sent, and cannot change or download them.
-- The portal texts are in English; Arabic comes with spec 006.

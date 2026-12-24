@@ -22,3 +22,4 @@ from . import test_time_off_demo
 from . import test_preview_script
 from . import test_time_off_security
 from . import test_native_guard
+from . import test_translations

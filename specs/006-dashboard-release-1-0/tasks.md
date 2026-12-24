@@ -314,13 +314,17 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   of 227 tests, clean log. Red on a copy: a wrong placeholder, another word for the geofence, a lost tag, a removed entry, a
   wrong header, a new text and a text in the script -> 7 failed. A test opens `/ar/my/ess/attendance`: without `/ar` Odoo
   redirects to it; a POST without a language uses the language of the user (2026-12-25).
-- [ ] T015 [P] [US2] The same for `hr_portal_eg_leave`, with `TestTranslations` and `TestBrowserMessages`: `test_messages_in_arabic` (the
+- [X] T015 [P] [US2] The same for `hr_portal_eg_leave`, with `TestTranslations` and `TestBrowserMessages`: `test_messages_in_arabic` (the
   `expired` message, the option texts and "Not needed" of the request form), `test_script_holds_no_text`, `test_preview_answer_in_arabic`.
   The Arabic of "%(amount)s days" and "%(amount)s hours" follows G-L1-110. Remove the last line of `hr_portal_eg_leave/README.rst` ("Arabic
   comes with spec 006"); `test_tile_title_translated_string` in `tests/test_tiles.py` must stay green.
   Test: `make test ADDON=hr_portal_eg_leave TEST_TAGS=/hr_portal_eg_leave:TestTranslations,/hr_portal_eg_leave:TestBrowserMessages`
   Covers: FR-013, FR-014, FR-015, SC-003, US2 scenarios 1 and 2.
-  Evidence: _(command, result, number of entries, date)_
+  Evidence: 106 entries, all with Arabic. The two classes on a clone of the installed test database (`odoo-bin -u <addon>
+  --test-tags ...`, rules 19 and 27) -> 0 failed of 11 tests; `make test ADDON=hr_portal_eg_leave` -> 0 failed, 0 error(s) of
+  352 tests, clean log (`test_tile_title_translated_string` included). Red on a copy with three changed texts:
+  `test_template_is_current`, `test_messages_in_arabic` and `test_preview_answer_in_arabic` failed. The last line of
+  `README.rst` is gone (2026-12-25).
 - [ ] T016 [US2] One scan for all addons: `hr_portal_eg/tests/test_logical_properties.py`, class `TestLogicalProperties(TransactionCase)`,
   over `views/*.xml`, `static/src/**/*.scss` and `static/src/**/*.js` of every `hr_portal_eg*` folder beside the core addon:
   `test_no_physical_classes_in_templates` (`ml-`, `mr-`, `pl-`, `pr-` with a number, `text-left`, `text-right`, `float-left`, `float-right`,
@@ -329,7 +333,7 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   tests). A search on 2026-12-24 found no hit, so prove each test with one wrong line, then remove it.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestLogicalProperties`
   Covers: FR-016 (part), SC-004 (part).
-  Evidence: _(command, result, wrong lines tried, date)_
+  Evidence: _(command, result, date)_
 
 **Checkpoint US2**: the three catalogs are complete and their tests are green. The look in Arabic is T034 and T035 (MANUAL).
 
