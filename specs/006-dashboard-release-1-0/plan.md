@@ -35,7 +35,7 @@ JavaScript outside the Interaction API; logical CSS classes only
 
 | Rule | Status |
 |---|---|
-| §6.1-6.3 groups, no ACL for portal | PASS: no ACL, no model; test `test_no_acl_for_employee_group` |
+| §6.1-6.3 groups, no ACL for portal | PASS: no ACL, no model; test `test_no_access_for_employee_group` |
 | §6.4 employee from session | PASS: card methods run on the employee resolved by the controller |
 | §6.7 `sudo()` policy | PASS: this spec adds no `sudo()` (inventory below) |
 | §6.11 wage never on dashboard | PASS: test `test_wage_never_on_dashboard`, card shape has no money |

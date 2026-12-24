@@ -110,6 +110,6 @@ Repository root: `CHANGELOG.md` (Keep a Changelog; section `[1.0.0] - <release d
 
 ## 6. Security data
 
-No ACL rows, no record rules. Checks that nothing was added: test `test_no_acl_for_employee_group`
-(T003) scans `ir.model.access` of the three addons for `base.group_portal` and
+No ACL rows, no record rules. Checks that nothing was added: test `test_no_access_for_employee_group`
+(T003) scans `ir.model.access` and `ir.rule` of the three addons for `base.group_portal` and
 `hr_portal_eg.group_hpe_employee` and expects none.

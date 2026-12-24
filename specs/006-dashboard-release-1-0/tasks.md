@@ -121,7 +121,7 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   `TestPortalShellSecurity` on a clone of the installed test database, `odoo-bin -u <addon> --test-tags <the classes>
   --stop-after-init` (rules 19 and 27) -> 0 failed, 0 error(s) of 47 tests; `make test ADDON=hr_portal_eg` -> 0 failed, 0
   error(s) of 410 tests, clean log (2026-12-24).
-- [ ] T003 [US1] [STRONG] Add class `TestDashboardSecurity(HpeAccessHttpCommon)` with the tag `hpe_security` to
+- [X] T003 [US1] [STRONG] Add class `TestDashboardSecurity(HpeAccessHttpCommon)` with the tag `hpe_security` to
   `hr_portal_eg/tests/test_dashboard.py`: `test_other_company_sees_only_own_cards` (the patched cards hook returns one card with
   `value = "employee-%s-end" % self.id`: `hpe_emp_a` and `hpe_emp_c` each see only their own text), `test_employee_parameter_ignored`
   (`/my/ess?employee_id=<B>&id=<B>` shows A's text), `test_dashboard_hooks_not_callable_by_rpc` (`assertCallKwDenied` for
@@ -133,7 +133,14 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   the text of a fixed employee), the underscore of the hook name (a public alias called by RPC), the access row (create one in the test).
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestDashboardSecurity`
   Covers: FR-008, FR-024.
-  Evidence: _(command, result, guard broken and test that failed, date)_
+  Evidence: `TestDashboardSecurity` on a clone of the installed test database, `odoo-bin -u <addon> --test-tags <the classes>
+  --stop-after-init` (rules 19 and 27) -> 0 failed of 5 tests; `make test ADDON=hr_portal_eg` -> 0 failed, 0 error(s) of 410
+  tests, clean log. Guards broken once, on a copy of the addons: cards of a fixed employee (`hpe_dashboard`) ->
+  `test_other_company_sees_only_own_cards` failed; employee taken from `employee_id` of the URL ->
+  `test_employee_parameter_ignored` failed; a public alias of the hook, called by RPC ->
+  `test_dashboard_hooks_not_callable_by_rpc` failed for the three logins; an access row on `hr.employee` for
+  `group_hpe_employee` -> `test_no_access_for_employee_group` failed. That test also refuses an access row without a group
+  (2026-12-24).
 - [ ] T004 [P] [US1] Attendance card: the card exists; add what is missing. Tests first, in
   `hr_portal_eg_attendance/tests/test_status_card.py`, class `TestStatusCardAndTile`: change `test_card_not_checked_in` to expect the
   subtitle "Tap to check in" (approved mockup, `data-model.md` §1.1, G-L1-083); new `test_card_failure_is_isolated` (patch

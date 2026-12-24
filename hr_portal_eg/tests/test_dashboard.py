@@ -1,5 +1,6 @@
 """Dashboard of spec 006: cleaned cards, isolation of failures, hostile values."""
 
+import re
 from unittest.mock import patch
 
 import psycopg2
@@ -14,6 +15,7 @@ from .common_access import HpeAccessCommon, HpeAccessHttpCommon
 # that counts is TestReleaseDashboardQueries in hr_portal_eg_attendance.
 HPE_DASHBOARD_MAX_QUERIES = 80
 
+LEVEL_1_ADDONS = ("hr_portal_eg", "hr_portal_eg_attendance", "hr_portal_eg_leave")
 PORTAL_LOGGER = "odoo.addons.hr_portal_eg.controllers.portal"
 
 
@@ -239,3 +241,95 @@ class TestDashboardHostileValues(HpeDashboardHooksMixin, HpeAccessHttpCommon):
             with self.subTest(name=name):
                 span = page.find_class(f"o_hpe_card_{name}")[0]
                 self.assertEqual(span.xpath("./bdi/text()"), [text])
+
+
+@tagged("post_install", "-at_install", "hpe_security")
+class TestDashboardSecurity(HpeDashboardHooksMixin, HpeAccessHttpCommon):
+    """Anonymous, customer, revoked and archived users: TestPortalShellSecurity."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._hpe_setup_base()
+
+    def _employees_shown(self, login, url="/my/ess"):
+        """Open the dashboard with a card that names its employee; return the names."""
+
+        def cards(employee):
+            return [_card(value=f"employee-{employee.id}-end")]
+
+        self._hpe_login(login)
+        with self._patch_cards(new=cards):
+            response = self.url_open(url, allow_redirects=False)
+        self.assertEqual(response.status_code, 200)
+        return set(re.findall(r"employee-\d+-end", response.text))
+
+    def test_other_company_sees_only_own_cards(self):
+        for login, employee in (
+            ("hpe_emp_a", self.employee_a),
+            ("hpe_emp_c", self.employee_c),
+        ):
+            with self.subTest(login=login):
+                self.assertEqual(
+                    self._employees_shown(login), {f"employee-{employee.id}-end"}
+                )
+
+    def test_employee_parameter_ignored(self):
+        other = self.employee_b.id
+
+        self.assertEqual(
+            self._employees_shown(
+                "hpe_emp_a", f"/my/ess?employee_id={other}&id={other}"
+            ),
+            {f"employee-{self.employee_a.id}-end"},
+        )
+
+    def test_dashboard_hooks_not_callable_by_rpc(self):
+        for login, employee in (
+            ("hpe_emp_a", self.employee_a),
+            ("hpe_emp_a", self.employee_b),
+            ("hpe_customer", self.employee_a),
+        ):
+            for method in ("_hpe_dashboard_cards", "_hpe_service_tiles"):
+                with self.subTest(login=login, employee=employee.name, method=method):
+                    self.assertCallKwDenied(
+                        login, "hr.employee", method, [employee.ids]
+                    )
+
+    def _open_access_rows(self):
+        """XML ids of our access rows and rules that reach the portal users."""
+        portal = self.env.ref("base.group_portal") + self.env.ref(
+            "hr_portal_eg.group_hpe_employee"
+        )
+        found = []
+        for data in self.env["ir.model.data"].search(
+            [
+                ("module", "in", LEVEL_1_ADDONS),
+                ("model", "in", ("ir.model.access", "ir.rule")),
+            ]
+        ):
+            row = self.env[data.model].browse(data.res_id)
+            groups = row.group_id if data.model == "ir.model.access" else row.groups
+            # A row without a group is for everybody, portal users included.
+            if groups & portal or (data.model == "ir.model.access" and not groups):
+                found.append(data.complete_name)
+        return found
+
+    def test_no_access_for_employee_group(self):
+        self.assertEqual(self._open_access_rows(), [])
+
+    def test_dashboard_get_creates_no_records(self):
+        models = ("mail.message", "hr.employee", "hr.version")
+
+        def counts():
+            return {
+                name: self.env[name].with_context(active_test=False).search_count([])
+                for name in models
+            }
+
+        self._hpe_login("hpe_emp_a")
+        before = counts()
+        for _request in range(3):
+            self.assertEqual(self.url_open("/my/ess").status_code, 200)
+
+        self.assertEqual(counts(), before)
