@@ -14,6 +14,10 @@ from .common import HpeLeaveHttpCommon
 PAGE = "/my/ess/time-off"
 
 
+class RealFailure(SerializationFailure):
+    pgcode = "40001"  # PostgreSQL sets it; Odoo reads it
+
+
 class HpeTimeOffPageMixin:
     def _get(self, url=PAGE, status=200):
         response = self.url_open(url, allow_redirects=False)
@@ -511,6 +515,29 @@ class TestTimeOffRoutes(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
         self.assertEqual(response.status_code, 200)
         return response.json()
 
+    def test_serialization_failure_is_retried(self):
+        """Odoo runs a submit again, with its file, and one request stays."""
+        native = self.env.registry["hr.employee"]._hpe_leave_create
+        calls = []
+
+        def create(employee, values, upload=None):
+            leave_id = native(employee, values, upload=upload)
+            calls.append(leave_id)
+            if len(calls) == 1:
+                raise RealFailure()
+            return leave_id
+
+        with (
+            patch.object(self.env.registry["hr.employee"], "_hpe_leave_create", create),
+            mute_logger("odoo.http", "odoo.service.model"),
+        ):
+            response = self._submit(self._days(), {"attachment": ("a.pdf", self.PDF)})
+        self.assertEqual(response.status_code, 303)
+        self.assertEqual(len(calls), 2)
+        [leave] = self._leaves()
+        self.assertEqual(leave.id, calls[1])
+        self.assertEqual(leave.attachment_ids.raw, self.PDF)
+
     def test_preview_ok_json(self):
         self.assertEqual(
             self._preview(self._days()),
@@ -860,10 +887,6 @@ class TestWithdrawCancelRoutes(HpeTimeOffPageMixin, HpeLeaveHttpCommon):
 
     def test_serialization_failure_is_retried(self):
         """Odoo runs the request again: the page never answers with an old state."""
-
-        class RealFailure(SerializationFailure):
-            pgcode = "40001"  # PostgreSQL sets it; Odoo reads it
-
         native = self.env.registry["hr.employee"]._hpe_leave_cancel
         calls = []
 
