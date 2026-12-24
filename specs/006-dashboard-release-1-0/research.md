@@ -18,14 +18,17 @@ Odoo source: Odoo 19.0 Community (`docs/odoo19-reference.md`, gap G-GEN-011). Pa
   editing the same file.
 - **Alternatives**: 006 owns the template (rejected: blocks the 002 acceptance test of `/my/ess`).
 
-### D2. Card contributors live in the source addons, in a separate model file
+### D2. Card contributors live in the source addons
 
-- **Decision**: `hr_portal_eg_attendance/models/hr_employee_dashboard.py` and
-  `hr_portal_eg_leave/models/hr_employee_dashboard.py`, each `_inherit = "hr.employee"` and
-  overriding `_hpe_dashboard_cards()` with `super()` (architecture §4.4). A separate file keeps the
-  tasks of 004/005 (which edit `hr_employee.py`) and 006 from touching the same file.
-- **Rationale**: brief §4 (no `if module installed`), brief §12 (`super()` pattern).
-- **Alternatives**: one dashboard addon (rejected: not in brief §4).
+- **Decision** (corrected on 2026-12-24): the attendance card is `_hpe_attendance_status_card()` in
+  `hr_portal_eg_attendance/models/hr_employee.py`, written by spec 004 together with its
+  `_hpe_dashboard_cards()` override. This spec completes it there and adds no second file. The two leave
+  cards are new: `hr_portal_eg_leave/models/hr_employee_dashboard.py`, `_inherit = "hr.employee"`,
+  overriding `_hpe_dashboard_cards()` with `super()` (architecture §4.4, G-L1-101).
+- **Rationale**: brief §4 (no `if module installed`), brief §12 (`super()` pattern). A second override in
+  the attendance addon would show its card twice.
+- **Alternatives**: move the attendance card to a file of its own (rejected: a rename without a gain; the
+  sudo inventory test and the contract of spec 004 name the method).
 
 ### D3. The pending card of level 1 counts time off only
 
@@ -37,9 +40,13 @@ Odoo source: Odoo 19.0 Community (`docs/odoo19-reference.md`, gap G-GEN-011). Pa
 
 - **Decision**: (1) every contributor catches its own unexpected exceptions around the value
   computation, logs with `_logger.exception` and returns the list from `super()` unchanged (the
-  card is simply missing); (2) the controller `hpe_dashboard` additionally wraps the two hook calls:
+  card is simply missing); (2) the controller additionally wraps every hook call:
   on any exception it logs and renders the page without cards (or with the empty state for tiles).
-  A card is never allowed to produce an HTTP 500 on the home page of the portal.
+  The tiles hook is also called by `_hpe_render` for the navigation of every page, so that call is
+  wrapped too (found on 2026-12-24). (3) `psycopg2.Error` is raised again on both levels: the
+  transaction is aborted after it, and Odoo repeats a `readonly` request with a read/write cursor
+  only when `ReadOnlySqlTransaction` reaches it (`odoo/http.py:2378-2385`).
+  A card is never allowed to produce an HTTP 500 for a normal data state.
 - **Rationale**: the hooks form a `super()` chain, so the chain cannot isolate one contributor from
   the next; each contributor must protect itself. Catching `Exception` is deliberate here, justified
   by a comment; `AccessError` and programming errors are therefore logged, not hidden in tests (the
@@ -57,29 +64,29 @@ Odoo source: Odoo 19.0 Community (`docs/odoo19-reference.md`, gap G-GEN-011). Pa
 - **Rationale**: it is the number Odoo's own Time Off dashboard shows (gap G-L1-081).
   Verified: `virtual_remaining_leaves` is computed per employee from context.
 
-### D6. Frontend translations need an `ir.http` override per addon with JavaScript
+### D6. Browser messages are translated with the page, without `_t()`
 
-- **Decision**: each addon that ships `_t()` strings (`hr_portal_eg_attendance`; `hr_portal_eg_leave`
-  if it ships JS for the duration preview) adds `models/ir_http.py`:
-  `_inherit = "ir.http"`, classmethod `_get_translation_frontend_modules_name` returning
-  `super()` + `["<addon>"]`, exactly like `portal/models/ir_http.py:10-13`.
-- **Rationale**: the portal page asks `/website/translations`, which serves only the modules returned
-  by that hook; the base returns `['web']`, `portal` adds itself, `website` adds modules whose
-  **name contains `website`**. Our addon names do not, so without the override the JavaScript
-  messages stay English even in Arabic (FR-014, US2 scenario 2).
-- **Alternatives**: pass strings from the server as `data-*` attributes (works without the hook, but
-  the architecture sample uses `_t()`; kept as fallback, not chosen).
+- **Decision** (replaced on 2026-12-24): no `ir.http` override. The scripts of specs 004 and 005 contain no
+  `_t()`: their texts are rendered by QWeb in hidden `.o_hpe_msg` elements or `data-` attributes, or come
+  translated from the server (spec 004 D13, spec 005 plan). `grep -rn "_t(" hr_portal_eg*/static/src` finds
+  nothing. Tests in both addons prove it (T014, T015); T010 and T011 are dropped.
+- **Rationale**: FR-014 asks for the user's language in the browser, not for a certain mechanism. An override
+  without a `_t()` text would be dead code.
+- **When a later spec adds `_t()`**: the page asks `/website/translations`, which serves only the modules
+  returned by `_get_translation_frontend_modules_name` (base: `['web']`, `portal` adds itself). That addon
+  then needs `models/ir_http.py` as in `portal/models/ir_http.py:10-13`.
 
 ### D7. One Arabic file per addon, written from the glossary, exported by the Odoo CLI
 
-- **Decision**: the template is exported with the language token `pot`
-  (`odoo/cli/i18n.py:177`, `export_pot = 'pot' in parsed_args.languages`) and Arabic with `ar`.
-  Both are wrapped in `make i18n ADDON=<addon>` (task T009), which first runs
-  `i18n loadlang -l ar_001` and then `i18n export -c odoo.conf -d hrp_dev -l pot ar <addon>`. `ar.po` entries are written from
-  `docs/translation-glossary.md`; a test fails when any entry has an empty `msgstr`.
-- **Rationale**: `conventions.md` §9 shows `-l ar`; both forms exist, the `pot` token produces the
-  template file (verify at implementation: UNVERIFIED which exact file names are written; the
-  task checks `i18n/<addon>.pot` and `i18n/ar.po` exist after the command, gap G-L1-085 for review).
+- **Decision** (corrected on 2026-12-24): `make i18n ADDON=<addon>` (task T009) installs the addons without demo
+  data in a fresh database, then runs `i18n loadlang -c odoo.conf -d <db> -l ar` and
+  `i18n export -c odoo.conf -d <db> <addon> -l pot ar`. The token `pot` writes the template
+  (`odoo/cli/i18n.py`, `_export`). `ar.po` entries are written from `docs/translation-glossary.md`; a test fails when
+  any entry has an empty `msgstr`.
+- **Three traps** (read in the source, the first one also run): the module names stand before `-l`, because `-l`
+  takes every word after it; the exporter leaves `msgstr` empty when it equals the English text; it writes no
+  `Language` header (`odoo/tools/translate.py`, `PoFileWriter`).
+- **Rationale**: a database with demo data would put the names of the demo records into the catalogs.
 - **Alternatives**: Weblate/Transifex (out of scope).
 
 ### D8. Query budget tested with a counter difference, not `assertQueryCount`
@@ -106,8 +113,9 @@ Odoo source: Odoo 19.0 Community (`docs/odoo19-reference.md`, gap G-GEN-011). Pa
 
 ### D10. Release is prepared, not published
 
-- **Decision**: tasks end at a local tag `v1.0.0` and a dry run of `make release-apps`
-  (`DRY_RUN=1`). Pushing the tag, pushing the `19.0` branch and pressing Scan in the Apps dashboard
+- **Decision** (corrected on 2026-12-24): the agent's tasks end at a dry run of `make release-apps`
+  (`DRY_RUN=1`). The tag `v1.0.0` belongs on the merged commit of `main` (conventions §7) and is made on the
+  author's request (T036, MANUAL). Pushing the tag, pushing the `19.0` branch and pressing Scan in the Apps dashboard
   are separate, explicit actions of the author (FR-023, gap G-L1-088).
 
 ### D11. Manifest version stays `19.0.1.0.0`
@@ -145,11 +153,13 @@ Odoo source: Odoo 19.0 Community (`docs/odoo19-reference.md`, gap G-GEN-011). Pa
 
 ## Notes
 
-- UNVERIFIED: the exact file names `i18n export` writes for `pot` in Odoo 19 (convention says
-  `<addon>/i18n/<addon>.pot`); task T009 verifies and records the result.
-- UNVERIFIED: that `_t()` strings reach an anonymous or portal page through `/website/translations`
-  when the `website` addon is **not** installed (the route lives in `http_routing`, a dependency of
-  `portal`, so it should); the quickstart step "Arabic browser message" proves it.
+- The file names of `i18n export` are `<addon>/i18n/<addon>.pot` and `<addon>/i18n/ar.po` (the `iso_code` of
+  the language): read in `odoo/cli/i18n.py`, `_export`, on 2026-12-24. UNVERIFIED by a run until T009.
+- Whether `_t()` strings reach a portal page without the `website` addon was never tested and is no longer
+  needed (D6).
+- The portal footer has Odoo's language list when two languages are active
+  (`addons/portal/views/portal_templates.xml:67-95`). It is the only way for an employee to change the
+  language: `/my/account` sends them to the profile (spec 003). UNVERIFIED in a browser until T034.
 - Spec 005's method names `_hpe_annual_leave_balance()` and `_hpe_pending_leave_count()` (005
   `contracts/methods.md` 1.15 and 1.17) are the only 005 names this spec relies on; the card
   methods are defined in `contracts/methods.md` of this spec. Architecture §4.4 shows the card in

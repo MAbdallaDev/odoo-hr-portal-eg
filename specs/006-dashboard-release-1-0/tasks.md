@@ -1,112 +1,538 @@
 # Tasks: Dashboard, translations, demo data and release 1.0
 
 **Input**: `specs/006-dashboard-release-1-0/` (spec, plan, research, data-model, contracts, quickstart)
-**Prerequisites**: specs 001-005 implemented and green (plan "Dependencies"). Read
-`docs/project-brief.md`, `docs/architecture.md` §4.3, §4.4, §7, §10, `docs/security-model.md` §4,
-`docs/conventions.md` §8-9 and `docs/translation-glossary.md` first.
+**Addons**: `hr_portal_eg`, `hr_portal_eg_attendance`, `hr_portal_eg_leave` (all paths below are relative to the repository root)
+**Prerequisites**: specs 001 to 005 are implemented and merged (they are on `main` since 2026-12-24).
 
-Format: `- [ ] T### [P?] [US?] [STRONG?] description with exact file path`. `[P]` = can run in parallel
-with other `[P]` tasks (different files). Test command pattern:
-`make test ADDON=<addon> TEST_TAGS=/<addon>:<Class>[.<method>]`. Write the test first, see it fail for the
-right reason, then implement. Never use demo data in tests; use `HpeTestCommon` / `HpeHttpCommon`
-from `odoo.addons.hr_portal_eg.tests.common` (spec 002).
+Format: `- [ ] T001 [P] [US1] Description with exact file path`. `[P]` = can run in parallel with other `[P]` tasks (different
+files). `[STRONG]` = security, `sudo()`, access or the release script: implement or review with a strong model. `[MANUAL]` = needs
+a person. Every task: write the test first, see it fail for the right reason, implement, run the `Test:` command, then
+`make test ADDON=<addon>` and `make lint`. Test command pattern:
+`make test ADDON=<addon> TEST_TAGS=/<addon>:<Class>[.<method>]`. Test classes are `@tagged("post_install", "-at_install")`;
+security classes add `"hpe_security"`. Names, messages and signatures come from `contracts/methods.md`, `contracts/routes.md` and
+`data-model.md`; do not invent others.
 
-Constants used below: `CARD_KEYS = ["leave_balance", "pending_requests", "attendance_status"]`.
+Fixture names: `company_a/b`, `employee_a/b` (company A), `employee_c` (company B), logins `hpe_emp_a/b/c`, `hpe_customer`,
+`hpe_officer`; helpers `_hpe_login`, `_hpe_post`, `_hpe_text`, `assertHpeNotFound`, `assertRedirectsToLogin`,
+`assertCallKwDenied(login, model, method, args)` from `hr_portal_eg/tests/common.py`; `HpeAttendanceCommon` and `HpeLeaveCommon`
+from `tests/common.py` of the two addons. Tests never use demo data, except the classes that say so.
+
+## Rules for this file (read before T001)
+
+- **Paths.** `addons/<addon>/x` in the other documents means `<addon>/x` at the repository root (G-L1-020).
+- **Preflight (no tick).** Every name must print one file. If one prints nothing, stop and report.
+
+  ```bash
+  for n in _hpe_dashboard_items _hpe_clean_tiles _hpe_sort_items _hpe_render portal_hpe_dashboard portal_hpe_empty_state o_hpe_card_success \
+    HPE_SHELL_MAX_QUERIES _hpe_attendance_status_card _hpe_annual_leave_balance _hpe_pending_leave_count _hpe_amount_text \
+    hpe_annual_leave_type_id _hpe_setup_base assertCallKwDenied assertRedirectsToLogin loaded_demo_data HpeAttendanceCommon HpeLeaveCommon \
+    TestDemoData TestProfileDemo TestTimeOffDemo; do printf "%s: " "$n"; \
+    grep -rl "$n" hr_portal_eg* --include=*.py --include=*.xml --include=*.scss | head -1; echo; done
+  ```
+
+- **Evidence.** Before a task is ticked, replace its `Evidence:` line with the exact command, the real result and the date. If a
+  command was not run, write `NOT RUN` and leave the task unticked. For a `[STRONG]` task the evidence also names the guard that was
+  broken once and the test that failed.
+- **MANUAL.** An agent never ticks a `[MANUAL]` task or line and writes no evidence for it. The report says "not run (MANUAL)".
+- **Coverage table, numbers, design rules.** When a test is added, renamed or dropped, or a number changes, update the tables below in
+  the same commit. Measured numbers go into "Measured numbers".
+- **Documents in the same commit.** A changed name, number, message or behaviour is also changed in `spec.md`, `plan.md`,
+  `data-model.md`, `contracts/*` and `quickstart.md`. T033 checks what was missed; it does not replace this rule.
+- **Order of the file.** The phases are in working order and the task numbers are the old ones, because other documents name them: the
+  demo data (T017, T018) comes before the Arabic texts, so that the catalogs are exported once, when every text is final.
+- **What already exists** (found on 2026-12-24 by reading `main`). Each task below asks only for the part that is missing.
+
+  | Task | On `main` | Missing |
+  |---|---|---|
+  | T001, T002 | sorting, cleaned tiles, card and tile markup, the two empty states (`TestDashboardItems`, `TestPortalShell`, spec 002) | failure isolation, tone list, cleaned cards |
+  | T003 | anonymous, customer, revoked, company isolation of `/my/ess` (`TestPortalShellSecurity`) | cards of another company, RPC on the hooks, access rows of the three addons |
+  | T004 | the attendance card, `_hpe_attendance_status_card` and `TestStatusCardAndTile` (spec 004) | isolation, the subtitle "Tap to check in" |
+  | T008 | tones, last odd card, one row from 992 px (spec 002) | long words in a card |
+  | T010, T011 | not needed: no script uses `_t()` | nothing |
+  | T017 | `TestDemoData` (8 tests), `TestProfileDemo`, `TestTimeOffDemo` | attendance demo, the dashboards of the personas, a run without Docker |
+  | T021 to T024 | icon of the core addon, a `README.rst` in each addon | two icons, three covers, the longer texts |
+  | T030 | `.coveragerc`, `make coverage ADDON=<addon>` with the 90 % limit | the run, tests for uncovered lines |
+  | T032 | `scripts/release_apps.sh` with the three addons | the dry run |
+
+- **Read before the code** (found on 2026-12-24 by reading `main` and the Odoo source; the contracts were written earlier):
+  1. The attendance card is `hr.employee._hpe_attendance_status_card()` in `hr_portal_eg_attendance/models/hr_employee.py`, and
+     `_hpe_dashboard_cards` there already appends it. A second card method or a second override would show the card twice.
+  2. The tiles hook runs **twice** on the dashboard and once on every other page: `_hpe_render` calls it again for the navigation
+     (`hr_portal_eg/controllers/portal.py`, `hpe_nav_items`). Isolation in `_hpe_dashboard_items` alone leaves every page at HTTP 500
+     when a tile contributor fails.
+  3. Never swallow a database error. After one, the transaction is aborted and every later query fails; `/my/ess` is `readonly=True`,
+     and Odoo repeats the request with a read/write cursor only when `ReadOnlySqlTransaction` reaches it
+     (`odoo/odoo/http.py:2378-2385`). That class is a `psycopg2.InternalError`, not an `OperationalError`: write
+     `except psycopg2.Error: raise` before every `except Exception`.
+  4. `_logger.exception` writes an `ERROR` line, and the log check fails on it: every isolation test needs `assertLogs`.
+  5. Spec 006 adds no `sudo()`. `TestSudoInventory` of the leave addon compares the exact list of methods and fails on a new one.
+  6. `make test ADDON=hr_portal_eg_attendance` does not install the leave addon, so the `hpe_release` tests are **skipped** there. The
+     command that runs them is `make test TEST_TAGS=hpe_release CHECK_ARGS=hr_portal_eg_attendance`: without `CHECK_ARGS` the log check
+     asks for a test from each of the three addons. Read the number of tests: 0 or "skipped" is not green.
+  7. Do not import `odoo.addons.hr_portal_eg_leave.tests.common` at the top of a file of another addon: it loads the models of an addon
+     that may not be installed. Import it inside `setUpClass`, after the check that the addon is installed.
+  8. `odoo-bin i18n export` takes the module names **before** `-l`: `-l` takes every word after it, and `export -l ar hr_portal_eg` stops
+     with "the following arguments are required: MODULE" (run on 2026-12-24).
+  9. The exporter leaves `msgstr` empty when the translation equals the English text, and writes no `Language` header
+     (`odoo/odoo/tools/translate.py`, `PoFileWriter`).
+  10. An employee cannot change the language on `/my/account`: spec 003 sends that page to the profile. The footer of the portal has
+      Odoo's own language list when two languages are active (`portal.footer_language_selector`).
+  11. `en_US` has a 12-hour clock: a test that expects "08:57" sets the time format first, as `TestStatusCardAndTile.setUpClass` does.
+  12. The demo has three closed attendances each for Mona and Youssef and none for Ahmed (spec 004 T030), not five and two.
+  13. Practical rules of `specs/005-time-off/tasks.md` that stay valid: 7 (`git add` before `make lint`), 11 (patch a controller hook with a
+      function, not a mock), 19 and 27 (fast runs on a cloned database), 24 (three test runs at once), 28 (name `TEST_DB` and
+      `DEMO_DB` in every `make` call).
 
 ## Phase 1: US1 - the dashboard at a glance (P1)
 
-- [ ] T001 [US1] Create `addons/hr_portal_eg/tests/test_dashboard.py` (add `from . import test_dashboard` to `tests/__init__.py`) with module constant `HPE_DASHBOARD_MAX_QUERIES = 80` unused yet, helper functions `_patched_cards(cards)` and `_patched_tiles(tiles)` (context managers: `unittest.mock.patch.object(type(self.env["hr.employee"]), "_hpe_dashboard_cards", lambda self: list(cards))`, same for `_hpe_service_tiles`; a function that raises when `cards` is an Exception instance) and class `TestDashboardPage(HpeHttpCommon)` (tags `post_install`, `-at_install`) whose `setUpClass` calls `cls._hpe_setup_base()`. Tests, all logging in as `hpe_emp_a` with `_hpe_login` and opening `/my/ess` with `url_open`: `test_cards_sorted_by_sequence_then_key` (cards `b`/30, `z`/10, `a`/10 -> titles appear in the order a, z, b in the HTML), `test_no_cards_no_card_section` (cards `[]` -> status 200 and `"o_hpe_cards"` not in the body), `test_cards_two_per_row_classes` (3 cards -> exactly 3 `col-6` inside the card section), `test_tiles_three_per_row_classes` (4 tiles -> exactly 4 `col-4` inside the tile section), `test_tiles_sorted_by_sequence_then_key`, `test_no_tiles_shows_empty_state` (tiles `[]` -> body contains "No services are available for you yet. Please contact HR."), `test_tone_classes_rendered` (one card per tone -> `o_hpe_card_neutral`, `_success`, `_warning`, `_danger` present), `test_unknown_tone_becomes_neutral`, `test_card_failure_isolated` (cards contributor raises `ValueError` -> status 200, tiles still shown, `assertLogs("odoo.addons.hr_portal_eg.controllers.portal", level="ERROR")` has one line that contains the employee id and not the exception text in the body), `test_tile_failure_shows_empty_state`, `test_card_with_foreign_url_dropped` (card url `http://evil.example/x` or `/web` -> its title is not in the body). Run: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestDashboardPage` (fails until T002).
+- [ ] T001 [US1] Write failing tests in the new file `hr_portal_eg/tests/test_dashboard.py` (import it in `tests/__init__.py`), with the
+  module constant `HPE_DASHBOARD_MAX_QUERIES = 80` (used by T007). Class `TestDashboardCards(HpeAccessCommon)` calls
+  `HrPortal()._hpe_dashboard_items(employee)` with patched hooks, as `TestDashboardItems` in `tests/test_portal_shell.py` does:
+  `test_unknown_tone_becomes_neutral` (`"good"`, `None`, `'x" onclick="'`, a list), `test_known_tones_kept` (the four values),
+  `test_card_with_bad_url_dropped` (the list of `test_external_url_dropped`, and no `url` key), `test_card_values_are_text` (`title`,
+  `value`, `subtitle` as `None`, `0` and `3` become `""`, `"0"`, `"3"`), `test_not_a_dict_dropped`, `test_input_not_changed` (the dicts of
+  the hook are copied). Class `TestDashboardFailures(HpeAccessHttpCommon)` opens pages as `hpe_emp_a`; the patched hook raises
+  `ValueError("secret detail")`: `test_card_failure_isolated` (200, tiles shown, no `o_hpe_cards`), `test_tile_failure_shows_empty_state`
+  (200, the cards stay, the text "No services are available for you yet. Please contact HR."), `test_tile_failure_on_other_page`
+  (`/my/ess/profile` answers 200 without `o_hpe_nav`), `test_failure_log_has_id_only` (`assertLogs` on
+  `odoo.addons.hr_portal_eg.controllers.portal`: the message holds the employee id, not the employee name; "secret detail" is in no
+  response), `test_database_error_is_not_swallowed` (the hook raises `psycopg2.errors.ReadOnlySqlTransaction`:
+  `_hpe_dashboard_items` raises it, for the cards and for the tiles). Class `TestDashboardHostileValues(HpeAccessHttpCommon)`:
+  `test_card_values_are_escaped` (`<script>alert("x")</script>` and `"><img src=x>` in `title`, `value`, `subtitle`, `tone`, `key`: never
+  raw in the page), `test_card_text_in_bdi` (value and subtitle sit in `<bdi>`). Do not repeat the tests of sorting, columns, badge and
+  empty texts: they are in `tests/test_portal_shell.py`.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestDashboardCards,/hr_portal_eg:TestDashboardFailures,/hr_portal_eg:TestDashboardHostileValues`
+  (fails until T002).
+  Covers: FR-001, FR-002, FR-007, FR-009, FR-012, US1 scenarios 5 and 6.
+  Evidence: _(command, result, date)_
+- [ ] T002 [US1] Implement in `hr_portal_eg/controllers/portal.py` as in `contracts/methods.md` §6: constant `HPE_CARD_TONES`, a module
+  `_logger`, `_hpe_safe_hook(employee, name)` (calls one hook; `except psycopg2.Error: raise`; then `except Exception` with
+  `_logger.exception("Dashboard hook %s failed for employee %s", name, employee.id)`, the comment
+  `# deliberate: a contributor must never break the portal`, and `[]`), `_hpe_is_own_url(url)` (the rule now written inside
+  `_hpe_clean_tiles`, used by both cleaners), `_hpe_clean_cards(cards)`. `_hpe_dashboard_items` **and** the navigation of `_hpe_render`
+  use `_hpe_safe_hook`. In `views/portal_templates.xml` put the card value and subtitle in `<bdi>`; change no class and no id. Three
+  tests of `TestDashboardItems` and the query test of `TestPortalShellSecurity` use cards without `url`: give those cards a URL under
+  `/my/ess/`, change nothing else in them.
+  Test: the command of T001, then `make test ADDON=hr_portal_eg`.
+  Covers: FR-001, FR-002, FR-007, FR-009, FR-010, FR-012.
+  Evidence: _(command, result, date)_
+- [ ] T003 [US1] [STRONG] Add class `TestDashboardSecurity(HpeAccessHttpCommon)` with the tag `hpe_security` to
+  `hr_portal_eg/tests/test_dashboard.py`: `test_other_company_sees_only_own_cards` (the patched cards hook returns one card with
+  `value = "employee-%s-end" % self.id`: `hpe_emp_a` and `hpe_emp_c` each see only their own text), `test_employee_parameter_ignored`
+  (`/my/ess?employee_id=<B>&id=<B>` shows A's text), `test_dashboard_hooks_not_callable_by_rpc` (`assertCallKwDenied` for
+  `_hpe_dashboard_cards` and `_hpe_service_tiles` as `hpe_emp_a` with the id of A and of B, and as `hpe_customer`),
+  `test_no_access_for_employee_group` (no `ir.model.access` row and no `ir.rule` whose XML id belongs to one of the three addons names
+  `base.group_portal` or `hr_portal_eg.group_hpe_employee`), `test_dashboard_get_creates_no_records` (`mail.message`, `hr.employee` and
+  `hr.version` counts are the same after three requests). Anonymous, customer, revoked and archived users are already in
+  `TestPortalShellSecurity`: list them in the coverage table, do not copy them. Break each guard once: the owner of the card (return
+  the text of a fixed employee), the underscore of the hook name (a public alias called by RPC), the access row (create one in the test).
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestDashboardSecurity`
+  Covers: FR-008, FR-024.
+  Evidence: _(command, result, guard broken and test that failed, date)_
+- [ ] T004 [P] [US1] Attendance card: the card exists; add what is missing. Tests first, in
+  `hr_portal_eg_attendance/tests/test_status_card.py`, class `TestStatusCardAndTile`: change `test_card_not_checked_in` to expect the
+  subtitle "Tap to check in" (approved mockup, `data-model.md` §1.1, G-L1-083); new `test_card_failure_is_isolated` (patch
+  `_hpe_attendance_since` to raise `ValueError` with an open attendance: `_hpe_dashboard_cards()` returns the cards of `super()`, one
+  `ERROR` log line with the employee id), `test_card_database_error_is_raised` (`psycopg2.errors.SerializationFailure` passes through),
+  `test_card_keeps_other_cards` (a card of the core hook stays first), `test_card_without_timezone` (no calendar timezone and no employee
+  timezone: a card, no exception), `test_card_has_no_position` (coordinates, IP address and distance of the attendance are not in
+  `repr(card)`). Implement in `hr_portal_eg_attendance/models/hr_employee.py`: the subtitle, and the `try` around
+  `self._hpe_attendance_status_card()` in `_hpe_dashboard_cards` (`contracts/methods.md` §1). Create no `hr_employee_dashboard.py` in this
+  addon and rename nothing. Same commit: `specs/004-geofenced-attendance/contracts/methods.md` §3.4 (subtitle, "never raises" is now the
+  hook) and G-L1-083.
+  Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestStatusCardAndTile`
+  Covers: FR-005, FR-007, FR-008, FR-009, US1 scenarios 1 and 2.
+  Evidence: _(command, result, date)_
+- [ ] T005 [P] [US1] Leave cards. Tests first, in the new file `hr_portal_eg_leave/tests/test_dashboard_card.py` (import it), class
+  `TestLeaveCards(HpeLeaveCommon)`; `setUpClass` sets `company_a.hpe_annual_leave_type_id = type_paid` (10 days for A, from the shared
+  fixtures); the cards are read as `employee_a.with_user(user_a)`. `test_balance_card_positive` (3 approved days: "7 days", `neutral`,
+  subtitle "Available"), `test_balance_card_without_allocation_is_zero` ("0 days", `warning`), `test_balance_card_negative_is_danger`
+  (patch `_hpe_annual_leave_balance` to return `{"remaining": -1.0, "unit": "days"}`), `test_balance_card_rounding` (`0.001` is zero:
+  `warning`), `test_hours_type_shows_hours` (`{"remaining": 12.0, "unit": "hours"}`: "12 hours"),
+  `test_no_balance_card_when_none` (no type, an archived type, a type of company B: no `leave_balance`, `pending_requests` stays),
+  `test_pending_card_counts` (`confirm` and `validate1` count, `validate`, `refuse`, `cancel` and a request of B do not: "2"),
+  `test_pending_card_tones` ("0" `neutral`, "1" `warning`), `test_cards_shape` (the exact keys of `data-model.md` §1.1, sequences 10 and
+  20, url `/my/ess/time-off`), `test_cards_after_super` (a card of the core hook stays), `test_each_card_is_isolated` (one helper raises
+  `ValueError`: the other card stays, one `ERROR` line; both ways), `test_database_error_is_raised`. Implement
+  `hr_portal_eg_leave/models/hr_employee_dashboard.py` (import it in `models/__init__.py`) per `contracts/methods.md` §3 to §5. Use
+  `_hpe_amount_text` of spec 005 for "7 days" and "12 hours": no second text, no new `sudo()`, no second counting method.
+  Test: `make test ADDON=hr_portal_eg_leave TEST_TAGS=/hr_portal_eg_leave:TestLeaveCards`, then `/hr_portal_eg_leave:TestSudoInventory`
+  Covers: FR-003, FR-004, FR-006, FR-007, FR-008, FR-009, US1 scenarios 1, 3 and 4.
+  Evidence: _(command, result, date)_
+- [ ] T006 [US1] The three addons together. New file `hr_portal_eg_attendance/tests/test_release_dashboard.py` (import it), class
+  `TestReleaseDashboard(HpeAttendanceHttpCommon)` (or `HpeAttendanceMixin` with `HpeHttpCommon`: see `tests/common.py`), extra tag
+  `hpe_release`. `setUpClass` raises `SkipTest("needs hr_portal_eg_leave: run make test without ADDON")` when that addon is not
+  installed (test-only check, research D9), then creates an annual type with an allocation of 21 days for `employee_a` (rule 7 above).
+  Tests: `test_cards_order` (`_hpe_dashboard_items` gives `leave_balance`, `pending_requests`, `attendance_status`), `test_tiles_order`
+  (`contract`, `department`, `profile`, `attendance`, `time_off`), `test_every_dashboard_link_returns_200` (every `href` of the cards and
+  tiles in the page of `/my/ess`, `allow_redirects=False`), `test_without_annual_type` (two cards, page 200),
+  `test_one_failing_card_keeps_the_others` (patch `_hpe_leave_balance_card`, then `_hpe_attendance_status_card`),
+  `test_wage_never_on_dashboard` (tag `hpe_security` on its own class `TestReleaseDashboardWage`: `hpe_show_wage` on, wage `98765.0`: neither
+  `98765` nor `98,765` in `_hpe_text(response)`, the currency symbol is not in the cards). That the
+  core alone has no card is proven by `test_hooks_return_empty_lists` in `hr_portal_eg/tests/test_portal_employee.py`.
+  Test: `make test TEST_TAGS=hpe_release CHECK_ARGS=hr_portal_eg_attendance` (no `ADDON`; the result line must not say 0 tests)
+  Covers: FR-001, FR-007, FR-008, FR-010, FR-011, SC-008, US1 scenarios 1 and 4 to 7.
+  Evidence: _(command, result with the number of tests, date)_
+- [ ] T007 [US1] Query budget. In `tests/test_release_dashboard.py` add class `TestReleaseDashboardQueries` (same base, same skip, tag
+  `hpe_release`): count the queries of the whole page as `TestQueryCount._page_queries` in
+  `hr_portal_eg_leave/tests/test_query_count.py` does (one warm-up request, `flush_all`, `invalidate_all`, `sql_log_count` before and
+  after). `test_query_count_does_not_grow` (1 closed attendance and 1 request, then 25 of each: equal counts), `test_query_count_within_bound`
+  (at most `HPE_DASHBOARD_MAX_QUERIES`, imported from `odoo.addons.hr_portal_eg.tests.test_dashboard`). Log both counts and write them in
+  "Measured numbers" and in G-L1-089. Prove the bound: set it to 1 for one run, see the test fail, restore 80. If the count is above 80,
+  fix the code, never the bound.
+  Test: `make test TEST_TAGS=/hr_portal_eg_attendance:TestReleaseDashboardQueries CHECK_ARGS=hr_portal_eg_attendance`
+  Covers: SC-002 (queries).
+  Evidence: _(command, result, both counts, date)_
+- [ ] T008 [P] [US1] Long words in a card. The tones, the odd card and the 992 px row exist in
+  `hr_portal_eg/static/src/scss/hpe_portal.scss`; compare them once with `docs/design/design-guide.md` §1 to §3 and with the mockup, and
+  add only `overflow-wrap: anywhere` to the card title, value and subtitle and to the tile label. Test first, in
+  `tests/test_dashboard.py` class `TestDashboardDesign(HpeAccessCommon)`: `test_card_and_tile_text_can_wrap` (the four rules in the SCSS),
+  `test_every_tone_has_a_style` (each value of `HPE_CARD_TONES` except `neutral` has `o_hpe_card_<tone>` in the SCSS),
+  `test_no_coloured_side_border` (no `border-inline-start` or `border-inline-end` in an `o_hpe_card` rule).
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestDashboardDesign`
+  Covers: FR-016 (part), design rules D-01 to D-04.
+  Evidence: _(command, result, date)_
 
-- [ ] T002 [US1] Change `addons/hr_portal_eg/controllers/portal.py`: add module constant `HPE_CARD_TONES = ("neutral", "success", "warning", "danger")`, `_logger = logging.getLogger(__name__)` if missing, and method `HrPortal._hpe_dashboard_items(self, employee)` exactly as in `contracts/methods.md` §6 (separate `try/except Exception` around the cards call and the tiles call, with a comment `# deliberate: a contributor must never break the home page`; sort with `_hpe_sort_items`; unknown `tone` -> `"neutral"`; drop cards whose `url` does not start with `/my/ess`; `_logger.exception("Dashboard cards failed for employee %s", employee.id)`). `hpe_dashboard` calls it and passes `hpe_cards`, `hpe_tiles`. Change `addons/hr_portal_eg/views/portal_templates.xml` (template `portal_hpe_dashboard`): card section container `<div class="o_hpe_cards row g-2 mb-3" t-if="hpe_cards">` with one `<div class="col-6">` per card holding an `<a class="o_hpe_card o_hpe_card_{tone}">` (title, value, subtitle, `t-att-href` = url, `t-out` only); tile section `<div class="o_hpe_tiles row g-2">` with `<div class="col-4">` per tile; when `hpe_tiles` is empty call `portal_hpe_empty_state` with title "Nothing to show yet", text "No services are available for you yet. Please contact HR.", icon `fa-info-circle`. Keep 002's existing ids/classes where they already exist. Test: `TestDashboardPage` (T001) all green. Command: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestDashboardPage`.
+**Checkpoint US1**: `/my/ess` shows the three cards and five tiles; security, isolation and query tests are green.
 
-- [ ] T003 [US1] [STRONG] Add to `addons/hr_portal_eg/tests/test_dashboard.py` class `TestDashboardSecurity(HpeHttpCommon)` (tags `post_install`, `-at_install`, `hpe_security`): `test_anonymous_redirected_to_login` (`assertRedirectsToLogin("/my/ess")`), `test_portal_user_without_group_gets_nothing` (login `hpe_customer`: `/my/ess` redirects to `/my?hpe_notice=no_access`, body of `/my` has no `portal_hpe_category`), `test_employee_of_other_company_sees_only_own_cards` (patch cards with a function returning one card whose `value` is `str(self.id)`; `hpe_emp_a` sees her employee id, `hpe_emp_c` sees hers and not A's), `test_dashboard_hooks_not_callable_by_rpc` (`assertCallKwDenied("hpe_emp_a", "hr.employee", "_hpe_dashboard_cards", [[employee_a.id]])` and the same for `_hpe_service_tiles`, and for `hpe_customer`), `test_no_acl_for_employee_group` (search `ir.model.access` whose `group_id` is `base.group_portal` or `hr_portal_eg.group_hpe_employee` and whose xml id module is one of the three addons -> empty), `test_wage_never_on_dashboard` (company `hpe_show_wage=True`, employee wage `98765.0` written with `sudo()` on the version -> `"98765"` not in the body of `/my/ess`, also not with Arabic digits irrelevant), `test_dashboard_get_creates_no_records` (count `mail.message` and `hr.attendance` before and after). Command: `make test ADDON=hr_portal_eg TEST_TAGS=hpe_security`. Review line by line with `implementation-guide.md` §4.2.
+## Phase 2: US3 - demo data for every persona (P2)
 
-- [ ] T004 [P] [US1] Attendance card in `hr_portal_eg_attendance`. First create `addons/hr_portal_eg_attendance/tests/test_dashboard_card.py` (import in `tests/__init__.py`), class `TestAttendanceCard(HpeTestCommon)`; `setUpClass` calls `_hpe_setup_base()` and creates a work location with the 004 helper/fixture or a plain `hr.work.location` (name "HPE Test HQ", `address_id` = company partner). Tests: `test_not_checked_in_card` (no attendance -> `value == "Not checked in"`, `tone == "neutral"`, `subtitle == "Tap to check in"`), `test_checked_in_today_card` (open attendance with `check_in` = now minus 1 minute, employee tz `Africa/Cairo` -> value starts with "Checked in since", tone `success`, local time text equals `format_time(env, check_in, tz="Africa/Cairo", time_format="short")`), `test_open_attendance_from_yesterday_shows_date` (check_in 30 hours ago -> the text equals `format_datetime(..., dt_format="short")` and has more than a time), `test_closed_attendance_is_not_checked_in`, `test_subtitle_is_location_name` (`hpe_in_work_location_id` set -> subtitle equals its name), `test_card_shape` (keys exactly `key, sequence, title, value, subtitle, url, tone`; `key == "attendance_status"`, `sequence == 30`, `url == "/my/ess/attendance"`), `test_card_has_no_coordinates_or_ip` (attendance with `in_latitude=30.0712`, `in_ip_address="10.1.2.3"` -> neither string appears in `repr(card)`), `test_error_is_isolated` (patch `odoo.addons.hr_portal_eg_attendance.models.hr_employee_dashboard.format_time` to raise `ValueError` -> `_hpe_dashboard_cards()` returns the `super()` list unchanged and `assertLogs(level="ERROR")` has one line), `test_hook_appends_to_super` (patch core hook returns one card -> result has that card and the attendance card). Then create `addons/hr_portal_eg_attendance/models/hr_employee_dashboard.py` (`_inherit = "hr.employee"`; imports `format_time`, `format_datetime` from `odoo.tools.misc`, `pytz`, `logging`) with `_hpe_dashboard_cards` and `_hpe_attendance_card` per `contracts/methods.md` §1-2 and add `from . import hr_employee_dashboard` to `models/__init__.py`. Command: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestAttendanceCard`.
+- [ ] T017 [US3] Demo tests that are missing. `hr_portal_eg/tests/test_demo_data.py` exists and stays as it is (ids, companies, groups,
+  flags, managers, locations; it covers the core only). Add: (1) `hr_portal_eg_attendance/tests/test_attendance_demo.py`, class
+  `TestAttendanceDemo` (skip unless `loaded_demo_data`): `test_geofences` (the coordinates and radius of brief §13; Home has no geofence),
+  `test_closed_attendances` (three closed attendances each for Mona and Youssef in the last 7 days, mode `hpe_portal`, none open; none for
+  Ahmed), `test_allowed_locations` (Ahmed: Riyadh Office only; Mona: Cairo HQ), `test_hala_is_attendance_officer`. (2) In the same file
+  class `TestPersonaDashboards(HpeHttpCommon)`, skip also without `hr_portal_eg_leave`: `test_cards_of_each_persona` (log in with password
+  `demo`; Mona "17 days", "1", "Not checked in"; Youssef and Ahmed "21 days", "0", "Not checked in"; five tiles each),
+  `test_no_access_personas` (`sara.customer` and `omar` are redirected to `/my?hpe_notice=no_access`; `/my` has no
+  `portal_hpe_category`), `test_every_login_works` (the eight logins of brief §13). (3) `Makefile`: add both classes to `DEMO_TEST`, add
+  `hr_portal_eg_attendance` to the log check of `demo-ci`, and add the target `demo-test`: the same install and tests on a fresh
+  `$(TEST_DB)` without Docker (not `$(DEMO_DB)`: that one keeps the Arabic language for the quickstart).
+  Test: `make demo-test`; `make demo-ci` when Docker is running
+  Covers: FR-017, FR-018, SC-005, US3 scenarios 1 to 3.
+  Evidence: _(command, result, date)_
+- [ ] T018 [US3] For every failing assertion of T017 fix the demo file of the **owning** addon: `hr_portal_eg/data/hpe_demo_*.xml` (specs 001
+  and 003), `hr_portal_eg_attendance/demo/hr_portal_eg_attendance_demo.xml` (004), `hr_portal_eg_leave/demo/hr_portal_eg_leave_demo.xml`
+  (005). No new demo file, no renamed id (FR-018), `noupdate="1"` stays, dates stay relative. If nothing fails, write that and change
+  nothing. Then compare `data-model.md` §4 and `quickstart.md` §2 with the database.
+  Test: `make demo` (clean log), then `make demo-test`
+  Covers: FR-017, FR-018.
+  Evidence: _(command, result, date)_
 
-- [ ] T005 [P] [US1] Leave cards in `hr_portal_eg_leave`. Step 0: open `specs/005-time-off/contracts/methods.md` and `data-model.md`; the defaults used here are `res.company.hpe_annual_leave_type_id`, `hr.employee._hpe_annual_leave_balance()` (`None` or `{"remaining": float, "unit": "days"|"hours"}`) and `_hpe_pending_leave_count()` (int); if 005 names a method differently, use 005's name and record a gap, do not add duplicates (`grep -rn "def _hpe_pending\|def _hpe_annual_leave" addons/hr_portal_eg_leave` must find each 005 name once, in `models/hr_employee.py`). Create `addons/hr_portal_eg_leave/tests/test_dashboard_card.py`, class `TestLeaveCards(HpeTestCommon)` (import in `tests/__init__.py`); `setUpClass`: `_hpe_setup_base()`, leave type "HPE Annual" (`requires_allocation=True`, `request_unit="day"`, `leave_validation_type="manager"`), set it as `company_a.hpe_annual_leave_type_id`, validated allocation of 21 days for `employee_a` (create with `sudo()`, then `action_approve` or write `state="validate"` under `sudo()`), a helper `_leave(employee, state)` creating `hr.leave` under `sudo()` on a future working day then `write({"state": state})`. Tests: `test_balance_card_positive` (3 days taken validated -> value "18 days", tone `neutral`), `test_balance_card_zero_is_warning`, `test_balance_card_negative_is_danger` (patch `_hpe_annual_leave_balance` to return `{"remaining": -1.0, "unit": "days"}`), `test_no_annual_type_no_balance_card` (company type cleared -> no card with key `leave_balance`, other cards unchanged), `test_archived_type_no_card`, `test_hours_type_shows_hours` (patch `_hpe_annual_leave_balance` to return `{"remaining": 12.0, "unit": "hours"}` -> value "12 hours"), `test_pending_card_counts_confirm_and_validate1_only` (leaves in `confirm`, `validate1`, `validate`, `refuse`, `cancel` -> count 2), `test_pending_card_counts_only_own` (a leave of `employee_b` is not counted), `test_pending_card_tones` (0 -> neutral, 1 -> warning, value "0"/"1"), `test_cards_keys_and_sequences` (`leave_balance` 10, `pending_requests` 20, urls `/my/ess/time-off`), `test_cards_have_no_money` (no currency symbol or digits with decimals other than the balance in `repr` for a wage-bearing employee: set wage 5000 and assert "5000" absent), `test_error_is_isolated` (patch `_hpe_annual_leave_balance` to raise `ValueError` -> pending card still present, balance card absent, one ERROR log). Create `addons/hr_portal_eg_leave/models/hr_employee_dashboard.py` per `contracts/methods.md` §3-5 and import it in `models/__init__.py`. Sudo inventory entries are in `plan.md`; each `sudo()` has a `# sudo:` comment. Command: `make test ADDON=hr_portal_eg_leave TEST_TAGS=/hr_portal_eg_leave:TestLeaveCards`.
+**Checkpoint US3**: every persona works on a fresh demo database with no manual setup.
 
-- [ ] T006 [US1] Create `addons/hr_portal_eg_attendance/tests/test_release_dashboard.py` (import in `tests/__init__.py`), class `TestReleaseDashboard(HpeHttpCommon)` tagged `post_install`, `-at_install`, `hpe_release`. `setUpClass`: `_hpe_setup_base()`; if module `hr_portal_eg_leave` is not installed (`cls.env["ir.module.module"].search_count([("name", "=", "hr_portal_eg_leave"), ("state", "=", "installed")]) == 0`) raise `unittest.SkipTest("needs hr_portal_eg_leave: run make test with all level 1 addons")` (test-only check, research D9); create the annual type and allocation as in T005; `cls.employee_a` has a work location. Tests: `test_cards_order_all_installed` (`employee_a._hpe_dashboard_cards()` keys == `["leave_balance", "pending_requests", "attendance_status"]` after sorting by `(sequence, key)`), `test_tiles_all_installed` (keys == `["contract", "department", "profile", "attendance", "time_off"]`), `test_every_dashboard_link_returns_200` (log in as `hpe_emp_a`; for every `url` of every card and tile, `url_open(url, allow_redirects=False).status_code == 200`), `test_dashboard_without_annual_type` (clear the type -> keys without `leave_balance`, page 200), `test_dashboard_page_shows_three_cards_and_five_tiles` (counts `col-6` and `col-4` in `/my/ess`). Command: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=hpe_release`.
+## Phase 3: US2 - Arabic (P2)
 
-- [ ] T007 [US1] Add to `addons/hr_portal_eg_attendance/tests/test_release_dashboard.py` class `TestReleaseDashboardQueries(HpeTestCommon)` (same skip rule, tag `hpe_release`): helper `_count_queries(employee)` = `self.env.flush_all(); before = self.cr.sql_log_count; employee._hpe_dashboard_cards(); employee._hpe_service_tiles(); self.env.flush_all(); return self.cr.sql_log_count - before` (warm up once before measuring). Tests: `test_query_count_does_not_grow` (measure with 1 attendance + 1 leave, create 24 more closed attendances and 24 more leaves for the same employee, `invalidate_all()`, measure again: equal counts), `test_query_count_within_bound` (count <= `HPE_DASHBOARD_MAX_QUERIES` imported from `odoo.addons.hr_portal_eg.tests.test_dashboard`). If a count exceeds the bound, fix the code, never raise the bound without a gap update (G-L1-089). Command: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestReleaseDashboardQueries`.
+- [ ] T009 [US2] `Makefile`: target `i18n` (`## Export the .pot and ar.po of ADDON (default: all three)`), with `I18N_DB ?= hrp_i18n`. It
+  installs `$(ALL_MODULES)` **without demo data** in a fresh `$(I18N_DB)` (demo names must not enter the catalogs), checks the log, runs
+  `i18n loadlang -l ar` and `i18n export $(SELECTED) -l pot ar` (module names first, rule 8; both take `-c odoo.conf -d $(I18N_DB)` after the
+  sub-command), sets the headers `Language: ar` and the six Arabic plural forms in each `ar.po` with `polib` (rule 9), fails when
+  `<addon>/i18n/<addon>.pot` or `ar.po` is missing, and drops the database. The pattern of `make help` is `[a-z-]+`: change it to
+  `[a-z0-9-]+`, or `i18n` is not listed. Correct the commands of `docs/conventions.md` §9 if they differ from what ran, and close the
+  UNVERIFIED row of `research.md` and the file-name half of G-L1-085.
+  Test: `make i18n ADDON=hr_portal_eg` writes both files; run twice, the second run changes only the dates
+  Covers: FR-013 (tooling).
+  Evidence: _(command, result, date)_
+- **T010 and T011 are dropped** (2026-12-24, research D6). Both asked for an `ir.http` override so that `_t()` texts of the scripts reach the
+  browser. No script uses `_t()`: the texts are rendered by QWeb in `.o_hpe_msg` elements and are translated with the page (spec 004 D13,
+  spec 005 plan). FR-014 is proven by T014 and T015 instead. The numbers are not used again.
+- [ ] T012 [US2] Tests of the catalogs. `hr_portal_eg/tests/translation_helpers.py`: class `HpeTranslationMixin` with `ADDON`, reading
+  `i18n/ar.po` and `i18n/<addon>.pot` with `polib` (not `PoFileReader`: it merges the `.pot` and hides a missing entry). Tests of the
+  mixin: `test_files_exist`, `test_no_empty_translation` (the message lists the first 10), `test_same_entries_as_template` (the msgids of
+  both files are equal), `test_placeholders_match` (`%(name)s`, `%s`, `%d`, `{name}`), `test_header_language`, `test_markup_matches` (the same
+  HTML tags in msgid and msgstr), `test_terms_follow_glossary` (at least 8 pairs copied from `docs/translation-glossary.md`; when the
+  msgid equals the English term, the msgstr contains the Arabic one). `hr_portal_eg/tests/test_translations.py`: class
+  `TestTranslations(HpeTranslationMixin, TransactionCase)` with `ADDON = "hr_portal_eg"`, and `TestCatalogIsCurrent.test_template_is_current`
+  (every `code` term that Odoo extracts from the addon now is in the `.pot`; find the extractor in `odoo/tools/translate.py` first; if it
+  cannot be called in a test, record that and let T031 run `make i18n` and `git diff`). The tests fail until T013; do not skip them.
+  Commit T012 together with T013, so that `main` and the branch stay green.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestTranslations`
+  Covers: FR-013, FR-015, SC-003.
+  Evidence: _(command, result, date)_
+- [ ] T013 [US2] `hr_portal_eg/i18n/hr_portal_eg.pot` and `ar.po` with `make i18n ADDON=hr_portal_eg`; translate every entry with
+  `docs/translation-glossary.md` (Modern Standard Arabic, imperative buttons, placeholders unchanged). A new term goes into the glossary
+  first. A text that stays the same in Arabic gets the English text as `msgstr` by hand after each export (rule 9). Also check G-L1-005:
+  a refusal of `tools/validation.py` shown to an Arabic user is Arabic (`tests/test_translations.py`
+  `test_validation_message_in_arabic`). The Arabic test in `tests/test_contract_values.py` skips when `ar_001` is not active: leave it.
+  Test: `TestTranslations` of the core, then `make lint` (`oca-checks-po`)
+  Covers: FR-013, FR-015, SC-003, US2 scenario 1.
+  Evidence: _(command, result, number of entries, date)_
+- [ ] T014 [P] [US2] The same for `hr_portal_eg_attendance`, with `tests/test_translations.py`: `TestTranslations` (the mixin) and class
+  `TestBrowserMessages(HpeAttendanceHttpCommon)`: `test_messages_in_arabic` (Arabic active and set on the user: the seven `.o_hpe_msg` texts
+  of `/my/ess/attendance` equal the `ar.po` entries), `test_script_holds_no_text` (no `_t(` and no text shown to the user in
+  `static/src/**/*.js`), `test_check_answer_in_arabic` (a refused check returns its Arabic message). Odoo chooses the page language from
+  the URL (`/ar/...`), a cookie or the user: find out which one a test needs in `addons/http_routing/models/ir_http.py`.
+  Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestTranslations,/hr_portal_eg_attendance:TestBrowserMessages`
+  Covers: FR-013, FR-014, FR-015, SC-003, US2 scenarios 1 and 2.
+  Evidence: _(command, result, number of entries, date)_
+- [ ] T015 [P] [US2] The same for `hr_portal_eg_leave`, with `TestTranslations` and `TestBrowserMessages`: `test_messages_in_arabic` (the
+  `expired` message, the option texts and "Not needed" of the request form), `test_script_holds_no_text`, `test_preview_answer_in_arabic`.
+  The Arabic of "%(amount)s days" and "%(amount)s hours" follows G-L1-110. Remove the last line of `hr_portal_eg_leave/README.rst` ("Arabic
+  comes with spec 006"); `test_tile_title_translated_string` in `tests/test_tiles.py` must stay green.
+  Test: `make test ADDON=hr_portal_eg_leave TEST_TAGS=/hr_portal_eg_leave:TestTranslations,/hr_portal_eg_leave:TestBrowserMessages`
+  Covers: FR-013, FR-014, FR-015, SC-003, US2 scenarios 1 and 2.
+  Evidence: _(command, result, number of entries, date)_
+- [ ] T016 [US2] One scan for all addons: `hr_portal_eg/tests/test_logical_properties.py`, class `TestLogicalProperties(TransactionCase)`,
+  over `views/*.xml`, `static/src/**/*.scss` and `static/src/**/*.js` of every `hr_portal_eg*` folder beside the core addon:
+  `test_no_physical_classes_in_templates` (`ml-`, `mr-`, `pl-`, `pr-` with a number, `text-left`, `text-right`, `float-left`, `float-right`,
+  `border-left`, `border-right`, `rounded-left`, `rounded-right`, `pull-left`, `pull-right`), `test_no_physical_properties_in_scss` (the words
+  `left` and `right` outside comments), `test_dates_and_names_in_bdi` (the dashboard and the layout; the pages of 003 to 005 have their own
+  tests). A search on 2026-12-24 found no hit, so prove each test with one wrong line, then remove it.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestLogicalProperties`
+  Covers: FR-016 (part), SC-004 (part).
+  Evidence: _(command, result, wrong lines tried, date)_
 
-- [ ] T008 [P] [US1] Extend `addons/hr_portal_eg/static/src/scss/hpe_portal.scss` (file created by 002): complete the cards, tones and tiles as drawn in `docs/design/design-guide.md` sections 1 to 3 (white cards, tone as a dot and label, no coloured side border; a last odd card takes the full row on phones, one row from 992 px); values and labels `overflow-wrap: anywhere`. Only logical properties (`margin-inline-*`, `padding-inline-*`, `text-align: start/center`); no `left`/`right`. Test: covered by T016 (static scan) and the manual 360 px check of `quickstart.md`. Command: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestLogicalProperties` (after T016).
-
-**Checkpoint US1**: `/my/ess` shows cards, tiles, empty states; security and query tests green.
-
-## Phase 2: US2 - Arabic (P2)
-
-- [ ] T009 [US2] Edit `Makefile`: add `.PHONY` entry and target `i18n` (`## Export .pot and ar.po of ADDON (default: all three) into its i18n/ folder`) that, for each addon in `$(or $(ADDON),$(ADDONS))`, runs `$(ODOO_BIN) i18n loadlang -c odoo.conf -d $(DB) -l ar_001` once, then `$(ODOO_BIN) i18n export -c odoo.conf -d $(DB) -l pot ar $$addon` (research D7), then fails with a clear message when `addons/$$addon/i18n/$$addon.pot` or `ar.po` does not exist. `ADDONS` is the Makefile variable of 001 listing the three addons; the database `$(DB)` must have them installed (`make run` once). Check manually: `make i18n ADDON=hr_portal_eg` writes both files; record in the PR whether the file names matched (research "UNVERIFIED" note). Command: `make i18n ADDON=hr_portal_eg`.
-
-- [ ] T010 [P] [US2] Extend `addons/hr_portal_eg_attendance/models/ir_http.py` (class `IrHttp`, created by spec 004; keep its `lazy_session_info`) with `@classmethod def _get_translation_frontend_modules_name(cls): mods = super()._get_translation_frontend_modules_name(); return mods + ["hr_portal_eg_attendance"]` (pattern `portal/models/ir_http.py:10-13`); import in `models/__init__.py`. Test in `addons/hr_portal_eg_attendance/tests/test_translations.py` (T012 creates the file; add here the method) `test_frontend_translation_module_registered`: `self.env["ir.http"].get_translation_frontend_modules()` is called inside an `HttpCase` request context is complex, so call the classmethod directly: `type(self.env["ir.http"])._get_translation_frontend_modules_name()` contains `"hr_portal_eg_attendance"` and `"web"`. Command: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestTranslations.test_frontend_translation_module_registered`.
-
-- [ ] T011 [P] [US2] Decide for `hr_portal_eg_leave`: run `grep -rn "_t(" addons/hr_portal_eg_leave/static/src`. If the addon ships any JavaScript (005 duration preview), repeat T010 for `hr_portal_eg_leave` (`models/ir_http.py`, test method `test_frontend_translation_module_registered` in `tests/test_translations.py`). If it ships none, do nothing and write the sentence "hr_portal_eg_leave has no JavaScript; no ir.http override needed" in the pull request. Command (when applicable): `make test ADDON=hr_portal_eg_leave TEST_TAGS=/hr_portal_eg_leave:TestTranslations`.
-
-- [ ] T012 [US2] Create the completeness test helper and the core test. File `addons/hr_portal_eg/tests/translation_helpers.py`: function `read_po(path)` using `odoo.tools.translate.PoFileReader(path)` (iterate rows; each row dict has `src`, `value`, `comments` keys; verify the keys at implementation, `PoFileReader` at `odoo/tools/translate.py:822`) returning a list of `(msgid, msgstr, comments)`, and function `placeholders(text)` returning the sorted list of `%(name)s`, `%s`, `%d` tokens. File `addons/hr_portal_eg/tests/test_translations.py`, class `TestTranslations(TransactionCase)` (tags `post_install`, `-at_install`) with `ADDON = "hr_portal_eg"` and tests `test_pot_and_ar_files_exist`, `test_no_empty_translation_in_ar` (every row of `i18n/ar.po` with a non-empty msgid has a non-empty msgstr; message lists the first 10 missing msgids), `test_placeholders_match` (placeholders of msgid == placeholders of msgstr for every row), `test_ar_po_header_language` (header contains `Language: ar`), `test_ar_terms_follow_glossary` (a small table `GLOSSARY_CHECKS = {"Time Off": "الإجازات", "Attendance": "الحضور", "Check in": "تسجيل الحضور", ...}` copied from `docs/translation-glossary.md`: when the msgid equals the key the msgstr must contain the value; the exact words are taken from the glossary file at implementation, at least 8 entries). Tests are skipped with `skipTest` until the `ar.po` exists is NOT allowed: they must fail until T013. Command: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestTranslations`. The attendance and leave addons import the helper from `odoo.addons.hr_portal_eg.tests.translation_helpers` and define their own `TestTranslations` class with `ADDON` set (T014, T015).
-
-- [ ] T013 [US2] Produce `addons/hr_portal_eg/i18n/hr_portal_eg.pot` and `ar.po` with `make i18n ADDON=hr_portal_eg`, then translate every entry of `ar.po` using `docs/translation-glossary.md` (Modern Standard Arabic, imperative buttons, placeholders unchanged). Covers: portal pages, notices, wizard, group and privilege names, menus, settings, validation messages (`tools/validation.py` messages from 002), profile/contract/department pages (003). New terms go into the glossary first. Run `oca-checks-po` through `make lint`. Test: `TestTranslations` (T012) green. Command: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestTranslations`.
-
-- [ ] T014 [P] [US2] Same as T013 for `hr_portal_eg_attendance`: `make i18n ADDON=hr_portal_eg_attendance`, translate all entries including the JavaScript messages (entries whose comment is `odoo-javascript`: permission blocked, location unavailable, took too long, no secure connection, result messages) and every server message of `contracts/routes.md` of spec 004. Add `addons/hr_portal_eg_attendance/tests/test_translations.py` class `TestTranslations(TransactionCase)` with `ADDON = "hr_portal_eg_attendance"`, the same five tests as T012 (call shared functions) plus `test_javascript_messages_translated` (every `.po` row with the `odoo-javascript` comment has a msgstr). Command: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestTranslations`.
-
-- [ ] T015 [P] [US2] Same as T013 for `hr_portal_eg_leave` (all messages of `contracts/routes.md` of spec 005, the leave type field label, the settings block) with `addons/hr_portal_eg_leave/tests/test_translations.py`. Command: `make test ADDON=hr_portal_eg_leave TEST_TAGS=/hr_portal_eg_leave:TestTranslations`.
-
-- [ ] T016 [US2] Create `addons/hr_portal_eg/tests/test_logical_properties.py`, class `TestLogicalProperties(TransactionCase)`: scan every file under `addons/hr_portal_eg*/views/*.xml`, `static/src/**/*.scss` and `static/src/**/*.js` (resolve the repository root from `odoo.modules.module.get_module_path("hr_portal_eg")`); fail when a template or SCSS contains the regular expressions `\b(float|text|border|ms|me|pe|ps)-(left|right)\b`, `\bpull-(left|right)\b`, `margin-(left|right)`, `padding-(left|right)`, `text-align:\s*(left|right)`, `\bleft:\s`, `\bright:\s` (the last two only in SCSS, except inside `@keyframes`). Tests: `test_no_physical_direction_classes_in_templates`, `test_no_physical_properties_in_scss`. Command: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestLogicalProperties`.
-
-**Checkpoint US2**: catalogs complete; manual Arabic check of `quickstart.md` §3 done (needs `rtlcss`, G-GEN-012, else documented as pending).
-
-## Phase 3: US3 - demo data for every persona (P2)
-
-- [ ] T017 [US3] Create `addons/hr_portal_eg/tests/test_demo_data.py`, class `TestDemoData(HpeHttpCommon)` (tags `post_install`, `-at_install`, `hpe_demo`); `setUpClass` calls `super()` and `raise unittest.SkipTest("demo data not loaded")` when `cls.env.ref("hr_portal_eg.hpe_employee_mona", raise_if_not_found=False)` is falsy (`make test` loads no demo; this class runs through `make demo-test`: add Makefile target `demo-test` = fresh `hrp_demo` with `--with-demo`, `--test-tags /hr_portal_eg:TestDemoData,hpe_demo` and `scripts/check_odoo_log.sh`). Tests: `test_all_demo_ids_exist` (the list of `data-model.md` §4 resolved with `env.ref`), `test_mona_dashboard_has_cards_and_tiles` (authenticate `mona`/`demo`; `/my/ess` 200; cards keys include `leave_balance`, `attendance_status`, `pending_requests`; tiles include the five), `test_sara_sees_no_ess` (`sara.customer`: `/my/ess` redirects, `/my` has no ESS card), `test_ahmed_only_riyadh_location` (Ahmed's allowed work locations (004 helper) == Riyadh Office only), `test_karim_is_manager_of_mona_and_youssef` (`parent_id`), `test_hala_is_officer`, `test_mona_has_attendance_history` (>= 5 closed attendances in the last 7 days), `test_mona_has_pending_and_approved_leave`, `test_demo_passwords_work` (authenticate each of the six logins with password `demo`). Command: `make demo-test`.
-
-- [ ] T018 [US3] Run `make demo-test`; for every failing assertion fix the **owning** spec's demo file (`hr_portal_eg/demo/hr_portal_eg_demo.xml` 001, `.../hr_portal_eg_access_demo.xml` 002, `hr_portal_eg_attendance/demo/hr_portal_eg_attendance_demo.xml` 004, `hr_portal_eg_leave/demo/hr_portal_eg_leave_demo.xml` 005), never a new demo file. Keep ids stable (FR-018); demo records stay `noupdate="1"`; relative dates use `eval="(DateTime.today() + relativedelta(days=-N))"`. Also run `make demo` and confirm the log is clean (`scripts/check_odoo_log.sh ... --no-tests`). Command: `make demo` then `make demo-test`.
-
-- [ ] T019 [US3] Take the screenshots and the GIF from `hrp_demo` (author or an agent with a browser; G-L1-086), English and Arabic, 360 x 800 viewport, files under each addon's `static/description/`: core: `screenshot_dashboard.png`, `screenshot_profile.png`, `screenshot_contract.png`, `screenshot_grant_access.png` (backend wizard), `*_ar.png` variants of the dashboard and profile; attendance: `screenshot_checkin.png`, `screenshot_checkin_rejected.png`, `screenshot_geofence_form.png` (backend), `checkin.gif` (< 3 MB, 10-15 s: press, permission, success), `screenshot_checkin_ar.png`; leave: `screenshot_time_off.png`, `screenshot_time_off_form.png`, `screenshot_time_off_ar.png`. Personas as in `quickstart.md` §2. Test: `test_release_files` (T028) checks existence and PNG width <= 1200. No command beyond `make demo` and `make run DB=hrp_demo`.
-
-**Checkpoint US3**: every persona works on a fresh `hrp_demo` with zero manual setup.
+**Checkpoint US2**: the three catalogs are complete and their tests are green. The look in Arabic is T034 and T035 (MANUAL).
 
 ## Phase 4: US4 - release 1.0 (P3)
 
-- [ ] T020 [US4] Create `scripts/check_reinstall.sh` (POSIX sh, `set -eu`, executable bit, shebang `#!/bin/sh`) and add Makefile target `reinstall-check` that runs it. Behaviour: database `${1:-hrp_reinstall}` (never `hrp_dev` or `hrp_demo`: abort when the name equals one of them); `dropdb --if-exists`; `odoo-bin -c odoo.conf -d $DB -i hr_portal_eg,hr_portal_eg_attendance,hr_portal_eg_leave --stop-after-init > odoo-reinstall-1.log`; then an Odoo shell script run with `odoo-bin shell -c odoo.conf -d $DB` fed by a here-document that calls `env["ir.module.module"].search([("name", "in", [...])]).button_immediate_uninstall()` for the three modules in reverse dependency order and `env.cr.commit()`, log `odoo-reinstall-2.log`; then install again, log `odoo-reinstall-3.log`; `scripts/check_odoo_log.sh <log> --no-tests` on all three logs; final line `check_reinstall: OK` or exit 1; finally `dropdb`. Document in the script header that it needs the PostgreSQL role of `odoo.conf`. Test: manual run `make reinstall-check` (output pasted in the pull request). The uninstall of attendance and leave before the core must not leave errors in the log.
-
-- [ ] T021 [P] [US4] Create `scripts/make_addon_images.py` (Python 3, Pillow, run with `venv/bin/python scripts/make_addon_images.py`) that writes for each of the three addons `static/description/icon.png` (128 x 128, solid brand colour `#875A7B` background, white initials `HR`, `HP+`... exact text: core "ESS", attendance "ATT", leave "TO") and `cover.png` (1200 x 630, dark background, addon title, subtitle). Run it once and commit the PNGs; a designer may replace them later. Test: `test_release_files` (T028) opens each icon with `PIL.Image` and asserts size `(128, 128)`.
-
-- [ ] T022 [P] [US4] Write `addons/hr_portal_eg/README.rst` (OCA layout, reStructuredText): title, one-paragraph summary, "Installation", "Configuration" (Settings > Employee Portal: `hpe_show_wage`; granting access from the employee form; the optional "Second Schedule" of a working schedule: shown only, attendance, time off and overtime keep the main schedule, and the overtime rule "Outside of a specific schedule" would count the later hours, G-L1-114), "Usage" (login at `/my`, `/my/ess` pages, wage visibility), "Known issues / Roadmap" (profile change requests are level 3, company selector G-GEN-005, native hr demo gives HR manager rights to demo users), "Credits" (Author: Mostafa Abdallah), "License" (LGPL-3), screenshot references with the `.. image::` directive to `static/description/screenshot_*.png`. Lines <= 88 characters. Test: `test_release_files` (T028).
-
-- [ ] T023 [P] [US4] Write `addons/hr_portal_eg_attendance/README.rst` with the same layout; "Usage" explains the check-in flow and geofence configuration (centre, radius 150 m, maximum accuracy 50 m, Home locations accept any position); "Known issues" MUST contain the sentences "Browser location can be faked (developer tools, fake GPS apps): the geofence is a deterrent with an audit trail, not proof of presence." and "Check-in needs HTTPS or localhost; browsers refuse location on plain HTTP." and "The location is read only when the employee presses the button."; "Configuration" mentions the retention setting and the native automatic check-out (G-GEN-016). Test: `test_release_files` (T028).
-
-- [ ] T024 [P] [US4] Write `addons/hr_portal_eg_leave/README.rst` with the same layout; "Configuration": field "Available on Employee Portal" on the leave type and the annual leave type setting; half days need a type set to "Half-Day"; types counted in hours are not offered except the authorization type (G-L1-113); "Authorization": the type and the shortest and longest hours in the settings, and the three steps for a monthly balance (tick "Requires allocation" on the type, create an accrual plan that adds 4 hours each month with a maximum of 4, allocate it to the employees); "Usage": request, authorization, withdraw, cancel rules; "Known issues": notification emails link to the backend (G-L1-068), no allocation requests (G-L1-067), documents only at submission (G-L1-066). Test: `test_release_files` (T028).
-
-- [ ] T025 [P] [US4] Write `addons/hr_portal_eg/static/description/index.html`: self-contained HTML5 fragment (no external CSS or fonts, inline `<style>` allowed, images relative `screenshot_dashboard.png` etc.), sections: headline, three bullet benefits, "How it works" (grant access, log in, use `/my/ess`), screenshots, "Works with" (attendance and leave addons), Arabic and mobile-first note, license LGPL-3, author. No claims about Enterprise or payroll. Keep under 15 KB. Test: `test_release_files` (T028).
-
-- [ ] T026 [P] [US4] Write `addons/hr_portal_eg_attendance/static/description/index.html` (same rules) with `checkin.gif` and the honest sentences of T023 ("can be faked", "HTTPS or localhost", "read only when the button is pressed"). Test: `test_release_files` (T028).
-
-- [ ] T027 [P] [US4] Write `addons/hr_portal_eg_leave/static/description/index.html` (same rules). Test: `test_release_files` (T028).
-
-- [ ] T028 [US4] Create `addons/hr_portal_eg/tests/test_release_files.py`, class `TestReleaseFiles(TransactionCase)` (tags `post_install`, `-at_install`): for each addon of `("hr_portal_eg", "hr_portal_eg_attendance", "hr_portal_eg_leave")` (resolve with `get_module_path`; skip an addon whose path is missing): `test_manifest_version_is_1_0_0` (`"19.0.1.0.0"`, `license == "LGPL-3"`, `author == "Mostafa Abdallah"`, `website` equals `https://github.com/MAbdallaDev/odoo-hr-portal-eg`, `installable`, no `external_dependencies`, `auto_install` false, `"images"` listed file exists), `test_readme_and_index_exist`, `test_icon_is_128_png`, `test_at_least_two_screenshots` (>= 2 files `screenshot_*.png`), `test_attendance_docs_are_honest` (README.rst and index.html of the attendance addon contain "can be faked" and "HTTPS"), `test_checkin_gif_exists` (attendance only), `test_no_enterprise_dependency` (no manifest `depends` name in `{"approvals", "hr_payroll", "documents", "sign", "helpdesk", "web_studio", "hr_contract"}`), `test_demo_files_listed_under_demo_not_data`. Command: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestReleaseFiles`.
-
-- [ ] T029 [US4] Update `CHANGELOG.md` (repo root, created by 001): add a section whose heading is `## [1.0.0]` followed by ` - ` and the day of tagging in ISO format (year-month-day, digits) with `### Added` bullets per addon (core: portal access, shell, profile, contract, department, dashboard cards and tiles, validation helpers, settings; attendance: geofence on work locations, check-in/out, history, retention; leave: balances, request, withdraw, cancel, dashboard cards; Arabic translation; demo personas), `### Security` bullets (no ACL for portal users, owner checks, CSRF, fixed messages), and empty `## [Unreleased]` above it. Update `README.md`: status "Release 1.0 ready", the three addons table with link to each README, screenshots (dashboard EN/AR, check-in), and the quickstart link. Test: `test_release_files` (T028) extended by `test_changelog_has_1_0_0` (file contains the heading `## [1.0.0]`); add that method to the same class. Command: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestReleaseFiles`.
-
-- [ ] T030 [US4] Coverage per addon: update `.coveragerc` (001) so `source` lists the three addons and `omit` keeps tests, demo and manifests; run `make coverage` for each addon (`make coverage ADDON=hr_portal_eg`, `hr_portal_eg_attendance`, `hr_portal_eg_leave`) with all three installed; for every addon below 90 % add tests for the uncovered lines (list with `venv/bin/coverage report -m`). Record the three percentages in the pull request. Test: the coverage report itself.
-
-- [ ] T031 [US4] Release run (evidence in the pull request, each as pasted output): `make lint` clean; `make test` (all three addons, all tags) green with a clean log; `make test TEST_TAGS=hpe_security` green; `make test TEST_TAGS=hpe_release` green (not skipped: confirm the test count); `make demo` clean; `make demo-test` green; `make reinstall-check` prints `check_reinstall: OK`; `make test-ci` green; the quickstart release checklist (`quickstart.md` §5) ticked, including the manual Arabic and 360 px checks. No new code.
-
-- [ ] T032 [US4] [STRONG] Tag and dry run (needs the author's explicit approval for anything beyond local): verify `scripts/release_apps.sh` has `modules="hr_portal_eg hr_portal_eg_attendance hr_portal_eg_leave"` and its repo URL logic works (copied in 001); on a clean `main` create the annotated tag `git tag -a v1.0.0 -m "Release 1.0.0"` locally; run `DRY_RUN=1 make release-apps` and check that the printed root tree lists exactly the three addon folders plus `LICENSE` and `README.md`. Do NOT run `git push`, do NOT run `make release-apps` without `DRY_RUN=1`, do NOT press Scan on the Apps dashboard: tell the author the evidence and wait for approval (FR-023, G-L1-088). Marked STRONG because the release script writes to the remote when not in dry run.
+- [ ] T020 [US4] `scripts/check_reinstall.sh` (POSIX sh, `set -eu`, executable) and the `Makefile` target `reinstall-check`: install the three
+  addons in a throw-away database (`hrp_reinstall`; refuse `hrp_dev` and `hrp_demo`), uninstall them in an Odoo shell
+  (`button_immediate_uninstall`, dependants first), install them again, `scripts/check_odoo_log.sh <log> --no-tests` on each of the three
+  logs, drop the database, last line `check_reinstall: OK` or exit 1. Take the connection from `odoo.conf` as `DROPDB` in the `Makefile`
+  does. After the uninstall also check in the shell that no `ir.model.data` row and no `hpe_` column of the three addons is left. The `*.log`
+  names are already ignored by git.
+  Test: `make reinstall-check`; and one run with a wrong addon name exits 1
+  Covers: FR-022 (part), SC-007, US4 scenario 2.
+  Evidence: _(command, result, date)_
+- [ ] T021 [P] [US4] `scripts/make_addon_images.py` (Pillow is in `venv`): `static/description/icon.png` (128 x 128) for the attendance and
+  leave addons in the style of the existing core icon (white symbol on the same purple; a pin and a calendar), and
+  `static/description/cover.png` (1200 x 630, title and subtitle) for all three. The core icon exists: do not overwrite it. Run it once and
+  commit the images. Add `"images": ["static/description/cover.png"]` to the three manifests.
+  Test: `TestReleaseFiles.test_icon_and_cover` (T028)
+  Covers: FR-019 (part).
+  Evidence: _(command, result, date)_
+- [ ] T022 [P] [US4] Extend `hr_portal_eg/README.rst` (keep its sections Install and Groups): what the portal shows, Configuration (Settings >
+  Employee Portal: wage switch, upload limit; granting and revoking access; the optional second schedule is information only and
+  "Outside of a specific schedule" overtime would count the later hours, G-L1-114), Usage (`/my/ess`, the language list in the page
+  footer), Known limits (native hr demo gives HR manager rights to demo users; no company switch, G-GEN-005), Credits, License.
+  Test: `TestReleaseFiles.test_readme_and_index` (T028)
+  Covers: FR-019 (part).
+  Evidence: _(command, result, date)_
+- [ ] T023 [P] [US4] Complete `hr_portal_eg_attendance/README.rst`: it already has the browser rules, the limits and the retention. Add the
+  three sentences of FR-020 word for word: "Browser location can be faked (developer tools, fake GPS apps): the geofence is a deterrent
+  with an audit trail, not proof of presence.", "Check-in needs HTTPS or localhost; browsers refuse location on plain HTTP.", "The
+  location is read only when the employee presses the button.", replacing the lines that say the same; then the native automatic
+  check-out (G-GEN-016), Credits and License.
+  Test: `TestReleaseFiles.test_attendance_docs_are_honest` (T028)
+  Covers: FR-019 (part), FR-020.
+  Evidence: _(command, result, date)_
+- [ ] T024 [P] [US4] Complete `hr_portal_eg_leave/README.rst`: it already has the settings, the pages and the limits. Add the three steps of a
+  monthly authorization balance (tick "Requires allocation", an accrual plan that adds 4 hours each month with a maximum of 4, allocate it),
+  notification emails link to the backend (G-L1-068), no allocation requests (G-L1-067), documents only at submission (G-L1-066), the
+  dashboard cards, Credits and License.
+  Test: `TestReleaseFiles.test_readme_and_index` (T028)
+  Covers: FR-019 (part).
+  Evidence: _(command, result, date)_
+- [ ] T025 [P] [US4] `hr_portal_eg/static/description/index.html`: one self-contained fragment under 15 KB (inline CSS, no external file, no
+  script): headline, three benefits, how it works, works with, Arabic and phones, licence and author. No claim about Enterprise or payroll.
+  The pictures come with T037.
+  Test: `TestReleaseFiles.test_readme_and_index` (T028)
+  Covers: FR-019 (part).
+  Evidence: _(command, result, date)_
+- [ ] T026 [P] [US4] `hr_portal_eg_attendance/static/description/index.html` (same rules) with the three sentences of T023.
+  Test: `TestReleaseFiles.test_attendance_docs_are_honest` (T028)
+  Covers: FR-019 (part), FR-020.
+  Evidence: _(command, result, date)_
+- [ ] T027 [P] [US4] `hr_portal_eg_leave/static/description/index.html` (same rules).
+  Test: `TestReleaseFiles.test_readme_and_index` (T028)
+  Covers: FR-019 (part).
+  Evidence: _(command, result, date)_
+- [ ] T028 [US4] `hr_portal_eg/tests/test_release_files.py`, class `TestReleaseFiles(TransactionCase)`, for each of the three addons (read the
+  folders beside the core addon; a missing folder is skipped, because the store branch may hold one addon): `test_manifest` (version
+  `19.0.1.0.0`, `LGPL-3`, author, website, `installable`, not `auto_install`, no `external_dependencies`, the files of `images` exist),
+  `test_no_enterprise_dependency` (the list of `AGENTS.md` §3), `test_demo_files_only_under_demo` (nothing named `demo` in `data`),
+  `test_readme_and_index` (both exist; the page has no `http` source, no `<script`, under 15 KB), `test_icon_and_cover` (sizes with
+  `PIL.Image`), `test_attendance_docs_are_honest` (the three sentences in both files), `test_changelog_has_1_0_0` (T029; skipped when
+  `CHANGELOG.md` is not beside the addons: the store branch and the Docker run of CI hold only the addons, so CI does not prove it). The screenshot
+  tests come with T037. Write the tests first; T021 to T027 make them pass one by one, so commit T028 last.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestReleaseFiles`
+  Covers: FR-019, FR-020, FR-021.
+  Evidence: _(command, result, date)_
+- [ ] T029 [US4] `CHANGELOG.md`: rename `[Unreleased]` to `## [1.0.0] - <date>` with an empty `## [Unreleased]` above it; add the three cards,
+  the failure isolation, the Arabic texts and the release files; read every line once against the code. `README.md`: it still says
+  "documentation and specifications only, no code yet", in English and in the Arabic summary: replace the status, link the three READMEs,
+  correct "Planned commands" and the `addons/` row. `docs/README.md`: "Where work stands". The author corrects the date in T036 if the tag is
+  made on another day.
+  Test: `TestReleaseFiles.test_changelog_has_1_0_0`
+  Covers: FR-021.
+  Evidence: _(command, result, date)_
+- [ ] T030 [US4] Coverage. `make coverage` (all addons) and `make coverage ADDON=<addon>` for each of the three; list uncovered lines with
+  `venv/bin/coverage report -m --include='<addon>/*'` and add tests for lines of this spec. An addon below 90 % blocks the release. Write
+  the four numbers in "Measured numbers".
+  Test: the four coverage reports
+  Covers: FR-022 (part), SC-006 (part).
+  Evidence: _(command, result, date)_
+- [ ] T033 [US4] Close-out of the documents (no new code). (1) Sudo inventory: `grep -rn "sudo(" hr_portal_eg*/models hr_portal_eg*/controllers`
+  against `plan.md`: spec 006 adds none. (2) Gaps: review G-L1-080 to G-L1-089, G-L1-101, G-L1-107 to G-L1-110 and G-L1-005, G-L1-020,
+  one line each, with the index in `docs/gaps/README.md`. (3) `research.md`: every UNVERIFIED row is closed or has a gap; shared facts go to
+  `docs/odoo19-reference.md`. (4) Every grep of the "Numbers register". (5) The "Requirement coverage" table against
+  `grep -rn "def test_"`. (6) `spec.md` status: "Implemented, manual checks pending (T034, T035)". (7) `docs/translation-glossary.md` holds
+  every new term; `docs/conventions.md` §9 has the commands that run. (8) `make i18n` changes no entry (`git diff` shows only dates; then
+  restore the files).
+  Test: `git diff --stat` lists the documents that changed
+  Covers: documents of the Definition of done.
+  Evidence: _(command, result, date)_
+- [ ] T019 [US4] [MANUAL] Screenshots and the check-in GIF, by the maintainer (G-L1-086), on a fresh `make demo`, 360 x 800, in the folder
+  `static/description/` of each addon. Core: `screenshot_dashboard.png`, `screenshot_profile.png`, `screenshot_contract.png`,
+  `screenshot_grant_access.png`, `screenshot_dashboard_ar.png`, `screenshot_profile_ar.png`. Attendance: `screenshot_checkin.png`,
+  `screenshot_checkin_rejected.png`, `screenshot_geofence_form.png`, `screenshot_checkin_ar.png`, `checkin.gif` (under 3 MB, 10 to 15 s). Leave:
+  `screenshot_time_off.png`, `screenshot_time_off_form.png`, `screenshot_time_off_ar.png`. PNG width at most 1200. Demo personas only, no
+  real data.
+  Test: T037
+  Covers: FR-019 (part).
+  Evidence: _(maintainer: date, result)_
+- [ ] T037 [US4] After T019: put the pictures in the three `README.rst` (`.. image::` with a path under `static/description/`) and `index.html`
+  files and in `README.md`, and add to `TestReleaseFiles`: `test_at_least_two_screenshots`, `test_screenshot_width` (at most 1200),
+  `test_checkin_gif` (exists, under 3 MB), `test_page_images_exist` (every `src` and `.. image::` points to a file). Until T019 is done this
+  task waits and the report says so.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestReleaseFiles`
+  Covers: FR-019.
+  Evidence: _(command, result, date)_
+- [ ] T031 [US4] Automated final gate, after T033 and T037; every number goes into "Measured numbers": `make lint`; `make test`;
+  `make test TEST_TAGS=hpe_security`; `make test TEST_TAGS=hpe_release CHECK_ARGS=hr_portal_eg_attendance`; each addon alone
+  (`make test ADDON=<addon>`); `make coverage`; `make demo`; `make demo-test`; `make reinstall-check`; `make test-ci` and `make demo-ci` when
+  Docker is running, otherwise `NOT RUN` here and the CI result of the pull request. Nothing was published:
+  `git ls-remote origin refs/heads/19.0 'refs/tags/v*'` prints nothing. No new code.
+  Test: the commands above
+  Covers: FR-022, FR-023, SC-006, SC-007, the automated lines of the Definition of done.
+  Evidence: _(command and result of each, date)_
+- [ ] T032 [US4] [STRONG] Dry run of the store branch: read `scripts/release_apps.sh` line by line; `DRY_RUN=1 make release-apps` lists exactly the
+  three addon folders, `LICENSE` and `README.md`, and prints "nothing pushed"; `git ls-remote origin` is the same before and after. Never run
+  `make release-apps` without `DRY_RUN=1`, never push, create no tag: the script writes to the remote, and the tag belongs to T036.
+  Test: `DRY_RUN=1 make release-apps`
+  Covers: FR-023, US4 scenario 3.
+  Evidence: _(command, result, date)_
+- [ ] T034 [US4] [MANUAL] The maintainer runs `quickstart.md` §1 to §4 on a fresh `make demo`, in English and Arabic, with a stopwatch for the two
+  times: the three values are read within 3 seconds (SC-001), the page opens in under 2 seconds (SC-002).
+  Test: the maintainer's note
+  Covers: SC-001, SC-002 (time), SC-005, user stories 1 to 3 by hand.
+  Evidence: _(maintainer: date, result)_
+- [ ] T035 [US2] [MANUAL] The maintainer looks at every page of level 1 at 360 px and from 992 px, in English and Arabic, with the MANUAL rows of
+  the design checklist, and reads the Arabic texts as a native speaker (G-L1-085; the days and hours of G-L1-110).
+  Test: the maintainer's note
+  Covers: FR-016, SC-004, US2 scenarios 1 to 4 by hand.
+  Evidence: _(maintainer: date, result)_
+- [ ] T036 [US4] [MANUAL] After the review and the merge into `main`, only on the author's written request: correct the date in `CHANGELOG.md`, create the
+  annotated tag `v1.0.0` on the release commit, and decide on publication (G-L1-088, G-GEN-007). Push, `make release-apps` and "Scan" in the
+  Apps dashboard are three separate approvals.
+  Test: `git tag -l v1.0.0`
+  Covers: FR-021 (tag), FR-023.
+  Evidence: _(maintainer: date, result)_
 
 ## Dependencies and order
 
-- T001 -> T002 -> T003; T004, T005 after T002 (they only add contributors) and may run in parallel; T006, T007 after T004 and T005; T008 any time after T002.
-- T009 before T013-T015; T010, T011 before the catalogs (their strings are exported); T012 before T013; T016 after T008.
-- T017 after specs 004/005 demo files exist; T018 after T017; T019 after T018.
-- T020 after all code tasks; T021 before T028; T022-T027 [P]; T028 after T021-T027; T029 after T028; T030 after T029; T031 after T030; T032 last.
+- T001 -> T002 -> T003. T004 and T005 after T002, in parallel. T006 and T007 after T004 and T005. T008 after T002.
+- T017 after T006 -> T018.
+- T009 -> T012 -> T013 -> T014, T015 (in parallel). All of them after T018: every text is final. T016 any time after T008.
+- T020 after the code. T021 to T027 in parallel, T028 committed after them, T029 after T028, T030 after T029, T033 after T030.
+- T019 (MANUAL) after T018, best after T015 for the Arabic pictures -> T037. T031 after T033 and T037. T032 after T031.
+- T034 and T035 (MANUAL) after T015. T036 (MANUAL) is the last: after the review, the fixes and the merge.
+- If the maintainer has not done T019 yet, the pull request can be opened without T037: the report lists T019 and T037 as open.
+
+## Requirement coverage (keep in step with the tests)
+
+Names without a class in a row belong to the class before them. "exists" = already on `main`.
+
+| Requirement | Tasks | Tests (class.method) |
+|---|---|---|
+| FR-001 cards, order, two per row | T001, T002, T006 | `TestDashboardItems.test_sorted_by_sequence_then_key`, `TestPortalShell.test_cards_two_per_row_and_tone_class` (exist), `TestDashboardCards.*`, `TestReleaseDashboard.test_cards_order` |
+| FR-002 no empty card section | T001 | `TestPortalShell.test_no_card_container_without_cards` (exists), `TestDashboardFailures.test_card_failure_isolated` |
+| FR-003 balance card or none | T005, T006 | `TestLeaveCards.test_balance_card_positive`, `test_no_balance_card_when_none`, `TestReleaseDashboard.test_without_annual_type`, `TestAnnualBalance.*` (exists) |
+| FR-004 balance tones | T005 | `TestLeaveCards.test_balance_card_positive`, `test_balance_card_without_allocation_is_zero`, `test_balance_card_negative_is_danger`, `test_balance_card_rounding` |
+| FR-005 attendance card | T004 | `TestStatusCardAndTile.test_card_not_checked_in`, `test_card_checked_in_today`, `test_card_checked_in_yesterday_has_date`, `test_card_after_check_out_is_not_checked_in` (exist), `test_card_without_timezone` |
+| FR-006 pending card | T005 | `TestLeaveCards.test_pending_card_counts`, `test_pending_card_tones` |
+| FR-007 links to existing pages | T002, T006 | `TestDashboardCards.test_card_with_bad_url_dropped`, `TestReleaseDashboard.test_every_dashboard_link_returns_200` |
+| FR-008 no money, no other person | T003, T004, T006 | `TestReleaseDashboardWage.test_wage_never_on_dashboard`, `TestDashboardSecurity.test_other_company_sees_only_own_cards`, `TestStatusCardAndTile.test_card_shows_only_own_attendance` (exists), `test_card_has_no_position` |
+| FR-009 cards never raise | T001, T004, T005 | `TestDashboardFailures.*`, `TestStatusCardAndTile.test_card_failure_is_isolated`, `test_card_never_raises_without_location` (exists), `TestLeaveCards.test_each_card_is_isolated` |
+| FR-010 tiles, order, three per row | T002, T006 | `TestDashboardItems.*`, `TestPortalShell.test_tiles_order_and_links` (exist), `TestReleaseDashboard.test_tiles_order` |
+| FR-011 only installed addons | T006 | `TestPortalEmployee.test_hooks_return_empty_lists` (exists); `make test ADDON=hr_portal_eg` runs without the other two addons |
+| FR-012 empty state | T001 | `TestPortalShell.test_empty_state_texts` (exists), `TestDashboardFailures.test_tile_failure_shows_empty_state` |
+| FR-013 catalogs complete | T009, T012 to T015 | `TestTranslations.*` in the three addons |
+| FR-014 browser messages translated | T014, T015 | `TestBrowserMessages.*` in the two addons |
+| FR-015 glossary | T012 to T015 | `TestTranslations.test_terms_follow_glossary` |
+| FR-016 360 px and right to left | T008, T016, T035 | `TestDashboardDesign.*`, `TestLogicalProperties.*`, `TestPortalShell.test_assets_compile` (exists); the look is MANUAL T035 |
+| FR-017 personas ready | T017, T018 | `TestDemoData.*`, `TestProfileDemo.*`, `TestTimeOffDemo.*` (exist), `TestAttendanceDemo.*`, `TestPersonaDashboards.*` (need demo data: `make demo-test`) |
+| FR-018 stable ids | T018 | `TestDemoData.test_xml_ids_stable` (exists) |
+| FR-019 README, page, icon, pictures | T021 to T028, T019, T037 | `TestReleaseFiles.*` |
+| FR-020 honest about location | T023, T026, T028 | `TestReleaseFiles.test_attendance_docs_are_honest` |
+| FR-021 changelog, version, tag | T028, T029, T036 | `TestReleaseFiles.test_manifest`, `test_changelog_has_1_0_0`; the tag is MANUAL T036 |
+| FR-022 coverage, CI, reinstall | T020, T030, T031 | `make coverage ADDON=<addon>`, `make reinstall-check`, CI (commands, not test methods) |
+| FR-023 no publication without approval | T031, T032, T036 | `git ls-remote` and `DRY_RUN=1 make release-apps` (a rule for people: no test method can prove it) |
+| FR-024 hooks and page closed | T003 | `TestDashboardSecurity.*`, `TestPortalShellSecurity.test_anonymous_redirected_to_login`, `test_customer_redirected_with_notice`, `test_mid_session_revoke`, `test_dashboard_isolation` (exist) |
+| SC-001 read within 3 seconds | T034 | MANUAL only: it needs a person and a phone |
+| SC-002 under 2 seconds, queries do not grow | T007, T034 | `TestReleaseDashboardQueries.*`; the time is MANUAL T034 |
+| SC-003 100 % translated | T012 to T015 | `TestTranslations.test_no_empty_translation`, `test_same_entries_as_template` |
+| SC-004 no sideways scroll | T016, T035 | `TestLogicalProperties.*`; the look is MANUAL T035 |
+| SC-005 no manual setup | T017, T034 | `TestPersonaDashboards.*`; the quickstart is MANUAL T034 |
+| SC-006 coverage 90 %, no failure, CI | T030, T031 | the numbers in "Measured numbers" (not a test) |
+| SC-007 reinstall is clean | T020, T031 | `make reinstall-check` (not a test method) |
+| SC-008 no money on a card | T006 | `TestReleaseDashboardWage.test_wage_never_on_dashboard` |
+
+## Design rules checklist
+
+Source: `docs/design/design-guide.md` (sections 1 to 8). Tests marked "exists" are on `main`; the others come with the task named.
+
+| # | Rule | Checked by |
+|---|---|---|
+| D-01 | Bootstrap variables only: no hex colour, no `--bs-` prefix, no `.btn-secondary` (section 1) | `TestProfileDesign.test_scss_rules` (exists) |
+| D-02 | A card is white; the tone colours the dot and the subtitle, `danger` also the value; no coloured side border (section 2, decision 9) | T008 `test_every_tone_has_a_style`, `test_no_coloured_side_border`; MANUAL T035 |
+| D-03 | Two cards per row on phones, a last odd card on the full row, one row from 992 px (section 2) | `test_cards_two_per_row_and_tone_class` (exists); MANUAL T035 |
+| D-04 | Three tiles per row on every width, in one white panel (section 2) | `TestPortalShell` (exists); MANUAL T035 |
+| D-05 | Card order: balance 10, pending 20, attendance 30 (section 8, decision 2) | T006 `test_cards_order` |
+| D-06 | The text is clear without the colour (section 2) | T004, T005: every state has its own text |
+| D-07 | Empty state: `fa-info-circle`, bold title, one sentence, no button (section 2) | `test_empty_state_texts` (exists) |
+| D-08 | Icons of section 5, decorative ones with `aria-hidden` | T006 `test_tiles_order`, tile tests of 003 to 005 (exist) |
+| D-09 | Logical classes and properties only (section 6) | T016 |
+| D-10 | Names and data in `<bdi>` (section 6) | T001 `test_card_text_in_bdi`, T016 |
+| D-11 | Every button, field and navigation link at least 44 px high (section 4) | MANUAL T035 |
+| D-12 | No sideways scroll at 360 px, English and Arabic; mirrored layout (sections 6, 7) | MANUAL T035 |
+| D-13 | Dark mode is not in 1.0 (section 7, row 006) | nothing to build |
+
+## Numbers register
+
+A number written in more than one place. Change it only after its grep; fix every hit. "Places" means
+`specs/006-dashboard-release-1-0 docs CHANGELOG.md README.md` and the three addons.
+
+| Number | Meaning | Authoritative place | Copies (grep) |
+|---|---|---|---|
+| 80 | query bound of the dashboard | `HPE_DASHBOARD_MAX_QUERIES` (T001) | `grep -rn "MAX_QUERIES\|80 SQL\|bound 80" ` in the places |
+| 20 | query guard of the shell (spec 002) | `HPE_SHELL_MAX_QUERIES` in `test_portal_shell.py` | `grep -rn "HPE_SHELL_MAX_QUERIES"` in the places |
+| 10, 20, 30 | sequences of the cards | `data-model.md` §1.1 | `grep -rn "sequence.*\(10\|20\|30\)"` in the places |
+| 3 and 5 | cards and tiles of level 1 | `data-model.md` §1 | `grep -rniE "three cards\|3 cards\|five tiles\|5 tiles"` in the places |
+| 21, 17 | allocated days in the demo, Mona's balance | `hr_portal_eg_leave_demo.xml`, `TestTimeOffDemo` | `grep -rnwE "21\|17" ` with "days" in the places |
+| 3 | closed demo attendances of Mona and of Youssef | `hr_portal_eg_attendance_demo.xml` | `grep -rn "closed attendances"` in the places |
+| 8 | persona logins | brief §13 | `grep -rniE "eight (logins\|people)"` in the places |
+| 90 % | lowest coverage | `fail_under` in `.coveragerc` | `grep -rn "90 \?%"` in the places |
+| `19.0.1.0.0`, `1.0.0` | versions | the three manifests, `CHANGELOG.md` | `grep -rn "19\.0\.1\.0\.0\|1\.0\.0"` in the places |
+| 128 x 128, 1200 x 630 | icon and cover | `data-model.md` §5 | `grep -rn "128 x 128\|1200 x 630"` in the places |
+| 150 m, 50 m, 120 s | geofence defaults in the READMEs | spec 004 | `grep -rnwE "150\|120" hr_portal_eg_attendance/README.rst hr_portal_eg_attendance/static/description` |
+
+## Measured numbers (fill from real output; the reviewer re-measures)
+
+| Number | Value | Command | Date |
+|---|---|---|---|
+| Before this spec: tests of all addons / `hpe_security` | 929 / 445 | `specs/005-time-off/tasks.md` | 2026-12-24 |
+| Tests of all addons / `hpe_security` / `hpe_release` | | T031 | |
+| Queries of `GET /my/ess`, 1 and 25 attendances and requests | | T007 | |
+| Entries of `ar.po`: core / attendance / leave | | T013, T014, T015 | |
+| Coverage: core / attendance / leave / total | | T030 | |
+| Time to open the dashboard, demo database | | T034 (MANUAL) | |
 
 ## Definition of done (spec 006 / release 1.0)
 
-- [ ] Every task above is ticked and its named test ran green on a local Odoo 19 database.
-- [ ] `/my/ess` shows 0-3 cards and the tiles of the installed addons; no empty section; no card with money; hooks not RPC-callable.
-- [ ] A failing contributor never breaks the page (tests T001, T004, T005).
-- [ ] Arabic complete in the three addons including JavaScript messages; `TestTranslations` green; RTL and 360 px verified by hand (or documented as pending on G-GEN-012).
-- [ ] Demo: every persona works on a fresh `hrp_demo` (`make demo-test` green, quickstart §2 done).
-- [ ] README, `index.html`, icon, cover and screenshots exist for each addon; the attendance addon says location can be faked and needs HTTPS or localhost.
-- [ ] `CHANGELOG.md` has `[1.0.0]`; manifests are `19.0.1.0.0`; local tag `v1.0.0` exists; Apps Store NOT published without the author's approval.
-- [ ] Coverage >= 90 % per addon; `make lint`, `make test`, `make test-ci`, `make demo`, `make reinstall-check` clean.
-- [ ] Sudo inventory of `plan.md` equals `grep -rn "sudo(" addons/*/models/hr_employee_dashboard.py`.
-- [ ] Gaps G-L1-080..089 reviewed and still accurate in `docs/gaps/L1.md`.
+- [ ] Every task above that is not `[MANUAL]` is ticked with evidence and its `Test:` command passed.
+- [ ] `/my/ess` shows 0 to 3 cards and the tiles of the installed addons; no empty section; no card with money; the hooks refuse RPC.
+- [ ] A failing contributor breaks no page (T001, T004, T005); a database error still reaches Odoo.
+- [ ] The Arabic catalogs of the three addons are complete, browser messages included; `TestTranslations` is green.
+- [ ] `make demo` is clean and `make demo-test` is green.
+- [ ] README, `index.html`, icon and cover exist for each addon; the attendance addon says that location can be faked and needs HTTPS or localhost.
+- [ ] `CHANGELOG.md` has `[1.0.0]`; the manifests are `19.0.1.0.0`; `README.md` no longer says that there is no code.
+- [ ] Coverage is at least 90 % per addon; `make lint`, `make test` and `make reinstall-check` are clean; CI is green on the pull request.
+- [ ] The sudo inventories match the code: spec 006 adds no `sudo()`, no access row and no record rule.
+- [ ] The gaps G-L1-080 to G-L1-089, G-L1-101 and G-L1-107 to G-L1-110 were reviewed; the measured numbers are filled.
+- [ ] Nothing was pushed to `19.0`, no tag was created and nothing was published without the author's written approval.
+- [ ] [MANUAL] The quickstart passed on a fresh `make demo` database in English and Arabic (T034).
+- [ ] [MANUAL] Every page was checked at 360 px and from 992 px in both languages, and a native speaker read the Arabic (T035).
+- [ ] [MANUAL] The screenshots and the GIF exist (T019).
+- [ ] [MANUAL] The tag `v1.0.0` exists on `main` (T036).

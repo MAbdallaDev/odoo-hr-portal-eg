@@ -16,15 +16,14 @@ other level 1 routes must answer for the dashboard links.
 
 ### What this spec changes (task T002)
 
-`hpe_dashboard` obtains the lists through two private helpers of `HrPortal`:
+`hpe_dashboard` gets both lists from `HrPortal._hpe_dashboard_items(employee)` since spec 002. This spec changes
+what is inside (`methods.md` §6):
 
-- `_hpe_dashboard_items(employee)` returns `(cards, tiles)`:
-  `cards = self._hpe_sort_items(employee._hpe_dashboard_cards())`, `tiles = self._hpe_sort_items(employee._hpe_service_tiles())`.
-  Each call is wrapped separately: on any exception the controller logs
-  `_logger.exception("Dashboard cards failed for employee %s", employee.id)` (the id only, no name)
-  and uses `[]` for that list. Cards whose `tone` is not in `HPE_CARD_TONES` get `tone = "neutral"`.
-  Cards whose `url` does not start with `/my/ess` are dropped (defensive, logged at warning level
-  in tests only via `assertLogs`).
+- each hook runs through `_hpe_safe_hook`: on an exception the log gets one `ERROR` with the hook name and the
+  employee id (no name), and the list is `[]`; a database error is raised again. `_hpe_render` uses the same
+  helper for the navigation, so a failing tile breaks no other page either.
+- cards are cleaned: a `tone` outside `HPE_CARD_TONES` becomes `neutral`; a card without an own URL (`/my/ess` or
+  below) is dropped without a log line, as tiles are.
 - The template receives `hpe_cards`, `hpe_tiles` (lists of plain dicts) and the existing values.
 
 ### Responses
@@ -41,7 +40,7 @@ other level 1 routes must answer for the dashboard links.
 | Employee archived or access revoked | same as Sara |
 | Ahmed (second company) | 200, only his own cards and tiles (the hooks work on his employee) |
 
-Fixed user messages added by this spec (translated):
+Fixed user messages of the empty state (they exist since spec 002; this spec translates them):
 
 | Where | Text |
 |---|---|

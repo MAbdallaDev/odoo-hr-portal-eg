@@ -69,7 +69,7 @@ and add it here.
 | `HttpCase.url_open(url, data=None, files=None, timeout=12, headers=None, json=None, params=None, allow_redirects=True, cookies=None, method=None)` | `odoo/odoo/tests/common.py:2357` |
 | `HttpCase.authenticate(user, password, ...)`, `logout()`, `make_jsonrpc_request(route, params=None, ...)`, `start_tour(url_path, tour_name, ...)` | `odoo/odoo/tests/common.py:2393`, `2389`, `2643`, `2590` |
 | `--test-tags` spec format `[-][tag][/module][:class][.method]` | `odoo/odoo/tests/tag_selector.py:11-20` |
-| i18n CLI: `odoo-bin i18n export [-l LANG ...] MODULE ...` (writes into each module's `i18n/`), `odoo-bin i18n import`, `odoo-bin i18n loadlang -l LANG` | `odoo/odoo/cli/i18n.py:36-103` |
+| i18n CLI: `odoo-bin i18n export MODULE ... [-l LANG ...]` (modules first: `-l` takes every word after it) (writes into each module's `i18n/`), `odoo-bin i18n import`, `odoo-bin i18n loadlang -l LANG` | `odoo/odoo/cli/i18n.py:36-103` |
 | Server option `--load-language` still exists | `odoo/odoo/tools/config.py:412` |
 
 ## 2. Web client and frontend
@@ -355,7 +355,7 @@ defined on `hr.version` and readable on the employee.
 | `hr.attendance.in_mode` value `geolocation` or similar | Only `kiosk`, `systray`, `manual`, `technical` (out adds `auto_check_out`) | `hr_attendance/models/hr_attendance.py:65-83` |
 | Settings views with `<div class="app_settings_block">` | `<app>`, `<block>`, `<setting>` elements | `hr/views/res_config_settings_views.xml:10-12` |
 | `maintenance.equipment.location` | Does not exist; use the employee's work location or a spec-defined field | `maintenance/models/maintenance.py:130-145` |
-| `odoo-bin --i18n-export=file.po` | `odoo-bin i18n export -l ar MODULE` (writes into the module's `i18n/`) | `odoo/odoo/cli/i18n.py:42-98` |
+| `odoo-bin --i18n-export=file.po` | `odoo-bin i18n export MODULE -l ar` (writes into the module's `i18n/`) | `odoo/odoo/cli/i18n.py:42-98` |
 | Assuming `sudo()` switches the user to OdooBot | `sudo()` keeps `env.user`; only `env.su` changes | `odoo/odoo/orm/models.py:5973-5997` |
 
 ## 11. Consequences for this project (read before writing portal code)

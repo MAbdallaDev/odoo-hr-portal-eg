@@ -261,6 +261,8 @@ CHANGELOG and the tag.
   provides `_hpe_annual_leave_balance()` and `_hpe_annual_leave_remaining_days()` (gap G-L1-081).
 - The "Pending requests" card of level 1 counts only time off; from spec 007 on it counts all
   requests and is owned by the core (gap G-L1-084).
+- The attendance card and the persona tests of the core demo data were written by specs 004 and 001; this
+  spec completes them.
 - Release 1.0 is the first release, so the manifest version stays `19.0.1.0.0` and there is no
   migration script; "upgrade-safe" is checked by install / uninstall / reinstall and by stable XML
   ids (gap G-L1-087).

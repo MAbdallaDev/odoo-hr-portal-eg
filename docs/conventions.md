@@ -205,14 +205,14 @@ English. AI-assisted commits keep the co-author trailer the tool adds.
 
    ```bash
    venv/bin/python odoo-src/odoo/odoo-bin i18n export -c odoo.conf -d hrp_dev <addon>
-   venv/bin/python odoo-src/odoo/odoo-bin i18n export -c odoo.conf -d hrp_dev -l ar <addon>
+   venv/bin/python odoo-src/odoo/odoo-bin i18n export -c odoo.conf -d hrp_dev <addon> -l ar
    ```
 
-   The first writes `addons/<addon>/i18n/<addon>.pot`, the second `ar.po` (Odoo 19 writes into
+   Write the module names before `-l`, which takes every word after it. The first writes `addons/<addon>/i18n/<addon>.pot`, the second `ar.po` (Odoo 19 writes into
    each module's `i18n/` folder and matches `-l` against the language `iso_code` or `code`,
    `odoo/odoo/cli/i18n.py:129-151`). Arabic must be active in `hrp_dev` first:
-   `odoo-bin i18n loadlang -c odoo.conf -d hrp_dev -l ar_001`. Spec 001 or 006 may wrap these
-   commands in a `make` target.
+   `odoo-bin i18n loadlang -c odoo.conf -d hrp_dev -l ar`. Spec 006 (T009) wraps these commands in
+   `make i18n`.
 3. Translate `ar.po` with [translation-glossary.md](translation-glossary.md): Modern Standard
    Arabic on screens, one Arabic term per English term, placeholders kept as they are.
 4. Load Arabic in a test database with `odoo-bin i18n loadlang -l ar_001` (or `make demo`, which
