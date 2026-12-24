@@ -116,7 +116,8 @@ class TestPortalController(HpeHttpCommon):
             for url, login in (("/my", "hpe_customer"), ("/my/ess", "hpe_emp_a")):
                 with (
                     self.subTest(url=url, tones=tones),
-                    patch(path, return_value=tones),
+                    # Not a mock: Odoo's router takes a mock of a hook for a route
+                    patch(path, new=lambda _controller, tones=tones: tones),
                 ):
                     self._hpe_login(login)
                     page = html.fromstring(
