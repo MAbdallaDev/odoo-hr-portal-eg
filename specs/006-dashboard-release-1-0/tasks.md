@@ -415,10 +415,11 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   Covers: FR-019 (part).
   Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestReleaseFiles` -> `test_readme_and_index` red before, green
   after; 2.3 KB, no picture until T037. Not looked at in a browser (2026-12-25).
-- [ ] T026 [P] [US4] `hr_portal_eg_attendance/static/description/index.html` (same rules) with the three sentences of T023.
+- [X] T026 [P] [US4] `hr_portal_eg_attendance/static/description/index.html` (same rules) with the three sentences of T023.
   Test: `TestReleaseFiles.test_attendance_docs_are_honest` (T028)
   Covers: FR-019 (part), FR-020.
-  Evidence: _(command, result, date)_
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestReleaseFiles` -> `test_attendance_docs_are_honest` red
+  before, green after; no picture until T037. Not looked at in a browser (2026-12-25).
 - [ ] T027 [P] [US4] `hr_portal_eg_leave/static/description/index.html` (same rules).
   Test: `TestReleaseFiles.test_readme_and_index` (T028)
   Covers: FR-019 (part).
