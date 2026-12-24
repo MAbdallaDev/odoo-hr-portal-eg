@@ -201,3 +201,18 @@ Paths are relative to `odoo-src/odoo/addons/` unless they start with `odoo/` (fr
 UNVERIFIED items (see gaps): the unit (days or hours) of `virtual_remaining_leaves` for `hour` types is assumed to be
 hours (G-L1-062); behaviour of `new()` computed fields for `number_of_days` on a transient leave is expected from the
 native form onchange but must be confirmed by task T017's test (G-L1-062).
+
+## Native routes and methods a portal employee can call
+
+Found on 2026-12-24 by **reading** the source; nothing here was run yet. Task T034 tests each row and decides on a guard.
+`request.env.user` is a sudo record, so `env.user.employee_id` is one too: a method that continues from it skips access rights.
+
+| Entry point | What the source does | Expected for a portal employee |
+|---|---|---|
+| `GET /leave/approve`, `/leave/validate`, `/leave/refuse`, `/allocation/validate`, `/allocation/refuse` (`hr_holidays/controllers/main.py`) | checks a signed token (`mail/controllers/mail.py:57-77`), then calls the action on a record **without** `sudo()`; every exception becomes a redirect | refused by access rights, also with a valid token; to be proven |
+| `hr.employee.get_public_holidays_data`, `get_mandatory_days_data`, `get_special_days_data` (`@api.model`), `get_mandatory_days` (`hr_holidays/models/hr_employee.py:290-378`) | continue from `env.user.employee_id` (sudo) when the context has no employee | **probably answer** with names and dates of the company's public holidays and mandatory days; no data of another employee |
+| `hr.employee.get_time_off_dashboard_data`, `get_allocation_requests_amount`; `hr.leave.type.get_allocation_data_request`, `has_accrual_allocation` | search `hr.leave.type` or `hr.leave.allocation` in the caller's environment | refused by access rights; to be proven |
+| `hr.leave.get_unusual_days` (`hr_leave.py:1658`) | drops sudo first (`employee.sudo(False)`) | refused by access rights; to be proven |
+| `res.users.leave_date_to` (`hr_holidays/models/res_users.py`) | added to `SELF_READABLE_FIELDS`, related to the own employee | own return date only; compare with `_self_accessible_fields` of spec 003 (G-L1-036) |
+
+`hr_holidays_attendance` (`auto_install`, needs `hr_attendance` and `hr_holidays`) declares no route.
