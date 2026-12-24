@@ -101,6 +101,48 @@ class HrEmployee(models.Model):
             return self.env._("%(amount)s hours", amount=text)
         return self.env._("%(amount)s days", amount=text)
 
+    def _hpe_annual_leave_balance(self):
+        """Return {"remaining", "unit"} of the company's annual leave type, or None."""
+        self.ensure_one()
+        # sudo: no ACL on the company settings, types and allocations; only the type of
+        # the own company is read, and only for self
+        employee = self.sudo()
+        leave_type = employee.company_id.hpe_annual_leave_type_id
+        if (
+            not leave_type.active
+            or leave_type.company_id - employee.company_id
+            or not leave_type.requires_allocation
+        ):
+            return None
+        data = leave_type.get_allocation_data(employee, self._hpe_today())[employee]
+        remaining = [
+            values["virtual_remaining_leaves"] for _name, values, *_rest in data
+        ]
+        return {
+            "remaining": float(sum(remaining)),
+            "unit": "hours" if leave_type.request_unit == "hour" else "days",
+        }
+
+    def _hpe_annual_leave_remaining_days(self):
+        """Return the remaining annual leave in the unit of its type, or None."""
+        balance = self._hpe_annual_leave_balance()
+        return balance and balance["remaining"]
+
+    def _hpe_pending_leave_count(self):
+        """Return how many own requests still wait for an approval."""
+        self.ensure_one()
+        # sudo: no ACL on hr.leave; the domain is pinned to this employee
+        return (
+            self.env["hr.leave"]
+            .sudo()
+            .search_count(
+                [
+                    ("employee_id", "=", self.id),
+                    ("state", "in", ("confirm", "validate1")),
+                ]
+            )
+        )
+
     def _hpe_find_own_leave(self, leave_id):
         """Return this employee's leave as a sudo record, or an empty recordset.
 

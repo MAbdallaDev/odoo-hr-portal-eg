@@ -366,13 +366,16 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
 
 ## Phase 6: User Story 4 (P3) and dashboard hooks
 
-- [ ] T020 [US4] [STRONG] Annual leave balance, remaining days and pending count. Tests in `tests/test_annual_balance.py` class `TestAnnualBalance(HpeLeaveCommon)`: `test_none_when_no_type_configured`, `test_balance_of_configured_type` (company A type `type_paid` -> `{"remaining": 10.0, "unit": "days"}`), `test_none_when_type_archived`, `test_none_when_type_of_other_company`
+- [X] T020 [US4] [STRONG] Annual leave balance, remaining days and pending count. Tests in `tests/test_annual_balance.py` class `TestAnnualBalance(HpeLeaveCommon)`: `test_none_when_no_type_configured`, `test_balance_of_configured_type` (company A type `type_paid` -> `{"remaining": 10.0, "unit": "days"}`), `test_none_when_type_archived`, `test_none_when_type_of_other_company`
   (configure `type_paid`, then change the type's `company_id` to company B: the constraint does not re-run on the type, the method returns `None`), `test_none_when_type_needs_no_allocation` (`type_free`), `test_zero_when_no_allocation_tuple` (`type_noalloc` configured -> `remaining == 0.0`), `test_hours_unit`, `test_remaining_days_wrapper` (`_hpe_annual_leave_remaining_days()` equals `balance["remaining"]`, `None` when balance is `None`),
   `test_other_company_employee_uses_own_company_setting` (company B type for `employee_c`), `test_pending_count_counts_confirm_and_validate1_only` (leaves in all five states -> 2), `test_pending_count_only_own` (a leave of `employee_b` is not counted), `test_pending_count_is_int`. Implement `_hpe_annual_leave_balance`, `_hpe_annual_leave_remaining_days`, `_hpe_pending_leave_count` per
   `contracts/methods.md` §1.15-1.17. The dashboard cards are NOT written here (spec 006 T005, gap G-L1-101).
   Test: `TestAnnualBalance`
   Covers: FR-018.
-  Evidence: NOT RUN.
+  Evidence: red first (14 errors, no such methods), then update run: `TestAnnualBalance` 14 tests, 0 failed (2026-12-24). Added
+  here: a pending request lowers the balance, and a type shared by all companies works. Guards broken once each, restored: the
+  owner in the domain of the count (`test_pending_count_only_own` failed), the company of the type
+  (`test_none_when_type_of_other_company`), the archived type (`test_none_when_type_archived`).
 - [ ] T021 [US1] Service tile. Tests in `tests/test_tiles.py` class `TestTimeOffTile(HpeLeaveCommon)`: `test_tile_appended_to_super` (patch the core hook to return one tile: the result has it plus the time off tile), `test_tile_shape` (exact dict of `contracts/methods.md` §1.1: key `time_off`, sequence 50, url `/my/ess/time-off`, icon `fa-calendar`, `badge` False), `test_tile_title_translated_string`,
   `test_dashboard_page_links_to_time_off` (HTTP: `/my/ess` as `hpe_emp_a` contains `href="/my/ess/time-off"`). Implement `_hpe_service_tiles` in `models/hr_employee.py`.
   Test: `TestTimeOffTile`
