@@ -12,6 +12,21 @@
                     <div>
                         <div class="card mb-3">
                             <div class="card-body">
+                                <!-- The status is always shown, also without an allowed location (FR-006). -->
+                                <t t-if="hpe_att['state'] == 'checked_in'">
+                                    <p class="o_hpe_status o_hpe_status_in">
+                                        Checked in since <bdi
+                      t-out="hpe_att['since']"
+                    />
+                                    </p>
+                                    <p
+                    t-if="hpe_att['since_location']"
+                    class="text-muted mb-0"
+                  >
+                                        <bdi t-out="hpe_att['since_location']" />
+                                    </p>
+                                </t>
+                                <p t-else="" class="o_hpe_status">Not checked in</p>
                                 <t t-if="not hpe_att['can_punch']">
                                     <t t-call="hr_portal_eg.portal_hpe_empty_state">
                                         <t t-set="empty_title">No work location</t>
@@ -21,20 +36,6 @@
                                     </t>
                                 </t>
                                 <t t-else="">
-                                    <t t-if="hpe_att['state'] == 'checked_in'">
-                                        <p class="o_hpe_status o_hpe_status_in">
-                                            Checked in since <bdi
-                        t-out="hpe_att['since']"
-                      />
-                                        </p>
-                                        <p
-                      t-if="hpe_att['since_location']"
-                      class="text-muted mb-0"
-                    >
-                                            <bdi t-out="hpe_att['since_location']" />
-                                        </p>
-                                    </t>
-                                    <p t-else="" class="o_hpe_status">Not checked in</p>
                                     <button
                     type="button"
                     class="btn btn-primary btn-lg w-100 o_hpe_punch mt-3"

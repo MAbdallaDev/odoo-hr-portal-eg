@@ -295,6 +295,21 @@ class TestAttendanceTemplate(HpeAttendancePageMixin, HpeAttendanceHttpCommon):
         self.assertNotIn("o_hpe_punch", section)
         self.assertNotIn("Allowed locations:", section)
 
+    def test_status_shown_without_location(self):
+        # FR-006: HR may remove the location while the employee is checked in.
+        self.employee_a.work_location_id = False
+        self._hpe_login("hpe_emp_a")
+        self.assertIn("Not checked in", self._section())
+        self.employee_a.work_location_id = self.loc_cairo
+        self.assertTrue(self._hpe_check(self.employee_a)["ok"])
+        self.employee_a.work_location_id = False
+        section = self._section()
+        self.assertIn('data-hpe-state="checked_in"', section)
+        self.assertIn("Checked in since", section)
+        self.assertNotIn("Not checked in", section)
+        self.assertIn("No work location is set for you. Please contact HR.", section)
+        self.assertNotIn("o_hpe_punch", section)
+
     def test_no_attendance_shows_empty_history(self):
         self._hpe_login("hpe_emp_a")
         section = self._section()
