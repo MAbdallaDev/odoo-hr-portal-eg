@@ -159,7 +159,7 @@ Not in this spec (007, 008).
 
 - Input as 1.10. Returns `{"ok": True, "display": str, "days": float, "hours": float}` or `{"ok": False, "message": str}`
   (the message of the `UserError` raised by `_hpe_leave_check(values, full=False, authorization=authorization)`). Never raises `UserError`. Creates nothing.
-  Any unexpected exception is logged (`_logger.exception`) and returned as `{"ok": False, "message": "The duration could not be calculated."}`.
+  `psycopg2.OperationalError` is raised again, so that Odoo can retry. Any other unexpected exception is logged (`_logger.exception`) and returned as `{"ok": False, "message": "The duration could not be calculated."}`.
 - `display` = native `duration_display` of the transient leave.
 
 ### 1.12 `_hpe_leave_create(self, values, upload=None, authorization=False)` [STRONG]

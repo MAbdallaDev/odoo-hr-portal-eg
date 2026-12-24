@@ -69,9 +69,8 @@ Parameters (allow-list; all strings; missing = `None`):
 
 Flow: `values = {key: request.params.get(key) for key in ALLOWED_KEYS}`; `upload = files.get("attachment")` (treated as
 `None` when `not upload or not upload.filename`); `try: leave_id = employee._hpe_leave_create(values, upload)`;
-`except UserError as error:` re-render the form page (HTTP 200) with `hpe_error = error.args[0]` (the fixed message;
-allowed because every `UserError` that reaches here is raised by `_hpe_leave_check` or `_hpe_leave_create` with a literal
-translated string, never built from `str(exception)`) and `form = values`;
+`except HpeUserError as error:` re-render the form page (HTTP 200) with `hpe_error = self._hpe_error_message(error)` (our own
+fixed text) and `form = values`; `except psycopg2.OperationalError: raise`, so that Odoo can retry;
 `except Exception:` `_logger.exception("time off submit failed")` and render the form with `self._hpe_generic_error()`.
 
 | Outcome | Response |

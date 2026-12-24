@@ -49,6 +49,18 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   6. `hr_holidays_attendance` is `auto_install` with `hr_attendance` and `hr_holidays`: it is present in `make test` without `ADDON`
      and absent with `ADDON=hr_portal_eg_leave`. Run both.
   7. `git add` new files before `make lint`: it checks tracked files only.
+- **Found while building T001 to T017** (for the tasks still open):
+  8. `_hpe_leave_check` returns four values; the fourth is the validated document. The text of an `HpeUserError` is `str(exception)`:
+     `args[0]` may be a lazy translation, not a string.
+  9. `assertRaises` of Odoo rolls back on its own, so it hides a missing savepoint. Where a controller catches an error and answers,
+     prove with `try/except` that nothing stays behind.
+  10. A row lock with `SELECT ... FOR UPDATE` does not show the second request what the first one wrote (research D9). Think of it
+      again for withdraw and cancel (T018, T019): both change the leave row itself, so a second one gets a retry.
+  11. Patch a hook of a controller with a function, never with a bare mock: Odoo's router takes a mock for a route and logs a warning.
+  12. A dict literal inside `#{...}` of a `t-attf-` attribute breaks QWeb: put it in a `t-set` first.
+  13. T022: the form needs the company's upload limit for its help text; add `max_upload_mb` to `_hpe_leave_form_values`. A posted
+      value can also be a file object: refill the form with strings only.
+  14. T025 adds the `static/src/interactions/**/*` line to the manifest, together with the script.
 
 ## Phase 1: Setup and shared test base
 
@@ -426,7 +438,7 @@ Added on 2026-12-24: T034 after T024 and T026. T035 after T025 and T032. T036 af
 | FR-007 preview | T017, T023, T035 | `TestLeavePreview.test_preview_creates_nothing`, `TestTimeOffRoutes.test_preview_ok_json`, `TestPreviewScript.*` |
 | FR-008 order of the checks | T012, T013 | `TestLeaveCheckRules.*`, above all `test_order_of_checks` |
 | FR-009 native creation, fixed refusal | T014, T015, T023 | `TestLeaveCreate.*`, `TestLeaveCreateRobustness.*`, `TestTimeOffRoutes.test_post_native_error_shows_fixed_text` |
-| FR-010 document | T013, T014, T022 | `TestLeaveCheckRules.test_document_required_missing`, `test_document_too_large`, `test_document_wrong_type`, `TestLeaveCreate.test_attachment_linked_server_side` |
+| FR-010 document | T013, T014, T022 | `TestLeaveCheckRules.test_document_required_missing`, `test_optional_document_checked_for_every_type` (too large and wrong type), `TestLeaveCreate.test_attachment_linked_server_side` |
 | FR-011 withdraw | T010, T018, T024 | `TestDetailValues.test_can_withdraw_matrix`, `TestWithdraw.*`, `TestWithdrawCancelRoutes.test_withdraw_success_redirect` |
 | FR-012 cancel | T010, T019, T024 | `TestDetailValues.test_can_cancel_matrix`, `TestCancel.*`, `TestWithdrawCancelRoutes.test_cancel_success_redirect` |
 | FR-013 approval stays native | T034 | `TestNativeLeaveGuard.*` |
@@ -478,6 +490,7 @@ A number written in more than one place. Change it only after its grep; fix ever
 | Number | Meaning | Authoritative place | Copies (grep) |
 |---|---|---|---|
 | 20 | requests per page | `HPE_LEAVE_PAGE_SIZE` (`data-model.md` §2) | `grep -rnw 20` in the places |
+| 1096 | longest request in days (G-L1-124) | `HPE_LEAVE_MAX_DAYS` (`data-model.md` §2) | `grep -rnw 1096` in the places |
 | 1000 | characters of the description | `HPE_LEAVE_DESCRIPTION_MAX` | `grep -rnw 1000` in the places |
 | 500 | characters of the cancel reason | `HPE_LEAVE_REASON_MAX` | `grep -rnw 500` in the places |
 | 1 and 3 hours | default authorization limits | `models/res_company.py` | `grep -rnE "1 (and\|to) 3 hours\|1\.0 and 3\.0"` in the places |
