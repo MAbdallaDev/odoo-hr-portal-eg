@@ -104,6 +104,8 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
       TEST_DB=hrp_test006_<n> TEST_LOG=odoo-test006_<n>.log ARGS=--http-port=803<n>`. Use an own `DEMO_DB`, such as `hrp_demo006`, for
       `make demo`: `hrp_demo` belongs to the maintainer. `make coverage` writes one `.coverage` file in the repository root: two
       coverage runs at the same time need their own `COVERAGE_FILE`.
+  23. For T030 onwards: the last run of all tests (1015) was before T029. T029 added one test and texts, so 1016 are expected; T030 runs
+      all of them on the final code. Closed on 2026-12-25 after T029 at the size limit of `docs/session-guide.md` §2.
 
 ## Phase 1: US1 - the dashboard at a glance (P1)
 
@@ -407,7 +409,10 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   Test: `TestReleaseFiles.test_readme_and_index` (T028)
   Covers: FR-019 (part).
   Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestReleaseFiles` -> `test_readme_and_index` red before, green
-  after (with T027); docutils reads the file without a warning. The three accrual steps were not run in a database (2026-12-25).
+  after (with T027); docutils reads the file without a warning. The accrual steps were tried later the
+  same day in the forms of Odoo on `hrp_test006_a`, with the date moved from March 2027 to February 2028: with "At the end of the
+  accrual period" the portal shows 0 hours, then 4, 2 after an authorization of 2 hours, and 4 again on the next first of the month. The
+  README was corrected: menu names, unit and frequency of the milestone, start date, and the warning about "At the start" (2026-12-25).
 - [X] T025 [P] [US4] `hr_portal_eg/static/description/index.html`: one self-contained fragment under 15 KB (inline CSS, no external file, no
   script): headline, three benefits, how it works, works with, Arabic and phones, licence and author. No claim about Enterprise or payroll.
   The pictures come with T037.
@@ -452,7 +457,9 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestReleaseFiles` -> before the change 1 error of 7 tests
   (`test_changelog_has_1_0_0`: no second title), after it 0 failed, 0 error(s) of 7 tests, clean log. The lines of the changelog were
   read against the code: two were out of date (the cards of both addons) and "Unpaid" in half days was missing. Also corrected: the first
-  line of `docs/README.md` and `AGENTS.md` §5, which still said that there was no code. `make lint` clean (2026-12-25).
+  line of `docs/README.md` and `AGENTS.md` §5, which still said that there was no code. `make lint` clean
+  (2026-12-25). `make test ADDON=hr_portal_eg` -> 0 failed of 429 tests, `make test ADDON=hr_portal_eg_leave` -> 0 failed of 352, clean
+  logs; the attendance addon was not run again (T030).
 - [ ] T030 [US4] Coverage. `make coverage` (all addons) and `make coverage ADDON=<addon>` for each of the three; list uncovered lines with
   `venv/bin/coverage report -m --include='<addon>/*'` and add tests for lines of this spec. An addon below 90 % blocks the release. Write
   the four numbers in "Measured numbers".

@@ -33,10 +33,20 @@ Monthly authorization balance
 
 For example 4 hours each month, lost when they are not used:
 
-1. On the authorization type, tick "Requires allocation".
-2. In Time Off, create an accrual plan that adds 4 hours each month, with a
-   maximum of 4 hours.
-3. Allocate the type to the employees with this accrual plan.
+1. On the authorization type (Time Off > Configuration > Time Off Types), tick
+   "Requires allocation".
+2. In Time Off > Configuration > Accrual Plans, create a plan and keep "At the
+   end of the accrual period". Create one milestone: 4 Hours, Monthly, on day 1
+   of the month (Odoo proposes 1 Days, Daily). Tick "Define a balance cap?" and
+   enter 4.
+3. In Time Off > Management > Allocations, create an "Accrual Allocation" for the
+   employee with this type and this plan, and approve it. Use the first day of a
+   month as start date: Odoo gives only a part of the hours for a part of a month.
+
+The first 4 hours arrive on the first day of the next month. After that the
+balance goes back to 4 hours each month and never above it. Do not choose "At the
+start of the accrual period": Odoo then goes above the cap (6 hours, then 10, in a
+test with 2 hours taken).
 
 On the portal
 =============
