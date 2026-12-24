@@ -111,13 +111,17 @@ export class HpeTimeOffPreview extends Interaction {
       }
       body.append(name, value);
     }
-    const text = await this.waitFor(this.readDuration(body));
+    const {text, balance} = await this.waitFor(this.readPreview(body));
     if (turn === this.turn) {
       this.showDuration(text);
+      if (balance) {
+        // The balance on the first day of the request, not today's.
+        this.el.querySelector("output").textContent = balance;
+      }
     }
   }
 
-  async readDuration(body) {
+  async readPreview(body) {
     try {
       const response = await fetch(PREVIEW_URL, {
         method: "POST",
@@ -128,12 +132,16 @@ export class HpeTimeOffPreview extends Interaction {
       // Without a session Odoo redirects to the login page; the token of an older
       // session is a bad request.
       if (response.type === "opaqueredirect" || response.status === 400) {
-        return this.el.querySelector('.o_hpe_msg[data-key="expired"]').textContent;
+        const expired = this.el.querySelector('.o_hpe_msg[data-key="expired"]');
+        return {text: expired.textContent};
       }
       const result = await response.json();
-      return result.ok ? result.display : result.message;
+      return {
+        text: result.ok ? result.display : result.message,
+        balance: result.balance,
+      };
     } catch {
-      return "";
+      return {text: ""};
     }
   }
 

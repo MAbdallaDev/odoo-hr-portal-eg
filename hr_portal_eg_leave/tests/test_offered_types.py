@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from odoo.tests import tagged
 
 from .common import HpeLeaveCommon
@@ -92,3 +94,39 @@ class TestOfferedTypes(HpeLeaveCommon):
         self.assertIn(self.type_hours, self._offered(self.employee_a))
         self.company_a.hpe_authorization_type_id = False
         self.assertNotIn(self.type_hours, self._offered(self.employee_a))
+
+    def test_allocation_of_a_later_period(self):
+        """In December an employee asks for January: next year's allocation counts."""
+        today = self.employee_a._hpe_today()
+        for start, end, offered in (
+            (timedelta(30), timedelta(300), True),
+            (timedelta(30), None, True),
+            (timedelta(-30), timedelta(0), True),
+            (timedelta(-30), timedelta(-1), False),
+        ):
+            with self.subTest(start=start.days, end=end and end.days):
+                leave_type = self._hpe_new_type("HPE Period", requires_allocation=True)
+                self._hpe_allocate(
+                    self.employee_a,
+                    leave_type,
+                    5,
+                    date_from=today + start,
+                    date_to=end is not None and today + end,
+                )
+                found = leave_type in self._offered(self.employee_a)
+                self.assertIs(found, offered)
+
+    def test_used_up_now_but_allocated_later(self):
+        today = self.employee_a._hpe_today()
+        leave_type = self._hpe_new_type("HPE Two Years", requires_allocation=True)
+        self._hpe_allocate(
+            self.employee_a, leave_type, 2, date_to=today + timedelta(30)
+        )
+        self._hpe_make_leave(
+            self.employee_a, leave_type, self._hpe_day(0), self._hpe_day(1)
+        )
+        self.assertNotIn(leave_type, self._offered(self.employee_a))
+        self._hpe_allocate(
+            self.employee_a, leave_type, 2, date_from=today + timedelta(31)
+        )
+        self.assertIn(leave_type, self._offered(self.employee_a))

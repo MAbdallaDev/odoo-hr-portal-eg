@@ -1,7 +1,8 @@
 import logging
 import math
-from datetime import timedelta
+from datetime import date, datetime, time, timedelta
 
+import pytz
 from psycopg2 import OperationalError
 
 from odoo import models
@@ -19,8 +20,10 @@ from odoo.addons.hr_portal_eg.tools.validation import (
 )
 
 from .hr_leave import (
+    HPE_LEAVE_ACTIVE_STATES,
     HPE_LEAVE_DESCRIPTION_MAX,
     HPE_LEAVE_MAX_DAYS,
+    HPE_LEAVE_MAX_DISTANCE,
     HPE_LEAVE_PAGE_SIZE,
     HPE_LEAVE_REASON_MAX,
 )
@@ -51,6 +54,8 @@ class HrEmployee(models.Model):
     def _hpe_offered_leave_types(self):
         """Return the types this employee may request, as a sudo recordset.
 
+        A type that needs an allocation counts when one is valid today or later: in
+        December an employee asks for January. The balance check looks at the dates.
         Internal: callers reduce the result to plain values.
         """
         self.ensure_one()
@@ -76,7 +81,12 @@ class HrEmployee(models.Model):
         )
         # The native cache of this field does not know which employee it was made for.
         leave_types.invalidate_recordset(["has_valid_allocation"], flush=False)
-        return leave_types.filtered(
+        # Odoo keeps allocations that start before the first date and end after the
+        # second one: here every one that has not ended.
+        dated_types = leave_types.with_context(
+            default_date_from=date.max, default_date_to=self._hpe_today()
+        )
+        return leave_types & dated_types.filtered(
             lambda leave_type: (
                 not leave_type.requires_allocation or leave_type.has_valid_allocation
             )
@@ -111,6 +121,19 @@ class HrEmployee(models.Model):
             }
             for leave_type in leave_types
         ]
+
+    def _hpe_leave_balance_text(self, new_leave):
+        """Return the balance on the first day, or "" for a type without allocation."""
+        leave_type = new_leave.holiday_status_id
+        if not leave_type.requires_allocation:
+            return ""
+        employee = new_leave.employee_id._origin
+        [(_name, data, _requires, _type_id)] = leave_type.get_allocation_data(
+            employee, new_leave.request_date_from
+        )[employee]
+        return self._hpe_amount_text(
+            data["virtual_remaining_leaves"], leave_type.request_unit
+        )
 
     def _hpe_number_text(self, number):
         """Return "8" or "2.50": a whole number has no decimals."""
@@ -422,6 +445,13 @@ class HrEmployee(models.Model):
             raise HpeUserError(self.env._("This time off type is not available."))
         return leave_type
 
+    def _hpe_leave_first_day(self, value):
+        """Return the posted first day of a request, if it is not too far from today."""
+        day = parse_date(value)
+        if abs((day - self._hpe_today()).days) > HPE_LEAVE_MAX_DISTANCE:
+            raise HpeUserError(self.env._("Please enter a valid date."))
+        return day
+
     def _hpe_leave_check_dates(self, values, leave_type):
         """Return the native date and period values of a full or half day request."""
         period_error = self.env._("The selected period is not valid.")
@@ -433,12 +463,12 @@ class HrEmployee(models.Model):
                 raise HpeUserError(
                     self.env._("This time off type cannot be taken as a half day.")
                 )
-            date_from = date_to = parse_date(values.get("half_day_date"))
+            date_from = date_to = self._hpe_leave_first_day(values.get("half_day_date"))
             period_from = period_to = values.get("half_day_period")
             if period_from not in ("am", "pm"):
                 raise HpeUserError(period_error)
         else:
-            date_from = parse_date(values.get("request_date_from"))
+            date_from = self._hpe_leave_first_day(values.get("request_date_from"))
             date_to = parse_date(values.get("request_date_to"))
             if date_to < date_from:
                 raise HpeUserError(
@@ -456,7 +486,7 @@ class HrEmployee(models.Model):
 
     def _hpe_leave_check_hours(self, values):
         """Return the native date and hour values of an authorization."""
-        day = parse_date(values.get("request_date_from"))
+        day = self._hpe_leave_first_day(values.get("request_date_from"))
         try:
             start, end = (
                 parse_float(values.get(key), 0, HPE_LAST_HALF_HOUR)
@@ -558,29 +588,110 @@ class HrEmployee(models.Model):
                 self.env._("You already have time off on some of these days.")
             )
 
+    def _hpe_leave_has_balance(self, new_leave):
+        """Tell if the allocations cover this request, counted as Odoo does at create.
+
+        Odoo takes each part of a request from the allocations valid on those days, so
+        one request may use the balance of two years. hr.leave._check_validity counts
+        only stored leaves: this puts the new one, and those after it, on top.
+        """
+        employee = new_leave.employee_id._origin
+        leave_type = new_leave.holiday_status_id
+        first_day = new_leave.date_from.date()
+        later = new_leave.search(
+            [
+                ("employee_id", "=", employee.id),
+                ("holiday_status_id", "=", leave_type.id),
+                ("state", "in", HPE_LEAVE_ACTIVE_STATES),
+                ("date_from", ">", new_leave.date_from),
+            ],
+            order="date_from, id",
+        )
+        consumed, extra = employee.with_context(
+            ignored_leave_ids=later.ids
+        )._get_consumed_leaves(leave_type, first_day)
+        data = consumed[employee][leave_type]
+        # Odoo's order: the allocation that ends first, then accruals, then the others.
+        allocations = sorted(
+            data,
+            key=lambda allocation: (
+                allocation.date_to or date.max,
+                allocation.allocation_type != "accrual",
+            ),
+        )
+        valid = [
+            allocation
+            for allocation in allocations
+            if allocation.date_from <= first_day
+            and (not allocation.date_to or allocation.date_to >= first_day)
+        ]
+        if not sum(data[allocation]["max_leaves"] for allocation in valid):
+            return False
+        # Odoo leaves later requests on an accrual plan out: more is earned until then.
+        accruals = [
+            a
+            for a in allocations
+            if a.allocation_type == "accrual"
+            and (not a.date_to or a.date_to >= first_day)
+        ]
+        later = later.filtered(
+            lambda leave: (
+                leave.date_from.date() == first_day
+                or not any(a.date_from <= leave.date_to.date() for a in accruals)
+            )
+        )
+
+        def missing(leaves):
+            """Return what these leaves lack and what is left in each allocation."""
+            left = {a: data[a]["virtual_remaining_leaves"] for a in allocations}
+            lacking = sum(self._hpe_leave_take(leave, left) for leave in leaves)
+            return lacking, left
+
+        lacking, left = missing([new_leave, *later])
+        if leave_type.allows_negative:
+            excess = extra[employee][leave_type]["excess_days"].values()
+            lacking += sum(day["amount"] for day in excess)
+            balance = sum(left[allocation] for allocation in valid) - lacking
+            allowed = -leave_type.max_allowed_negative
+            return float_compare(balance, allowed, precision_digits=2) >= 0
+        return float_compare(lacking, missing(later)[0], precision_digits=2) <= 0
+
+    def _hpe_leave_take(self, leave, left):
+        """Take a leave from the allocations in `left`; return what is missing."""
+        employee = leave.employee_id._origin
+        by_hour = leave.holiday_status_id.request_unit == "hour"
+        needed = leave.number_of_hours if by_hour else leave.number_of_days
+        whole = needed
+        for allocation, remaining in left.items():
+            start = max(
+                leave.date_from, datetime.combine(allocation.date_from, time.min)
+            )
+            end = leave.date_to
+            if allocation.date_to:
+                end = min(end, datetime.combine(allocation.date_to, time.max))
+            if start > end or remaining <= 0:
+                continue
+            part = whole
+            if (start, end) != (leave.date_from, leave.date_to):
+                part = employee._get_calendar_attendances(
+                    start.replace(tzinfo=pytz.UTC), end.replace(tzinfo=pytz.UTC)
+                )["hours" if by_hour else "days"]
+            taken = min(part, remaining, needed)
+            left[allocation] -= taken
+            needed -= taken
+        return needed
+
     def _hpe_leave_check_rules(self, leave_type, new_leave):
         """Refuse an overlap, a missing balance and a mandatory day.
 
         Odoo checks the same at create, but its texts may name employees.
         """
         self._hpe_leave_check_overlap(new_leave)
-        if leave_type.requires_allocation:
-            employee = new_leave.employee_id._origin
-            [(_name, data, _requires, _type_id)] = leave_type.get_allocation_data(
-                employee, new_leave.request_date_from
-            )[employee]
-            available = data["virtual_remaining_leaves"]
-            if leave_type.allows_negative:
-                available += leave_type.max_allowed_negative
-            requested = (
-                new_leave.number_of_hours
-                if leave_type.request_unit == "hour"
-                else new_leave.number_of_days
+        needs_balance = leave_type.requires_allocation
+        if needs_balance and not self._hpe_leave_has_balance(new_leave):
+            raise HpeUserError(
+                self.env._("You do not have enough balance for this time off type.")
             )
-            if float_compare(requested, available, precision_digits=2) > 0:
-                raise HpeUserError(
-                    self.env._("You do not have enough balance for this time off type.")
-                )
         if new_leave.has_mandatory_day:
             raise HpeUserError(
                 self.env._("These dates include a mandatory working day.")
@@ -705,8 +816,11 @@ class HrEmployee(models.Model):
         try:
             # Odoo posts the reason before it writes the state, so both are undone
             # together. Two changes at the same moment: as in _hpe_leave_withdraw.
+            # Without a reason Odoo tells no approver, so there is always one.
             with self.env.cr.savepoint():
-                leave._action_user_cancel(reason or None)
+                leave._action_user_cancel(
+                    reason or self.env._("The employee gave no reason.")
+                )
         except UserError as error:
             _logger.info("time off cancel refused: %s", error)
             raise self._hpe_leave_locked_error() from None
@@ -716,19 +830,22 @@ class HrEmployee(models.Model):
         """Return the duration Odoo will count for the posted values, creating nothing.
 
         An answer for the page: {"ok": True, display, days, hours} or
-        {"ok": False, "message": fixed text}.
+        {"ok": False, "message": fixed text}. A type with an allocation also gives its
+        "balance" on the first day, which can differ from today's.
         """
         self.ensure_one()
         try:
             new_leave = self._hpe_leave_check(
                 values, full=False, authorization=authorization
             )[2]
-            return {
+            result = {
                 "ok": True,
                 "display": new_leave.duration_display,
                 "days": new_leave.number_of_days,
                 "hours": new_leave.number_of_hours,
             }
+            balance = self._hpe_leave_balance_text(new_leave)
+            return {**result, "balance": balance} if balance else result
         except HpeUserError as error:
             return {"ok": False, "message": str(error)}
         except OperationalError:

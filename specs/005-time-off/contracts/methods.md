@@ -70,7 +70,8 @@ Not in this spec (007, 008).
 - Steps: `employee = self.sudo()`; `company = employee.company_id`; search on `hr.leave.type` with `sudo()` and
   `with_context(employee_id=employee.id, default_employee_id=employee.id)`:
   `[("active", "=", True), ("hpe_portal_available", "=", True), "|", ("company_id", "=", company.id), "&", ("company_id", "=", False), ("country_id", "in", [False, company.country_id.id])]`, `order="sequence, id"`;
-  then `.filtered(lambda t: not t.requires_allocation or t.has_valid_allocation)` and
+  then `.filtered(lambda t: not t.requires_allocation or t.has_valid_allocation)`, read with `default_date_from=date.max` and
+  `default_date_to=today`, so an allocation that is valid today **or later** counts (F-02 of `review.md`), and
   `.filtered(lambda t: t.request_unit != "hour" or t == company.hpe_authorization_type_id)`.
 - `# sudo:` no ACL on `hr.leave.type` for the employee; the domain is bound to the employee's company; the employee is
   fixed in the context.
@@ -145,13 +146,13 @@ Not in this spec (007, 008).
 - Returns `(leave_type_id: int, vals: dict, new_leave: sudo transient hr.leave, document)`; `document` is the tuple of `validate_upload` or `None`, because an upload can be read only once. Raises `HpeUserError(fixed message)`; its text is `str(exception)` (a lazy translation, so not `args[0]`).
 - Order (FR-008), stop at first failure:
   1. `holiday_status_id`: `parse_int(value, 1, 2**31 - 1)`; id must be in `_hpe_offered_leave_types().ids` and must not be the authorization type -> else "This time off type is not available." With `authorization` the type is `_hpe_authorization_type()`; empty -> the same message.
-  2. dates: `leave_length` is `full` (default when absent) or `half`, else "The selected period is not valid."; `half` on a type that is not `half_day` -> "This time off type cannot be taken as a half day." Full: `parse_date` both ("Please enter a valid date."); `to >= from` else "The end date must be on or after the start date."; more than `HPE_LEAVE_MAX_DAYS` days -> "Please enter a valid date." (G-L1-124). Half: `parse_date(half_day_date)` is both dates. Authorization: `parse_date(request_date_from)` is both dates.
+  2. dates: `leave_length` is `full` (default when absent) or `half`, else "The selected period is not valid."; `half` on a type that is not `half_day` -> "This time off type cannot be taken as a half day." Full: `parse_date` both ("Please enter a valid date."); `to >= from` else "The end date must be on or after the start date."; more than `HPE_LEAVE_MAX_DAYS` days -> "Please enter a valid date." (G-L1-124). Half: `parse_date(half_day_date)` is both dates. Authorization: `parse_date(request_date_from)` is both dates. Every first day more than `HPE_LEAVE_MAX_DISTANCE` days before or after today -> "Please enter a valid date." (G-L1-124).
   3. periods and hours: `half_day` type, full: `request_date_from_period = "am"`, `request_date_to_period = "pm"`; half: `half_day_period` must be in `("am", "pm")`, else "The selected period is not valid.", and is written to both. Authorization: hours via `parse_float(value, 0, 23.5)`, multiple of 0.5, `to > from`, else "Please choose a start and end time. The end must be after the start."; then `min_hours <= to - from <= max_hours` of the employee's company, else "An authorization must be from %(min)s to %(max)s hours." `day` type: neither is written.
   4. description length <= 1000 else "The description is too long. The maximum is 1000 characters."
   5. build `new_leave = self.env["hr.leave"].sudo().new(vals_with_employee)`. Time off: if `new_leave.number_of_days <= 0` -> the overlap message when step 7 applies (Odoo counts days with an approved leave as free), else "The selected dates contain no working time." Authorization: if `float_compare(new_leave.number_of_hours, to - from, precision_digits=2) != 0` -> also the overlap message when step 7 applies, else "Please choose a working day and a time inside your working hours. For another time, please contact HR."
   6. if `not full`: return.
   7. overlap: if the type's `allow_request_on_top` is false and `new_leave.dashboard_warning_message` -> "You already have time off on some of these days."
-  8. balance: for `requires_allocation` types: requested (`number_of_hours` for hour types else `number_of_days`) > `remaining + (max_allowed_negative if allows_negative else 0)`, with `remaining` from `get_allocation_data` on the first day of the leave, as native `_check_validity` does, -> "You do not have enough balance for this time off type."
+  8. balance: for `requires_allocation` types: `_hpe_leave_has_balance(new_leave)` is false (research D4: the same count as native `_check_validity`, each part of the request taken from the allocations valid on its days) -> "You do not have enough balance for this time off type."
   9. `new_leave.has_mandatory_day` -> "These dates include a mandatory working day."
   10. time off only: a `support_document` type with `upload` `None` -> "Please attach a supporting document for this time off type."; any `upload` that is not `None` -> `validate_upload(upload)` (its fixed messages), for every type. Authorization: no document is asked or read.
 - `# sudo:` transient record needs access to type, calendar and mandatory days; employee fixed in vals.
@@ -162,6 +163,8 @@ Not in this spec (007, 008).
   (the message of the `UserError` raised by `_hpe_leave_check(values, full=False, authorization=authorization)`). Never raises `UserError`. Creates nothing.
   `psycopg2.OperationalError` is raised again, so that Odoo can retry. Any other unexpected exception is logged (`_logger.exception`) and returned as `{"ok": False, "message": "The duration could not be calculated."}`.
 - `display` = native `duration_display` of the transient leave.
+- A type that needs an allocation adds `"balance": str`, for example "5 days": its balance on the first day of the request. The
+  form shows today's balance until the dates are known.
 
 ### 1.12 `_hpe_leave_create(self, values, upload=None, authorization=False)` [STRONG]
 
@@ -189,8 +192,8 @@ Not in this spec (007, 008).
 - `reason`: `None` or plain text already stripped; method re-checks `len(reason) <= 500` ("The reason is too long. The maximum is 500 characters.").
 - Returns `True` / `False` (not found) / raises the same locked `UserError` as 1.13 when the guard fails
   (`state not in ('validate1', 'validate')` or `request_date_from < today`) or when the native cancel raises.
-- Steps: find, guard `_hpe_leave_can_cancel`, then `leave._action_user_cancel(reason or None)` (native posts the reason
-  as an internal note and notifies approvers). Native `ValidationError` -> locked message.
+- Steps: find, guard `_hpe_leave_can_cancel`, then `leave._action_user_cancel(reason or "The employee gave no reason.")` (native
+  posts the reason as an internal note and notifies approvers; without a reason it would do neither). Native `ValidationError` -> locked message.
 - `# sudo:` `_check_approval_update` returns `True` under `sudo()` (`hr_leave.py:1467-1470`), therefore the portal guard is
   the only guard; the reason is escaped by the native `Markup(...).format`.
 

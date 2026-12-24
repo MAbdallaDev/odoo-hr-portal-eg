@@ -99,6 +99,17 @@ class TestLeavePreview(HpeLeaveCommon):
                     ),
                 )
 
+    def test_balance_is_the_one_of_the_first_day(self):
+        """The form shows today's balance; next year's can be another one."""
+        leave_type = self._hpe_new_type("HPE Periods", requires_allocation=True)
+        self._hpe_allocate(self.employee_a, leave_type, 2, date_to=self._hpe_day(6))
+        self._hpe_allocate(self.employee_a, leave_type, 5, date_from=self._hpe_day(7))
+        for start, balance in ((0, "2 days"), (7, "5 days")):
+            with self.subTest(start=start):
+                result = self._preview(self._values(leave_type, start, start))
+                self.assertEqual(result["balance"], balance)
+        self.assertNotIn("balance", self._preview(self._values()))
+
     def test_unexpected_error_returns_fixed_message(self):
         check = patch.object(
             self.env.registry["hr.employee"],

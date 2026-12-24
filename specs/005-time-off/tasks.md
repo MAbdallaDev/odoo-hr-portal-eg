@@ -535,7 +535,7 @@ These tasks add checks; they do not change what T001 to T032 ask for.
   `make demo` database; it is skipped without demo data. Found and fixed: the working hours of the authorization form were not in
   `<bdi dir="ltr">` (seen red). A duration is text ("2 days"), so it is in a plain `<bdi>`. Each other test was seen red on a broken
   copy: description as markup, file name outside `<bdi>`, an icon without `aria-hidden`, an empty status, `margin-left` and a hex colour.
-  `make demo-ci` now names `TestTimeOffDemo`; it was not run, Docker was not running. Looked at with headless Chrome on the demo
+  `make demo-ci` now names `TestTimeOffDemo` and ran it (T033). Looked at with headless Chrome on the demo
   database as Mona, 360 px, English and Arabic: list, form, authorization, pending request (the approved one in English only). No
   sideways scroll, no field, link or button under 44 px, right to left mirrored. Three small things to judge in T029: "Choose a time"
   is cut off in the two time lists, a single balance card fills half of the row, and the texts are English until spec 006. This does
@@ -548,13 +548,27 @@ These tasks add checks; they do not change what T001 to T032 ask for.
   Evidence: all addons at `e6b90ec`, in two runs at the same time: 386 and 526 tests, 0 failed, clean logs; `make demo`
   (`hrp_demo005`) clean log; `make lint` passed. After that only the test of T030 and documents changed; with it 913 tests. A script
   found every test named in the two tables above and every FR and SC of `spec.md`. `make test-ci` and `make demo-ci`
-  NOT RUN: Docker was off, so the new demo test in `demo-ci` is unproven until the CI of the pull request (2026-12-24).
+  NOT RUN then: Docker was off. Run later on 2026-12-24 by the review on this commit (`f20da06`): `make test-ci` 913 tests and
+  `make demo-ci` 17 tests, the 2 of `TestTimeOffDemo` included, 0 failed, clean logs.
+- [X] T037 [STRONG] Findings F-01 to F-05 of `review.md`. Balance of a request over two allocations (F-01), types with an allocation
+  that starts later (F-02), a limit on how far away the first day is (F-03), approvers told of a cancellation without a reason (F-04),
+  one close-out out of `f20da06` and the detached `e51edb0` (F-05).
+  Covers: FR-005, FR-007, FR-008, FR-012, FR-024.
+  Evidence: the new tests fail on the code of `f20da06`. The addon, as its `hpe_security` tests and the others: 195 + 133 = 328 tests; the
+  other two addons 597; 0 failed, clean logs. `make coverage ADDON=hr_portal_eg_leave` 100 % (600 statements, 327 tests). `make lint`
+  passed. `make demo` clean, `TestTimeOffDemo` 2 tests. In Docker `make test-ci` 924 tests and `make demo-ci`, 0 failed, clean logs.
+  `test_accrual_leaves_later_requests_out` and two setups of `test_balance_is_the_one_of_odoo` were added after the coverage and
+  `test-ci` runs; the code did not change after them. Guards broken once in a copy, each caught: the limit for past days
+  (`test_first_day_too_far_away_refused`), the default reason (`test_approver_is_told_with_and_without_a_reason`), later allocations
+  and ended ones (`test_allocation_of_a_later_period`), the balance of the first day (`test_balance_is_the_one_of_the_first_day`),
+  the part of a request in each allocation (`test_balance_over_two_allocations`), later requests (`test_balance_is_the_one_of_odoo`)
+  and later requests on an accrual plan (`test_accrual_leaves_later_requests_out`) (2026-12-24).
 
 ## Dependencies and order
 
 T001 -> T002 -> T003 -> T004. T003 -> T005 -> T006 -> T007 -> T008 -> T009 -> T010 -> T011. T016 after T009 (template and list route; needs `_hpe_notice_messages` from 002). T012 -> T013 after T005, T006, T007. T013 -> T014 -> T015. T017 after T013 and T014. T018, T019 after T010 and T007. T020 after T006. T021 after T002.
 T022 and T023 together after T011, T014, T017 (write the T022 tests first, T023 makes them pass). T024 after T018, T019, T022. T025 after T023. T026 after T023, T024. T027 after T016. T028 after T020 and spec 001 demo base. T031 after T014, T017; `test_second_schedule_not_considered` needs spec 003 T030. T032 after T023, T025, T026, T031. T029 and T030 after T032. T029 after T028. T030 last.
-Added on 2026-12-24: T034 after T024 and T026. T035 after T025 and T032. T036 after T028 and T032. T030 after T034, T035 and T036. T033 after T030, the last task. T029 is for the maintainer.
+Added on 2026-12-24: T034 after T024 and T026. T035 after T025 and T032. T036 after T028 and T032. T030 after T034, T035 and T036. T033 after T030. T037 after the review. T029 is for the maintainer.
 
 ## Requirement coverage (keep in step with the tests)
 
@@ -564,14 +578,14 @@ Added on 2026-12-24: T034 after T024 and T026. T035 after T025 and T032. T036 af
 | FR-002 balances | T006, T016 | `TestBalances.*`, `TestTimeOffPages.test_list_shows_balance_and_status` |
 | FR-003 own requests, 20 per page | T009, T016 | `TestPageValues.test_rows_of_other_employee_excluded`, `test_order_start_date_desc`, `test_pagination`, `TestTimeOffPages.test_pager_second_page` |
 | FR-004 status mapping | T008, T010, T022 | `TestStatusMapping.*`, `TestTimeOffTemplates.test_detail_shows_fields` |
-| FR-005 offered types | T005, T011 | `TestOfferedTypes.*`, `TestFormValues.test_types_are_offered_types_only` |
+| FR-005 offered types | T005, T011, T037 | `TestOfferedTypes.*`, `TestFormValues.test_types_are_offered_types_only` |
 | FR-006 accepted fields | T012, T022, T023 | `TestLeaveCheckInput.*`, `TestTimeOffTemplates.test_balance_not_in_type_label`, `TestTimeOffRoutes.test_post_ignores_extra_parameters` |
-| FR-007 preview | T017, T023, T035 | `TestLeavePreview.test_preview_creates_nothing`, `TestTimeOffRoutes.test_preview_ok_json`, `TestPreviewScript.*` |
-| FR-008 order of the checks | T012, T013 | `TestLeaveCheckRules.*`, above all `test_order_of_checks` |
+| FR-007 preview | T017, T023, T035, T037 | `TestLeavePreview.test_preview_creates_nothing`, `test_balance_is_the_one_of_the_first_day`, `TestTimeOffRoutes.test_preview_ok_json`, `TestPreviewScript.*` |
+| FR-008 checks and their order | T012, T013, T037 | `TestLeaveCheckRules.*`, for the balance `test_balance_is_the_one_of_odoo`; for the order `test_order_of_checks` (overlap before balance only, F-06 of `review.md`) |
 | FR-009 native creation, fixed refusal | T014, T015, T023 | `TestLeaveCreate.*`, `TestLeaveCreateRobustness.*`, `TestTimeOffRoutes.test_post_native_error_shows_fixed_text` |
 | FR-010 document | T013, T014, T022 | `TestLeaveCheckRules.test_document_required_missing`, `test_optional_document_checked_for_every_type` (too large and wrong type), `TestLeaveCreate.test_attachment_linked_server_side` |
 | FR-011 withdraw | T010, T018, T024 | `TestDetailValues.test_can_withdraw_matrix`, `TestWithdraw.*`, `TestWithdrawCancelRoutes.test_withdraw_success_redirect` |
-| FR-012 cancel | T010, T019, T024 | `TestDetailValues.test_can_cancel_matrix`, `TestCancel.*`, `TestWithdrawCancelRoutes.test_cancel_success_redirect` |
+| FR-012 cancel | T010, T019, T024, T037 | `TestDetailValues.test_can_cancel_matrix`, `TestCancel.*` (`test_approver_is_told_with_and_without_a_reason`), `TestWithdrawCancelRoutes.test_cancel_success_redirect` |
 | FR-013 approval stays native | T034 | `TestNativeLeaveGuard.*` |
 | FR-014 id with owner, same 404 | T007, T023, T024, T026 | `TestFindOwnLeave.*`, `TestTimeOffSecurity.test_not_found_and_not_owned_are_indistinguishable` |
 | FR-015 POST and CSRF | T023, T024, T026 | `TestTimeOffSecurity.test_post_without_csrf_400_all_post_routes`, `test_get_routes_change_nothing` |
@@ -583,7 +597,7 @@ Added on 2026-12-24: T034 after T024 and T026. T035 after T025 and T032. T036 af
 | FR-021 demo data | T028, T036 | `TestTimeOffDemo.*` |
 | FR-022 authorization form | T005, T031, T032 | `TestAuthorization.test_type_from_setting`, `test_posted_type_ignored`, `TestAuthorizationRoutes.*` |
 | FR-023 length and working hours | T031, T032, T035 | `TestAuthorizationRoutes.test_form_200`, `test_preview_authorization`, `TestPreviewScript.test_authorization_end_times`, `TestAuthorization.test_length_limits`, `test_outside_schedule_refused`, `test_across_break_refused`, `test_bad_hours` |
-| FR-024 monthly balance stays native | T031 | `TestAuthorization.test_no_allocation_no_limit`, `test_balance_with_allocation` |
+| FR-024 monthly balance stays native | T031, T037 | `TestAuthorization.test_no_allocation_no_limit`, `test_balance_with_allocation`, `test_monthly_accrual_plan`, `test_accrual_of_a_later_month`, `test_accrual_leaves_later_requests_out` |
 | FR-025 days here, hours there | T012, T031 | `TestLeaveCheckInput.test_authorization_type_refused_in_time_off_form`, `test_hours_ignored` |
 | SC-001 request in under 1 minute on a phone | T029 | MANUAL only: it needs a person and a phone |
 | SC-002 security tests | T026, T034 | `TestTimeOffSecurity.*`, `TestSudoInventory.*`, `TestNativeLeaveGuard.*` |
@@ -623,6 +637,7 @@ A number written in more than one place. Change it only after its grep; fix ever
 |---|---|---|---|
 | 20 | requests per page | `HPE_LEAVE_PAGE_SIZE` (`data-model.md` §2) | `grep -rnw 20` in the places |
 | 1096 | longest request in days (G-L1-124) | `HPE_LEAVE_MAX_DAYS` (`data-model.md` §2) | `grep -rnw 1096` in the places |
+| 366 | most days between today and the first day of a request (G-L1-124) | `HPE_LEAVE_MAX_DISTANCE` (`data-model.md` §2) | `grep -rnw 366` in the places |
 | 1000 | characters of the description | `HPE_LEAVE_DESCRIPTION_MAX` | `grep -rnw 1000` in the places |
 | 500 | characters of the cancel reason | `HPE_LEAVE_REASON_MAX` | `grep -rnw 500` in the places |
 | 1 and 3 hours | default authorization limits | `models/res_company.py` | `grep -rnE "1 (and\|to) 3 hours\|1\.0 and 3\.0"` in the places |
@@ -638,9 +653,9 @@ A number written in more than one place. Change it only after its grep; fix ever
 
 | Number | Value | Command | Date |
 |---|---|---|---|
-| Tests of `hr_portal_eg_leave` / all addons / `hpe_security` of all addons | 316 / 913 / 431 | T030, T033 | 2026-12-24 |
-| Coverage of `hr_portal_eg_leave` | 100 % (545 statements) | T030 | 2026-12-24 |
-| Queries of `GET /my/ess/time-off` with 1 and 20 requests | 31 and 31 (32 and 32 with 3 and 20 requests, one type with an allocation) | T027 | 2026-12-24 |
+| Tests of `hr_portal_eg_leave` / all addons / `hpe_security` of all addons | 328 / 925 / 441 | T037 | 2026-12-24 |
+| Coverage of `hr_portal_eg_leave` | 100 % (600 statements) | T037 | 2026-12-24 |
+| Queries of `GET /my/ess/time-off` with 1 and 20 requests | 31 and 31 (32 and 32 with 3 and 20 requests, one type with an allocation) | T027, T037 | 2026-12-24 |
 
 ## Definition of done (spec 005)
 

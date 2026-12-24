@@ -4,6 +4,7 @@ from unittest.mock import patch
 
 from psycopg2.errors import SerializationFailure
 
+from odoo import Command
 from odoo.exceptions import UserError, ValidationError
 from odoo.sql_db import db_connect
 from odoo.tests import tagged
@@ -237,8 +238,39 @@ class TestCancel(HpeLeaveActionMixin, HpeLeaveTwoTransactionsMixin, HpeLeaveComm
             with self.subTest(reason=reason):
                 leave = self._leave(state="validate")
                 self.assertIs(self._cancel(leave.id, reason), True)
-                bodies = " ".join(leave.message_ids.mapped("body"))
-                self.assertNotIn("cancelled for", bodies)
+                note = self._reason_note(leave)
+                self.assertIn("The employee gave no reason.", note)
+                leave.sudo().unlink()
+
+    def test_approver_is_told_with_and_without_a_reason(self):
+        """Odoo tells the approvers only when there is a reason."""
+        officers = self.env.ref("hr_holidays.group_hr_holidays_user")
+        approver = self.env["res.users"].create(
+            {
+                "name": "HPE Approver",
+                "login": "hpe_approver",
+                "email": "hpe_approver@example.com",
+                "group_ids": [Command.link(officers.id)],
+            }
+        )
+        self.type_free.responsible_ids = approver
+        for reason, expected in (
+            ("The trip was moved", "The trip was moved"),
+            (None, "The employee gave no reason."),
+        ):
+            with self.subTest(reason=reason):
+                leave = self._leave(state="validate")
+                self._cancel(leave.id, reason)
+                [told] = self.env["mail.message"].search(
+                    [
+                        ("model", "=", "hr.leave"),
+                        ("res_id", "=", leave.id),
+                        ("message_type", "=", "user_notification"),
+                        ("notified_partner_ids", "in", approver.partner_id.ids),
+                        ("subject", "=", "Cancelled Time Off"),
+                    ]
+                )
+                self.assertIn(expected, told.body)
                 leave.sudo().unlink()
 
     def test_cancel_other_states_locked(self):

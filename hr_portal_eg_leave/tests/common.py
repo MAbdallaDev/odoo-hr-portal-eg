@@ -5,7 +5,7 @@ Tests never use demo data. Every date comes from the date helpers, so tests do n
 
 from datetime import timedelta
 
-from odoo import fields
+from odoo import Command, fields
 
 from odoo.addons.hr_portal_eg.tests.common import HpeHttpCommon, HpeTestCommon
 
@@ -54,7 +54,7 @@ class HpeLeaveMixin:
         )
 
     @classmethod
-    def _hpe_allocate(cls, employee, leave_type, days):
+    def _hpe_allocate(cls, employee, leave_type, days, **vals):
         """Give the employee an approved allocation that covers every test date."""
         allocation = cls.env["hr.leave.allocation"].create(
             {
@@ -64,10 +64,39 @@ class HpeLeaveMixin:
                 "number_of_days": days,
                 "state": "confirm",
                 "date_from": fields.Date.today() - timedelta(days=60),
+                **vals,
             }
         )
         allocation.action_approve()
         return allocation
+
+    @classmethod
+    def _hpe_accrue(cls, employee, leave_type, hours, days=0):
+        """Give the employee a plan of these hours each month, never more than that."""
+        plan = cls.env["hr.leave.accrual.plan"].create(
+            {
+                "name": f"HPE {leave_type.name}",
+                "time_off_type_id": leave_type.id,
+                "level_ids": [
+                    Command.create(
+                        {
+                            "added_value": hours,
+                            "added_value_type": "hour",
+                            "frequency": "monthly",
+                            "cap_accrued_time": True,
+                            "maximum_leave": hours,
+                        }
+                    )
+                ],
+            }
+        )
+        return cls._hpe_allocate(
+            employee,
+            leave_type,
+            days,
+            allocation_type="accrual",
+            accrual_plan_id=plan.id,
+        )
 
     @classmethod
     def _hpe_monday(cls, weeks=1):

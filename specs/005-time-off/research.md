@@ -44,9 +44,11 @@ Paths are relative to `odoo-src/odoo/addons/` unless they start with `odoo/` (fr
 
 - **Decision**: the order of FR-008 is implemented in `_hpe_leave_check(values, full)`. Overlap uses the truthiness of
   the native `dashboard_warning_message` of the `new()` record (`hr_leave.py:298-346`, raised as `ValidationError` by
-  `_check_date` `:791-798`); mandatory day uses `has_mandatory_day` (`:540-570`); balance compares the duration with
-  `virtual_remaining_leaves` from `get_allocation_data` plus `max_allowed_negative` when `allows_negative`
-  (`hr_leave.py:808-846` is the native rule). The native error text is never shown (it contains employee names).
+  `_check_date` `:791-798`); mandatory day uses `has_mandatory_day` (`:540-570`); balance uses
+  `_hpe_leave_has_balance` (changed after the review, F-01): Odoo takes each part of a request from the allocations valid on
+  those days, so a request over the change of year uses both years (`_get_consumed_leaves`, `hr_employee.py:415-629`, read by
+  `_check_validity`, `hr_leave.py:808-846`). Odoo counts stored leaves only, so the method puts the new one, and the later ones, on
+  top of Odoo's numbers. `TestLeaveCheckRules.test_balance_is_the_one_of_odoo` compares its answer with a real `create()`. The native error text is never shown (it contains employee names).
   After the pre-checks, the real `create()` still runs the native constraints; any `ValidationError`/`UserError` from it
   becomes the fixed submit-failure message and is logged.
 - **Rationale**: FR-009, SC-005, constitution S-12.
@@ -85,6 +87,9 @@ Paths are relative to `odoo-src/odoo/addons/` unless they start with `odoo/` (fr
 - **Rationale**: the native `_search_valid` only returns types that have validated allocations; it does not add types that
   need none (`hr_leave_type.py:136-155`), so a search on `has_valid_allocation = True` would hide the free types. The
   computed `has_valid_allocation` (`:213-241`) is batch-computed and reads the employee from the context.
+- **Later allocations** (changed after the review, F-02): `has_valid_allocation` looks at `default_date_from` and `default_date_to` of
+  the context, today when absent; Odoo's form puts the dates of the request there. The portal asks for "valid today or later", because
+  its type list is there before the dates; the balance check then looks at the dates.
 - **Alternatives**: `('has_valid_allocation', '=', True)` in the domain (rejected, as above).
 
 ### D8. Balances through `get_allocation_data` in one call
@@ -210,7 +215,7 @@ Paths are relative to `odoo-src/odoo/addons/` unless they start with `odoo/` (fr
 | `has_valid_allocation` has no `depends_context`: its cache does not know the employee, so two employees in one transaction share the first answer; reset it before reading (proven by `TestOfferedTypes.test_no_allocation_for_other_employee`) | `hr_leave_type.py:213-241` |
 | `virtual_remaining_leaves` of an `hour` type is in hours, while an allocation stores days: 5 days of 8 hours give 40.0 (proven by `TestBalances.test_hour_type_balance_unit`) | `hr_leave_type.py:497-531` |
 | A day that already has an approved leave counts 0 in the duration of a new leave, a pending one does not (proven by `TestLeaveCheckRules.test_overlap_with_approved`) | `hr_leave.py:585-686` |
-| `_check_validity` reads the balance on the first day of the leave, not today | `hr_leave.py:808-846` |
+| `_check_validity` works out the allocations (accruals too) for the first day of the leave, not today, and refuses what no allocation covers; an allocation that starts later in the leave covers its own days | `hr_leave.py:808-846` |
 
 The two items that were UNVERIFIED are proven: the unit of an hour balance (`TestBalances.test_hour_type_balance_unit`) and the
 duration of a transient leave built with `new()` (`TestLeavePreview.test_preview_equals_created_duration`), G-L1-062.

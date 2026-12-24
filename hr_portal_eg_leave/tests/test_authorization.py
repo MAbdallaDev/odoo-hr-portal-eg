@@ -1,4 +1,5 @@
 import io
+from datetime import timedelta
 
 from werkzeug.datastructures import FileStorage
 
@@ -241,6 +242,50 @@ class TestAuthorization(HpeLeaveCommon):
         self._create(9, 12)
         self.assertRefused(BALANCE, 9, 11, offset=1)
         self.assertTrue(self._create(9, 10, offset=1))
+
+    def test_monthly_accrual_plan(self):
+        """FR-024 and US5.5: a plan of 4 hours each month, never more than 4."""
+        self.type_hours.requires_allocation = True
+        # This month's 4 hours: half of a day of 8 hours.
+        self._hpe_accrue(self.employee_a, self.type_hours, 4, days=0.5)
+        values = self.employee._hpe_authorization_form_values()
+        self.assertEqual(values["remaining_text"], "4 hours")
+        self._create(9, 12)
+        self._create(9, 10, offset=1)
+        self.assertRefused(BALANCE, 9, 10, offset=2)
+        # Odoo counts a request on an accrual plan from its own day on: today's balance
+        # stays, the one of the chosen day is used up.
+        preview = self.employee._hpe_leave_preview(
+            self._values(9, 10, offset=2), authorization=True
+        )
+        self.assertEqual(preview["balance"], "0 hours")
+
+    def test_accrual_of_a_later_month(self):
+        self.type_hours.requires_allocation = True
+        self._hpe_accrue(self.employee_a, self.type_hours, 4)
+        values = self.employee._hpe_authorization_form_values()
+        self.assertEqual(values["remaining_text"], "0 hours")
+        # Six weeks ahead: at least one month has been added.
+        request = self._values(9, 12, offset=35)
+        preview = self.employee._hpe_leave_preview(request, authorization=True)
+        self.assertEqual(preview["balance"], "4 hours")
+        self.assertTrue(self._create(9, 12, offset=35))
+
+    def test_accrual_leaves_later_requests_out(self):
+        """As Odoo does: more is earned until the later day."""
+        self.type_hours.requires_allocation = True
+        self._hpe_accrue(self.employee_a, self.type_hours, 4, days=0.5)
+        self.assertTrue(self._create(9, 12, offset=35))
+        self.assertTrue(self._create(9, 12))
+        self.assertRefused(BALANCE, 9, 12, offset=1)
+
+    def test_too_far_away_refused(self):
+        """Odoo works out the accrual plan up to the day: far away blocks the server."""
+        day = self.employee._hpe_today() + timedelta(days=367)
+        self.assertRefused(DATE, 9, 10, request_date_from=day.isoformat())
+        for text in ("9999-12-31", "0001-01-01"):
+            with self.subTest(text=text):
+                self.assertRefused(DATE, 9, 10, request_date_from=text)
 
     def test_preview_equals_created_hours(self):
         values = self._values(9, 11.5)

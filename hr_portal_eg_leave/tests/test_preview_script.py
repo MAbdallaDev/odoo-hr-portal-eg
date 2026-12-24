@@ -21,6 +21,7 @@ NODES = {
     ".o_hpe_length": "//*[contains(@class, 'o_hpe_length')]",
     ".o_hpe_balance": "//*[contains(@class, 'o_hpe_balance')]",
     ".o_hpe_balance output": "//*[contains(@class, 'o_hpe_balance')]//output",
+    "output": "//output",
     ".o_hpe_support": "//*[contains(@class, 'o_hpe_support')]",
 }
 
@@ -201,6 +202,19 @@ class TestPreviewScript(HpeLeaveHttpCommon):
                 for state in seen["states"]
             ],
             [(False, ""), (True, "10 days"), (True, "Not needed"), (False, "")],
+        )
+
+    def test_balance_of_the_dates_replaces_the_one_of_today(self):
+        """The answer names the balance on the first day; a new choice shows today's."""
+        answer = {"ok": True, "display": "2 days", "balance": "5 days"}
+        seen = self._run(
+            self._full_days(self.type_paid),
+            {**self._type(self.type_paid), "wait": False},
+            responses=[{"body": json.dumps(answer)}],
+        )
+        self.assertEqual(
+            [state["text"][".o_hpe_balance output"] for state in seen["states"]],
+            ["", "5 days", "10 days"],
         )
 
     def test_request_fields(self):

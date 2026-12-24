@@ -96,7 +96,7 @@ addons/hr_portal_eg_leave/
 ```
 
 Files that are NOT created: `security/ir.model.access.csv`, `security/ir_rules.xml`, `data/*.xml`, any model file for a new
-model, `i18n/*` (spec 006), `README.rst` (spec 006).
+model, `i18n/*` (spec 006). `README.rst` exists since spec 001 and is filled in T033.
 
 Manifest additions (order binding, extending the skeleton of spec 001):
 
@@ -154,7 +154,7 @@ role="alert" t-out="hpe_error"/>`. Fields (names as in `routes.md` §2.1):
   `t-att-data-unit="t['request_unit']"`, `t-att-data-support="'1' if t['support_document'] else '0'"`,
   `t-att-data-balance="t['remaining_text'] or ''"`; the label is the type name only.
 - `<output class="o_hpe_balance">` "Available balance", filled by the Interaction ("Not needed" for a type without allocation; both
-  texts come from the server as data attributes). Without JavaScript the block is hidden: the list page shows the balances.
+  texts come from the server as data attributes; the preview replaces it with the balance on the first day). Without JavaScript the block is hidden: the list page shows the balances.
 - `.o_hpe_choice`: radios `leave_length` `full` (checked) and `half`, shown by the Interaction only when `data-unit == "half_day"`.
 - `.o_hpe_full`: two `<input type="date">` (`request_date_from`, `request_date_to`; `min` not set: past dates are native behaviour,
   G-L1-064). `.o_hpe_half`: one date `half_day_date` and radios `half_day_period` `am`/`pm`, labels "Morning" and "Afternoon" with the
@@ -201,7 +201,8 @@ export class HpeTimeOffPreview extends Interaction {
     //   or, on the authorization form, the allowed end times; then refresh().
     // onChange(): the same at once, empty .o_hpe_duration, then refresh() after 300 ms.
     // refresh(): only when every shown field has a value: collect the preview fields into FormData with csrf_token,
-    //   POST /my/ess/time-off/preview, write result.display or result.message into .o_hpe_duration (textContent, never innerHTML).
+    //   POST /my/ess/time-off/preview, write result.display or result.message into .o_hpe_duration and result.balance, when present, into the <output>
+    //   (textContent, never innerHTML).
 }
 registry.category("public.interactions").add("hr_portal_eg_leave.time_off_preview", HpeTimeOffPreview);
 ```

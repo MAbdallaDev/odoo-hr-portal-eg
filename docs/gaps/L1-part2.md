@@ -289,10 +289,11 @@ at `G-L1-101` so they never collide with `L1.md`.
 ## G-L1-124: Longest period of one time off request
 - Spec: 005
 - Context: Odoo works out the duration day by day. Measured on 2026-12-24: a 10-year request takes 0.4 s, a 99-year one 3.6 s, and one that ends in the year 9999 blocks a worker for minutes. An employee could do that by typing a wrong year, also in the preview. The spec sets no limit.
-- Options: A) at most three years (1096 days), answered with "Please enter a valid date."; B) a limit per type; C) no limit.
+- Context (review of 2026-12-24): the first day matters too. For a type with an accrual plan Odoo works the plan out up to the first day of the request, and again on every page for a stored one. With a monthly plan a day in 2126 took 28.5 s, and a stored request in 2066 made the list take 4.6 s each time. One year ahead takes 0.07 s with a monthly plan and 1.7 s with a daily one.
+- Options: A) at most three years (1096 days), and a first day at most 366 days before or after today, both answered with "Please enter a valid date."; B) a limit per type; C) no limit.
 - Default chosen in the docs: A.
 - Blocking: no.
-- Resolve when: a company needs a longer single request (HR can always create it in the Time Off app).
+- Resolve when: a company needs a longer single request, or one further away (HR can always create it in the Time Off app; one far away on an accrual plan slows the pages of that employee).
 
 ## G-L1-125: A portal employee cannot be the manager of another employee
 - Spec: 005

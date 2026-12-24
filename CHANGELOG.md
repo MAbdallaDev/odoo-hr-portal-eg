@@ -43,7 +43,11 @@ numbering: `19.0.x.y.z` in the manifest, tagged `vx.y.z` in git.
 - `hr_portal_eg_leave`: company settings for the annual leave type, the authorization type and its shortest and longest
   length (default 1 to 3 hours); the field "Available on Employee Portal" on the time off type.
 - `hr_portal_eg_leave`: the dashboard tile "Time Off", and the annual balance and pending count for the cards of spec 006.
-- `hr_portal_eg_leave`: demo allocations and requests of Mona, Youssef and Ahmed, and the demo type "Authorization".
+- `hr_portal_eg_leave`: demo allocations for Mona, Youssef and Ahmed, one approved and one pending request of Mona,
+  the type "Authorization", and Hala as second approver of "Paid Time Off".
+- `hr_portal_eg_leave`: known limits: one request covers at most 1096 days and starts at most 366 days from today
+  (G-L1-124); a portal employee cannot be the manager of another employee (G-L1-125); a shared type with the country
+  of another company is not offered (G-L1-126).
 - `make coverage ADDON=<addon>` reports and checks only that addon.
 
 ### Security
@@ -66,6 +70,6 @@ numbering: `19.0.x.y.z` in the manifest, tagged `vx.y.z` in git.
   `TestSudoInventory`); a missing and a foreign request both answer 404; state changes are POST with CSRF; native error
   texts, which may name employees, are logged and never shown.
 - `hr_portal_eg_leave`: two requests sent at the same moment cannot both pass the overlap check; one request is limited to
-  1096 days, because a wrong year kept a server process busy for minutes (G-L1-124).
+  1096 days and to a first day at most 366 days from today, because a wrong year kept a server process busy (G-L1-124).
 - `hr_portal_eg_leave`: portal users, customers included, can no longer read public holidays and mandatory days through
   native methods of `hr_holidays`, nor the return date and "on leave" status of a colleague under the same parent contact.

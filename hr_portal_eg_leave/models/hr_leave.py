@@ -11,6 +11,9 @@ HPE_LEAVE_STATUS_MAP = {
 HPE_LEAVE_PAGE_SIZE = 20
 # Longest request in days, first and last included (three years, G-L1-124)
 HPE_LEAVE_MAX_DAYS = 1096
+# A request starts at most this many days from today, before or after: Odoo works out an
+# accrual plan day by day up to the start, again on every page (G-L1-124)
+HPE_LEAVE_MAX_DISTANCE = 366
 HPE_LEAVE_DESCRIPTION_MAX = 1000
 HPE_LEAVE_REASON_MAX = 500
 # 0.0, 0.5 ... 23.5

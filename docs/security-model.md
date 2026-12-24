@@ -311,7 +311,7 @@ the original values on the request, and is covered by a `[STRONG]` task.
 | File | Method | Why sudo | Bound by |
 |---|---|---|---|
 | `hr_portal_eg/models/hr_employee.py` | `_hpe_get_portal_employee` | portal users cannot read `hr.employee` | `user_id = env.uid`, `company_id = env.company`, `hpe_portal_enabled` |
-| `hr_portal_eg_leave/models/hr_employee.py` | `_hpe_leave_detail_values` | no ACL on `hr.leave` | `employee_id = self.id` in the search |
+| `hr_portal_eg_leave/models/hr_employee.py` | `_hpe_find_own_leave` | no ACL on `hr.leave` | `employee_id = self.id` in the search |
 
 ### 4.3 Native guards that `sudo()` bypasses
 

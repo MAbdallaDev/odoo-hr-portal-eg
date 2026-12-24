@@ -3,6 +3,7 @@ from datetime import timedelta
 
 from werkzeug.datastructures import FileStorage
 
+from odoo.exceptions import ValidationError
 from odoo.tests import tagged
 
 from odoo.addons.hr_portal_eg.tools.validation import HpeUserError
@@ -17,7 +18,10 @@ PERIOD = "The selected period is not valid."
 class HpeLeaveCheckMixin:
     def _check(self, values, **kw):
         kw.setdefault("full", False)
-        return self.employee_a.with_user(self.user_a)._hpe_leave_check(values, **kw)
+        return self._hpe_portal()._hpe_leave_check(values, **kw)
+
+    def _hpe_portal(self):
+        return self.employee_a.with_user(self.user_a)
 
     def assertRefused(self, message, values, **kw):
         with self.assertRaises(HpeUserError) as caught:
@@ -160,6 +164,27 @@ class TestLeaveCheckInput(HpeLeaveCheckMixin, HpeLeaveCommon):
                 else:
                     self.assertRefused(DATE, values)
 
+    def test_first_day_too_far_away_refused(self):
+        """Odoo works out an accrual plan day by day up to the first day."""
+        today = self.employee_a._hpe_today()
+        for days, accepted in ((366, True), (367, False), (-366, True), (-367, False)):
+            day = today + timedelta(days=days)
+            for values in (
+                # Two more days, so that the request never is only a weekend.
+                self._hpe_values(self.type_free, day, day + timedelta(days=3)),
+                self._half(half_day_date=day.isoformat()),
+            ):
+                with self.subTest(days=days, length=values.get("leave_length")):
+                    if not accepted:
+                        self.assertRefused(DATE, values)
+                    elif "leave_length" not in values:
+                        self._check(values)
+        for text in ("0001-01-01", "9999-12-31"):
+            with self.subTest(text=text):
+                self.assertRefused(
+                    DATE, self._free(request_date_from=text, request_date_to=text)
+                )
+
 
 @tagged("post_install", "-at_install", "hpe_security")
 class TestLeaveCheckRules(HpeLeaveCheckMixin, HpeLeaveCommon):
@@ -240,6 +265,88 @@ class TestLeaveCheckRules(HpeLeaveCheckMixin, HpeLeaveCommon):
         self._hpe_allocate(self.employee_a, ending, 5).date_to = self._hpe_day(1)
         self._check(self._values(ending, 0, 1))
         self.assertRefused(self.BALANCE, self._values(ending, 7, 8))
+
+    def _two_periods(self, first, second, overlap=0, **vals):
+        """A type with an allocation until Sunday of week 1 and one from the Monday."""
+        leave_type = self._hpe_new_type("HPE Periods", requires_allocation=True, **vals)
+        for days, dates in (
+            (first, {"date_to": self._hpe_day(6 + overlap)}),
+            (second, {"date_from": self._hpe_day(7)}),
+        ):
+            if days:
+                self._hpe_allocate(self.employee_a, leave_type, days, **dates)
+        return leave_type
+
+    def _odoo_accepts(self, leave_type, start, end):
+        """Create the leave as HR would, and undo it."""
+        try:
+            with self.env.cr.savepoint() as savepoint:
+                self._leave(start, end, leave_type=leave_type)
+                savepoint.rollback()
+        except ValidationError:
+            return False
+        finally:
+            self.env.invalidate_all()
+        return True
+
+    def test_balance_over_two_allocations(self):
+        """A request over the change of year uses the balance of both years."""
+        leave_type = self._two_periods(2, 5)
+        self._check(self._values(leave_type, 3, 11))  # 2 days, then 5
+        self.assertRefused(self.BALANCE, self._values(leave_type, 2, 9))
+        self.assertRefused(self.BALANCE, self._values(leave_type, 3, 14))
+
+    def test_balance_is_the_one_of_odoo(self):
+        """The check refuses exactly what Odoo itself refuses at create."""
+        capped = {"allows_negative": True, "max_allowed_negative": 2}
+        setups = (
+            ((2, 5), []),
+            ((2, 0), []),
+            ((0, 5), []),
+            ((2, 5), [(7, 9)]),
+            # The first allocation ends in the second period: a later leave took it.
+            ((5, 5, 7), [(7, 11)]),
+            ((5, 5, 7), [(7, 11), (14, 15)]),
+            ((5, 5, 7), [(0, 3)]),
+            # Nothing is left for that later leave when an earlier one takes it.
+            ((5, 0, 7), [(7, 11)]),
+            ((2, 5), [], capped),
+            ((2, 5), [(7, 10)], capped),
+            ((5, 0, 7), [(7, 11)], capped),
+            ((0, 5), [], capped),
+        )
+        requests = (
+            (1, 1),
+            (3, 4),
+            (2, 4),
+            (3, 8),
+            (3, 11),
+            (3, 14),
+            (16, 17),
+            (16, 22),
+        )
+        answers = set()
+        for number, (periods, leaves, *extra) in enumerate(setups):
+            leave_type = self._two_periods(*periods, **(extra[0] if extra else {}))
+            for start, end in leaves:
+                self._leave(start, end, leave_type=leave_type)
+            for start, end in requests:
+                if any(start <= last and first <= end for first, last in leaves):
+                    continue
+                with self.subTest(setup=number, start=start, end=end):
+                    accepted = self._odoo_accepts(leave_type, start, end)
+                    answers.add(accepted)
+                    new_leave = self._check(
+                        self._values(self.type_free, start, end), full=False
+                    )[2]
+                    new_leave.holiday_status_id = leave_type
+                    self.assertIs(
+                        self._hpe_portal()._hpe_leave_has_balance(new_leave), accepted
+                    )
+            self.env["hr.leave"].search(
+                [("holiday_status_id", "=", leave_type.id)]
+            ).unlink()
+        self.assertEqual(answers, {True, False})
 
     def test_balance_negative_cap(self):
         capped = self._hpe_new_type(

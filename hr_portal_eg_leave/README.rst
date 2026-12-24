@@ -35,13 +35,18 @@ On the portal
 - A request is one or more full days, or one half day. An absence in hours is
   an authorization: one date, in half-hour steps, inside the working hours.
 - The employee can withdraw a request that nobody approved yet, and cancel an
-  approved one up to its first day. Later changes go through HR.
+  approved one up to its first day. Later changes go through HR. Odoo tells the
+  approvers about a cancellation.
+- A type that needs an allocation is offered when the employee has one that is
+  valid today or later. A request over the change of year uses both years.
+- A type counted in hours is offered only as the authorization type. Set
+  another one to "Day" or "Half Day" when employees should use it.
 
 Limits
 ======
 
-- One request covers at most 1096 days. HR can create a longer one in the Time
-  Off app.
+- One request covers at most 1096 days and starts at most 366 days before or
+  after today. HR can create any other one in the Time Off app.
 - Odoo does not accept an employee with portal access only as the manager of
   another employee once Time Off is installed. A team leader needs an internal
   user, or no user.
@@ -49,5 +54,6 @@ Limits
   created, also when the type is shared. Employees of a company in another
   country are then not offered it, and nothing tells HR. Use one type per
   country, or a shared type without a country.
-- Files that HR adds to a request are not shown on the portal, and employees
-  see only the names of the files they sent.
+- Files that HR adds to a request are not shown on the portal. Employees see
+  only the names of the files they sent, and cannot change or download them.
+- The portal texts are in English; Arabic comes with spec 006.

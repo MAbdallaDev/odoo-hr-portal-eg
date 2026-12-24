@@ -118,7 +118,7 @@ allow-listed fields as 2.1 and 2.1b except `attachment` and `name`, plus `form`:
 
 | Outcome | Body | Status |
 |---|---|---|
-| Duration computed | `{"ok": true, "display": "2 days", "days": 2.0, "hours": 16.0}` | 200 |
+| Duration computed | `{"ok": true, "display": "2 days", "days": 2.0, "hours": 16.0}`; with `"balance": "5 days"` (on the first day) for a type that needs an allocation | 200 |
 | Fixed validation message (type, dates, half day, hours, authorization length, no working time) | `{"ok": false, "message": "<fixed text>"}` | 200 |
 | Unexpected error | `{"ok": false, "message": "The duration could not be calculated."}` | 200 |
 | No employee | `{"ok": false, "message": "Your account does not have access to Employee Self-Service. Please contact HR."}` | 403 |
@@ -133,7 +133,7 @@ The preview never runs the overlap, balance, mandatory-day or document checks (`
 | Code | Text |
 |---|---|
 | type | "This time off type is not available." |
-| date format | "Please enter a valid date." |
+| date format, more than 1096 days, first day more than 366 days from today | "Please enter a valid date." |
 | date order | "The end date must be on or after the start date." |
 | period | "The selected period is not valid." |
 | half day not allowed | "This time off type cannot be taken as a half day." |

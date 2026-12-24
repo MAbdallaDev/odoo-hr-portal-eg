@@ -94,6 +94,10 @@ const nodes = {};
 for (const [selector, node] of Object.entries(scenario.form.nodes)) {
   nodes[selector] = new Node(node);
 }
+// Two names of the one <output> of the form.
+if (nodes[".o_hpe_balance output"]) {
+  nodes.output = nodes[".o_hpe_balance output"];
+}
 const form = {
   dataset: scenario.form.dataset,
   elements: {namedItem: (name) => fields[name] || null},
