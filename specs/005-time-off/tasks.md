@@ -79,6 +79,15 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   21. To make Odoo run a request again in an HTTP test, raise a subclass of `SerializationFailure` with `pgcode = "40001"`: one made
       by hand has no code, and Odoo then answers 500 (`test_serialization_failure_is_retried`).
   22. After a cancellation the last message of a leave is the tracking of the state, with an empty body: search the reason by its text.
+- **Found while building T020, T021, T025, T031 and T035** (for the tasks still open):
+  23. T032: `_hpe_authorization_form_values` returns everything the page shows, `length_text` included. The form needs the class
+      `o_hpe_time_off_form`, `data-min-hours`, `data-max-hours`, a hidden `form` = `authorization`, an empty first option in both time
+      lists, and `portal_hpe_time_off_duration` (it holds the text for an expired session too). Then replace `AUTHORIZATION_FORM` in
+      `tests/test_preview_script.py` by the real page, and post what the script sends to the server.
+  24. T026: `TestSudoInventory` in `hr_portal_eg_attendance/tests/test_attendance_security.py` is stricter than the text check of the
+      task: it compares the methods that call `sudo()` with the inventory. Copy it; `_hpe_authorization_limits` is new in the inventory.
+  25. All tests in about 4 minutes: run `make test` twice at the same time, each with its own `TEST_DB`, port and `TEST_LOG`, once with
+      `TEST_TAGS=/hr_portal_eg CHECK_ARGS=hr_portal_eg` and once with the tags and names of the other two addons.
 
 ## Phase 1: Setup and shared test base
 
