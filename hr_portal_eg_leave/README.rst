@@ -2,8 +2,8 @@
 ESS HR Portal – Egypt: Time Off
 ===============================
 
-Employees see their balances and request time off from the employee portal
-(spec 005). Managers and HR approve in Odoo's Time Off app, as before.
+Employees see their balances and request time off from the employee portal.
+Managers and HR approve in Odoo's Time Off app, as before.
 
 Install
 =======
@@ -24,12 +24,25 @@ Settings
 - Settings > Employee Portal > "Authorization": a type counted in hours for a
   short absence, with its shortest and longest length (1 and 3 hours by
   default). Without this type, employees do not see "Request authorization".
-  For a monthly balance, use an allocation with an accrual plan in Time Off.
+  See "Monthly authorization balance" below.
 - On a time off type, untick "Available on Employee Portal" to hide it from
   the request form.
 
+Monthly authorization balance
+=============================
+
+For example 4 hours each month, lost when they are not used:
+
+1. On the authorization type, tick "Requires allocation".
+2. In Time Off, create an accrual plan that adds 4 hours each month, with a
+   maximum of 4 hours.
+3. Allocate the type to the employees with this accrual plan.
+
 On the portal
 =============
+
+- The dashboard shows two cards: the balance of the annual leave type (no card
+  when no type is chosen) and the number of requests that wait for approval.
 
 - ``/my/ess/time-off`` lists the balances and the employee's own requests.
 - A request is one or more full days, or one half day. An absence in hours is
@@ -56,3 +69,19 @@ Limits
   country, or a shared type without a country.
 - Files that HR adds to a request are not shown on the portal. Employees see
   only the names of the files they sent, and cannot change or download them.
+- Documents are added when the request is sent, not later.
+- Employees cannot ask for an allocation on the portal; HR allocates in Odoo.
+- The notification emails of Odoo link to the backend, which a portal user cannot
+  open. The employee finds the request on ``/my/ess/time-off``.
+
+Credits
+=======
+
+* Author: Mostafa Abdallah
+* Source, documentation and issues:
+  https://github.com/MAbdallaDev/odoo-hr-portal-eg
+
+License
+=======
+
+LGPL-3. See https://www.gnu.org/licenses/lgpl-3.0.html.

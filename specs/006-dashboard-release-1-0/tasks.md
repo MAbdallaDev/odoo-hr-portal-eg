@@ -400,13 +400,14 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   Covers: FR-019 (part), FR-020.
   Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestReleaseFiles` -> `test_attendance_docs_are_honest` red
   before for the three sentences, green after (with T026); docutils reads the file without a warning (2026-12-25).
-- [ ] T024 [P] [US4] Complete `hr_portal_eg_leave/README.rst`: it already has the settings, the pages and the limits. Add the three steps of a
+- [X] T024 [P] [US4] Complete `hr_portal_eg_leave/README.rst`: it already has the settings, the pages and the limits. Add the three steps of a
   monthly authorization balance (tick "Requires allocation", an accrual plan that adds 4 hours each month with a maximum of 4, allocate it),
   notification emails link to the backend (G-L1-068), no allocation requests (G-L1-067), documents only at submission (G-L1-066), the
   dashboard cards, Credits and License.
   Test: `TestReleaseFiles.test_readme_and_index` (T028)
   Covers: FR-019 (part).
-  Evidence: _(command, result, date)_
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestReleaseFiles` -> `test_readme_and_index` red before, green
+  after (with T027); docutils reads the file without a warning. The three accrual steps were not run in a database (2026-12-25).
 - [ ] T025 [P] [US4] `hr_portal_eg/static/description/index.html`: one self-contained fragment under 15 KB (inline CSS, no external file, no
   script): headline, three benefits, how it works, works with, Arabic and phones, licence and author. No claim about Enterprise or payroll.
   The pictures come with T037.
