@@ -189,7 +189,7 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   Covers: FR-005, FR-006, FR-010.
   Evidence: red first (no such method), then update run: `TestFormValues` 9 tests, 0 failed (2026-12-24). New:
   `test_half_day_hours_empty_without_fixed_schedule`.
-- [ ] T016 [US1] List page: template and route. HTTP tests first in `tests/test_time_off_controller.py` class `TestTimeOffPages(HpeLeaveHttpCommon)`: `test_list_renders_for_employee`
+- [X] T016 [US1] List page: template and route. HTTP tests first in `tests/test_time_off_controller.py` class `TestTimeOffPages(HpeLeaveHttpCommon)`: `test_list_renders_for_employee`
   (login `hpe_emp_a`, GET `/my/ess/time-off` 200, contains "Time Off" and "Request time off"), `test_list_shows_balance_and_status` (`type_paid` name, "10 days", a `confirm` leave shows "Pending"),
   `test_list_empty_state` (text "You have no time off requests yet."), `test_list_shows_only_own_requests` (a leave of `employee_b` with a unique description-free type name is absent),
   `test_pager_second_page` (25 leaves: `?page=2` shows 5 rows; `?page=abc` and `?page=0` and `?page=-3` render page 1), `test_notice_code_rendered` (`?hpe_notice=time_off_submitted`
@@ -199,7 +199,9 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   `_hpe_notice_messages` (call `super()`, add the five codes) and `_hpe_notice_tones` (call `super()`, add the three `success` codes). `__init__.py` imports `controllers`.
   Test: `TestTimeOffPages`
   Covers: FR-002, FR-003, FR-004, FR-015.
-  Evidence: NOT RUN.
+  Evidence: red first (404), then update run: `TestTimeOffPages` 9 tests, 0 failed (2026-12-24). New:
+  `test_authorization_button_needs_the_setting`; the pager test also asks for a page number above the limit. Durations are in a
+  plain `<bdi>`, because "3 أيام" in a left-to-right one would swap number and word.
 
 ## Phase 4: User Story 2 (P1): request time off
 

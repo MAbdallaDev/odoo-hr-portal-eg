@@ -1,2 +1,128 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<odoo />
+<odoo>
+    <template id="portal_hpe_time_off_status" name="ESS: Time Off Status">
+        <t
+      t-set="hpe_tones"
+      t-value="{'pending': 'warning', 'approved': 'success', 'refused': 'danger'}"
+    />
+        <span
+      t-attf-class="badge text-bg-#{hpe_tones.get(row['portal_status'], 'secondary')}"
+      t-out="row['status_label']"
+    />
+    </template>
+
+    <template id="portal_hpe_time_off_buttons" name="ESS: Time Off Buttons">
+        <a class="btn btn-primary" href="/my/ess/time-off/new">Request time off</a>
+        <a
+      t-if="can_request_authorization"
+      class="btn btn-outline-primary"
+      href="/my/ess/time-off/authorization"
+    >Request authorization</a>
+    </template>
+
+    <!-- Time off page: balances, the two request buttons and the own requests. -->
+    <template id="portal_hpe_time_off" name="ESS: Time Off">
+        <t t-call="hr_portal_eg.portal_hpe_layout">
+            <section class="o_hpe_time_off">
+                <div class="o_hpe_heading mb-3">
+                    <h2 class="h4 mb-0">Time Off</h2>
+                    <div t-if="total" class="o_hpe_heading_actions">
+                        <t t-call="hr_portal_eg_leave.portal_hpe_time_off_buttons" />
+                    </div>
+                </div>
+                <div t-if="balances" class="o_hpe_balances row g-2 mb-3">
+                    <div t-foreach="balances" t-as="balance" class="col-6 col-md-4">
+                        <div class="o_hpe_card o_hpe_card_neutral">
+                            <span class="o_hpe_card_title">
+                                <bdi t-out="balance['name']" />
+                            </span>
+                            <span class="o_hpe_card_value mb-0">
+                                <bdi t-out="balance['remaining_text']" />
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div t-if="not total" class="card mb-3">
+                    <div class="card-body">
+                        <t t-call="hr_portal_eg.portal_hpe_empty_state">
+                            <t t-set="empty_title">No time off yet</t>
+                            <t
+                t-set="empty_message"
+              >You have no time off requests yet.</t>
+                        </t>
+                        <div class="o_hpe_heading_actions justify-content-center">
+                            <t
+                t-call="hr_portal_eg_leave.portal_hpe_time_off_buttons"
+              />
+                        </div>
+                    </div>
+                </div>
+                <t t-else="">
+                    <div class="card d-none d-md-block mb-3">
+                        <div class="card-body">
+                            <table id="hpe_time_off_table" class="table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Type</th>
+                                        <th>From</th>
+                                        <th>To</th>
+                                        <th>Duration</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="rows" t-as="row">
+                                        <td>
+                                            <a t-att-href="row['url']"><bdi
+                          t-out="row['type_name']"
+                        /></a>
+                                        </td>
+                                        <td>
+                                            <bdi dir="ltr" t-out="row['date_from']" />
+                                        </td>
+                                        <td>
+                                            <bdi dir="ltr" t-out="row['date_to']" />
+                                        </td>
+                                        <td>
+                                            <bdi t-out="row['duration']" />
+                                        </td>
+                                        <td>
+                                            <t
+                        t-call="hr_portal_eg_leave.portal_hpe_time_off_status"
+                      />
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="d-md-none mb-3">
+                        <a
+              t-foreach="rows"
+              t-as="row"
+              class="o_hpe_leave_card"
+              t-att-href="row['url']"
+            >
+                            <span
+                class="d-flex justify-content-between align-items-center gap-2"
+              >
+                                <bdi class="fw-bold" t-out="row['type_name']" />
+                                <t
+                  t-call="hr_portal_eg_leave.portal_hpe_time_off_status"
+                />
+                            </span>
+                            <span class="text-muted small">
+                                <bdi dir="ltr" t-out="row['date_from']" />
+                                <t t-if="row['date_to'] != row['date_from']">
+                                    - <bdi dir="ltr" t-out="row['date_to']" />
+                                </t>
+                                · <bdi t-out="row['duration']" />
+                            </span>
+                        </a>
+                    </div>
+                    <t t-call="portal.pager" />
+                </t>
+            </section>
+        </t>
+    </template>
+</odoo>

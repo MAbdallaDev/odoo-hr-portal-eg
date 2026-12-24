@@ -1,1 +1,47 @@
-// Styles of the time off pages.
+// Time off pages (spec 005); shapes from docs/design/portal-level-1.html.
+.o_hpe_time_off {
+  .o_hpe_heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .o_hpe_heading_actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .o_hpe_leave_card {
+    display: block;
+    margin-block-end: 0.5rem;
+    padding: 0.75rem;
+    border: 1px solid var(--border-color-translucent);
+    border-radius: 0.75rem;
+    background-color: var(--o-hpe-surface);
+    color: var(--body-color);
+    text-decoration: none;
+
+    &:hover {
+      border-color: var(--primary);
+    }
+  }
+}
+
+@media (max-width: 767.98px) {
+  .o_hpe_time_off .o_hpe_heading_actions {
+    flex: 1 1 100%;
+
+    .btn {
+      flex: 1 1 auto;
+    }
+  }
+}
+
+@media (min-width: 768px) {
+  .o_hpe_time_off .o_hpe_balances > * {
+    flex-grow: 1;
+  }
+}
