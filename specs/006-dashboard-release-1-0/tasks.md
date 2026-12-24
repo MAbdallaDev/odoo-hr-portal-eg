@@ -391,14 +391,15 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestReleaseFiles` -> `test_readme_and_index` red before, green
   after (with T025); docutils reads the file without a warning. Checked against the code: wage off and 10 MB by default, the
   profile is read-only (2026-12-25).
-- [ ] T023 [P] [US4] Complete `hr_portal_eg_attendance/README.rst`: it already has the browser rules, the limits and the retention. Add the
+- [X] T023 [P] [US4] Complete `hr_portal_eg_attendance/README.rst`: it already has the browser rules, the limits and the retention. Add the
   three sentences of FR-020 word for word: "Browser location can be faked (developer tools, fake GPS apps): the geofence is a deterrent
   with an audit trail, not proof of presence.", "Check-in needs HTTPS or localhost; browsers refuse location on plain HTTP.", "The
   location is read only when the employee presses the button.", replacing the lines that say the same; then the native automatic
   check-out (G-GEN-016), Credits and License.
   Test: `TestReleaseFiles.test_attendance_docs_are_honest` (T028)
   Covers: FR-019 (part), FR-020.
-  Evidence: _(command, result, date)_
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestReleaseFiles` -> `test_attendance_docs_are_honest` red
+  before for the three sentences, green after (with T026); docutils reads the file without a warning (2026-12-25).
 - [ ] T024 [P] [US4] Complete `hr_portal_eg_leave/README.rst`: it already has the settings, the pages and the limits. Add the three steps of a
   monthly authorization balance (tick "Requires allocation", an accrual plan that adds 4 hours each month with a maximum of 4, allocate it),
   notification emails link to the backend (G-L1-068), no allocation requests (G-L1-067), documents only at submission (G-L1-066), the
