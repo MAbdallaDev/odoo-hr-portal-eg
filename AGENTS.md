@@ -108,7 +108,7 @@ write `UNVERIFIED` and open a gap.
 
 ## 5. Commands
 
-Run from the repository root inside WSL (planned targets; spec 001 creates the `Makefile`).
+Run from the repository root inside WSL.
 
 | Command | What it does |
 |---|---|

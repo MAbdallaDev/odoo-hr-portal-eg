@@ -10,10 +10,18 @@ Employees need only a **portal user** linked to their `hr.employee` record; appr
 HR, finance, IT) keep working in the normal Odoo backend apps (Time Off, Expenses, Maintenance,
 Attendances).
 
-> **Status: documentation and specifications only, no code yet.**
-> This repository currently holds the project brief, the constitution, the architecture and
-> security documents and seventeen Spec Kit specifications (`specs/001` to `specs/017`). The
-> addons are built from these documents, task by task, starting with spec 001.
+> **Status: level 1 is implemented (version 1.0.0, see the [changelog](CHANGELOG.md)).**
+> Three addons work today: the portal with its dashboard, profile and contract pages, geofenced
+> attendance, and time off, in English and Arabic. Expenses, equipment, maintenance, the
+> conversation with HR and the request catalog belong to levels 2 and 3, which exist as
+> specifications only, some of them unfinished ([docs/README.md](docs/README.md#specifications)).
+> The addons are not on the Odoo Apps Store yet.
+
+| Addon | What it does |
+|---|---|
+| [`hr_portal_eg`](hr_portal_eg/README.rst) | Portal access and groups, the dashboard `/my/ess`, profile, contract and department pages. Install it first. |
+| [`hr_portal_eg_attendance`](hr_portal_eg_attendance/README.rst) | Check in and check out with a geofence, on Odoo's own attendances. |
+| [`hr_portal_eg_leave`](hr_portal_eg_leave/README.rst) | Balances, time off requests and short authorizations, on Odoo's own time off. |
 
 - Platform: Odoo **19.0 Community** only (no Enterprise module in levels 1-3), Python 3.12,
   PostgreSQL 16.
@@ -67,12 +75,13 @@ never depend on them. See [docs/roadmap.md](docs/roadmap.md).
 | [`docs/gaps/`](docs/gaps/) | Open decisions with ids, options and the default chosen. |
 | [`specs/NNN-name/`](specs/) | One Spec Kit folder per feature: `spec.md`, `plan.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md`, `tasks.md`, `checklists/`. |
 | [`AGENTS.md`](AGENTS.md) | Instructions for AI coding agents implementing this repository. |
-| `addons/` | The addons (created by spec 001). |
+| `hr_portal_eg*/` | The addons, at the repository root. Other documents write `addons/<addon>/` for the same folders. |
 
 ## How Spec Kit is used here
 
 The repository was initialised with [Spec Kit](https://github.com/github/spec-kit) for Claude Code.
-The specifications of levels 1-3 are already written, so the usual flow starts at implementation:
+The specifications of level 1 are written and implemented; those of levels 2 and 3 are partly written.
+For a complete specification the usual flow starts at implementation:
 
 | Skill (in `.claude/skills/`) | Use it to |
 |---|---|
@@ -94,14 +103,15 @@ export SPECIFY_FEATURE_DIRECTORY=specs/004-geofenced-attendance
 1. Set up the development environment in WSL Ubuntu 24.04:
    [docs/dev-environment.md](docs/dev-environment.md).
 2. Read, in this order: the brief, the constitution, `docs/architecture.md`,
-   `docs/security-model.md`, then the spec folder you are implementing (start with
-   `specs/001-project-foundation/`).
+   `docs/security-model.md`, then the spec folder you are implementing.
 3. Follow [docs/implementation-guide.md](docs/implementation-guide.md): take one task from
    `tasks.md`, write its test, implement, `make test`, `make lint`, tick the task, record gaps.
 4. AI agents: follow [AGENTS.md](AGENTS.md).
 
-Planned commands (created by spec 001): `make setup`, `make run` (port 8020), `make demo`
-(database `hrp_demo` with the demo personas), `make test`, `make coverage`, `make lint`.
+Commands (`make help` lists them all): `make setup`, `make run` (port 8020), `make demo` (database
+`hrp_demo` with the demo personas), `make demo-test` (tests of the demo data), `make test`,
+`make coverage`, `make lint`, `make i18n` (translation catalogs), `make reinstall-check` (install,
+uninstall and install again).
 
 ## License
 
@@ -115,7 +125,9 @@ Planned commands (created by spec 001): `make setup`, `make run` (port 8020), `m
 المستوى التالت يقدّم طلبات من كتالوج فيه موافقات على أكتر من مرحلة، ويكلم الـ HR على كل طلب.
 المديرين والـ HR بيوافقوا من شاشات أودو العادية.
 
-- **الحالة دلوقتي:** توثيق ومواصفات بس، مفيش كود لسه. الكود هيتكتب مهمة مهمة من ملفات `tasks.md`.
+- **الحالة دلوقتي:** المستوى الأول خلص (إصدار 1.0.0) وفيه تلات إضافات شغالة: البوابة نفسها
+  والداشبورد والبروفايل والعقد، والحضور بالموقع، والإجازات، بالعربي والإنجليزي. المصروفات والعُهد
+  والصيانة والمحادثة مع الـ HR وكتالوج الطلبات لسه مواصفات بس، وجزء منها لسه مكملش.
 - **المستويات:** المستوى 1 (إصدار 1.0، حوالي أسبوع): الأساس والصلاحيات والبروفايل والعقد والحضور
   بالموقع والإجازات والداشبورد. المستوى 2 (1.1، حوالي أسبوعين): طلباتي والمحادثة مع الـ HR
   والمصروفات والعُهد والصيانة. المستوى 3 (1.2، حوالي 2-3 أسابيع): كتالوج الطلبات ومحرك الموافقات

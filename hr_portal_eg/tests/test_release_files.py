@@ -1,4 +1,5 @@
 import ast
+import re
 from pathlib import Path
 
 from PIL import Image
@@ -108,3 +109,16 @@ class TestReleaseFiles(TransactionCase):
             for sentence in HONEST:
                 with self.subTest(file=name, sentence=sentence):
                     self.assertIn(sentence, self._text(folder / name))
+
+    def test_changelog_has_1_0_0(self):
+        """The changelog opens with an empty [Unreleased], then the dated 1.0.0."""
+        changelog = self.root / "CHANGELOG.md"
+        if not changelog.is_file():
+            self.skipTest("CHANGELOG.md is not beside the addons")
+        text = changelog.read_text(encoding="utf-8")
+        titles = re.findall(r"(?m)^## (\[.*)$", text)
+        self.assertGreater(len(titles), 1, "there is no released version")
+        self.assertEqual(titles[0], "[Unreleased]")
+        self.assertRegex(titles[1], r"^\[1\.0\.0\] - \d{4}-\d{2}-\d{2}$")
+        unreleased = text.split("## [Unreleased]")[1].split("## [1.0.0]")[0]
+        self.assertFalse(unreleased.strip(), "1.0.0 is not where the changes are")
