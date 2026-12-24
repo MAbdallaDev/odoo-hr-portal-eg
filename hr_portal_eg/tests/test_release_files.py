@@ -1,0 +1,110 @@
+import ast
+from pathlib import Path
+
+from PIL import Image
+
+from odoo.tests import TransactionCase, tagged
+
+ADDONS = ("hr_portal_eg", "hr_portal_eg_attendance", "hr_portal_eg_leave")
+# The Enterprise modules that AGENTS.md §3 names
+ENTERPRISE = {"approvals", "hr_payroll", "documents", "sign", "helpdesk", "web_studio"}
+# FR-020: word for word in the README and on the store page
+HONEST = (
+    "Browser location can be faked (developer tools, fake GPS apps): the geofence is"
+    " a deterrent with an audit trail, not proof of presence.",
+    "Check-in needs HTTPS or localhost; browsers refuse location on plain HTTP.",
+    "The location is read only when the employee presses the button.",
+)
+
+
+@tagged("post_install", "-at_install")
+class TestReleaseFiles(TransactionCase):
+    """The files each addon needs on the Odoo Apps store (FR-019 to FR-021)."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.root = Path(__file__).resolve().parents[2]
+        # The store branch may hold one addon only: a missing folder is skipped
+        cls.folders = [
+            cls.root / addon for addon in ADDONS if (cls.root / addon).is_dir()
+        ]
+        assert cls.folders, "no addon folder found: these tests would prove nothing"
+
+    def _manifest(self, folder):
+        source = (folder / "__manifest__.py").read_text(encoding="utf-8")
+        return ast.literal_eval(source)
+
+    def _text(self, path):
+        """The text of a file on one line, as a reader sees it."""
+        return " ".join(path.read_text(encoding="utf-8").split())
+
+    def test_manifest(self):
+        for folder in self.folders:
+            with self.subTest(addon=folder.name):
+                manifest = self._manifest(folder)
+                self.assertEqual(manifest["version"], "19.0.1.0.0")
+                self.assertEqual(manifest["license"], "LGPL-3")
+                self.assertEqual(manifest["author"], "Mostafa Abdallah")
+                self.assertEqual(
+                    manifest["website"],
+                    "https://github.com/MAbdallaDev/odoo-hr-portal-eg",
+                )
+                self.assertIs(manifest["installable"], True)
+                self.assertFalse(manifest.get("auto_install"))
+                self.assertNotIn("external_dependencies", manifest)
+                self.assertEqual(
+                    manifest.get("images"), ["static/description/cover.png"]
+                )
+                for image in manifest["images"]:
+                    self.assertTrue((folder / image).is_file(), image)
+
+    def test_no_enterprise_dependency(self):
+        for folder in self.folders:
+            with self.subTest(addon=folder.name):
+                manifest = self._manifest(folder)
+                self.assertFalse(ENTERPRISE & set(manifest["depends"]))
+
+    def test_demo_files_only_under_demo(self):
+        for folder in self.folders:
+            with self.subTest(addon=folder.name):
+                manifest = self._manifest(folder)
+                self.assertTrue(manifest["demo"])
+                self.assertFalse([name for name in manifest["data"] if "demo" in name])
+
+    def test_readme_and_index(self):
+        for folder in self.folders:
+            with self.subTest(addon=folder.name):
+                readme = (folder / "README.rst").read_text(encoding="utf-8")
+                for title in ("Install", "Credits", "License"):
+                    self.assertRegex(readme, rf"(?m)^{title}\n=+$")
+                index = folder / "static/description/index.html"
+                self.assertTrue(index.is_file(), "index.html is missing")
+                self.assertLess(index.stat().st_size, 15 * 1024)
+                page = index.read_text(encoding="utf-8").lower()
+                self.assertNotIn("<script", page)
+                self.assertNotIn("<link", page)
+                self.assertNotRegex(page, r"""src\s*=\s*["']?\s*(https?:)?//""")
+                self.assertNotRegex(page, r"@import|url\(")
+
+    def test_icon_and_cover(self):
+        for folder in self.folders:
+            with self.subTest(addon=folder.name):
+                for name, size in (
+                    ("icon.png", (128, 128)),
+                    ("cover.png", (1200, 630)),
+                ):
+                    path = folder / "static/description" / name
+                    self.assertTrue(path.is_file(), f"{name} is missing")
+                    with Image.open(path) as image:
+                        self.assertEqual((image.format, image.size), ("PNG", size))
+
+    def test_attendance_docs_are_honest(self):
+        folder = self.root / "hr_portal_eg_attendance"
+        if not folder.is_dir():
+            self.skipTest("the attendance addon is not beside the core addon")
+        for name in ("README.rst", "static/description/index.html"):
+            self.assertTrue((folder / name).is_file(), f"{name} is missing")
+            for sentence in HONEST:
+                with self.subTest(file=name, sentence=sentence):
+                    self.assertIn(sentence, self._text(folder / name))

@@ -425,7 +425,7 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   Covers: FR-019 (part).
   Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestReleaseFiles` -> `test_readme_and_index` red before, green
   after; no picture until T037. Not looked at in a browser (2026-12-25).
-- [ ] T028 [US4] `hr_portal_eg/tests/test_release_files.py`, class `TestReleaseFiles(TransactionCase)`, for each of the three addons (read the
+- [X] T028 [US4] `hr_portal_eg/tests/test_release_files.py`, class `TestReleaseFiles(TransactionCase)`, for each of the three addons (read the
   folders beside the core addon; a missing folder is skipped, because the store branch may hold one addon): `test_manifest` (version
   `19.0.1.0.0`, `LGPL-3`, author, website, `installable`, not `auto_install`, no `external_dependencies`, the files of `images` exist),
   `test_no_enterprise_dependency` (the list of `AGENTS.md` §3), `test_demo_files_only_under_demo` (nothing named `demo` in `data`),
@@ -434,7 +434,12 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   tests with T037. Write the tests first; T021 to T027 make them pass one by one, so commit T028 last.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestReleaseFiles`
   Covers: FR-019, FR-020, FR-021.
-  Evidence: _(command, result, date)_
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestReleaseFiles` before T021 to T027 -> red: `test_manifest`,
+  `test_readme_and_index`, `test_icon_and_cover`, `test_attendance_docs_are_honest` (and the changelog test, moved to T029).
+  After them, on the installed test database with `-u hr_portal_eg --test-tags
+  /hr_portal_eg:TestReleaseFiles,/hr_portal_eg:TestTranslations` -> 0 failed, 0 error(s) of 14 tests. All tests, one `make test
+  TEST_TAGS=/<addon> CHECK_ARGS=<addon>` per addon at the same time -> 0 failed of 428 + 235 + 352 = 1015 tests, clean logs;
+  `make lint` clean (2026-12-25).
 - [ ] T029 [US4] First add `test_changelog_has_1_0_0` to `TestReleaseFiles` (moved here from T028, so that no red test is committed): the
   first two `## [` titles are `[Unreleased]` and `[1.0.0] - <date>`; skipped when `CHANGELOG.md` is not beside the addons (the store branch
   and the Docker run of CI hold only the addons, so CI does not prove it). Then `CHANGELOG.md`: rename `[Unreleased]` to `## [1.0.0] - <date>` with an empty `## [Unreleased]` above it; add the three cards,
