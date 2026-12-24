@@ -6,7 +6,11 @@ from odoo import models
 from odoo.http import request, route
 
 from odoo.addons.hr_portal_eg.controllers.portal import HrPortal
-from odoo.addons.hr_portal_eg.tools.validation import HpeUserError, parse_int
+from odoo.addons.hr_portal_eg.tools.validation import (
+    HpeUserError,
+    clean_text,
+    parse_int,
+)
 from odoo.addons.portal.controllers.portal import pager as portal_pager
 
 from ..models.hr_leave import HPE_LEAVE_REASON_MAX
@@ -194,4 +198,59 @@ class HrPortalLeave(HrPortal):
                 "reason_max": HPE_LEAVE_REASON_MAX,
             },
             "time_off",
+        )
+
+    def _hpe_change_request(self, leave_id, method, *args, notice, back):
+        """Run a change of an own request and return the redirect that follows it."""
+        employee = self._hpe_employee_or_redirect()
+        if not isinstance(employee, models.BaseModel):
+            return employee
+        try:
+            found = getattr(employee, method)(leave_id, *args)
+        except HpeUserError:
+            found, notice, back = True, "time_off_locked", f"/{leave_id}"
+        except psycopg2.OperationalError:
+            # Odoo runs the request again after a serialization failure.
+            raise
+        except Exception:
+            _logger.exception("time off change failed")
+            found, notice, back = True, "time_off_locked", f"/{leave_id}"
+        if not found:
+            raise request.not_found()
+        return self._hpe_redirect(f"{HPE_TIME_OFF_URL}{back}", notice=notice)
+
+    @route(
+        f"{HPE_TIME_OFF_URL}/<int:leave_id>/withdraw",
+        type="http",
+        auth="user",
+        methods=["POST"],
+        website=True,
+    )
+    def hpe_time_off_withdraw(self, leave_id, **kwargs):
+        return self._hpe_change_request(
+            leave_id, "_hpe_leave_withdraw", notice="time_off_withdrawn", back=""
+        )
+
+    @route(
+        f"{HPE_TIME_OFF_URL}/<int:leave_id>/cancel",
+        type="http",
+        auth="user",
+        methods=["POST"],
+        website=True,
+    )
+    def hpe_time_off_cancel(self, leave_id, **kwargs):
+        detail = f"/{leave_id}"
+        reason = self._hpe_posted_values(("reason",))["reason"]
+        try:
+            reason = clean_text(reason, HPE_LEAVE_REASON_MAX)
+        except HpeUserError:
+            return self._hpe_redirect(
+                f"{HPE_TIME_OFF_URL}{detail}", notice="time_off_reason_too_long"
+            )
+        return self._hpe_change_request(
+            leave_id,
+            "_hpe_leave_cancel",
+            reason,
+            notice="time_off_cancelled",
+            back=detail,
         )

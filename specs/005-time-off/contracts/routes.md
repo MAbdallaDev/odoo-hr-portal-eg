@@ -95,7 +95,7 @@ Parameters: `leave_id` (path), `csrf_token`. No other parameter is read.
 |---|---|
 | Deleted | redirect `/my/ess/time-off?hpe_notice=time_off_withdrawn` |
 | Not found or not owned | `request.not_found()` (404), nothing changed |
-| Found but not allowed (state or date) | redirect `/my/ess/time-off/<leave_id>?hpe_notice=time_off_locked`, nothing changed |
+| Found but not allowed (state or date), or an unexpected error (logged) | redirect `/my/ess/time-off/<leave_id>?hpe_notice=time_off_locked`, nothing changed |
 | Missing CSRF | HTTP 400 |
 
 ### 2.3 `POST /my/ess/time-off/<int:leave_id>/cancel` (method `hpe_time_off_cancel`)
@@ -107,7 +107,7 @@ redirect to the detail page with notice `time_off_reason_too_long`).
 |---|---|
 | Cancelled | redirect `/my/ess/time-off/<leave_id>?hpe_notice=time_off_cancelled` |
 | Not found or not owned | 404 |
-| Not allowed | redirect `/my/ess/time-off/<leave_id>?hpe_notice=time_off_locked` |
+| Not allowed, or an unexpected error (logged) | redirect `/my/ess/time-off/<leave_id>?hpe_notice=time_off_locked` |
 | Missing CSRF | HTTP 400 |
 
 ### 2.4 `POST /my/ess/time-off/preview` (method `hpe_time_off_preview`) - JSON

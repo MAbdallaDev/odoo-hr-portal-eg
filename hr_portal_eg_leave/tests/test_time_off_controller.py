@@ -2,9 +2,11 @@ import re
 from unittest.mock import patch
 
 from lxml import html
+from psycopg2.errors import SerializationFailure
 
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
+from odoo.tools import mute_logger
 
 from .common import HpeLeaveHttpCommon
 
@@ -550,3 +552,165 @@ class TestTimeOffRoutes(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
                 "Self-Service. Please contact HR.",
             },
         )
+
+
+@tagged("post_install", "-at_install", "hpe_security")
+class TestWithdrawCancelRoutes(HpeTimeOffPageMixin, HpeLeaveHttpCommon):
+    LOCKED = "This request can no longer be changed from the portal. Please contact HR."
+
+    def setUp(self):
+        super().setUp()
+        self._hpe_login("hpe_emp_a")
+
+    def _assert_change(self, leave, action, notice, back=None, data=None):
+        """Post the action; check the redirect and the text of the notice."""
+        response = self._hpe_post(f"{PAGE}/{leave.id}/{action}", data)
+        self.assertEqual(response.status_code, 303)
+        back = f"/{leave.id}" if back is None else back
+        code, tone, text = notice
+        path = f"{PAGE}{back}?hpe_notice={code}"
+        self.assertTrue(response.headers["Location"].endswith(path))
+        self.assertEqual(self._notices(self._tree(path)), [(tone, text)])
+
+    def _assert_locked(self, leave, action):
+        state = leave.state
+        notice = ("time_off_locked", "alert-warning", self.LOCKED)
+        self._assert_change(leave, action, notice)
+        self.assertEqual(leave.exists().state, state)
+
+    def _assert_cancelled(self, leave, data=None):
+        text = "Your time off request was cancelled."
+        notice = ("time_off_cancelled", "alert-success", text)
+        self._assert_change(leave, "cancel", notice, data=data)
+        self.assertEqual(leave.state, "cancel")
+
+    def test_withdraw_success_redirect(self):
+        leave = self._own_leave()
+        text = "Your time off request was withdrawn."
+        notice = ("time_off_withdrawn", "alert-success", text)
+        self._assert_change(leave, "withdraw", notice, back="")
+        self.assertFalse(leave.exists())
+        # A second click finds nothing
+        self.assertHpeNotFound(f"{PAGE}/{leave.id}/withdraw", "POST")
+
+    def test_cancel_success_redirect(self):
+        self._assert_cancelled(self._own_leave(state="validate"))
+
+    def test_cancel_with_reason_note(self):
+        leave = self._own_leave(state="validate")
+        self._assert_cancelled(leave, {"reason": "  The trip\r\nwas <b>moved</b> "})
+        body = " ".join(leave.message_ids.mapped("body"))
+        self.assertIn("<p>The trip\nwas &lt;b&gt;moved&lt;/b&gt;</p>", body)
+
+    def test_foreign_404_and_unchanged(self):
+        """Foreign and unknown ids get the same answer, whatever is posted."""
+        monday = self._hpe_day(0)
+        for action, state in (("withdraw", "confirm"), ("cancel", "validate")):
+            with self.subTest(action=action):
+                leave = self._hpe_make_leave(
+                    self.employee_b, self.type_free, monday, monday, state=state
+                )
+                self.assertHpeNotFound(f"{PAGE}/{leave.id}/{action}", "POST")
+                self.assertHpeNotFound(f"{PAGE}/999999999/{action}", "POST")
+                self.assertEqual(leave.exists().state, state)
+                leave._force_cancel()
+
+    def test_withdraw_approved_locked_notice(self):
+        self._assert_locked(self._own_leave(state="validate"), "withdraw")
+
+    def test_cancel_pending_locked_notice(self):
+        self._assert_locked(self._own_leave(), "cancel")
+
+    def test_cancel_started_locked_notice(self):
+        leave = self._own_leave(state="validate")
+        with patch.object(
+            self.env.registry["hr.employee"],
+            "_hpe_today",
+            lambda employee: self._hpe_day(1),
+        ):
+            self._assert_locked(leave, "cancel")
+
+    def test_reason_too_long_notice(self):
+        leave = self._own_leave(state="validate")
+        text = "The reason is too long. The maximum is 500 characters."
+        notice = ("time_off_reason_too_long", "alert-warning", text)
+        self._assert_change(leave, "cancel", notice, data={"reason": "x" * 501})
+        self.assertEqual(leave.state, "validate")
+        # A browser sends every line break as two characters
+        self._assert_cancelled(leave, {"reason": "x\r\n" * 249 + "xx"})
+
+    def test_file_in_place_of_reason(self):
+        leave = self._own_leave(state="validate")
+        response = self._hpe_post(
+            f"{PAGE}/{leave.id}/cancel", files={"reason": ("a.txt", b"text")}
+        )
+        self.assertEqual(response.status_code, 303)
+        self.assertEqual(leave.state, "cancel")
+
+    def test_get_is_405(self):
+        leave = self._own_leave()
+        for action in ("withdraw", "cancel"):
+            self._get(f"{PAGE}/{leave.id}/{action}", 405)
+        self.assertEqual(leave.exists().state, "confirm")
+
+    def test_without_csrf_is_400(self):
+        pending = self._own_leave()
+        approved = self._own_leave(start=1, state="validate")
+        for leave, action in ((pending, "withdraw"), (approved, "cancel")):
+            state = leave.state
+            with mute_logger("odoo.http"):
+                response = self.url_open(f"{PAGE}/{leave.id}/{action}", data={"a": "b"})
+            self.assertEqual(response.status_code, 400)
+            self.assertEqual(leave.exists().state, state)
+
+    def test_extra_parameters_ignored(self):
+        foreign = self._hpe_make_leave(
+            self.employee_b,
+            self.type_free,
+            self._hpe_day(0),
+            self._hpe_day(0),
+            state="validate",
+        )
+        leave = self._own_leave(state="validate")
+        extra = {
+            "employee_id": self.employee_b.id,
+            "state": "refuse",
+            "leave_ids": foreign.id,
+        }
+        self._assert_cancelled(leave, extra)
+        self.assertEqual(leave.employee_id, self.employee_a)
+        self.assertEqual(foreign.state, "validate")
+
+    def test_unexpected_exception_shows_fixed_text(self):
+        def fail(employee, leave_id, reason=None):
+            raise ValueError("secret detail")
+
+        leave = self._own_leave(state="validate")
+        with (
+            patch.object(self.env.registry["hr.employee"], "_hpe_leave_cancel", fail),
+            self.assertLogs("odoo.addons.hr_portal_eg_leave", "ERROR"),
+        ):
+            self._assert_locked(leave, "cancel")
+
+    def test_serialization_failure_is_retried(self):
+        """Odoo runs the request again: the page never answers with an old state."""
+
+        class RealFailure(SerializationFailure):
+            pgcode = "40001"  # PostgreSQL sets it; Odoo reads it
+
+        native = self.env.registry["hr.employee"]._hpe_leave_cancel
+        calls = []
+
+        def cancel(employee, leave_id, reason=None):
+            calls.append(leave_id)
+            if len(calls) == 1:
+                raise RealFailure()
+            return native(employee, leave_id, reason)
+
+        leave = self._own_leave(state="validate")
+        with (
+            patch.object(self.env.registry["hr.employee"], "_hpe_leave_cancel", cancel),
+            mute_logger("odoo.http", "odoo.service.model"),
+        ):
+            self._assert_cancelled(leave)
+        self.assertEqual(calls, [leave.id, leave.id])

@@ -344,12 +344,19 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   cancelled in `test_cancel_at_the_moment_of_a_refusal`), the length check (`test_reason_too_long_501`), the savepoint
   (`test_cancel_native_validation_error_mapped`), only `UserError` mapped (the three tests with two transactions).
   `sudo()`: none new; the leave comes from `_hpe_find_own_leave`.
-- [ ] T024 [US3] [STRONG] Routes: withdraw POST and cancel POST. HTTP tests first in `tests/test_time_off_controller.py` class `TestWithdrawCancelRoutes(HpeLeaveHttpCommon)`: `test_withdraw_success_redirect` (303 to `/my/ess/time-off?hpe_notice=time_off_withdrawn`, leave deleted), `test_cancel_success_redirect` (303 to detail with `time_off_cancelled`, state `cancel`), `test_cancel_with_reason_note`,
+- [X] T024 [US3] [STRONG] Routes: withdraw POST and cancel POST. HTTP tests first in `tests/test_time_off_controller.py` class `TestWithdrawCancelRoutes(HpeLeaveHttpCommon)`: `test_withdraw_success_redirect` (303 to `/my/ess/time-off?hpe_notice=time_off_withdrawn`, leave deleted), `test_cancel_success_redirect` (303 to detail with `time_off_cancelled`, state `cancel`), `test_cancel_with_reason_note`,
   `test_withdraw_foreign_404_and_unchanged`, `test_cancel_foreign_404_and_unchanged`, `test_withdraw_approved_redirects_locked_notice` (303 to detail `?hpe_notice=time_off_locked`; follow: the fixed text), `test_cancel_pending_locked_notice`, `test_cancel_started_locked_notice`, `test_reason_too_long_notice` (303 to detail with `time_off_reason_too_long`, leave unchanged), `test_withdraw_get_is_405`, `test_cancel_get_is_405`,
   `test_withdraw_without_csrf_is_400`, `test_cancel_without_csrf_is_400`, `test_extra_parameters_ignored` (`employee_id`, `state` in the POST). Implement `hpe_time_off_withdraw` and `hpe_time_off_cancel` exactly as `contracts/routes.md` §2.2-2.3 (`UserError` -> locked redirect; `False` -> `request.not_found()`; the cancel route checks `len(reason) <= 500` first and redirects with the reason notice).
   Test: `TestWithdrawCancelRoutes`
   Covers: FR-011, FR-012, FR-014, FR-015.
-  Evidence: NOT RUN.
+  Evidence: red first (13 of 14 tests failed, no such routes), then update run: `TestWithdrawCancelRoutes` 14 tests, 0 failed
+  (2026-12-24). The tests of the two routes that check the same thing share one method (`test_foreign_404_and_unchanged`,
+  `test_get_is_405`, `test_without_csrf_is_400`). Added: a file posted as the reason, an unexpected exception, a real retry
+  after a serialization failure (`test_serialization_failure_is_retried`).
+  Guards broken once each, restored: the owner in the domain of `_hpe_find_own_leave` (`test_foreign_404_and_unchanged`),
+  re-raising `OperationalError` (`test_serialization_failure_is_retried`), CSRF (`test_without_csrf_is_400`), POST only
+  (`test_get_is_405`), the catch of any exception (`test_unexpected_exception_shows_fixed_text`: status 500 without it).
+  `sudo()`: none new.
 
 ## Phase 6: User Story 4 (P3) and dashboard hooks
 
