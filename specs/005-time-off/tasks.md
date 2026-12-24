@@ -121,7 +121,7 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   (`test_hour_type_only_when_authorization`), cache reset (`test_no_allocation_for_other_employee`). The reset is needed: Odoo
   caches `has_valid_allocation` without the employee (`hr_leave_type.py:213`, no `depends_context`). `sudo()`: as in the plan
   inventory.
-- [ ] T006 [US1] Balances. Tests in `tests/test_balances.py` class `TestBalances(HpeLeaveCommon)`: `test_only_allocation_types`
+- [X] T006 [US1] Balances. Tests in `tests/test_balances.py` class `TestBalances(HpeLeaveCommon)`: `test_only_allocation_types`
   (result has one dict, `type_id == type_paid.id`, `name`, `remaining == 10.0`, `unit == "days"`, `remaining_text == "10 days"`),
   `test_pending_request_reduces_balance` (a `confirm` request of 2 days -> 8.0), `test_approved_request_reduces_balance`,
   `test_refused_request_does_not_reduce`, `test_hour_type_balance_unit` (type `requires_allocation=True`, `request_unit="hour"`, set as authorization type of company A, allocation
@@ -133,7 +133,9 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   there.
   Test: `TestBalances`
   Covers: FR-002, SC-003.
-  Evidence: NOT RUN.
+  Evidence: update run: `TestBalances` 8 tests, 0 failed (2026-12-24); with `max_leaves` in place of `virtual_remaining_leaves`
+  4 of them failed. The native value of an hour type is in hours (40.0 for 5 days of 8 hours): that half of G-L1-062 is settled,
+  no adaptation needed.
 - [ ] T007 [US1] [STRONG] Ownership choke point. Tests in `tests/test_find_own_leave.py` class `TestFindOwnLeave(HpeLeaveCommon)`:
   `test_own_leave_found`, `test_foreign_leave_returns_empty` (leave of `employee_b` asked by `employee_a`), `test_other_company_leave_returns_empty`,
   `test_unknown_id_returns_empty`, `test_non_int_returns_empty` (`"1"`, `None`, `True`, `1.5`, `[1]`), `test_negative_and_zero_return_empty`,

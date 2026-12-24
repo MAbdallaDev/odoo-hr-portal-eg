@@ -1,4 +1,5 @@
 from odoo import models
+from odoo.tools import formatLang
 
 
 class HrEmployee(models.Model):
@@ -41,3 +42,37 @@ class HrEmployee(models.Model):
                 or leave_type == company.hpe_authorization_type_id
             )
         )
+
+    def _hpe_time_off_balances(self):
+        """Return one plain dict per offered type that needs an allocation."""
+        self.ensure_one()
+        leave_types = self._hpe_offered_leave_types().filtered("requires_allocation")
+        if not leave_types:
+            return []
+        # sudo: no ACL on allocations; offered types only, and the employee is self
+        employee = self.sudo()
+        data = leave_types.get_allocation_data(employee, self._hpe_today())[employee]
+        remaining = {
+            type_id: values["virtual_remaining_leaves"]
+            for _name, values, _requires_allocation, type_id in data
+        }
+        return [
+            {
+                "type_id": leave_type.id,
+                "name": leave_type.name,
+                "remaining": remaining[leave_type.id],
+                "unit": "hours" if leave_type.request_unit == "hour" else "days",
+                "remaining_text": self._hpe_amount_text(
+                    remaining[leave_type.id], leave_type.request_unit
+                ),
+            }
+            for leave_type in leave_types
+        ]
+
+    def _hpe_amount_text(self, amount, request_unit):
+        """Return "8 days" or "2.50 hours"; a whole number has no decimals."""
+        digits = 0 if float(amount).is_integer() else 2
+        text = formatLang(self.env, amount, digits=digits)
+        if request_unit == "hour":
+            return self.env._("%(amount)s hours", amount=text)
+        return self.env._("%(amount)s days", amount=text)

@@ -197,9 +197,10 @@ Paths are relative to `odoo-src/odoo/addons/` unless they start with `odoo/` (fr
 | `pager(url, total, page=1, step=30, scope=5, url_args=None)` | `portal/controllers/portal.py:22` |
 | `HttpCase.make_jsonrpc_request(route, params)` raises `JsonRpcException` on error | `odoo/tests/common.py:2643-2662` |
 | `request.make_json_response`, `request.not_found`, `request.redirect` | `odoo/http.py:2150`, `2169`, `2176` |
+| `has_valid_allocation` has no `depends_context`: its cache does not know the employee, so two employees in one transaction share the first answer; reset it before reading (proven by `TestOfferedTypes.test_no_allocation_for_other_employee`) | `hr_leave_type.py:213-241` |
+| `virtual_remaining_leaves` of an `hour` type is in hours, while an allocation stores days: 5 days of 8 hours give 40.0 (proven by `TestBalances.test_hour_type_balance_unit`) | `hr_leave_type.py:497-531` |
 
-UNVERIFIED items (see gaps): the unit (days or hours) of `virtual_remaining_leaves` for `hour` types is assumed to be
-hours (G-L1-062); behaviour of `new()` computed fields for `number_of_days` on a transient leave is expected from the
+UNVERIFIED items (see gaps): behaviour of `new()` computed fields for `number_of_days` on a transient leave is expected from the
 native form onchange but must be confirmed by task T017's test (G-L1-062).
 
 ## Native routes and methods a portal employee can call
