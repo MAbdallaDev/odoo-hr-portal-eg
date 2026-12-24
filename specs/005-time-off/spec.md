@@ -210,7 +210,7 @@ disappears from the form and that the balance method returns the chosen type's b
 - Ahmed (Nile Heights KSA) sees only types shared with all companies or belonging to Nile Heights KSA,
   and only his own requests.
 - Uploaded file name contains path parts or non-Latin characters: only the base name is kept; the
-  content type is detected from the bytes.
+  content type is detected from the bytes, and the name ends with the extension of that type.
 - The native message that the employee "does not have a valid allocation" contains employee
   names; the portal never shows native messages, only its fixed ones.
 - Notification emails sent by Odoo to the employee contain links to the backend record that a

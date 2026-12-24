@@ -69,6 +69,8 @@ numbering: `19.0.x.y.z` in the manifest, tagged `vx.y.z` in git.
   portal read and write goes through documented `sudo()` methods bound to the employee of the session (checked by
   `TestSudoInventory`); a missing and a foreign request both answer 404; state changes are POST with CSRF; native error
   texts, which may name employees, are logged and never shown.
+- `hr_portal_eg`: an uploaded file is stored under a name that ends with the extension of its content and has no hidden or
+  direction characters, so a PDF sent as `run.exe` reaches HR as `run.exe.pdf`.
 - `hr_portal_eg_leave`: two requests sent at the same moment cannot both pass the overlap check; one request is limited to
   1096 days and to a first day at most 366 days from today, because a wrong year kept a server process busy (G-L1-124).
 - `hr_portal_eg_leave`: portal users, customers included, can no longer read public holidays and mandatory days through
