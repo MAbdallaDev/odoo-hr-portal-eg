@@ -237,9 +237,9 @@ A number written in more than one place. Change it only after running its grep i
 - [X] `make test ADDON=hr_portal_eg_attendance TEST_TAGS=hpe_security` is green.
   Evidence: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=hpe_security TEST_DB=hrp_test004b DEMO_DB=hrp_demo004b DB=hrp_demo004b ARGS="--http-port=8025"` -> 0 failed, 0 error(s) of 240 tests (the tag also selects the
   security tests of the installed `hr_portal_eg`), clean log (2026-12-22).
-- [ ] `make coverage ADDON=hr_portal_eg_attendance` is at least 90 %.
-  Not ticked until gap G-L1-122 is decided. Evidence: the addon's own files 291 statements, 0 missed, 100 %; the command itself exits 2 on the three-addon total of 66 % (gap G-L1-122);
-  `make coverage` of all addons TOTAL 99 %, clean log (see T033) (2026-12-22).
+- [X] `make coverage ADDON=hr_portal_eg_attendance` is at least 90 %.
+  Evidence: gap G-L1-122 is resolved; `make coverage ADDON=hr_portal_eg_attendance TEST_DB=hrp_test005b ARGS="--http-port=8036"` -> 0 failed, 0 error(s) of 211 tests, clean log,
+  TOTAL 316 statements, 0 missed, 100 %, exit 0 (2026-12-24).
 - [X] `make lint` is green.
   Evidence: `make lint` -> every hook passed, exit 0 (2026-12-22).
 - [X] `grep -rn "sudo(" addons/hr_portal_eg_attendance` lists only the five methods of the sudo inventory in plan.md.

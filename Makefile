@@ -26,6 +26,8 @@ TEST_TAGS   ?= $(subst $(space),$(comma),$(strip $(addprefix /,$(SELECTED))))
 # The log checker demands a test from every selected addon that has test files
 TESTED     = $(strip $(foreach a,$(SELECTED),$(if $(wildcard $(a)/tests/test_*.py),$(a))))
 CHECK_ARGS = $(if $(TESTED),$(TESTED),--no-tests)
+# The report and its 90 % limit count the selected addons only (gap G-L1-122)
+COVERED    = $(subst $(space),$(comma),$(strip $(addsuffix /*,$(SELECTED))))
 
 DB       ?= hrp_dev
 TEST_DB  ?= hrp_test
@@ -85,12 +87,12 @@ demo: ## Fresh $(DEMO_DB) with demo data and Arabic loaded, then check the log
 	fi; \
 	scripts/check_odoo_log.sh $(DEMO_LOG) --no-tests && exit $$status
 
-coverage: ## Same as make test, measured by coverage.py (.coveragerc), with a report
+coverage: ## Same as make test, measured by coverage.py (.coveragerc), with a report (ADDON=<addon>: that addon only)
 	$(DROPDB) $(TEST_DB)
 	@echo "Running the tests under coverage (full log: $(TEST_LOG)) ..."
 	@status=0; venv/bin/coverage run odoo-src/odoo/odoo-bin -c odoo.conf -d $(TEST_DB) -i $(MODULES) --test-tags $(TEST_TAGS) --stop-after-init $(ARGS) > $(TEST_LOG) 2>&1 || status=$$?; \
 	grep -E 'odoo\.tests\.result' $(TEST_LOG) | tail -n 1 || true; \
-	scripts/check_odoo_log.sh $(TEST_LOG) $(CHECK_ARGS) && venv/bin/coverage report && exit $$status
+	scripts/check_odoo_log.sh $(TEST_LOG) $(CHECK_ARGS) && venv/bin/coverage report --include='$(COVERED)' && exit $$status
 
 test-ci: ## Same test run as GitHub CI: Postgres + official Odoo 19 image in Docker
 	@echo "Running the tests in Docker (full log: $(CI_LOG)) ..."

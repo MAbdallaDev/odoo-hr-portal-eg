@@ -273,4 +273,7 @@ at `G-L1-101` so they never collide with `L1.md`.
   report (`--include=$(ADDON)/*`); C) run the dependency's tests too.
 - Default chosen in the docs: A for spec 004 (no tooling change in a work session); the evidence gives both numbers.
 - Blocking: no.
-- Resolve when: the main session decides B or keeps A, before the next non-core spec (005).
+- Resolved 2026-12-24 with B: `coverage report --include` now lists the selected addons, so `ADDON` also limits the 90 %
+  check. `make coverage ADDON=hr_portal_eg_attendance` -> 211 tests, 316 statements, 100 %, exit 0; plain
+  `make coverage` -> 597 tests, all three addons, 931 statements, 99 %, exit 0; the report of an addon at 51 % still
+  exits 2. Plain `make coverage` checks the total of all addons, not each addon alone.
