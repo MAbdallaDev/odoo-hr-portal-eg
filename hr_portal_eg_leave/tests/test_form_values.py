@@ -72,3 +72,7 @@ class TestFormValues(HpeLeaveCommon):
 
     def test_description_max(self):
         self.assertEqual(self._form()["description_max"], 1000)
+
+    def test_max_upload_mb_is_the_limit_of_the_company(self):
+        self.company_a.hpe_max_upload_mb = 3
+        self.assertEqual(self._form()["max_upload_mb"], 3)

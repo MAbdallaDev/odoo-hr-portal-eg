@@ -1,7 +1,9 @@
 import re
+from unittest.mock import patch
 
 from lxml import html
 
+from odoo.exceptions import ValidationError
 from odoo.tests import tagged
 
 from .common import HpeLeaveHttpCommon
@@ -169,3 +171,382 @@ class TestTimeOffPages(HpeTimeOffPageMixin, HpeLeaveHttpCommon):
             for badge in tree.xpath("//section//*[contains(@class, 'text-bg-')]")
         }
         self.assertEqual(found, set(expected.values()))
+
+
+class HpeTimeOffFormMixin(HpeTimeOffPageMixin):
+    NEW = f"{PAGE}/new"
+    PDF = b"%PDF-1.4\n%test\n"
+
+    def _days(self, leave_type=None, start=0, end=1, **extra):
+        return self._hpe_values(
+            leave_type or self.type_free,
+            self._hpe_day(start),
+            self._hpe_day(end),
+            **extra,
+        )
+
+    def _submit(self, values, files=None):
+        return self._hpe_post(self.NEW, values, files)
+
+    def _assert_refused(self, message, values, files=None):
+        """The form comes back with the message, and nothing was created."""
+        before = self._leaves()
+        response = self._submit(values, files)
+        self.assertEqual(response.status_code, 200)
+        tree = html.fromstring(response.text)
+        alerts = tree.xpath("//div[contains(@class, 'alert-danger')]")
+        self.assertEqual([a.text_content().strip() for a in alerts], [message])
+        self.assertEqual(self._leaves(), before)
+        return tree
+
+
+@tagged("post_install", "-at_install")
+class TestTimeOffTemplates(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
+    def setUp(self):
+        super().setUp()
+        self._hpe_login("hpe_emp_a")
+
+    def _detail(self, leave):
+        return self._tree(f"{PAGE}/{leave.id}")
+
+    def _actions(self, leave):
+        """Return the actions the detail page offers for a request."""
+        path = f"{PAGE}/{leave.id}/"
+        actions = self._detail(leave).xpath("//section//form/@action")
+        self.assertTrue(all(action.startswith(path) for action in actions), actions)
+        return [action.removeprefix(path) for action in actions]
+
+    def test_form_lists_only_offered_types(self):
+        names = [
+            option.text_content().strip()
+            for option in self._tree(self.NEW).xpath("//select/option[@value!='']")
+        ]
+        for leave_type in (self.type_paid, self.type_half, self.type_doc):
+            self.assertIn(leave_type.name, names)
+        for leave_type in (
+            self.type_hidden,
+            self.type_other_company,
+            self.type_noalloc,
+            self.type_hours,
+        ):
+            self.assertNotIn(leave_type.name, names)
+
+    def test_form_has_csrf_and_enctype(self):
+        [form] = self._tree(self.NEW).xpath("//section//form")
+        self.assertEqual(form.get("enctype"), "multipart/form-data")
+        self.assertEqual((form.get("method"), form.get("action")), ("post", self.NEW))
+        self.assertTrue(form.xpath(".//input[@name='csrf_token']/@value")[0])
+
+    def test_form_has_length_choice_and_document(self):
+        self.company_a.hpe_max_upload_mb = 3
+        [form] = self._tree(self.NEW).xpath("//section//form")
+        radios = form.xpath(".//input[@name='leave_length']")
+        self.assertEqual([r.get("value") for r in radios], ["full", "half"])
+        self.assertEqual([bool(r.get("checked")) for r in radios], [True, False])
+        self.assertEqual(len(form.xpath(".//input[@type='file']")), 1)
+        self.assertIn(
+            "PDF, JPEG, PNG or WEBP, up to 3 MB.",
+            " ".join(form.text_content().split()),
+        )
+
+    def test_balance_not_in_type_label(self):
+        [option] = self._tree(self.NEW).xpath(f"//option[@value='{self.type_paid.id}']")
+        self.assertEqual(option.text_content().strip(), "HPE Paid")
+        self.assertEqual(option.get("data-balance"), "10 days")
+        self.assertEqual(option.get("data-unit"), "day")
+        [option] = self._tree(self.NEW).xpath(f"//option[@value='{self.type_doc.id}']")
+        self.assertEqual(option.get("data-balance"), "Not needed")
+        self.assertEqual(option.get("data-support"), "1")
+
+    def test_form_has_no_employee_or_state_field(self):
+        names = set(self._tree(self.NEW).xpath("//section//form//*[@name]/@name"))
+        self.assertEqual(
+            names,
+            {
+                "csrf_token",
+                "holiday_status_id",
+                "leave_length",
+                "request_date_from",
+                "request_date_to",
+                "half_day_date",
+                "half_day_period",
+                "name",
+                "attachment",
+            },
+        )
+
+    def test_detail_shows_fields(self):
+        leave = self._own_leave(end=1, private_name="Family <b>visit</b>")
+        tree = self._detail(leave)
+        info = {
+            dt.text_content().strip(): " ".join(dt.getnext().text_content().split())
+            for dt in tree.xpath("//dl[contains(@class, 'o_hpe_info')]/dt")
+        }
+        values = self.employee_a.with_user(
+            self.employee_a.user_id
+        )._hpe_leave_detail_values(leave.id)
+        self.assertEqual(
+            info,
+            {
+                "Type": "HPE Free",
+                "From": values["date_from"],
+                "To": values["date_to"],
+                "Duration": "2 days",
+                "Status": "Pending To Approve",
+                "Description": "Family <b>visit</b>",
+                "Requested on": values["created"],
+            },
+        )
+
+    def test_detail_buttons_for_confirm_future(self):
+        self.assertEqual(self._actions(self._own_leave()), ["withdraw"])
+
+    def test_detail_buttons_for_validate_future(self):
+        self.assertEqual(self._actions(self._own_leave(state="validate")), ["cancel"])
+
+    def test_detail_no_buttons_for_past_or_refused(self):
+        past = self._hpe_day(0, weeks=-1)
+        for leave in (
+            self._own_leave(state="refuse"),
+            self._hpe_make_leave(self.employee_a, self.type_free, past, past),
+        ):
+            with self.subTest(state=leave.state):
+                self.assertEqual(self._actions(leave), [])
+
+    def test_templates_use_logical_classes(self):
+        for url in (self.NEW, f"{PAGE}/{self._own_leave().id}"):
+            [section] = self._tree(url).xpath(
+                "//section[contains(@class, 'o_hpe_time_off')]"
+            )
+            classes = " ".join(section.xpath(".//@class"))
+            self.assertNotRegex(classes, r"\b(text|float)-(left|right)\b|\b[mp][lr]-")
+
+
+@tagged("post_install", "-at_install")
+class TestTimeOffRoutes(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
+    OVERLAP = "You already have time off on some of these days."
+
+    def setUp(self):
+        super().setUp()
+        self._hpe_login("hpe_emp_a")
+
+    def test_new_page_200(self):
+        self.assertIn("Request time off", self._get(self.NEW))
+
+    def test_post_new_success_redirects_to_detail(self):
+        response = self._submit(self._days())
+        leave = self._leaves()
+        self.assertEqual(len(leave), 1)
+        self.assertEqual(response.status_code, 303)
+        path = f"{PAGE}/{leave.id}?hpe_notice=time_off_submitted"
+        self.assertTrue(response.headers["Location"].endswith(path))
+        self.assertEqual(
+            self._notices(self._tree(path)),
+            [("alert-success", "Your time off request was submitted.")],
+        )
+
+    def test_post_new_creates_leave_for_session_employee(self):
+        self._submit(self._days(name="Trip"), {"attachment": ("note.pdf", self.PDF)})
+        [leave] = self._leaves()
+        self.assertEqual(leave.state, "confirm")
+        self.assertEqual(leave.holiday_status_id, self.type_free)
+        self.assertEqual(leave.request_date_from, self._hpe_day(0))
+        self.assertEqual(leave.request_date_to, self._hpe_day(1))
+        self.assertEqual(leave.private_name, "Trip")
+        self.assertEqual(leave.attachment_ids.mapped("name"), ["note.pdf"])
+
+    def test_post_ignores_extra_parameters(self):
+        self._submit(
+            self._days(
+                employee_id=self.employee_b.id,
+                state="validate",
+                company_id=self.company_b.id,
+                user_id=self.employee_b.user_id.id,
+                date_from="2020-01-01 08:00:00",
+            )
+        )
+        [leave] = self._leaves()
+        self.assertEqual(leave.state, "confirm")
+        self.assertEqual(leave.company_id, self.company_a)
+        self.assertEqual(leave.request_date_from, self._hpe_day(0))
+        self.assertFalse(self._leaves(self.employee_b))
+
+    def test_post_overlap_shows_fixed_message_and_refills_form(self):
+        self._own_leave()
+        values = self._days(name='A "quoted" <b>reason</b>')
+        tree = self._assert_refused(self.OVERLAP, values)
+        for name in ("request_date_from", "request_date_to"):
+            self.assertEqual(
+                tree.xpath(f"//input[@name='{name}']/@value"), [values[name]]
+            )
+        self.assertEqual(
+            tree.xpath("//option[@selected]/@value"), [str(self.type_free.id)]
+        )
+        [reason] = tree.xpath("//textarea[@name='name']")
+        self.assertEqual(reason.text_content().strip(), values["name"])
+
+    def test_refused_half_day_refills_form(self):
+        self._own_leave()
+        tree = self._assert_refused(
+            self.OVERLAP,
+            {
+                "holiday_status_id": str(self.type_half.id),
+                "leave_length": "half",
+                "half_day_date": self._hpe_day(0).isoformat(),
+                "half_day_period": "pm",
+            },
+        )
+        self.assertEqual(
+            tree.xpath("//input[@type='radio'][@checked]/@value"), ["half", "pm"]
+        )
+
+    def test_post_balance_message(self):
+        self._assert_refused(
+            "You do not have enough balance for this time off type.",
+            self._days(self.type_paid, end=14),
+        )
+
+    def test_post_mandatory_day_message(self):
+        self.env["hr.leave.mandatory.day"].create(
+            {
+                "name": "Stock count",
+                "start_date": self._hpe_day(1),
+                "end_date": self._hpe_day(1),
+                "company_id": self.company_a.id,
+            }
+        )
+        self._assert_refused(
+            "These dates include a mandatory working day.", self._days()
+        )
+
+    def test_post_hidden_type_message(self):
+        self._assert_refused(
+            "This time off type is not available.", self._days(self.type_hidden)
+        )
+
+    def test_post_end_before_start_message(self):
+        self._assert_refused(
+            "The end date must be on or after the start date.",
+            self._days(start=2, end=1),
+        )
+
+    def test_post_missing_document_message(self):
+        message = "Please attach a supporting document for this time off type."
+        self._assert_refused(message, self._days(self.type_doc))
+        # What a browser sends when no file was chosen
+        self._assert_refused(
+            message, self._days(self.type_doc), {"attachment": ("", b"")}
+        )
+
+    def test_post_upload_too_big_message(self):
+        self.company_a.hpe_max_upload_mb = 1
+        self._assert_refused(
+            "The file is too large. The maximum size is 1 MB.",
+            self._days(),
+            {"attachment": ("big.pdf", self.PDF + b"0" * 1024 * 1024)},
+        )
+
+    def test_post_file_in_place_of_text(self):
+        values = self._days()
+        del values["request_date_from"]
+        tree = self._assert_refused(
+            "Please enter a valid date.",
+            values,
+            {"request_date_from": ("a.pdf", self.PDF)},
+        )
+        self.assertFalse(tree.xpath("//input[@name='request_date_from']/@value"))
+
+    def test_post_without_csrf_is_400(self):
+        with self.assertLogs("odoo.http", "WARNING"):
+            response = self.url_open(self.NEW, data=self._days())
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(self._leaves())
+
+    def test_post_native_error_shows_fixed_text(self):
+        with patch.object(
+            self.registry["hr.leave"],
+            "create",
+            side_effect=ValidationError("Mona Adel secret"),
+        ):
+            tree = self._assert_refused(
+                "Your time off request could not be submitted. "
+                "Please check the dates and try again.",
+                self._days(),
+            )
+        self.assertNotIn("secret", tree.text_content())
+
+    def test_post_unexpected_exception_shows_generic_text(self):
+        with (
+            patch.object(
+                self.registry["hr.leave"], "create", side_effect=RuntimeError("boom")
+            ),
+            self.assertLogs("odoo.addons.hr_portal_eg_leave", "ERROR") as logs,
+        ):
+            tree = self._assert_refused(
+                "Something went wrong. Please try again or contact HR.", self._days()
+            )
+        self.assertEqual(len(logs.output), 1)
+        self.assertNotIn("boom", tree.text_content())
+
+    def test_detail_own_200(self):
+        self.assertIn("HPE Free", self._get(f"{PAGE}/{self._own_leave().id}"))
+
+    def test_detail_foreign_404_same_as_unknown(self):
+        day = self._hpe_day(0)
+        foreign = self._hpe_make_leave(self.employee_b, self.type_free, day, day)
+        bodies = set()
+        for leave_id in (foreign.id, 999999999, 10**30):
+            body = self._get(f"{PAGE}/{leave_id}", status=404)
+            bodies.add(re.sub(r'csrf_token: "[^"]*"', "", body))
+        self.assertEqual(len(bodies), 1)
+
+    def test_get_new_has_no_side_effect(self):
+        self._get(f"{self.NEW}?holiday_status_id={self.type_free.id}")
+        self.assertFalse(self._leaves())
+
+    def _preview(self, values):
+        response = self._hpe_post(f"{PAGE}/preview", values)
+        self.assertEqual(response.status_code, 200)
+        return response.json()
+
+    def test_preview_ok_json(self):
+        self.assertEqual(
+            self._preview(self._days()),
+            {"ok": True, "display": "2 days", "days": 2.0, "hours": 16.0},
+        )
+        self.assertFalse(self._leaves())
+
+    def test_preview_message_json(self):
+        self.assertEqual(
+            self._preview(self._days(start=2, end=1)),
+            {
+                "ok": False,
+                "message": "The end date must be on or after the start date.",
+            },
+        )
+
+    def test_preview_without_csrf_is_400(self):
+        with self.assertLogs("odoo.http", "WARNING"):
+            response = self.url_open(f"{PAGE}/preview", data=self._days())
+        self.assertEqual(response.status_code, 400)
+
+    def test_preview_declared_before_int_route(self):
+        response = self._hpe_post(f"{PAGE}/preview")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json(),
+            {"ok": False, "message": "This time off type is not available."},
+        )
+
+    def test_preview_not_an_employee(self):
+        self._hpe_login("hpe_customer")
+        response = self._hpe_post(f"{PAGE}/preview", self._days())
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(
+            response.json(),
+            {
+                "ok": False,
+                "message": "Your account does not have access to Employee "
+                "Self-Service. Please contact HR.",
+            },
+        )

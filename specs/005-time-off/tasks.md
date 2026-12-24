@@ -280,14 +280,17 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   Evidence: update run: `TestLeavePreview` 10 tests, 0 failed (2026-12-24). The preview equals the created duration for full
   days, a range with a weekend, half-day types over two days, a morning and an afternoon (SC-004); `new()` computes durations,
   G-L1-062 resolved. New: `test_operational_error_is_left_to_odoo`. Test and method were written together; no red run.
-- [ ] T022 [US2] Form and detail templates. Extend `tests/test_time_off_controller.py` with class `TestTimeOffTemplates(HpeLeaveHttpCommon)` (these tests use the routes of T023, so write the tests now and run them after T023): `test_form_lists_only_offered_types`
+- [X] T022 [US2] Form and detail templates. Extend `tests/test_time_off_controller.py` with class `TestTimeOffTemplates(HpeLeaveHttpCommon)` (these tests use the routes of T023, so write the tests now and run them after T023): `test_form_lists_only_offered_types`
   (hidden and other-company type names absent), `test_form_has_csrf_and_enctype` (`enctype="multipart/form-data"` and a `csrf_token` input), `test_form_has_length_choice_and_document` (both `leave_length` radios and the file input exist), `test_balance_not_in_type_label`, `test_form_has_no_employee_or_state_field` (no input named `employee_id`, `state`, `company_id`, `user_id`), `test_detail_shows_fields` (type, dates, duration, "Pending", native label "To Approve"),
   `test_detail_buttons_for_confirm_future` (withdraw form present, cancel form absent), `test_detail_buttons_for_validate_future` (cancel present, withdraw absent), `test_detail_no_buttons_for_past_or_refused`, `test_templates_use_logical_classes` (body of form and detail has no `text-left`, `text-right`, `ml-`, `mr-`, `float-left`, `float-right`).
   Implement templates `portal_hpe_time_off_new` and `portal_hpe_time_off_detail` in `views/portal_templates.xml` exactly as plan.md (collapse confirmations, no inline JavaScript, `t-out` only, no `t-raw`).
   Test: `TestTimeOffTemplates` (after T023)
   Covers: FR-004, FR-006, FR-010.
-  Evidence: NOT RUN.
-- [ ] T023 [US2] [STRONG] Routes: detail GET, new GET, new POST, preview POST. HTTP tests first in `tests/test_time_off_controller.py` class `TestTimeOffRoutes(HpeLeaveHttpCommon)`: `test_new_page_200`, `test_post_new_success_redirects_to_detail` (303 to `/my/ess/time-off/<id>?hpe_notice=time_off_submitted`; follow it: "Your time off request was submitted."),
+  Evidence: red first with T023 (34 tests, 32 failed, 2 errors without the routes), then update run of
+  `TestTimeOffTemplates`, `TestTimeOffRoutes` and `TestFormValues`: 44 tests, 0 failed (2026-12-24). `max_upload_mb`
+  added to `_hpe_leave_form_values` (`sudo()`, one number of the own company, inventory updated). The style sheet shows
+  the block of the chosen length, so the script of T025 does not have to.
+- [X] T023 [US2] [STRONG] Routes: detail GET, new GET, new POST, preview POST. HTTP tests first in `tests/test_time_off_controller.py` class `TestTimeOffRoutes(HpeLeaveHttpCommon)`: `test_new_page_200`, `test_post_new_success_redirects_to_detail` (303 to `/my/ess/time-off/<id>?hpe_notice=time_off_submitted`; follow it: "Your time off request was submitted."),
   `test_post_new_creates_leave_for_session_employee`, `test_post_ignores_extra_parameters` (`employee_id`, `state`, `company_id`, `user_id`, `date_from`), `test_post_overlap_shows_fixed_message_and_refills_form` (HTTP 200, text of the overlap message, previously chosen date in the HTML), `test_post_balance_message`,
   `test_post_mandatory_day_message`, `test_post_hidden_type_message` ("This time off type is not available."), `test_post_end_before_start_message`, `test_post_missing_document_message`, `test_post_upload_too_big_message`, `test_post_without_csrf_is_400` (nothing created), `test_post_native_error_shows_fixed_text` (patch `hr.leave.create` to raise
   `ValidationError("Mona Adel secret")`: body contains the fixed submit-failure text and not "secret" or "Mona"), `test_post_unexpected_exception_shows_generic_text` (patch to raise `RuntimeError("boom")`: "Something went wrong. Please try again or contact HR." and "boom" absent), `test_detail_own_200`, `test_detail_foreign_404_same_as_unknown` (identical status and body length for Youssef's id and id 999999999),
@@ -295,7 +298,10 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   (`ALLOWED_KEYS` module constant; `request.params.get(key)` per key only; `files.get("attachment")`; no `**kw` forwarded; `_logger.exception` without echoing the exception). Sudo: none in the controller.
   Test: `TestTimeOffRoutes`
   Covers: FR-006 to FR-010, FR-014, FR-015, SC-005.
-  Evidence: NOT RUN.
+  Evidence: see T022 for the run. Guards broken once each, restored: the owner in the domain of `_hpe_find_own_leave`
+  (`test_detail_foreign_404_same_as_unknown` failed), only text from the allowed keys
+  (`test_post_file_in_place_of_text`), the generic text for an unexpected error
+  (`test_post_unexpected_exception_shows_generic_text`). `sudo()`: none in the controller.
 
 ## Phase 5: User Story 3 (P2): withdraw or cancel
 

@@ -157,7 +157,7 @@ role="alert" t-out="hpe_error"/>`. Fields (names as in `routes.md` §2.1):
 - `.o_hpe_full`: two `<input type="date">` (`request_date_from`, `request_date_to`; `min` not set: past dates are native behaviour,
   G-L1-064). `.o_hpe_half`: one date `half_day_date` and radios `half_day_period` `am`/`pm`, labels "Morning" and "Afternoon" with the
   hours of `half_day_hours` when known. No date has `required` in the HTML, because one block is always hidden; the server checks.
-  Without JavaScript both blocks stay visible and the server reads only the one of `leave_length`.
+  The style sheet shows the block of the chosen `leave_length` (`:has()`), also without JavaScript; the server reads the same one.
 - `<textarea name="name" maxlength="1000">`, `<input type="file" name="attachment" accept="application/pdf,image/jpeg,image/png,image/webp">`
   always visible, help "PDF, JPEG, PNG or WEBP, up to 10 MB." (the company's limit). When `data-support == "1"` the Interaction
   sets `required` and shows `.o_hpe_support` ("This type needs a document.").
@@ -231,6 +231,7 @@ The classes `o_hpe_choice`, `o_hpe_half`, `o_hpe_balance`,
 | `models/hr_employee.py` | `_hpe_find_own_leave` | no ACL on `hr.leave` | `employee_id = self.id` in the domain |
 | `models/hr_employee.py` | `_hpe_leave_check` | transient `hr.leave` needs type, calendar, mandatory days | `employee_id` forced to `self.id` |
 | `models/hr_employee.py` | `_hpe_leave_check_document` | no ACL on company settings | upload limit of the company of `self`; one number |
+| `models/hr_employee.py` | `_hpe_leave_form_values` | same | upload limit of the company of `self`; one number |
 | `models/hr_employee.py` | `_hpe_leave_detail_values` | no ACL on `resource.calendar` | timezone of `self` only |
 | `models/hr_employee.py` | `_hpe_leave_create` | native create without ACL | `employee_id` forced, allow-listed vals, row lock |
 | `models/hr_employee.py` | `_hpe_leave_attach` | no ACL on `hr.leave` for the file | the leave created in the same call |

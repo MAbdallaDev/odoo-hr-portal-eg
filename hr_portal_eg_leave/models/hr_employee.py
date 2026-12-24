@@ -265,6 +265,8 @@ class HrEmployee(models.Model):
             balance["type_id"]: balance["remaining_text"]
             for balance in self._hpe_time_off_balances()
         }
+        # sudo: no ACL on the company settings; one number of the own company is read
+        max_upload_mb = self.sudo().company_id.hpe_max_upload_mb
         return {
             "types": [
                 {
@@ -280,6 +282,7 @@ class HrEmployee(models.Model):
             "half_day_hours": self._hpe_half_day_hours(),
             "today": self._hpe_today().isoformat(),
             "description_max": HPE_LEAVE_DESCRIPTION_MAX,
+            "max_upload_mb": max_upload_mb,
         }
 
     def _hpe_leave_check_type(self, values):
