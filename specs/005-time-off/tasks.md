@@ -423,14 +423,17 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   request made public (`test_attachment_not_downloadable`), CSRF of withdraw (`test_post_without_csrf_400_all_post_routes`), the
   native text in the create error (`test_error_text_is_fixed`), a read ACL for `group_hpe_employee` on `hr.leave`
   (`test_call_kw_denied_on_leave_models` and `test_no_acl_rows_in_addon`), a `sudo()` outside the inventory (both tests of
-  `TestSudoInventory`). An archived employee is refused in more than one place: `test_archived_employee_redirected` failed only when
-  the active filter, the portal flag and the group check were all removed. The three `test_customer_...` names of the task are one
+  `TestSudoInventory`). An archived employee is refused in more than one place: `test_archived_employee_redirected` still passed without
+  the active filter and the group check, and failed when the portal flag was removed too. The three `test_customer_...` names of the task are one
   test, `test_customer_gets_nothing`. No new `sudo()`.
-- [ ] T027 [P] Query budget (SC-006). `tests/test_query_count.py` class `TestQueryCount(HpeLeaveHttpCommon)`: `test_list_query_count_does_not_grow` (log in, warm up, count queries of `GET /my/ess/time-off` with 1 request, create 19 more, count again with `self.assertQueryCount`-style helper or `self.cr.sql_log_count` difference: equal),
+- [X] T027 [P] Query budget (SC-006). `tests/test_query_count.py` class `TestQueryCount(HpeLeaveHttpCommon)`: `test_list_query_count_does_not_grow` (log in, warm up, count queries of `GET /my/ess/time-off` with 1 request, create 19 more, count again with `self.assertQueryCount`-style helper or `self.cr.sql_log_count` difference: equal),
   `test_page_values_two_queries_for_rows` (the two searches of `_hpe_time_off_page_values` counted by statement text containing `FROM "hr_leave"`: at most 3). If counts grow, fix with prefetch (`mapped` before the loop), never raise the bound.
   Test: `TestQueryCount`
   Covers: SC-006 (query count).
-  Evidence: NOT RUN.
+  Evidence: update run (2026-12-24): `TestQueryCount` 3 tests, 0 failed. The page costs 31 queries with 1 request and with 20 (types without
+  an allocation), and 32 with 3 and with 20 when a type has an allocation (`test_query_count_with_an_allocation`, added): Odoo reads
+  the leaves of that type once for the balance. Seen red on a copy that searches each leave again: 70 instead of 32, and 42 reads of
+  `hr.leave` where at most 3 are allowed. The bound of 3 leaves out what Odoo reads for the balances.
 - [ ] T028 [P] [US3] Demo data `demo/hr_portal_eg_leave_demo.xml` (listed in the manifest `demo`, records `noupdate="1"`, ids prefix `hpe_leave_`): (1) `hr.leave.allocation` `hpe_leave_alloc_mona`, `hpe_leave_alloc_youssef`, `hpe_leave_alloc_ahmed`: `name` "Paid Time Off (demo)", `holiday_status_id` `ref="hr_holidays.leave_type_paid_time_off"`, `number_of_days` 21,
   employee refs `hr_portal_eg.hpe_employee_mona` etc., `state` `confirm`, `date_from` `time.strftime('%Y-01-01')`, `date_to` `time.strftime('%Y-12-31')`, followed by one `<function model="hr.leave.allocation" name="action_approve">` per record (pattern `hr_holidays/data/hr_holidays_demo.xml:83-91,122-124`);
   (2) `hr.leave` `hpe_leave_mona_approved` (Paid Time Off, for Mona, two consecutive days in the past: `request_date_from` = today minus 21 days and `request_date_to` = today minus 20 days, written as `eval="(DateTime.today() + relativedelta(days=-21)).strftime('%Y-%m-%d')"`; if either day is not a working day of the Cairo calendar the implementer shifts both by whole weeks (-28 / -27) until both are working days),
@@ -609,7 +612,7 @@ A number written in more than one place. Change it only after its grep; fix ever
 |---|---|---|---|
 | Tests of `hr_portal_eg_leave` / all addons / `hpe_security` | NOT RUN | T030, T033 | |
 | Coverage of `hr_portal_eg_leave` | NOT RUN | T030 | |
-| Queries of `GET /my/ess/time-off` with 1 and 20 requests | NOT RUN | T027 | |
+| Queries of `GET /my/ess/time-off` with 1 and 20 requests | 31 and 31 (32 and 32 with 3 and 20 requests, one type with an allocation) | T027 | 2026-12-24 |
 
 ## Definition of done (spec 005)
 
