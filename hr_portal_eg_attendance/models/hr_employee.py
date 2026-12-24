@@ -2,6 +2,8 @@ import logging
 from datetime import timedelta, timezone
 from decimal import Decimal
 
+import psycopg2
+
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import SQL
@@ -428,7 +430,7 @@ class HrEmployee(models.Model):
             "sequence": 30,
             "title": self.env._("Attendance"),
             "value": self.env._("Not checked in"),
-            "subtitle": "",
+            "subtitle": self.env._("Tap to check in"),
             "url": "/my/ess/attendance",
             "tone": "neutral",
         }
@@ -458,5 +460,12 @@ class HrEmployee(models.Model):
 
     def _hpe_dashboard_cards(self):
         cards = super()._hpe_dashboard_cards()
-        cards.append(self._hpe_attendance_status_card())
+        try:
+            cards.append(self._hpe_attendance_status_card())
+        except psycopg2.Error:
+            # The transaction is aborted: Odoo has to retry or fail the request.
+            raise
+        except Exception:
+            # deliberate: a card must never break the portal
+            _logger.exception("Attendance card failed for employee %s", self.id)
         return cards

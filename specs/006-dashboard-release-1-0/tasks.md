@@ -141,7 +141,7 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   `test_dashboard_hooks_not_callable_by_rpc` failed for the three logins; an access row on `hr.employee` for
   `group_hpe_employee` -> `test_no_access_for_employee_group` failed. That test also refuses an access row without a group
   (2026-12-24).
-- [ ] T004 [P] [US1] Attendance card: the card exists; add what is missing. Tests first, in
+- [X] T004 [P] [US1] Attendance card: the card exists; add what is missing. Tests first, in
   `hr_portal_eg_attendance/tests/test_status_card.py`, class `TestStatusCardAndTile`: change `test_card_not_checked_in` to expect the
   subtitle "Tap to check in" (approved mockup, `data-model.md` §1.1, G-L1-083); new `test_card_failure_is_isolated` (patch
   `_hpe_attendance_since` to raise `ValueError` with an open attendance: `_hpe_dashboard_cards()` returns the cards of `super()`, one
@@ -154,7 +154,9 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   hook) and G-L1-083.
   Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestStatusCardAndTile`
   Covers: FR-005, FR-007, FR-008, FR-009, US1 scenarios 1 and 2.
-  Evidence: _(command, result, date)_
+  Evidence: `TestStatusCardAndTile` on a clone of the installed test database, `odoo-bin -u <addon> --test-tags <the classes>
+  --stop-after-init` (rules 19 and 27): before the code 2 red (`test_card_not_checked_in`, `test_card_failure_is_isolated`),
+  after -> 0 failed; `make test ADDON=hr_portal_eg_attendance` -> 0 failed, 0 error(s) of 216 tests, clean log (2026-12-24).
 - [ ] T005 [P] [US1] Leave cards. Tests first, in the new file `hr_portal_eg_leave/tests/test_dashboard_card.py` (import it), class
   `TestLeaveCards(HpeLeaveCommon)`; `setUpClass` sets `company_a.hpe_annual_leave_type_id = type_paid` (10 days for A, from the shared
   fixtures); the cards are read as `employee_a.with_user(user_a)`. `test_balance_card_positive` (3 approved days: "7 days", `neutral`,

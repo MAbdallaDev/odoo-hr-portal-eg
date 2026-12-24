@@ -1,14 +1,19 @@
 from datetime import date, datetime
+from unittest.mock import patch
 
+import psycopg2
 from freezegun import freeze_time
 
 from odoo.tests import tagged
 from odoo.tools.misc import format_date
 
+from odoo.addons.hr_portal_eg.models.hr_employee import HrEmployee as HrEmployeeCore
+
 from .common import HpeAttendanceCommon
 
 # Wednesday 16 December 2026, 12:00 in Cairo (UTC+2)
 NOW = "2026-12-16 10:00:00"
+MODEL_LOGGER = "odoo.addons.hr_portal_eg_attendance.models.hr_employee"
 CARD_KEYS = {"key", "sequence", "title", "value", "subtitle", "url", "tone"}
 
 
@@ -70,7 +75,7 @@ class TestStatusCardAndTile(HpeAttendanceCommon):
         self.assertEqual(card["sequence"], 30)
         self.assertEqual(card["title"], "Attendance")
         self.assertEqual(card["value"], "Not checked in")
-        self.assertEqual(card["subtitle"], "")
+        self.assertEqual(card["subtitle"], "Tap to check in")
         self.assertEqual(card["url"], "/my/ess/attendance")
         self.assertEqual(card["tone"], "neutral")
         self.assertFalse(any(char.isdigit() for char in card["value"]))
@@ -127,3 +132,63 @@ class TestStatusCardAndTile(HpeAttendanceCommon):
         card = self.employee._hpe_attendance_status_card()
         self.assertEqual(card["value"], "Not checked in")
         self.assertEqual(card["tone"], "neutral")
+
+    def _patch_since(self, error):
+        return patch.object(
+            type(self.env["hr.employee"]), "_hpe_attendance_since", side_effect=error
+        )
+
+    @freeze_time(NOW)
+    def test_card_failure_is_isolated(self):
+        self._open("2026-12-16 06:00:00")
+        with (
+            self._patch_since(ValueError("secret detail")),
+            self.assertLogs(MODEL_LOGGER, "ERROR") as logs,
+        ):
+            cards = self.employee._hpe_dashboard_cards()
+        self.assertNotIn("attendance_status", [card["key"] for card in cards])
+        self.assertEqual(
+            [record.getMessage() for record in logs.records],
+            [f"Attendance card failed for employee {self.employee_a.id}"],
+        )
+
+    @freeze_time(NOW)
+    def test_card_database_error_is_raised(self):
+        self._open("2026-12-16 06:00:00")
+        error = psycopg2.errors.SerializationFailure
+        with self._patch_since(error("retry")), self.assertRaises(error):
+            self.employee._hpe_dashboard_cards()
+
+    def test_card_keeps_other_cards(self):
+        core_card = {"key": "core", "url": "/my/ess"}
+        with patch.object(
+            HrEmployeeCore, "_hpe_dashboard_cards", lambda _: [core_card]
+        ):
+            cards = self.employee._hpe_dashboard_cards()
+        keys = [card["key"] for card in cards]
+        self.assertEqual(keys[0], "core")
+        self.assertIn("attendance_status", keys)
+
+    @freeze_time(NOW)
+    def test_card_without_timezone(self):
+        self.employee_a.resource_calendar_id = False
+        self.employee_a.tz = False
+        self._open("2026-12-16 06:00:00")
+        card = self.employee._hpe_attendance_status_card()
+        self.assertTrue(card["value"].startswith("Checked in since "), card)
+        self.assertEqual(card["tone"], "success")
+
+    @freeze_time(NOW)
+    def test_card_has_no_position(self):
+        self._open(
+            "2026-12-16 06:00:00",
+            in_latitude=30.04321,
+            in_longitude=31.23456,
+            in_ip_address="203.0.113.77",
+            hpe_in_distance_m=8765,
+            hpe_in_work_location_id=self.loc_cairo.id,
+        )
+        text = repr(self.employee._hpe_attendance_status_card())
+        self.assertIn("Cairo HQ Test", text)
+        for secret in ("30.04", "31.23", "203.0.113.77", "8765"):
+            self.assertNotIn(secret, text)

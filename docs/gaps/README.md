@@ -94,7 +94,8 @@ Add one row per gap here when the level files are written:
 | G-L1-037 | [L1.md](L1.md) | Cross-spec inconsistencies found while writing 003 | 003 (001, 002) | no (resolved 2026-12-12) |
 | G-L1-038 | [L1.md](L1.md) | Schedule display and department list limit | 003 | no |
 | G-L1-039 | [L1.md](L1.md) | Native "Edit information" and address links stay visible | 003 | no |
-| G-L1-089 | [L1.md](L1.md) | Performance budget of the dashboard | 006 | no |
+| G-L1-083 | [L1.md](L1.md) | Attendance card subtitle | 006 | no (resolved 2026-12-24) |
+| G-L1-089 | [L1.md](L1.md) | Performance budget of the dashboard | 006 | no (resolved 2026-12-24) |
 | G-L1-090 | [L1.md](L1.md) | `hr_homeworking` adds seven self-writable weekday location fields | 002 | no (resolved 2026-12-19) |
 | G-L1-114 | [L1-part2.md](L1-part2.md) | The second allowed time is information only | 003, 005 | no |
 | G-L1-115 | [L1-part2.md](L1-part2.md) | Native error text could pass through `_hpe_error_message` | 001-005 | no |
