@@ -12,5 +12,6 @@ from . import test_page_values
 from . import test_punch_script
 from . import test_retention
 from . import test_status_card
+from . import test_translations
 from . import test_release_dashboard
 from . import test_work_location

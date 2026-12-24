@@ -302,14 +302,18 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   Evidence: 118 entries, all with Arabic (`make i18n`: "118 entries, 0 without Arabic"; a second export changes no text).
   `TestTranslations` and `TestArabicPages` -> 0 failed of 9 tests; `make test ADDON=hr_portal_eg` -> 0 failed, 0 error(s) of 422
   tests, clean log; `oca-checks-po` passed. New terms are in the glossary (2026-12-25).
-- [ ] T014 [P] [US2] The same for `hr_portal_eg_attendance`, with `tests/test_translations.py`: `TestTranslations` (the mixin) and class
+- [X] T014 [P] [US2] The same for `hr_portal_eg_attendance`, with `tests/test_translations.py`: `TestTranslations` (the mixin) and class
   `TestBrowserMessages(HpeAttendanceHttpCommon)`: `test_messages_in_arabic` (Arabic active and set on the user: the seven `.o_hpe_msg` texts
   of `/my/ess/attendance` equal the `ar.po` entries), `test_script_holds_no_text` (no `_t(` and no text shown to the user in
   `static/src/**/*.js`), `test_check_answer_in_arabic` (a refused check returns its Arabic message). Odoo chooses the page language from
   the URL (`/ar/...`), a cookie or the user: find out which one a test needs in `addons/http_routing/models/ir_http.py`.
   Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestTranslations,/hr_portal_eg_attendance:TestBrowserMessages`
   Covers: FR-013, FR-014, FR-015, SC-003, US2 scenarios 1 and 2.
-  Evidence: _(command, result, number of entries, date)_
+  Evidence: 78 entries, all with Arabic. The two classes on a clone of the installed test database (`odoo-bin -u <addon>
+  --test-tags ...`, rules 19 and 27) -> 0 failed of 11 tests; `make test ADDON=hr_portal_eg_attendance` -> 0 failed, 0 error(s)
+  of 227 tests, clean log. Red on a copy: a wrong placeholder, another word for the geofence, a lost tag, a removed entry, a
+  wrong header, a new text and a text in the script -> 7 failed. A test opens `/ar/my/ess/attendance`: without `/ar` Odoo
+  redirects to it; a POST without a language uses the language of the user (2026-12-25).
 - [ ] T015 [P] [US2] The same for `hr_portal_eg_leave`, with `TestTranslations` and `TestBrowserMessages`: `test_messages_in_arabic` (the
   `expired` message, the option texts and "Not needed" of the request form), `test_script_holds_no_text`, `test_preview_answer_in_arabic`.
   The Arabic of "%(amount)s days" and "%(amount)s hours" follows G-L1-110. Remove the last line of `hr_portal_eg_leave/README.rst` ("Arabic
