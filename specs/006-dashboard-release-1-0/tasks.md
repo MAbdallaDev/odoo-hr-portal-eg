@@ -177,7 +177,7 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   `sudo()`); `make test ADDON=hr_portal_eg_leave` -> 0 failed, 0 error(s) of 341 tests, clean log. A first run of the addon
   failed in `TestTimeOffTile.test_dashboard_page_links_to_time_off`: it took the first link to the page, now a card; it looks at
   the tile only (2026-12-24).
-- [ ] T006 [US1] The three addons together. New file `hr_portal_eg_attendance/tests/test_release_dashboard.py` (import it), class
+- [X] T006 [US1] The three addons together. New file `hr_portal_eg_attendance/tests/test_release_dashboard.py` (import it), class
   `TestReleaseDashboard(HpeAttendanceHttpCommon)` (or `HpeAttendanceMixin` with `HpeHttpCommon`: see `tests/common.py`), extra tag
   `hpe_release`. `setUpClass` raises `SkipTest("needs hr_portal_eg_leave: run make test without ADDON")` when that addon is not
   installed (test-only check, research D9), then creates an annual type with an allocation of 21 days for `employee_a` (rule 7 above).
@@ -190,7 +190,9 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   core alone has no card is proven by `test_hooks_return_empty_lists` in `hr_portal_eg/tests/test_portal_employee.py`.
   Test: `make test TEST_TAGS=hpe_release CHECK_ARGS=hr_portal_eg_attendance` (no `ADDON`; the result line must not say 0 tests)
   Covers: FR-001, FR-007, FR-008, FR-010, FR-011, SC-008, US1 scenarios 1 and 4 to 7.
-  Evidence: _(command, result with the number of tests, date)_
+  Evidence: `make test TEST_TAGS=hpe_release CHECK_ARGS=hr_portal_eg_attendance` -> 0 failed, 0 error(s) of 8 tests (6 of this
+  task, 2 of T007), clean log. The code existed, so each test was seen red on a copy of the addons with a wrong sequence, url,
+  tile order, wage in a subtitle and a narrower `except`: 6 of 6 failed (2026-12-24).
 - [ ] T007 [US1] Query budget. In `tests/test_release_dashboard.py` add class `TestReleaseDashboardQueries` (same base, same skip, tag
   `hpe_release`): count the queries of the whole page as `TestQueryCount._page_queries` in
   `hr_portal_eg_leave/tests/test_query_count.py` does (one warm-up request, `flush_all`, `invalidate_all`, `sql_log_count` before and
