@@ -2,9 +2,19 @@
 Employee Self-Service (ESS) HR Portal – Egypt
 =============================================
 
-Core addon: security groups, portal pages and the shared helpers that
-the other addons of the portal extend. On its own it gives a portal user
-the page ``/my/ess`` and nothing else; features come from the other addons.
+Employees with a portal user (no internal user needed) open ``/my/ess`` and
+see their own HR data, on a phone or a computer, in English or Arabic.
+
+This is the core addon. It brings the security groups, the access of the
+employees and these pages:
+
+* the dashboard ``/my/ess``: cards with today's values and one tile per service;
+* the profile, read-only: changes go through HR;
+* the contract, without the wage unless HR turns it on.
+
+``hr_portal_eg_attendance`` adds check-in and check-out with a geofence, and
+``hr_portal_eg_leave`` adds time off. The dashboard shows only the cards and
+tiles of the installed addons.
 
 Install
 =======
@@ -24,3 +34,48 @@ Groups
 
 A portal user sees ``/my/ess`` only when they are in *Portal Employee* and
 the flag *Employee Portal Access* is on for their employee.
+
+Configuration
+=============
+
+Settings > Employee Portal (for *Portal Manager*), per company:
+
+* **Show Wage**: shows the wage on the contract page. Off by default. The wage
+  is never shown on the dashboard.
+* **Maximum Upload Size**: the largest file an employee may send, 1 to 25 MB
+  (10 by default).
+
+Access: press *Grant Portal Access* on the employee form, and *Revoke Portal
+Access* to end it. A revoked employee loses the pages at the next click.
+Employee Portal > Portal Access lists who has access and who needs attention.
+
+A second working schedule on an employee is information only: the portal shows
+it, and Odoo counts attendance, time off and overtime from the main schedule.
+With the overtime rule "Outside of a specific schedule", hours that belong only
+to the second schedule would count as overtime.
+
+Usage
+=====
+
+The employee signs in and opens ``/my/ess``. With two active languages, the list
+in the page footer changes the language; Arabic pages run from right to left.
+
+Known limits
+============
+
+* The demo data of Odoo's own Employees app gives HR manager rights to every
+  internal demo user. Do not judge access rights with internal demo users.
+* An employee who works for two companies sees the employee record of the main
+  company of the user. The portal has no company switch.
+
+Credits
+=======
+
+* Author: Mostafa Abdallah
+* Source, documentation and issues:
+  https://github.com/MAbdallaDev/odoo-hr-portal-eg
+
+License
+=======
+
+LGPL-3. See https://www.gnu.org/licenses/lgpl-3.0.html.

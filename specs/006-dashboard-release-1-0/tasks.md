@@ -382,13 +382,15 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestReleaseFiles` -> `test_icon_and_cover` and `test_manifest`
   red before the images and the manifest key, green after them. `venv/bin/python scripts/make_addon_images.py` run twice: the
   same files; the core icon is unchanged. The images were looked at (2026-12-25).
-- [ ] T022 [P] [US4] Extend `hr_portal_eg/README.rst` (keep its sections Install and Groups): what the portal shows, Configuration (Settings >
+- [X] T022 [P] [US4] Extend `hr_portal_eg/README.rst` (keep its sections Install and Groups): what the portal shows, Configuration (Settings >
   Employee Portal: wage switch, upload limit; granting and revoking access; the optional second schedule is information only and
   "Outside of a specific schedule" overtime would count the later hours, G-L1-114), Usage (`/my/ess`, the language list in the page
   footer), Known limits (native hr demo gives HR manager rights to demo users; no company switch, G-GEN-005), Credits, License.
   Test: `TestReleaseFiles.test_readme_and_index` (T028)
   Covers: FR-019 (part).
-  Evidence: _(command, result, date)_
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestReleaseFiles` -> `test_readme_and_index` red before, green
+  after (with T025); docutils reads the file without a warning. Checked against the code: wage off and 10 MB by default, the
+  profile is read-only (2026-12-25).
 - [ ] T023 [P] [US4] Complete `hr_portal_eg_attendance/README.rst`: it already has the browser rules, the limits and the retention. Add the
   three sentences of FR-020 word for word: "Browser location can be faked (developer tools, fake GPS apps): the geofence is a deterrent
   with an audit trail, not proof of presence.", "Check-in needs HTTPS or localhost; browsers refuse location on plain HTTP.", "The
