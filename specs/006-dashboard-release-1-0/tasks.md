@@ -352,7 +352,7 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
 
 ## Phase 4: US4 - release 1.0 (P3)
 
-- [ ] T020 [US4] `scripts/check_reinstall.sh` (POSIX sh, `set -eu`, executable) and the `Makefile` target `reinstall-check`: install the three
+- [X] T020 [US4] `scripts/check_reinstall.sh` (POSIX sh, `set -eu`, executable) and the `Makefile` target `reinstall-check`: install the three
   addons in a throw-away database (`hrp_reinstall`; refuse `hrp_dev` and `hrp_demo`), uninstall them in an Odoo shell
   (`button_immediate_uninstall`, dependants first), install them again, `scripts/check_odoo_log.sh <log> --no-tests` on each of the three
   logs, drop the database, last line `check_reinstall: OK` or exit 1. Take the connection from `odoo.conf` as `DROPDB` in the `Makefile`
@@ -360,7 +360,10 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   names are already ignored by git.
   Test: `make reinstall-check`; and one run with a wrong addon name exits 1
   Covers: FR-022 (part), SC-007, US4 scenario 2.
-  Evidence: _(command, result, date)_
+  Evidence: `make reinstall-check` -> three clean logs, `check_reinstall: OK`, exit 0, 61 s, database dropped. Must fail, and
+  did (exit 1): `ADDONS="hr_portal_eg hr_portal_xx" scripts/check_reinstall.sh hrp_reinstall_wrong` (invalid module name in the
+  log); a copy that does not uninstall the core addon ("left after the uninstall: hr_portal_eg.model_res_company, ..."); the
+  databases `hrp_dev`, `hrp_demo` and one of another project (refused before anything is dropped) (2026-12-25).
 - [ ] T021 [P] [US4] `scripts/make_addon_images.py` (Pillow is in `venv`): `static/description/icon.png` (128 x 128) for the attendance and
   leave addons in the style of the existing core icon (white symbol on the same purple; a pin and a calendar), and
   `static/description/cover.png` (1200 x 630, title and subtitle) for all three. The core icon exists: do not overwrite it. Run it once and

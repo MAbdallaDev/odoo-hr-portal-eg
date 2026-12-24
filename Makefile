@@ -46,10 +46,10 @@ CI_DEMO_LOG := odoo-ci-demo.log
 conf    = $(shell sed -n 's/^$(1) *= *//p' odoo.conf 2>/dev/null)
 DROPDB  = dropdb -w -h $(call conf,db_host) -p $(call conf,db_port) -U $(call conf,db_user) --if-exists --force
 
-.PHONY: help setup rtlcss run test test-ci demo demo-ci demo-test coverage i18n shell lint release-apps
+.PHONY: help setup rtlcss run test test-ci demo demo-ci demo-test coverage i18n reinstall-check shell lint release-apps
 
 help: ## List targets
-	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
+	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-16s %s\n", $$1, $$2}'
 
 rtlcss: ## Install rtlcss in .tools/ if missing (Odoo needs it for Arabic CSS)
 	@rtlcss --version > /dev/null 2>&1 || { \
@@ -144,6 +144,9 @@ i18n: ## Export the .pot and ar.po of ADDON (default: all three)
 		$(PYTHON) scripts/finish_po.py $$addon/i18n/ar.po $(I18N_OLD)/$$addon.po; \
 	done
 	@$(DROPDB) $(I18N_DB)
+
+reinstall-check: ## Install, uninstall and install again in a throw-away database: clean logs, nothing left
+	ADDONS="$(ADDONS)" scripts/check_reinstall.sh
 
 # "shell" is an odoo-bin subcommand: it must come before -c, so $(ODOO) is not used here.
 shell: ## Odoo Python shell on database $(DB)

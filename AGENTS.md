@@ -119,6 +119,7 @@ Run from the repository root inside WSL (planned targets; spec 001 creates the `
 | `make test` | Fresh `hrp_test`, install the addons, run their tests, check the log. `ADDON=<addon>` narrows the install and default tags; `TEST_TAGS=<spec>` overrides the tags (`[-][tag][/module][:class][.method]`) |
 | `make coverage` | `make test` under coverage.py: reports all addons and fails below 90 % in total. `ADDON=<addon>` reports and checks that addon only |
 | `make i18n` | Rewrite the `.pot` and `ar.po` of the addons, or of `ADDON=<addon>` (`docs/conventions.md` §9) |
+| `make reinstall-check` | Install the three addons, uninstall them, install them again in a throw-away database; fails on a log that is not clean or on data left behind |
 | `make lint` | Every pre-commit hook on all files |
 | `make shell` | Odoo shell on `hrp_dev` |
 
