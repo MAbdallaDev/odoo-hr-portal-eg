@@ -143,7 +143,8 @@ Repository root (created by spec 001): `addons/`, `docs/`, `specs/`, `scripts/`,
   `hpe_security`.
 - `make test` fails on any failing test, on any `WARNING`/`ERROR`/`CRITICAL` line in the log, and
   when no test of the addon ran (log checker script copied from the real-estate project).
-- Coverage: `make coverage`, target at least 90 % per addon; tests, demo loaders and manifests
+- Coverage: `make coverage` (all addons) or `make coverage ADDON=<addon>` (that addon only), target at least 90 %
+  per addon; tests, demo loaders and manifests
   are not counted (`.coveragerc`).
 
 ## 6. Commits

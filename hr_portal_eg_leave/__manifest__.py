@@ -7,7 +7,18 @@
     "author": "Mostafa Abdallah",
     "website": "https://github.com/MAbdallaDev/odoo-hr-portal-eg",
     "depends": ["hr_portal_eg", "hr_holidays"],
-    "data": [],
+    "data": [
+        "views/hr_leave_type_views.xml",
+        "views/res_config_settings_views.xml",
+        "views/portal_templates.xml",
+    ],
+    "demo": ["demo/hr_portal_eg_leave_demo.xml"],
+    "assets": {
+        "web.assets_frontend": [
+            "hr_portal_eg_leave/static/src/scss/**/*",
+            "hr_portal_eg_leave/static/src/interactions/**/*",
+        ],
+    },
     "installable": True,
     "auto_install": False,
 }

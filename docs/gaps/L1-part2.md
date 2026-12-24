@@ -79,7 +79,7 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Options: A. add Hala from the demo file of 005. B. create a project-owned demo type and leave the native one alone.
 - Default chosen in the docs: A; the record is the annual leave type of both demo companies.
 - Blocking: no
-- Resolve when: the demo file is reviewed in spec 005 task T028.
+- Resolve when: resolved on 2026-12-24 (T028): the demo file does what option A says.
 
 ## G-L1-108: Demo dates age
 - Spec: 005, 006
@@ -273,4 +273,40 @@ at `G-L1-101` so they never collide with `L1.md`.
   report (`--include=$(ADDON)/*`); C) run the dependency's tests too.
 - Default chosen in the docs: A for spec 004 (no tooling change in a work session); the evidence gives both numbers.
 - Blocking: no.
-- Resolve when: the main session decides B or keeps A, before the next non-core spec (005).
+- Resolved 2026-12-24 with B: `coverage report --include` now lists the selected addons, so `ADDON` also limits the 90 %
+  check. `make coverage ADDON=hr_portal_eg_attendance` -> 211 tests, 316 statements, 100 %, exit 0; plain
+  `make coverage` -> 597 tests, all three addons, 931 statements, 99 %, exit 0; the report of an addon at 51 % still
+  exits 2. Plain `make coverage` checks the total of all addons, not each addon alone.
+
+## G-L1-123: Which files of a request the employee sees on the detail page
+- Spec: 005
+- Context: The contract lists the names of `attachment_ids`, which are all files of the record. Rule S-09 says that files of internal notes and other files of the record must never be shown. A file that HR adds to the request, or to an internal note on it, is also in `attachment_ids`.
+- Options: A) show only the files the employee added; B) show also the files HR added for the employee, once a file can be marked for that.
+- Default chosen in the docs: A (more restrictive).
+- Blocking: no.
+- Resolve when: spec 008 shows the conversation and its files.
+
+## G-L1-124: Longest period of one time off request
+- Spec: 005
+- Context: Odoo works out the duration day by day. Measured on 2026-12-24: a 10-year request takes 0.4 s, a 99-year one 3.6 s, and one that ends in the year 9999 blocks a worker for minutes. An employee could do that by typing a wrong year, also in the preview. The spec sets no limit.
+- Context (review of 2026-12-24): the first day matters too. For a type with an accrual plan Odoo works the plan out up to the first day of the request, and again on every page for a stored one. With a monthly plan a day in 2126 took 28.5 s, and a stored request in 2066 made the list take 4.6 s each time. One year ahead takes 0.07 s with a monthly plan and 1.7 s with a daily one.
+- Options: A) at most three years (1096 days), and a first day at most 366 days before or after today, both answered with "Please enter a valid date."; B) a limit per type; C) no limit.
+- Default chosen in the docs: A.
+- Blocking: no.
+- Resolve when: a company needs a longer single request, or one further away (HR can always create it in the Time Off app; one far away on an accrual plan slows the pages of that employee).
+
+## G-L1-125: A portal employee cannot be the manager of another employee
+- Spec: 005
+- Context: `hr_holidays` makes the manager (`parent_id`) of an employee the time off approver and adds that user to the group "Time Off Responsible", which implies an internal user. For a portal user Odoo refuses to save the employee: "cannot be at the same time in exclusive groups" (seen on 2026-12-24; `hr_holidays/models/hr_employee.py:194-226`). A team leader who only has portal access can therefore not be set as manager once `hr_holidays` is installed.
+- Options: A) native behaviour: a manager has an internal user, or no user; B) skip the approver for a manager with a portal user, so that HR approves.
+- Default chosen in the docs: A (no portal user can become an approver).
+- Blocking: no.
+- Resolve when: a company has team leaders without an internal user, or level 3 defines approvals in the portal.
+
+## G-L1-126: The country of a shared time off type can hide it without a message
+- Spec: 005
+- Context: Odoo gives a new time off type the country of the company in which it is created, also when the type has no company (`hr_holidays/models/hr_leave_type.py:75-79`). The portal offers a shared type only to companies of that country, or of every country when it is empty (native company rule). The company settings accept an annual leave or authorization type of another country: its balance or the "Request authorization" button is then missing, and nothing tells HR why. Found on 2026-12-24 in the demo data, where the type now has no country.
+- Options: A) keep it and name it in the README: use one type per country, or one created without a country; B) refuse such a type in the company settings.
+- Default chosen in the docs: A (nothing is shown that Odoo's own rule hides).
+- Blocking: no.
+- Resolve when: a group with companies in two countries reports a missing type.

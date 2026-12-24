@@ -26,6 +26,8 @@ TEST_TAGS   ?= $(subst $(space),$(comma),$(strip $(addprefix /,$(SELECTED))))
 # The log checker demands a test from every selected addon that has test files
 TESTED     = $(strip $(foreach a,$(SELECTED),$(if $(wildcard $(a)/tests/test_*.py),$(a))))
 CHECK_ARGS = $(if $(TESTED),$(TESTED),--no-tests)
+# The report and its 90 % limit count the selected addons only (gap G-L1-122)
+COVERED    = $(subst $(space),$(comma),$(strip $(addsuffix /*,$(SELECTED))))
 
 DB       ?= hrp_dev
 TEST_DB  ?= hrp_test
@@ -85,12 +87,12 @@ demo: ## Fresh $(DEMO_DB) with demo data and Arabic loaded, then check the log
 	fi; \
 	scripts/check_odoo_log.sh $(DEMO_LOG) --no-tests && exit $$status
 
-coverage: ## Same as make test, measured by coverage.py (.coveragerc), with a report
+coverage: ## Same as make test, measured by coverage.py (.coveragerc), with a report (ADDON=<addon>: that addon only)
 	$(DROPDB) $(TEST_DB)
 	@echo "Running the tests under coverage (full log: $(TEST_LOG)) ..."
 	@status=0; venv/bin/coverage run odoo-src/odoo/odoo-bin -c odoo.conf -d $(TEST_DB) -i $(MODULES) --test-tags $(TEST_TAGS) --stop-after-init $(ARGS) > $(TEST_LOG) 2>&1 || status=$$?; \
 	grep -E 'odoo\.tests\.result' $(TEST_LOG) | tail -n 1 || true; \
-	scripts/check_odoo_log.sh $(TEST_LOG) $(CHECK_ARGS) && venv/bin/coverage report && exit $$status
+	scripts/check_odoo_log.sh $(TEST_LOG) $(CHECK_ARGS) && venv/bin/coverage report --include='$(COVERED)' && exit $$status
 
 test-ci: ## Same test run as GitHub CI: Postgres + official Odoo 19 image in Docker
 	@echo "Running the tests in Docker (full log: $(CI_LOG)) ..."
@@ -99,8 +101,8 @@ test-ci: ## Same test run as GitHub CI: Postgres + official Odoo 19 image in Doc
 	grep -E 'odoo\.tests\.result|post-tests in' $(CI_LOG) | tail -n 2 || true; \
 	scripts/check_odoo_log.sh $(CI_LOG) $(CHECK_ARGS) && exit $$status
 
-# The demo data tests (spec 001 T021, spec 003 T027) run here: they need demo data
-DEMO_TEST = $(if $(wildcard hr_portal_eg/tests/test_demo_data.py),--test-tags=/hr_portal_eg:TestDemoData$(comma)/hr_portal_eg:TestProfileDemo)
+# The demo data tests (spec 001 T021, spec 003 T027, spec 005 T036) run here: they need demo data
+DEMO_TEST = $(if $(wildcard hr_portal_eg/tests/test_demo_data.py),--test-tags=/hr_portal_eg:TestDemoData$(comma)/hr_portal_eg:TestProfileDemo$(comma)/hr_portal_eg_leave:TestTimeOffDemo)
 
 demo-ci: ## Same as make demo, in the CI Docker image, plus the demo data tests
 	@echo "Installing with demo data in Docker (full log: $(CI_DEMO_LOG)) ..."
@@ -108,7 +110,7 @@ demo-ci: ## Same as make demo, in the CI Docker image, plus the demo data tests
 		--init=$(ALL_MODULES) --with-demo $(DEMO_TEST) --stop-after-init --http-interface=127.0.0.1 \
 		> $(CI_DEMO_LOG) 2>&1 || status=$$?; \
 	$(CI_COMPOSE) down -v --remove-orphans > /dev/null 2>&1 || true; \
-	scripts/check_odoo_log.sh $(CI_DEMO_LOG) $(if $(DEMO_TEST),hr_portal_eg,--no-tests) && exit $$status
+	scripts/check_odoo_log.sh $(CI_DEMO_LOG) $(if $(DEMO_TEST),hr_portal_eg hr_portal_eg_leave,--no-tests) && exit $$status
 
 # "shell" is an odoo-bin subcommand: it must come before -c, so $(ODOO) is not used here.
 shell: ## Odoo Python shell on database $(DB)

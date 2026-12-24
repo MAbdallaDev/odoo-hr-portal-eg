@@ -78,6 +78,7 @@ addons/hr_portal_eg_leave/
 ├── models/res_config_settings.py                (C) related fields
 ├── models/hr_leave.py                           (C) module constants, _hpe_time_off_state_labels, _hpe_portal_status
 ├── models/hr_employee.py                        (C) tiles hook and all _hpe_* methods of contracts/methods.md §1
+├── models/native_guard.py                       (C) refuses native methods that answered a portal user (research.md)
 ├── static/src/interactions/time_off_preview.js  (C) HpeTimeOffPreview
 ├── static/src/scss/hpe_time_off.scss            (C)
 ├── views/hr_leave_type_views.xml                (C) checkbox on the type form
@@ -90,11 +91,12 @@ addons/hr_portal_eg_leave/
     ├── test_find_own_leave.py  test_page_values.py  test_detail_values.py  test_form_values.py
     ├── test_leave_check.py  test_leave_create.py  test_preview.py  test_withdraw_cancel.py
     ├── test_annual_balance.py  test_tiles.py  test_authorization.py
-    └── test_time_off_controller.py  test_time_off_security.py  test_query_count.py
+    ├── test_time_off_controller.py  test_time_off_security.py  test_native_guard.py
+    └── test_preview_script.py  test_query_count.py  test_time_off_design.py  test_time_off_demo.py
 ```
 
 Files that are NOT created: `security/ir.model.access.csv`, `security/ir_rules.xml`, `data/*.xml`, any model file for a new
-model, `i18n/*` (spec 006), `README.rst` (spec 006).
+model, `i18n/*` (spec 006). `README.rst` exists since spec 001 and is filled in T033.
 
 Manifest additions (order binding, extending the skeleton of spec 001):
 
@@ -152,12 +154,12 @@ role="alert" t-out="hpe_error"/>`. Fields (names as in `routes.md` §2.1):
   `t-att-data-unit="t['request_unit']"`, `t-att-data-support="'1' if t['support_document'] else '0'"`,
   `t-att-data-balance="t['remaining_text'] or ''"`; the label is the type name only.
 - `<output class="o_hpe_balance">` "Available balance", filled by the Interaction ("Not needed" for a type without allocation; both
-  texts come from the server as data attributes). Without JavaScript the block is hidden: the list page shows the balances.
+  texts come from the server as data attributes; the preview replaces it with the balance on the first day). Without JavaScript the block is hidden: the list page shows the balances.
 - `.o_hpe_choice`: radios `leave_length` `full` (checked) and `half`, shown by the Interaction only when `data-unit == "half_day"`.
 - `.o_hpe_full`: two `<input type="date">` (`request_date_from`, `request_date_to`; `min` not set: past dates are native behaviour,
   G-L1-064). `.o_hpe_half`: one date `half_day_date` and radios `half_day_period` `am`/`pm`, labels "Morning" and "Afternoon" with the
   hours of `half_day_hours` when known. No date has `required` in the HTML, because one block is always hidden; the server checks.
-  Without JavaScript both blocks stay visible and the server reads only the one of `leave_length`.
+  The style sheet shows the block of the chosen `leave_length` (`:has()`), also without JavaScript; the server reads the same one.
 - `<textarea name="name" maxlength="1000">`, `<input type="file" name="attachment" accept="application/pdf,image/jpeg,image/png,image/webp">`
   always visible, help "PDF, JPEG, PNG or WEBP, up to 10 MB." (the company's limit). When `data-support == "1"` the Interaction
   sets `required` and shows `.o_hpe_support` ("This type needs a document.").
@@ -169,7 +171,7 @@ role="alert" t-out="hpe_error"/>`. Fields (names as in `routes.md` §2.1):
 
 Form `<form method="post" action="/my/ess/time-off/authorization" class="o_hpe_time_off_form o_hpe_authorization_form">` with
 `csrf_token`, a hidden `form` = `authorization` (read only by the preview route), the same error alert, `<input type="date" name="request_date_from" required>`, two
-`<select required>` (`request_hour_from`, `request_hour_to`) from `hour_options`, help "From 1 to 3 hours.", the hint of `routes.md` §1.2b,
+`<select required>` (`request_hour_from`, `request_hour_to`) from `hour_options`, help `length_text` ("From 1 to 3 hours."), the hint of `routes.md` §1.2b,
 `<output>` "Available balance" only with `remaining_text`, `.o_hpe_duration`, `<textarea name="name" maxlength="1000">`, "Send request"
 and "Back". The Interaction keeps only end times from start + `data-min-hours` to start + `data-max-hours`; without JavaScript
 every time is listed and the server checks.
@@ -193,17 +195,21 @@ import { registry } from "@web/core/registry";
 export class HpeTimeOffPreview extends Interaction {
     static selector = ".o_hpe_time_off_form";
     dynamicContent = {
-        "select, input[type=date], input[type=radio]": { "t-on-change": this.debounced(this.refresh, 300) },
+        "select, input[type=date], input[type=radio]": { "t-on-change": this.onChange },
     };
     // start(): apply the selected type (.o_hpe_choice, .o_hpe_full or .o_hpe_half, balance, document required)
     //   or, on the authorization form, the allowed end times; then refresh().
-    // refresh(): collect the preview fields into FormData with csrf_token, POST /my/ess/time-off/preview,
-    //   write result.display or result.message into .o_hpe_duration (textContent, never innerHTML).
+    // onChange(): the same at once, empty .o_hpe_duration, then refresh() after 300 ms.
+    // refresh(): only when every shown field has a value: collect the preview fields into FormData with csrf_token,
+    //   POST /my/ess/time-off/preview, write result.display or result.message into .o_hpe_duration and result.balance, when present, into the <output>
+    //   (textContent, never innerHTML).
 }
 registry.category("public.interactions").add("hr_portal_eg_leave.time_off_preview", HpeTimeOffPreview);
 ```
 
-Rules: `waitFor` around every `fetch`; on a network error write nothing (the server still checks at submit); no `_t()`
+Rules: `waitFor` around every `fetch`; on a network error the area stays empty (the server still checks at submit); an
+expired session (Odoo redirects to the login page, or answers 400 for the token of an older session) shows the hidden text
+`.o_hpe_msg[data-key="expired"]` of the form; an answer that belongs to an older choice is dropped; no `_t()`
 (all texts come from the server), therefore no `ir.http` override is needed for this addon (spec 006 T011 confirms with
 a grep); no `console.log`.
 
@@ -225,12 +231,16 @@ The classes `o_hpe_choice`, `o_hpe_half`, `o_hpe_balance`,
 | File | Method | Why sudo | Bound by |
 |---|---|---|---|
 | `models/hr_employee.py` | `_hpe_offered_leave_types` | portal employee has no ACL on `hr.leave.type` / allocations | domain on the employee's company; employee fixed in the context |
-| `models/hr_employee.py` | `_hpe_authorization_type`, `_hpe_working_hours`, `_hpe_half_day_hours` | no ACL on company settings, types, `resource.calendar` | company and schedule of `self`; plain values leave the method |
+| `models/hr_employee.py` | `_hpe_authorization_type`, `_hpe_authorization_limits`, `_hpe_working_hours`, `_hpe_half_day_hours` | no ACL on company settings, types, `resource.calendar` | company and schedule of `self`; plain values leave the method |
 | `models/hr_employee.py` | `_hpe_time_off_balances` | same | types of the previous method; employee is `self` |
 | `models/hr_employee.py` | `_hpe_time_off_page_values` | no ACL on `hr.leave` | `employee_id = self.id` |
 | `models/hr_employee.py` | `_hpe_find_own_leave` | no ACL on `hr.leave` | `employee_id = self.id` in the domain |
 | `models/hr_employee.py` | `_hpe_leave_check` | transient `hr.leave` needs type, calendar, mandatory days | `employee_id` forced to `self.id` |
-| `models/hr_employee.py` | `_hpe_leave_create` | native create without ACL; attachment link | `employee_id` forced, allow-listed vals, row lock |
+| `models/hr_employee.py` | `_hpe_leave_check_document` | no ACL on company settings | upload limit of the company of `self`; one number |
+| `models/hr_employee.py` | `_hpe_leave_form_values` | same | upload limit of the company of `self`; one number |
+| `models/hr_employee.py` | `_hpe_leave_detail_values` | no ACL on `resource.calendar` | timezone of `self` only |
+| `models/hr_employee.py` | `_hpe_leave_create` | native create without ACL | `employee_id` forced, allow-listed vals, row lock |
+| `models/hr_employee.py` | `_hpe_leave_attach` | no ACL on `hr.leave` for the file | the leave created in the same call |
 | `models/hr_employee.py` | `_hpe_annual_leave_balance`, `_hpe_pending_leave_count` | no ACL on types / `hr.leave` | `self.id`, company of the employee |
 | `models/res_company.py` | `_check_hpe_annual_leave_type_company`, `_check_hpe_authorization_type` | settings user may not read every type | reads `company_id` and `request_unit` of the validated type only |
 
@@ -277,7 +287,7 @@ Withdraw and cancel call `_hpe_find_own_leave` and then act on the record it ret
 | `new()` computed fields may behave differently from the form onchange (D3) | task T017 compares the preview with the duration of a real created leave for full days, half day, hours and a non-working day inside the range; failing test blocks the task (gap G-L1-062) |
 | `virtual_remaining_leaves` unit for hour types (D8) | test `test_hour_type_balance_unit` in T006; mismatch becomes a gap, not a code workaround |
 | Native refusal messages leak employee names | never shown; `test_native_error_is_not_shown` (T015) forces one |
-| Double tap creates two requests | row lock (D9); sequential double-submit test; manual two-tab check in quickstart |
+| Double tap creates two requests | row lock by an update that changes nothing (D9); test with two real transactions; manual two-tab check in quickstart |
 | Past-date check differs by one day around midnight (G-L1-065) | tested with a frozen "today" (`unittest.mock.patch` on `_hpe_today`) |
 | Native `hr.leave` signature changes in a newer Odoo commit | research table rows and the create/cancel tests fail loudly |
 | Portal user sees native "validate1" as plain Pending | status mapping fixed by FR-004; the detail page shows the native label |

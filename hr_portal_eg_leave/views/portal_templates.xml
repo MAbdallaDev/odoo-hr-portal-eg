@@ -1,0 +1,618 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <template id="portal_hpe_time_off_status" name="ESS: Time Off Status">
+        <t
+      t-set="hpe_tones"
+      t-value="{'pending': 'warning', 'approved': 'success', 'refused': 'danger'}"
+    />
+        <span
+      t-attf-class="badge text-bg-#{hpe_tones.get(row['portal_status'], 'secondary')}"
+      t-out="row['status_label']"
+    />
+    </template>
+
+    <template id="portal_hpe_time_off_buttons" name="ESS: Time Off Buttons">
+        <a class="btn btn-primary" href="/my/ess/time-off/new">Request time off</a>
+        <a
+      t-if="can_request_authorization"
+      class="btn btn-outline-primary"
+      href="/my/ess/time-off/authorization"
+    >Request authorization</a>
+    </template>
+
+    <!-- Time off page: balances, the two request buttons and the own requests. -->
+    <template id="portal_hpe_time_off" name="ESS: Time Off">
+        <t t-call="hr_portal_eg.portal_hpe_layout">
+            <section class="o_hpe_time_off">
+                <div class="o_hpe_heading mb-3">
+                    <h2 class="h4 mb-0">Time Off</h2>
+                    <div t-if="total" class="o_hpe_heading_actions">
+                        <t t-call="hr_portal_eg_leave.portal_hpe_time_off_buttons" />
+                    </div>
+                </div>
+                <div t-if="balances" class="o_hpe_balances row g-2 mb-3">
+                    <div t-foreach="balances" t-as="balance" class="col-6 col-md-4">
+                        <div class="o_hpe_card o_hpe_card_neutral">
+                            <span class="o_hpe_card_title">
+                                <bdi t-out="balance['name']" />
+                            </span>
+                            <span class="o_hpe_card_value mb-0">
+                                <bdi t-out="balance['remaining_text']" />
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div t-if="not total" class="card mb-3">
+                    <div class="card-body">
+                        <t t-call="hr_portal_eg.portal_hpe_empty_state">
+                            <t t-set="empty_title">No time off yet</t>
+                            <t
+                t-set="empty_message"
+              >You have no time off requests yet.</t>
+                        </t>
+                        <div class="o_hpe_heading_actions justify-content-center">
+                            <t
+                t-call="hr_portal_eg_leave.portal_hpe_time_off_buttons"
+              />
+                        </div>
+                    </div>
+                </div>
+                <t t-else="">
+                    <div class="card d-none d-md-block mb-3">
+                        <div class="card-body">
+                            <table id="hpe_time_off_table" class="table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Type</th>
+                                        <th>From</th>
+                                        <th>To</th>
+                                        <th>Duration</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="rows" t-as="row">
+                                        <td>
+                                            <a t-att-href="row['url']"><bdi
+                          t-out="row['type_name']"
+                        /></a>
+                                        </td>
+                                        <td>
+                                            <bdi dir="ltr" t-out="row['date_from']" />
+                                        </td>
+                                        <td>
+                                            <bdi dir="ltr" t-out="row['date_to']" />
+                                        </td>
+                                        <td>
+                                            <bdi t-out="row['duration']" />
+                                        </td>
+                                        <td>
+                                            <t
+                        t-call="hr_portal_eg_leave.portal_hpe_time_off_status"
+                      />
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="d-md-none mb-3">
+                        <a
+              t-foreach="rows"
+              t-as="row"
+              class="o_hpe_leave_card"
+              t-att-href="row['url']"
+            >
+                            <span
+                class="d-flex justify-content-between align-items-center gap-2"
+              >
+                                <bdi class="fw-bold" t-out="row['type_name']" />
+                                <t
+                  t-call="hr_portal_eg_leave.portal_hpe_time_off_status"
+                />
+                            </span>
+                            <span class="text-muted small">
+                                <bdi dir="ltr" t-out="row['date_from']" />
+                                <t t-if="row['date_to'] != row['date_from']">
+                                    - <bdi dir="ltr" t-out="row['date_to']" />
+                                </t>
+                                · <bdi t-out="row['duration']" />
+                            </span>
+                        </a>
+                    </div>
+                    <t t-call="portal.pager" />
+                </t>
+            </section>
+        </t>
+    </template>
+
+    <!-- Request form. The script of the form shows the balance, the length choice and
+         the duration; without it every field is there and the server checks. -->
+    <!-- The script fills the first element; its own text is here to be translated. -->
+    <template id="portal_hpe_time_off_duration" name="ESS: Time Off Duration">
+        <div class="o_hpe_duration mb-3" role="status" aria-live="polite" />
+        <span
+      class="o_hpe_msg d-none"
+      data-key="expired"
+    >Your session has expired. Please reload the page and sign in again.</span>
+    </template>
+
+    <template id="portal_hpe_time_off_new" name="ESS: Request Time Off">
+        <t t-call="hr_portal_eg.portal_hpe_layout">
+            <t t-set="not_needed">Not needed</t>
+            <t t-set="is_half" t-value="form.get('leave_length') == 'half'" />
+            <section class="o_hpe_time_off o_hpe_narrow">
+                <h2 class="h4 mb-3">Request time off</h2>
+                <div
+          t-if="hpe_error"
+          class="alert alert-danger"
+          role="alert"
+          t-out="hpe_error"
+        />
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <form
+              method="post"
+              action="/my/ess/time-off/new"
+              enctype="multipart/form-data"
+              class="o_hpe_time_off_form"
+            >
+                            <input
+                type="hidden"
+                name="csrf_token"
+                t-att-value="request.csrf_token()"
+              />
+                            <div class="o_hpe_type">
+                                <div class="mb-3">
+                                    <label
+                    class="form-label"
+                    for="hpe_type"
+                  >Time off type</label>
+                                    <select
+                    class="form-select"
+                    id="hpe_type"
+                    name="holiday_status_id"
+                    required="required"
+                  >
+                                        <option value="">Choose a type</option>
+                                        <option
+                      t-foreach="types"
+                      t-as="leave_type"
+                      t-att-value="leave_type['id']"
+                      t-att-data-unit="leave_type['request_unit']"
+                      t-att-data-support="'1' if leave_type['support_document'] else '0'"
+                      t-att-data-balance="leave_type['remaining_text'] or not_needed"
+                      t-att-selected="'selected' if form.get('holiday_status_id') == str(leave_type['id']) else None"
+                      t-out="leave_type['name']"
+                    />
+                                    </select>
+                                </div>
+                                <div class="o_hpe_balance mb-3 d-none">
+                                    <label
+                    class="form-label"
+                    for="hpe_balance"
+                  >Available balance</label>
+                                    <output class="form-control" id="hpe_balance" />
+                                </div>
+                            </div>
+                            <fieldset class="o_hpe_choice o_hpe_length">
+                                <legend>Leave length</legend>
+                                <label><input
+                    type="radio"
+                    name="leave_length"
+                    value="full"
+                    t-att-checked="None if is_half else 'checked'"
+                  /><span>Full day</span></label>
+                                <label><input
+                    type="radio"
+                    name="leave_length"
+                    value="half"
+                    t-att-checked="'checked' if is_half else None"
+                  /><span>Half day</span></label>
+                            </fieldset>
+                            <div class="o_hpe_full row g-2">
+                                <div class="col-6 mb-3">
+                                    <label
+                    class="form-label"
+                    for="hpe_date_from"
+                  >From</label>
+                                    <input
+                    type="date"
+                    class="form-control"
+                    id="hpe_date_from"
+                    name="request_date_from"
+                    t-att-value="form.get('request_date_from')"
+                  />
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <label
+                    class="form-label"
+                    for="hpe_date_to"
+                  >To</label>
+                                    <input
+                    type="date"
+                    class="form-control"
+                    id="hpe_date_to"
+                    name="request_date_to"
+                    t-att-value="form.get('request_date_to')"
+                  />
+                                </div>
+                            </div>
+                            <div class="o_hpe_half">
+                                <div class="mb-3">
+                                    <label
+                    class="form-label"
+                    for="hpe_half_date"
+                  >Date</label>
+                                    <input
+                    type="date"
+                    class="form-control"
+                    id="hpe_half_date"
+                    name="half_day_date"
+                    t-att-value="form.get('half_day_date')"
+                  />
+                                </div>
+                                <fieldset class="o_hpe_choice">
+                                    <legend>Which half?</legend>
+                                    <label><input
+                      type="radio"
+                      name="half_day_period"
+                      value="am"
+                      t-att-checked="None if form.get('half_day_period') == 'pm' else 'checked'"
+                    /><span>Morning<small
+                        t-if="half_day_hours"
+                        dir="ltr"
+                        t-out="half_day_hours['am']"
+                      /></span></label>
+                                    <label><input
+                      type="radio"
+                      name="half_day_period"
+                      value="pm"
+                      t-att-checked="'checked' if form.get('half_day_period') == 'pm' else None"
+                    /><span>Afternoon<small
+                        t-if="half_day_hours"
+                        dir="ltr"
+                        t-out="half_day_hours['pm']"
+                      /></span></label>
+                                </fieldset>
+                            </div>
+                            <t
+                t-call="hr_portal_eg_leave.portal_hpe_time_off_duration"
+              />
+                            <div class="mb-3">
+                                <label class="form-label" for="hpe_name">Reason</label>
+                                <textarea
+                  class="form-control"
+                  id="hpe_name"
+                  name="name"
+                  rows="3"
+                  t-att-maxlength="description_max"
+                  t-out="form.get('name') or ''"
+                />
+                            </div>
+                            <div class="mb-3">
+                                <label
+                  class="form-label"
+                  for="hpe_attachment"
+                >Supporting document</label>
+                                <input
+                  type="file"
+                  class="form-control"
+                  id="hpe_attachment"
+                  name="attachment"
+                  accept="application/pdf,image/jpeg,image/png,image/webp"
+                  aria-describedby="hpe_attachment_help"
+                />
+                                <div class="form-text" id="hpe_attachment_help">
+                                    <strong
+                    class="o_hpe_support d-none"
+                  >This type needs a document.</strong>
+                                    <span>PDF, JPEG, PNG or WEBP, up to <t
+                      t-out="max_upload_mb"
+                    /> MB.</span>
+                                </div>
+                            </div>
+                            <div class="o_hpe_actions">
+                                <button
+                  type="submit"
+                  class="btn btn-primary"
+                >Send request</button>
+                                <a href="/my/ess/time-off" class="btn btn-link">Back</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </t>
+    </template>
+
+    <!-- Authorization form: one date and two half-hour times, no type and no file. -->
+    <template id="portal_hpe_time_off_authorization" name="ESS: Request Authorization">
+        <t t-call="hr_portal_eg.portal_hpe_layout">
+            <section class="o_hpe_time_off o_hpe_narrow">
+                <h2 class="h4 mb-3">Request authorization</h2>
+                <div
+          t-if="hpe_error"
+          class="alert alert-danger"
+          role="alert"
+          t-out="hpe_error"
+        />
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <form
+              method="post"
+              action="/my/ess/time-off/authorization"
+              class="o_hpe_time_off_form o_hpe_authorization_form"
+              t-att-data-min-hours="min_hours"
+              t-att-data-max-hours="max_hours"
+            >
+                            <input
+                type="hidden"
+                name="csrf_token"
+                t-att-value="request.csrf_token()"
+              />
+                            <input type="hidden" name="form" value="authorization" />
+                            <div class="mb-3">
+                                <label
+                  class="form-label"
+                  for="hpe_authorization_date"
+                >Date</label>
+                                <input
+                  type="date"
+                  class="form-control"
+                  id="hpe_authorization_date"
+                  name="request_date_from"
+                  required="required"
+                  t-att-value="form.get('request_date_from')"
+                />
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <label
+                    class="form-label"
+                    for="hpe_hour_from"
+                  >Start time</label>
+                                    <select
+                    class="form-select"
+                    id="hpe_hour_from"
+                    name="request_hour_from"
+                    required="required"
+                    aria-describedby="hpe_hours_help"
+                  >
+                                        <option value="">Choose a time</option>
+                                        <option
+                      t-foreach="hour_options"
+                      t-as="hour"
+                      t-att-value="hour['value']"
+                      t-att-selected="'selected' if form.get('request_hour_from') == hour['value'] else None"
+                      t-out="hour['label']"
+                    />
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <label
+                    class="form-label"
+                    for="hpe_hour_to"
+                  >End time</label>
+                                    <select
+                    class="form-select"
+                    id="hpe_hour_to"
+                    name="request_hour_to"
+                    required="required"
+                    aria-describedby="hpe_hours_help"
+                  >
+                                        <option value="">Choose a time</option>
+                                        <option
+                      t-foreach="hour_options"
+                      t-as="hour"
+                      t-att-value="hour['value']"
+                      t-att-selected="'selected' if form.get('request_hour_to') == hour['value'] else None"
+                      t-out="hour['label']"
+                    />
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-text mb-3" id="hpe_hours_help">
+                                <div t-out="length_text" />
+                                <div>Working hours: <bdi
+                    dir="ltr"
+                    t-out="work_start"
+                  /> to <bdi
+                    dir="ltr"
+                    t-out="work_end"
+                  />. For another time, please contact HR.</div>
+                            </div>
+                            <div t-if="remaining_text" class="mb-3">
+                                <label
+                  class="form-label"
+                  for="hpe_authorization_balance"
+                >Available balance</label>
+                                <output
+                  class="form-control"
+                  id="hpe_authorization_balance"
+                  t-out="remaining_text"
+                />
+                            </div>
+                            <t
+                t-call="hr_portal_eg_leave.portal_hpe_time_off_duration"
+              />
+                            <div class="mb-3">
+                                <label class="form-label" for="hpe_name">Reason</label>
+                                <textarea
+                  class="form-control"
+                  id="hpe_name"
+                  name="name"
+                  rows="3"
+                  t-att-maxlength="description_max"
+                  t-out="form.get('name') or ''"
+                />
+                            </div>
+                            <div class="o_hpe_actions">
+                                <button
+                  type="submit"
+                  class="btn btn-primary"
+                >Send request</button>
+                                <a href="/my/ess/time-off" class="btn btn-link">Back</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </t>
+    </template>
+
+    <!-- One own request. A second press confirms: no script is needed for it. -->
+    <template id="portal_hpe_time_off_detail" name="ESS: Time Off Request">
+        <t t-call="hr_portal_eg.portal_hpe_layout">
+            <section class="o_hpe_time_off o_hpe_narrow">
+                <h2 class="h4 mb-3">
+                    <t t-if="leave['is_authorization']">Authorization</t>
+                    <t t-else="">Time off request</t>
+                </h2>
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <dl class="o_hpe_info row mb-0">
+                            <t t-call="hr_portal_eg.portal_hpe_info_row">
+                                <t t-set="label">Type</t>
+                                <t t-set="value" t-value="leave['type_name']" />
+                            </t>
+                            <t t-if="leave['is_authorization']">
+                                <t t-call="hr_portal_eg.portal_hpe_info_row">
+                                    <t t-set="label">Date</t>
+                                    <t t-set="value" t-value="leave['date_from']" />
+                                    <t t-set="ltr" t-value="True" />
+                                </t>
+                                <t t-call="hr_portal_eg.portal_hpe_info_row">
+                                    <t t-set="label">Time</t>
+                                    <t t-set="value" t-value="leave['period_text']" />
+                                </t>
+                            </t>
+                            <t t-else="">
+                                <t t-call="hr_portal_eg.portal_hpe_info_row">
+                                    <t t-set="label">From</t>
+                                    <t t-set="value" t-value="leave['date_from']" />
+                                    <t t-set="ltr" t-value="True" />
+                                </t>
+                                <t t-call="hr_portal_eg.portal_hpe_info_row">
+                                    <t t-set="label">To</t>
+                                    <t t-set="value" t-value="leave['date_to']" />
+                                    <t t-set="ltr" t-value="True" />
+                                </t>
+                                <t
+                  t-if="leave['period_text']"
+                  t-call="hr_portal_eg.portal_hpe_info_row"
+                >
+                                    <t t-set="label">Period</t>
+                                    <t t-set="value" t-value="leave['period_text']" />
+                                </t>
+                            </t>
+                            <t t-call="hr_portal_eg.portal_hpe_info_row">
+                                <t t-set="label">Duration</t>
+                                <t t-set="value" t-value="leave['duration']" />
+                            </t>
+                            <dt class="col-sm-4 text-muted">Status</dt>
+                            <dd class="col-sm-8">
+                                <t t-set="row" t-value="leave" />
+                                <t
+                  t-call="hr_portal_eg_leave.portal_hpe_time_off_status"
+                />
+                                <span
+                  class="text-muted small ms-1"
+                  t-out="leave['state_label']"
+                />
+                            </dd>
+                            <t
+                t-if="leave['description']"
+                t-call="hr_portal_eg.portal_hpe_info_row"
+              >
+                                <t t-set="label">Description</t>
+                                <t t-set="value" t-value="leave['description']" />
+                            </t>
+                            <t t-if="leave['attachments']">
+                                <dt class="col-sm-4 text-muted">Documents</dt>
+                                <dd class="col-sm-8">
+                                    <div
+                    t-foreach="leave['attachments']"
+                    t-as="attachment"
+                  ><bdi t-out="attachment['name']" /></div>
+                                </dd>
+                            </t>
+                            <t t-call="hr_portal_eg.portal_hpe_info_row">
+                                <t t-set="label">Requested on</t>
+                                <t t-set="value" t-value="leave['created']" />
+                                <t t-set="ltr" t-value="True" />
+                            </t>
+                        </dl>
+                        <div t-if="leave['can_withdraw']" class="o_hpe_request_action">
+                            <button
+                type="button"
+                class="btn btn-outline-danger"
+                data-bs-toggle="collapse"
+                data-bs-target="#hpe_withdraw"
+                aria-expanded="false"
+                aria-controls="hpe_withdraw"
+              >Withdraw</button>
+                            <div class="collapse" id="hpe_withdraw">
+                                <form
+                  method="post"
+                  t-attf-action="/my/ess/time-off/#{leave['id']}/withdraw"
+                  class="o_hpe_confirm mt-3"
+                >
+                                    <input
+                    type="hidden"
+                    name="csrf_token"
+                    t-att-value="request.csrf_token()"
+                  />
+                                    <p class="fw-bold mb-2">Withdraw this request?</p>
+                                    <button
+                    type="submit"
+                    class="btn btn-danger"
+                  >Yes, withdraw</button>
+                                </form>
+                            </div>
+                        </div>
+                        <div t-if="leave['can_cancel']" class="o_hpe_request_action">
+                            <button
+                type="button"
+                class="btn btn-outline-danger"
+                data-bs-toggle="collapse"
+                data-bs-target="#hpe_cancel"
+                aria-expanded="false"
+                aria-controls="hpe_cancel"
+              >Cancel request</button>
+                            <div class="collapse" id="hpe_cancel">
+                                <form
+                  method="post"
+                  t-attf-action="/my/ess/time-off/#{leave['id']}/cancel"
+                  class="o_hpe_confirm mt-3"
+                >
+                                    <input
+                    type="hidden"
+                    name="csrf_token"
+                    t-att-value="request.csrf_token()"
+                  />
+                                    <label
+                    class="form-label"
+                    for="hpe_reason"
+                  >Reason (optional)</label>
+                                    <textarea
+                    class="form-control mb-2"
+                    id="hpe_reason"
+                    name="reason"
+                    rows="2"
+                    t-att-maxlength="reason_max"
+                  />
+                                    <button
+                    type="submit"
+                    class="btn btn-danger"
+                  >Cancel request</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <a href="/my/ess/time-off" class="btn btn-link px-0">Back</a>
+            </section>
+        </t>
+    </template>
+</odoo>

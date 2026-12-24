@@ -44,9 +44,11 @@ Paths are relative to `odoo-src/odoo/addons/` unless they start with `odoo/` (fr
 
 - **Decision**: the order of FR-008 is implemented in `_hpe_leave_check(values, full)`. Overlap uses the truthiness of
   the native `dashboard_warning_message` of the `new()` record (`hr_leave.py:298-346`, raised as `ValidationError` by
-  `_check_date` `:791-798`); mandatory day uses `has_mandatory_day` (`:540-570`); balance compares the duration with
-  `virtual_remaining_leaves` from `get_allocation_data` plus `max_allowed_negative` when `allows_negative`
-  (`hr_leave.py:808-846` is the native rule). The native error text is never shown (it contains employee names).
+  `_check_date` `:791-798`); mandatory day uses `has_mandatory_day` (`:540-570`); balance uses
+  `_hpe_leave_has_balance` (changed after the review, F-01): Odoo takes each part of a request from the allocations valid on
+  those days, so a request over the change of year uses both years (`_get_consumed_leaves`, `hr_employee.py:415-629`, read by
+  `_check_validity`, `hr_leave.py:808-846`). Odoo counts stored leaves only, so the method puts the new one, and the later ones, on
+  top of Odoo's numbers. `TestLeaveCheckRules.test_balance_is_the_one_of_odoo` compares its answer with a real `create()`. The native error text is never shown (it contains employee names).
   After the pre-checks, the real `create()` still runs the native constraints; any `ValidationError`/`UserError` from it
   becomes the fixed submit-failure message and is logged.
 - **Rationale**: FR-009, SC-005, constitution S-12.
@@ -67,6 +69,12 @@ Paths are relative to `odoo-src/odoo/addons/` unless they start with `odoo/` (fr
   from `confirm` (`hr_leave.py:1421-1465`); native `_unlink_if_correct_states` lets a non-officer delete `confirm`,
   `validate1`, `cancel` leaves that are not in the past (`:1020-1034`). `_check_approval_update` returns `True` under
   `sudo()` (`:1467-1470`), so the portal repeats the owner/state/date checks itself (security-model §4.3).
+- **Same moment** (T018): the delete and an approval, or two deletes, touch the same leave row, so PostgreSQL refuses the later
+  transaction and Odoo runs it again; it then finds an approved request (locked text) or none (404, also for a double click).
+  Proof: `TestWithdraw.test_withdraw_at_the_moment_of_an_approval` and `test_double_click_on_withdraw`, with real transactions.
+  Cancel writes the state of the same row, so it gets the same protection (T019): after a refusal, a reset or another
+  cancellation at the same moment the second try finds a state it may not cancel. Proof: `TestCancel.test_cancel_at_the_moment_of_a_refusal`,
+  `test_cancel_at_the_moment_of_a_reset`, `test_double_click_on_cancel`.
 - **Alternatives**: delete also `validate1` (rejected: second-approval requests have a manager trail; cancelling keeps it;
   gap G-L1-063).
 
@@ -79,6 +87,9 @@ Paths are relative to `odoo-src/odoo/addons/` unless they start with `odoo/` (fr
 - **Rationale**: the native `_search_valid` only returns types that have validated allocations; it does not add types that
   need none (`hr_leave_type.py:136-155`), so a search on `has_valid_allocation = True` would hide the free types. The
   computed `has_valid_allocation` (`:213-241`) is batch-computed and reads the employee from the context.
+- **Later allocations** (changed after the review, F-02): `has_valid_allocation` looks at `default_date_from` and `default_date_to` of
+  the context, today when absent; Odoo's form puts the dates of the request there. The portal asks for "valid today or later", because
+  its type list is there before the dates; the balance check then looks at the dates.
 - **Alternatives**: `('has_valid_allocation', '=', True)` in the domain (rejected, as above).
 
 ### D8. Balances through `get_allocation_data` in one call
@@ -92,13 +103,17 @@ Paths are relative to `odoo-src/odoo/addons/` unless they start with `odoo/` (fr
 
 ### D9. Employee row lock on create
 
-- **Decision**: `_hpe_leave_create` takes `SELECT id FROM hr_employee WHERE id = %s FOR UPDATE` (waiting lock, same
-  technique as spec 004 D7) before the overlap pre-check and the create.
-- **Rationale**: two simultaneous submits (double tap, two tabs) could both pass the overlap check. The lock serialises
-  them; the second sees the first request and gets the overlap message. The retry mechanism of the HTTP layer covers
-  serialization failures (`odoo/service/model.py:28-30`, `160-174`).
+- **Decision** (corrected on 2026-12-24 in T015): `_hpe_leave_create` runs `UPDATE hr_employee SET id = id WHERE id = %s`
+  before the overlap pre-check and the create. It changes no value.
+- **Rationale**: two simultaneous submits (double tap, two tabs) could both pass the overlap check. The first plan was
+  `SELECT ... FOR UPDATE`, as in spec 004 D7. That works for a punch only because the punch also updates the employee row. A
+  leave does not: Odoo runs in REPEATABLE READ, so the second request waits, gets the lock and goes on with its old view,
+  without the first leave. After an update PostgreSQL refuses the second transaction ("could not serialize access"), Odoo runs
+  the request again (`odoo/service/model.py:28-30`, `160-174`) and the overlap check sees the first leave.
+- **Proof**: two real transactions through `retrying()`: `FOR UPDATE` left 2 leaves, the update leaves 1 and the second request
+  gets the overlap message on its second try. `TestLeaveCreateRobustness.test_second_transaction_must_start_again` keeps it.
 - **Alternatives**: rely only on native `_check_date` (it also runs in the second transaction but cannot see the
-  uncommitted first one).
+  uncommitted first one); an advisory lock (same old view as `FOR UPDATE`).
 
 ### D10. Supporting document: required by the portal, optional natively
 
@@ -197,7 +212,44 @@ Paths are relative to `odoo-src/odoo/addons/` unless they start with `odoo/` (fr
 | `pager(url, total, page=1, step=30, scope=5, url_args=None)` | `portal/controllers/portal.py:22` |
 | `HttpCase.make_jsonrpc_request(route, params)` raises `JsonRpcException` on error | `odoo/tests/common.py:2643-2662` |
 | `request.make_json_response`, `request.not_found`, `request.redirect` | `odoo/http.py:2150`, `2169`, `2176` |
+| `has_valid_allocation` has no `depends_context`: its cache does not know the employee, so two employees in one transaction share the first answer; reset it before reading (proven by `TestOfferedTypes.test_no_allocation_for_other_employee`) | `hr_leave_type.py:213-241` |
+| `virtual_remaining_leaves` of an `hour` type is in hours, while an allocation stores days: 5 days of 8 hours give 40.0 (proven by `TestBalances.test_hour_type_balance_unit`) | `hr_leave_type.py:497-531` |
+| A day that already has an approved leave counts 0 in the duration of a new leave, a pending one does not (proven by `TestLeaveCheckRules.test_overlap_with_approved`) | `hr_leave.py:585-686` |
+| `_check_validity` works out the allocations (accruals too) for the first day of the leave, not today, and refuses what no allocation covers; an allocation that starts later in the leave covers its own days | `hr_leave.py:808-846` |
 
-UNVERIFIED items (see gaps): the unit (days or hours) of `virtual_remaining_leaves` for `hour` types is assumed to be
-hours (G-L1-062); behaviour of `new()` computed fields for `number_of_days` on a transient leave is expected from the
-native form onchange but must be confirmed by task T017's test (G-L1-062).
+The two items that were UNVERIFIED are proven: the unit of an hour balance (`TestBalances.test_hour_type_balance_unit`) and the
+duration of a transient leave built with `new()` (`TestLeavePreview.test_preview_equals_created_duration`), G-L1-062.
+
+## Native routes and methods a portal employee can call
+
+Tested on 2026-12-24 (T034) with real requests of a portal employee and of a portal customer:
+`tests/test_native_guard.py` class `TestNativeLeaveGuard`. `request.env.user` is a sudo record, so `env.user.employee_id` is one
+too: a method that continues from it skips access rights. Internal users keep the native behaviour everywhere.
+
+**Guarded in `models/native_guard.py`, because they answered:**
+
+| Entry point | What a portal user got | Now |
+|---|---|---|
+| `hr.employee.get_public_holidays_data`, `get_mandatory_days_data`, `get_special_days_data`, `get_mandatory_days` (`hr_holidays/models/hr_employee.py:290-378`) | names and dates of public holidays and mandatory days, also as a customer; a posted `allowed_company_ids` gave **any company**, because `env.companies` is not checked under sudo | `AccessError` |
+| `res.users.leave_date_to`, `res.partner.leave_date_to` | the return date of a colleague, only when both contacts have the same parent contact (native rule `res_users_rule_portal`, G-L1-029) | `AccessError`; the own date stays readable |
+| `im_status` of a user or partner | "on leave" of such a colleague | the status without "on leave" |
+| `display_name` of a user with `formatted_display_name` in the context | "Back on <date>" of such a colleague | the name only |
+
+**Refused by Odoo itself (tests, no code):**
+
+| Entry point | Result |
+|---|---|
+| `GET /leave/approve`, `/leave/validate`, `/leave/refuse`, `/allocation/validate`, `/allocation/refuse` (`hr_holidays/controllers/main.py`) with a **valid** token | a redirect; own and foreign records unchanged. The same links work for HR |
+| a portal user as `leave_manager_id` | Odoo refuses to save it (G-L1-125); with the value forced by SQL the links and `action_approve`, `action_refuse` of `hr.leave` and `hr.leave.report.calendar` are refused |
+| `hr.employee.get_time_off_dashboard_data`, `get_allocation_requests_amount`; `hr.leave.type.get_allocation_data_request`, `has_accrual_allocation` | `AccessError`; `has_accrual_allocation` is a constant `False` for a customer |
+| `get_unusual_days` of `hr.leave`, `hr.leave.report.calendar`, `calendar.event` | `AccessError`; for a user without employee every day is `False` |
+| `res.partner.get_working_hours_for_all_attendees` (`hr_calendar`, installed by itself): reads employees under sudo and would show a colleague's days off | `AccessError` on the schedule; `[]` for an employee without a contract |
+| `hr.leave.report`, `hr.leave.report.calendar`, `hr.leave.employee.type.report`; the wizards that cancel, generate and print | `AccessError` |
+| `/report/html/hr_holidays.report_holidayssummary` with a form | 403 |
+| files of a colleague's request through `/web/content` and `/web/image` | not served |
+| `mail.message`, `calendar.event` | only the own request: comments that are not internal, and the own calendar event |
+
+Besides these, every public method of every installed model (66,440 calls with guessed arguments, all addons installed) was called
+once as both users: none returned the type, reason, name or dates of a colleague's request. That was a search, not a test
+that stays in the repository, and it proves nothing about other arguments or modules installed later. `hr_holidays`,
+`hr_holidays_attendance` and `hr_calendar` do not extend `lazy_session_info` or `session_info`, and declare no `auth="public"` route.

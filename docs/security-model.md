@@ -170,6 +170,9 @@ Portal create: `_hpe_leave_create(values)` with allow-listed keys (`holiday_stat
 leave type checked against the employee's company and allowed types. Portal withdraw/cancel:
 see §4.3.
 
+Native methods that answer every logged-in user with company holidays, mandatory days or the return date of a colleague refuse
+portal users (`hr_portal_eg_leave/models/native_guard.py`; tested list in `specs/005-time-off/research.md`).
+
 **`hr.leave.type`, `hr.leave.allocation`**: native rules and ACLs unchanged; no row for
 `group_hpe_employee`. Types and balances are read under sudo with the employee in context
 (`with_context(employee_id=employee.id)`), filtered on the employee's company.
@@ -308,7 +311,7 @@ the original values on the request, and is covered by a `[STRONG]` task.
 | File | Method | Why sudo | Bound by |
 |---|---|---|---|
 | `hr_portal_eg/models/hr_employee.py` | `_hpe_get_portal_employee` | portal users cannot read `hr.employee` | `user_id = env.uid`, `company_id = env.company`, `hpe_portal_enabled` |
-| `hr_portal_eg_leave/models/hr_employee.py` | `_hpe_leave_detail_values` | no ACL on `hr.leave` | `employee_id = self.id` in the search |
+| `hr_portal_eg_leave/models/hr_employee.py` | `_hpe_find_own_leave` | no ACL on `hr.leave` | `employee_id = self.id` in the search |
 
 ### 4.3 Native guards that `sudo()` bypasses
 

@@ -70,7 +70,8 @@ Not in this spec (007, 008).
 - Steps: `employee = self.sudo()`; `company = employee.company_id`; search on `hr.leave.type` with `sudo()` and
   `with_context(employee_id=employee.id, default_employee_id=employee.id)`:
   `[("active", "=", True), ("hpe_portal_available", "=", True), "|", ("company_id", "=", company.id), "&", ("company_id", "=", False), ("country_id", "in", [False, company.country_id.id])]`, `order="sequence, id"`;
-  then `.filtered(lambda t: not t.requires_allocation or t.has_valid_allocation)` and
+  then `.filtered(lambda t: not t.requires_allocation or t.has_valid_allocation)`, read with `default_date_from=date.max` and
+  `default_date_to=today`, so an allocation that is valid today **or later** counts (F-02 of `review.md`), and
   `.filtered(lambda t: t.request_unit != "hour" or t == company.hpe_authorization_type_id)`.
 - `# sudo:` no ACL on `hr.leave.type` for the employee; the domain is bound to the employee's company; the employee is
   fixed in the context.
@@ -84,7 +85,7 @@ Not in this spec (007, 008).
 
 - Returns `(start, end)`: smallest `hour_from` and largest `hour_to` of the employee's main schedule (lines without
   `display_type`, not `lunch`), rounded inwards to half hours; `(0.0, 23.5)` when there is no schedule, it is flexible or has no
-  line. Used only for the choices and the hint of the form; the real check is step 5 of 1.10.
+  line; the end is at most 23.5. Used only for the choices and the hint of the form; the real check is step 5 of 1.10.
 - `_hpe_half_day_hours(self)` returns `{"am": "08:00 - 12:00", "pm": "12:00 - 16:00"}` from the native
   `calendar._get_hours_for_date(date, "morning" | "afternoon")` of every working day of the next 7 days when all days agree; `{}` otherwise.
 - `# sudo:` no ACL on `resource.calendar`; schedule of `self` only.
@@ -122,18 +123,19 @@ Not in this spec (007, 008).
   `{"id", "type_name", "date_from", "date_to", "period_text" (str, "" for day types; "Morning"/"Afternoon" for a half day, "" for full days; "HH:MM to HH:MM" for an authorization), "is_authorization" (bool: `request_unit` is `hour`), "duration", "portal_status", "status_label", "state_label", "description" (private_name or ""), "attachments": [{"name": str}] , "can_withdraw": bool, "can_cancel": bool, "created": str}`.
 - `can_withdraw` / `can_cancel` use the same predicates as 1.12 / 1.13 (shared private helpers
   `_hpe_leave_can_withdraw(leave)` and `_hpe_leave_can_cancel(leave)` returning bool; they use `self._hpe_today()`).
-- Attachments: names only (download is out of scope, G-L1-066).
+- Attachments: names only (download is out of scope, G-L1-066), and only of files the employee's own user added (S-09, G-L1-123).
 - `# sudo:` via `_hpe_find_own_leave`.
 
 ### 1.9 `_hpe_leave_form_values(self)`
 
-- Returns `{"types": [{"id", "name", "request_unit" ("day"|"half_day"), "support_document": bool, "requires_allocation": bool, "remaining_text": str|""}], "half_day_hours": dict (1.4c), "today": "YYYY-MM-DD", "description_max": 1000}`.
+- Returns `{"types": [{"id", "name", "request_unit" ("day"|"half_day"), "support_document": bool, "requires_allocation": bool, "remaining_text": str|""}], "half_day_hours": dict (1.4c), "today": "YYYY-MM-DD", "description_max": 1000, "max_upload_mb": int}`.
 - Types from `_hpe_offered_leave_types()` without the authorization type; `remaining_text` from the balances of 1.5.
 
-### 1.9b `_hpe_authorization_form_values(self)`
+### 1.9b `_hpe_authorization_form_values(self)`, `_hpe_authorization_limits(self)` (internal)
 
+- `_hpe_authorization_limits` returns `(min, max)` hours of the employee's company.
 - Returns `None` when `_hpe_authorization_type()` is empty, else
-  `{"hour_options": [{"value": "8.0", "label": "08:00"}, ...], "work_start": "08:00", "work_end": "16:00", "min_hours": float, "max_hours": float, "remaining_text": str|"", "today": "YYYY-MM-DD", "description_max": 1000}`.
+  `{"hour_options": [{"value": "8.0", "label": "08:00"}, ...], "work_start": "08:00", "work_end": "16:00", "min_hours": float, "max_hours": float, "length_text": "From 1 to 3 hours.", "remaining_text": str|"", "today": "YYYY-MM-DD", "description_max": 1000}`.
   `hour_options` are the half hours from start to end of `_hpe_working_hours()`.
 
 ### 1.10 `_hpe_leave_check(self, values, full=True, upload=None, authorization=False)` [STRONG] (internal)
@@ -141,16 +143,16 @@ Not in this spec (007, 008).
 - `values`: dict of **raw strings or None** (as posted): keys `holiday_status_id`, `leave_length`, `request_date_from`,
   `request_date_to`, `half_day_date`, `half_day_period`, `name`; with `authorization`: `request_date_from`, `request_hour_from`,
   `request_hour_to`, `name`. Every other key is ignored (with `authorization` also `holiday_status_id`).
-- Returns `(leave_type_id: int, vals: dict, new_leave: sudo transient hr.leave)`; raises `UserError(fixed message)`.
+- Returns `(leave_type_id: int, vals: dict, new_leave: sudo transient hr.leave, document)`; `document` is the tuple of `validate_upload` or `None`, because an upload can be read only once. Raises `HpeUserError(fixed message)`; its text is `str(exception)` (a lazy translation, so not `args[0]`).
 - Order (FR-008), stop at first failure:
   1. `holiday_status_id`: `parse_int(value, 1, 2**31 - 1)`; id must be in `_hpe_offered_leave_types().ids` and must not be the authorization type -> else "This time off type is not available." With `authorization` the type is `_hpe_authorization_type()`; empty -> the same message.
-  2. dates: `leave_length` is `full` (default when absent) or `half`, else "The selected period is not valid."; `half` on a type that is not `half_day` -> "This time off type cannot be taken as a half day." Full: `parse_date` both ("Please enter a valid date."); `to >= from` else "The end date must be on or after the start date." Half: `parse_date(half_day_date)` is both dates. Authorization: `parse_date(request_date_from)` is both dates.
+  2. dates: `leave_length` is `full` (default when absent) or `half`, else "The selected period is not valid."; `half` on a type that is not `half_day` -> "This time off type cannot be taken as a half day." Full: `parse_date` both ("Please enter a valid date."); `to >= from` else "The end date must be on or after the start date."; more than `HPE_LEAVE_MAX_DAYS` days -> "Please enter a valid date." (G-L1-124). Half: `parse_date(half_day_date)` is both dates. Authorization: `parse_date(request_date_from)` is both dates. Every first day more than `HPE_LEAVE_MAX_DISTANCE` days before or after today -> "Please enter a valid date." (G-L1-124).
   3. periods and hours: `half_day` type, full: `request_date_from_period = "am"`, `request_date_to_period = "pm"`; half: `half_day_period` must be in `("am", "pm")`, else "The selected period is not valid.", and is written to both. Authorization: hours via `parse_float(value, 0, 23.5)`, multiple of 0.5, `to > from`, else "Please choose a start and end time. The end must be after the start."; then `min_hours <= to - from <= max_hours` of the employee's company, else "An authorization must be from %(min)s to %(max)s hours." `day` type: neither is written.
   4. description length <= 1000 else "The description is too long. The maximum is 1000 characters."
-  5. build `new_leave = self.env["hr.leave"].sudo().new(vals_with_employee)`. Time off: if `new_leave.number_of_days <= 0` -> "The selected dates contain no working time." Authorization: if `float_compare(new_leave.number_of_hours, to - from, precision_digits=2) != 0` -> "Please choose a working day and a time inside your working hours. For another time, please contact HR."
+  5. build `new_leave = self.env["hr.leave"].sudo().new(vals_with_employee)`. Time off: if `new_leave.number_of_days <= 0` -> the overlap message when step 7 applies (Odoo counts days with an approved leave as free), else "The selected dates contain no working time." Authorization: if `float_compare(new_leave.number_of_hours, to - from, precision_digits=2) != 0` -> also the overlap message when step 7 applies, else "Please choose a working day and a time inside your working hours. For another time, please contact HR."
   6. if `not full`: return.
   7. overlap: if the type's `allow_request_on_top` is false and `new_leave.dashboard_warning_message` -> "You already have time off on some of these days."
-  8. balance: for `requires_allocation` types: requested (`number_of_hours` for hour types else `number_of_days`) > `remaining + (max_allowed_negative if allows_negative else 0)` -> "You do not have enough balance for this time off type."
+  8. balance: for `requires_allocation` types: `_hpe_leave_has_balance(new_leave)` is false (research D4: the same count as native `_check_validity`, each part of the request taken from the allocations valid on its days) -> "You do not have enough balance for this time off type."
   9. `new_leave.has_mandatory_day` -> "These dates include a mandatory working day."
   10. time off only: a `support_document` type with `upload` `None` -> "Please attach a supporting document for this time off type."; any `upload` that is not `None` -> `validate_upload(upload)` (its fixed messages), for every type. Authorization: no document is asked or read.
 - `# sudo:` transient record needs access to type, calendar and mandatory days; employee fixed in vals.
@@ -159,18 +161,20 @@ Not in this spec (007, 008).
 
 - Input as 1.10. Returns `{"ok": True, "display": str, "days": float, "hours": float}` or `{"ok": False, "message": str}`
   (the message of the `UserError` raised by `_hpe_leave_check(values, full=False, authorization=authorization)`). Never raises `UserError`. Creates nothing.
-  Any unexpected exception is logged (`_logger.exception`) and returned as `{"ok": False, "message": "The duration could not be calculated."}`.
+  `psycopg2.OperationalError` is raised again, so that Odoo can retry. Any other unexpected exception is logged (`_logger.exception`) and returned as `{"ok": False, "message": "The duration could not be calculated."}`.
 - `display` = native `duration_display` of the transient leave.
+- A type that needs an allocation adds `"balance": str`, for example "5 days": its balance on the first day of the request. The
+  form shows today's balance until the dates are known.
 
 ### 1.12 `_hpe_leave_create(self, values, upload=None, authorization=False)` [STRONG]
 
 - Input: as 1.10; `upload` is a werkzeug `FileStorage` or `None`.
 - Returns: `int` id of the created `hr.leave`. Raises `UserError(fixed message)`.
 - Steps:
-  1. `self.ensure_one()`; lock the employee row: `self.env.cr.execute(SQL("SELECT id FROM hr_employee WHERE id = %s FOR UPDATE", self.id))`.
-  2. `type_id, vals, _new = self._hpe_leave_check(values, full=True, upload=upload, authorization=authorization)`.
+  1. `self.ensure_one()`; lock the employee row with `_hpe_leave_lock()`: `UPDATE hr_employee SET id = id WHERE id = %s` (`FOR UPDATE` is not enough, research D9).
+  2. `type_id, vals, _new, document = self._hpe_leave_check(values, full=True, upload=upload, authorization=authorization)`.
   3. `with self.env.cr.savepoint():` `leave = self.env["hr.leave"].sudo().create({**vals, "employee_id": self.id})`; on `(ValidationError, UserError)` from the native code: `_logger.info("time off create refused: %s", exception)` (no coordinates or personal data beyond the native text) and raise `UserError("Your time off request could not be submitted. Please check the dates and try again.")`.
-  4. if `upload` and not `authorization`: `filename, mimetype, raw = validate_upload(upload)` (already validated in 1.10; the tuple is reused) and create `ir.attachment` with `sudo()`: `{"name": filename, "raw": raw, "mimetype": mimetype, "res_model": "hr.leave", "res_id": leave.id}`.
+  4. in the same savepoint, if there is a `document`: `filename, mimetype, raw = document` and create `ir.attachment` with `sudo()`: `{"name": filename, "raw": raw, "mimetype": mimetype, "res_model": "hr.leave", "res_id": leave.id}`.
   5. return `leave.id`.
 - Side effects: native follower, activity for the approver, notification (native). The employee row stays locked until commit.
 - `# sudo:` no ACL; `employee_id` is forced to `self.id`; vals are built only from the allow-list; attachment linked server-side.
@@ -180,7 +184,7 @@ Not in this spec (007, 008).
 - Returns `True` when deleted; `False` when not found or not owned (controller -> 404). Raises
   `UserError("This request can no longer be changed from the portal. Please contact HR.")` when found but the guard fails
   (`state != 'confirm'` or `request_date_from < today`), and also when the native `unlink()` refuses (`UserError`).
-- Steps: `leave = self._hpe_find_own_leave(leave_id)`; guard `self._hpe_leave_can_withdraw(leave)`; `leave.unlink()`.
+- Steps: `leave = self._hpe_find_own_leave(leave_id)`; guard `self._hpe_leave_can_withdraw(leave)`; `leave.unlink()` in a savepoint.
 - `# sudo:` via `_hpe_find_own_leave`; the guard repeats what the record rules would check.
 
 ### 1.14 `_hpe_leave_cancel(self, leave_id, reason=None)` [STRONG]
@@ -188,8 +192,8 @@ Not in this spec (007, 008).
 - `reason`: `None` or plain text already stripped; method re-checks `len(reason) <= 500` ("The reason is too long. The maximum is 500 characters.").
 - Returns `True` / `False` (not found) / raises the same locked `UserError` as 1.13 when the guard fails
   (`state not in ('validate1', 'validate')` or `request_date_from < today`) or when the native cancel raises.
-- Steps: find, guard `_hpe_leave_can_cancel`, then `leave._action_user_cancel(reason or None)` (native posts the reason
-  as an internal note and notifies approvers). Native `ValidationError` -> locked message.
+- Steps: find, guard `_hpe_leave_can_cancel`, then `leave._action_user_cancel(reason or "The employee gave no reason.")` (native
+  posts the reason as an internal note and notifies approvers; without a reason it would do neither). Native `ValidationError` -> locked message.
 - `# sudo:` `_check_approval_update` returns `True` under `sudo()` (`hr_leave.py:1467-1470`), therefore the portal guard is
   the only guard; the reason is escaped by the native `Markup(...).format`.
 
@@ -225,7 +229,16 @@ Returns `HPE_LEAVE_STATUS_MAP.get(self.state)` (single record).
 
 `_check_hpe_annual_leave_type_company`, `_check_hpe_authorization_type` and the hours check (data-model §1.2). No other method.
 
-## 4. Who may call what
+## 4. Native guards (file `models/native_guard.py`)
+
+- `hr.employee.get_public_holidays_data`, `get_mandatory_days_data`, `get_mandatory_days`: `AccessError` when `env.user` is not
+  internal; `get_special_days_data` calls the first two.
+- `res.users` and `res.partner`: `leave_date_to` is not readable by a portal user except on the own record;
+  `_get_on_leave_ids` and `_compute_display_name` tell a portal user nothing about others.
+
+What was tried and what Odoo refuses by itself: `research.md`, "Native routes and methods".
+
+## 5. Who may call what
 
 | Method | Caller | Guard |
 |---|---|---|

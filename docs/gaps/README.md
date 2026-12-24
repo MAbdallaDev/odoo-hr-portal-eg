@@ -104,4 +104,8 @@ Add one row per gap here when the level files are written:
 | G-L1-119 | [L1-part2.md](L1-part2.md) | Spec 004 `tasks.md` is not in the format of implementation-guide §2.1 | 004 | no (resolved 2026-12-24) |
 | G-L1-120 | [L1-part2.md](L1-part2.md) | Security model disagrees with spec 004 on stored accuracy and on clearing the browser | 004 | no |
 | G-L1-121 | [L1-part2.md](L1-part2.md) | `format_duration` writes "08:06", spec 004 writes "8:06" and "0:00" | 004 | no |
-| G-L1-122 | [L1-part2.md](L1-part2.md) | `make coverage ADDON=<addon>` fails on the total of all three addons | 004 | no |
+| G-L1-122 | [L1-part2.md](L1-part2.md) | `make coverage ADDON=<addon>` fails on the total of all three addons | 004 | no (resolved 2026-12-24) |
+| G-L1-123 | [L1-part2.md](L1-part2.md) | Which files of a request the employee sees on the detail page | 005 | no |
+| G-L1-124 | [L1-part2.md](L1-part2.md) | Longest period of one time off request | 005 | no |
+| G-L1-125 | [L1-part2.md](L1-part2.md) | A portal employee cannot be the manager of another employee | 005 | no |
+| G-L1-126 | [L1-part2.md](L1-part2.md) | The country of a shared time off type can hide it without a message | 005 | no |

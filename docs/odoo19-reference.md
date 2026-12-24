@@ -251,6 +251,9 @@ defined on `hr.version` and readable on the employee.
 | `hr.employee.leave_manager_id`, `allocation_remaining_display`, `_get_consumed_leaves(leave_types, target_date=False, ignore_future=False)` | `hr_holidays/models/hr_employee.py:19`, `44`, `415` |
 | Groups `group_hr_holidays_responsible` (implies `base.group_user`), `group_hr_holidays_user` (implies responsible and `hr.group_hr_user`), `group_hr_holidays_manager` | `hr_holidays/security/hr_holidays_security.xml:9-11`, `14-18`, `21-28` |
 | Rules for `base.group_user`: `hr_leave_rule_employee` (read own), `hr_leave_rule_employee_update`, `hr_leave_rule_employee_unlink` (own, `state in ('confirm','validate1')`) | `hr_holidays/security/hr_holidays_security.xml:34-70` |
+| `hr.leave.type.country_id` defaults to the country of the current company, also for a type without a company; the native rule then hides the type from companies of other countries (G-L1-126). Shown to multi-company users only, readonly once the type has a company or is used; `eval="False"` in XML empties it | `hr_holidays/models/hr_leave_type.py:75-79`, `253-257` |
+| `hr.leave._force_cancel(reason)` posts the note and tells the approvers only when there is a reason | `hr_holidays/models/hr_leave.py:1358-1400` |
+| `hr.employee.get_mandatory_days_data`, `get_public_holidays_data`, `get_special_days_data`, `get_mandatory_days` are public and answer portal users, because `env.user.employee_id` is a sudo record | `hr_holidays/models/hr_employee.py:290-378` |
 | ACL `hr.leave` full for `base.group_user` (filtered by the rules above) | `hr_holidays/security/ir.model.access.csv:4` |
 | Subtypes `hr_holidays.mt_leave`, `hr_holidays.mt_leave_allocation` | `hr_holidays/data/mail_message_subtype_data.xml:5`, `22` |
 | Report `hr_holidays.action_report_holidayssummary` (with `_get_report_values`) | `hr_holidays/report/hr_holidays_reports.xml:4`; `hr_holidays/report/holidays_summary_report.py:156` |
@@ -377,6 +380,10 @@ defined on `hr.version` and readable on the employee.
    `SELECT id FROM hr_employee WHERE id = %s FOR UPDATE` through `self.env.cr.execute(SQL(...))`.
    In both cases the request also carries the intended action (`check_in` / `check_out`) so a
    repeated tap never toggles the state twice.
+   **A row lock does not refresh the view.** Odoo runs in REPEATABLE READ: the request that waited goes on without
+   seeing what the first one wrote, unless the first one changed the locked row itself (then PostgreSQL refuses it and
+   Odoo runs it again). To put requests that only create other records one after the other, update the row:
+   `UPDATE hr_employee SET id = id WHERE id = %s` (spec 005, research D9).
 5. **Native automatic check-out exists** (`res.company.auto_check_out`,
    `hr_attendance/models/res_company.py:40`; cron `_cron_auto_check_out`,
    `hr_attendance/models/hr_attendance.py:614`). Level 1 documents it; it does not build its own

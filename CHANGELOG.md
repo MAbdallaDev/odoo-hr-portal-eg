@@ -36,7 +36,19 @@ numbering: `19.0.x.y.z` in the manifest, tagged `vx.y.z` in git.
   (times, browser, matched location and distance stay; G-L1-120).
 - `hr_portal_eg_attendance`: demo geofences of Cairo HQ, Alexandria Branch and Riyadh Office, the attendance
   officer group for Hala, and closed portal attendances of Mona and Youssef on the three previous working days.
-- `hr_portal_eg_leave`: empty addon that installs; its features come later.
+- `hr_portal_eg_leave`: the pages `/my/ess/time-off`: balances, own requests (20 per page) and their details; request
+  full days or one half day with an optional or required document; a duration preview calculated by the server; withdraw a
+  pending request; cancel an approved one up to its first day. Approval stays in Odoo's Time Off app.
+- `hr_portal_eg_leave`: "Request authorization", a short absence in hours, when the company has set an authorization type.
+- `hr_portal_eg_leave`: company settings for the annual leave type, the authorization type and its shortest and longest
+  length (default 1 to 3 hours); the field "Available on Employee Portal" on the time off type.
+- `hr_portal_eg_leave`: the dashboard tile "Time Off", and the annual balance and pending count for the cards of spec 006.
+- `hr_portal_eg_leave`: demo allocations for Mona, Youssef and Ahmed, one approved and one pending request of Mona,
+  the type "Authorization", and Hala as second approver of "Paid Time Off".
+- `hr_portal_eg_leave`: known limits: one request covers at most 1096 days and starts at most 366 days from today
+  (G-L1-124); a portal employee cannot be the manager of another employee (G-L1-125); a shared type with the country
+  of another company is not offered (G-L1-126).
+- `make coverage ADDON=<addon>` reports and checks only that addon.
 
 ### Security
 
@@ -53,3 +65,11 @@ numbering: `19.0.x.y.z` in the manifest, tagged `vx.y.z` in git.
   resolved from the session (checked by `TestSudoInventory`); the native systray routes of `hr_attendance` refuse
   portal users, who could use them to check in without a position; the check route is POST with CSRF; the `hpe_*`
   attendance fields are visible to attendance officers only.
+- `hr_portal_eg_leave`: no access rights for portal or Portal Employee users on time off, types or allocations; every
+  portal read and write goes through documented `sudo()` methods bound to the employee of the session (checked by
+  `TestSudoInventory`); a missing and a foreign request both answer 404; state changes are POST with CSRF; native error
+  texts, which may name employees, are logged and never shown.
+- `hr_portal_eg_leave`: two requests sent at the same moment cannot both pass the overlap check; one request is limited to
+  1096 days and to a first day at most 366 days from today, because a wrong year kept a server process busy (G-L1-124).
+- `hr_portal_eg_leave`: portal users, customers included, can no longer read public holidays and mandatory days through
+  native methods of `hr_holidays`, nor the return date and "on leave" status of a colleague under the same parent contact.

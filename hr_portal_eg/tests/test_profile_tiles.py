@@ -106,8 +106,9 @@ class TestProfileTiles(HpeProfileHttpCommon):
         self._hpe_login("hpe_emp_a")
         response = self.url_open("/my/ess", allow_redirects=False)
         self.assertEqual(response.status_code, 200)
+        text = self._hpe_text(response)
         for marker in ("5,233", "5233", "7,311", "9,477"):
-            self.assertNotIn(marker, response.text)
+            self.assertNotIn(marker, text)
 
     def test_tile_urls_pass_spec_002_filter(self):
         for tile in self._tiles():

@@ -69,9 +69,8 @@ Parameters (allow-list; all strings; missing = `None`):
 
 Flow: `values = {key: request.params.get(key) for key in ALLOWED_KEYS}`; `upload = files.get("attachment")` (treated as
 `None` when `not upload or not upload.filename`); `try: leave_id = employee._hpe_leave_create(values, upload)`;
-`except UserError as error:` re-render the form page (HTTP 200) with `hpe_error = error.args[0]` (the fixed message;
-allowed because every `UserError` that reaches here is raised by `_hpe_leave_check` or `_hpe_leave_create` with a literal
-translated string, never built from `str(exception)`) and `form = values`;
+`except HpeUserError as error:` re-render the form page (HTTP 200) with `hpe_error = self._hpe_error_message(error)` (our own
+fixed text) and `form = values`; `except psycopg2.OperationalError: raise`, so that Odoo can retry;
 `except Exception:` `_logger.exception("time off submit failed")` and render the form with `self._hpe_generic_error()`.
 
 | Outcome | Response |
@@ -96,7 +95,7 @@ Parameters: `leave_id` (path), `csrf_token`. No other parameter is read.
 |---|---|
 | Deleted | redirect `/my/ess/time-off?hpe_notice=time_off_withdrawn` |
 | Not found or not owned | `request.not_found()` (404), nothing changed |
-| Found but not allowed (state or date) | redirect `/my/ess/time-off/<leave_id>?hpe_notice=time_off_locked`, nothing changed |
+| Found but not allowed (state or date), or an unexpected error (logged) | redirect `/my/ess/time-off/<leave_id>?hpe_notice=time_off_locked`, nothing changed |
 | Missing CSRF | HTTP 400 |
 
 ### 2.3 `POST /my/ess/time-off/<int:leave_id>/cancel` (method `hpe_time_off_cancel`)
@@ -108,7 +107,7 @@ redirect to the detail page with notice `time_off_reason_too_long`).
 |---|---|
 | Cancelled | redirect `/my/ess/time-off/<leave_id>?hpe_notice=time_off_cancelled` |
 | Not found or not owned | 404 |
-| Not allowed | redirect `/my/ess/time-off/<leave_id>?hpe_notice=time_off_locked` |
+| Not allowed, or an unexpected error (logged) | redirect `/my/ess/time-off/<leave_id>?hpe_notice=time_off_locked` |
 | Missing CSRF | HTTP 400 |
 
 ### 2.4 `POST /my/ess/time-off/preview` (method `hpe_time_off_preview`) - JSON
@@ -119,7 +118,7 @@ allow-listed fields as 2.1 and 2.1b except `attachment` and `name`, plus `form`:
 
 | Outcome | Body | Status |
 |---|---|---|
-| Duration computed | `{"ok": true, "display": "2 days", "days": 2.0, "hours": 16.0}` | 200 |
+| Duration computed | `{"ok": true, "display": "2 days", "days": 2.0, "hours": 16.0}`; with `"balance": "5 days"` (on the first day) for a type that needs an allocation | 200 |
 | Fixed validation message (type, dates, half day, hours, authorization length, no working time) | `{"ok": false, "message": "<fixed text>"}` | 200 |
 | Unexpected error | `{"ok": false, "message": "The duration could not be calculated."}` | 200 |
 | No employee | `{"ok": false, "message": "Your account does not have access to Employee Self-Service. Please contact HR."}` | 403 |
@@ -134,7 +133,7 @@ The preview never runs the overlap, balance, mandatory-day or document checks (`
 | Code | Text |
 |---|---|
 | type | "This time off type is not available." |
-| date format | "Please enter a valid date." |
+| date format, more than 1096 days, first day more than 366 days from today | "Please enter a valid date." |
 | date order | "The end date must be on or after the start date." |
 | period | "The selected period is not valid." |
 | half day not allowed | "This time off type cannot be taken as a half day." |

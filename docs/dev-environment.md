@@ -135,7 +135,7 @@ Copied from `odoo-real-estate-eg` and adapted. `make help` lists them.
 | `make run` | Starts Odoo on `http://localhost:8020` with `hrp_dev` and `--dev=xml` (no auto-reload, G-L1-003) |
 | `make demo` | Recreates `hrp_demo` with demo data, installs all addons of the current level, loads Arabic (`--load-language=ar_001`) |
 | `make test` | Recreates `hrp_test`, installs `ADDON` (default: all addons), runs tests filtered by `TEST_TAGS`, then runs `scripts/check_odoo_log.sh` which fails on `WARNING`, `ERROR`, `CRITICAL` or a traceback |
-| `make coverage` | Same as `make test` under `coverage run`, prints the per-addon report (target ≥ 90 %) |
+| `make coverage` | Same as `make test` under `coverage run`, prints the coverage report and fails below 90 % in total; `ADDON=<addon>` reports and checks that addon only |
 | `make test-ci` / `make demo-ci` | The same steps inside the CI Docker image (Postgres 16 + official Odoo 19 image) |
 | `make lint` | `pre-commit run --all-files` (OCA hooks, ruff, pylint-odoo, prettier for XML/JS) |
 | `make shell` | `odoo-bin shell` on `hrp_dev` |

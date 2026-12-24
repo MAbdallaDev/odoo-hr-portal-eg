@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-09
 
-**Status**: Draft
+**Status**: Implemented, quickstart pending (T029)
 
 **Input**: User description: "Time off on the employee portal (addon `hr_portal_eg_leave`): a
 `/my/ess/time-off` page with the employee's balances and requests, a request form with a
@@ -194,7 +194,9 @@ disappears from the form and that the balance method returns the chosen type's b
   shows what Odoo computes. A duration of 0 (only non-working days) is refused with "The selected
   dates contain no working time."
 - Requests for past dates are allowed only if Odoo allows them for an employee (native behaviour is
-  kept; the employee's manager decides); the portal adds no extra rule (gap G-L1-064).
+  kept; the employee's manager decides), up to 366 days ago (gaps G-L1-064, G-L1-124).
+- A first day more than 366 days from today, before or after, is refused with "Please enter a valid date." (gap G-L1-124).
+- A request over the change of year uses the allocation of each year for its own days, as Odoo does.
 - Types counted in hours other than the authorization type (for example Odoo's own "Unpaid") are not
   offered: HR sets them to "Day" or "Half-Day" to show them in the form (gap G-L1-113).
 - Authorization times are half-hour steps inside the main working schedule. A time across an unpaid
@@ -243,7 +245,7 @@ disappears from the form and that the balance method returns the chosen type's b
   `validate` → Approved, `refuse` → Refused, `cancel` → Cancelled; the detail page MUST also show
   the native state label.
 - **FR-005**: The types offered in the form MUST be the intersection of: types Odoo lets the
-  employee select (no allocation required, or a valid allocation for that employee), types with
+  employee select (no allocation required, or an allocation for that employee that is valid today or later), types with
   "Available on Employee Portal" ticked, and types counted in days or half days plus the company's authorization type, and
   types visible to the employee's company under the native multi-company rule (company is the employee's company, or no company and a country that is
   empty or the employee company's country).
@@ -271,7 +273,8 @@ disappears from the form and that the balance method returns the chosen type's b
   state `confirm` and its start date is today or later in her timezone.
 - **FR-012**: The employee MUST be able to cancel her own request only when it is in state
   `validate1` or `validate` and its start date is today or later in her timezone; the optional
-  reason (maximum 500 characters) MUST be logged by Odoo's cancellation as an internal note.
+  reason (maximum 500 characters) MUST be logged by Odoo's cancellation as an internal note. The approvers MUST be
+  told by Odoo also when she gives no reason.
 - **FR-013**: Approval, refusal and second approval MUST stay in the native Time Off app; the
   portal MUST offer no approval action.
 - **FR-014**: Every request id in a URL MUST be looked up together with the acting employee;
