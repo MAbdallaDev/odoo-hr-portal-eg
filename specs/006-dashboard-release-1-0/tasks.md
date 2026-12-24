@@ -420,10 +420,11 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   Covers: FR-019 (part), FR-020.
   Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestReleaseFiles` -> `test_attendance_docs_are_honest` red
   before, green after; no picture until T037. Not looked at in a browser (2026-12-25).
-- [ ] T027 [P] [US4] `hr_portal_eg_leave/static/description/index.html` (same rules).
+- [X] T027 [P] [US4] `hr_portal_eg_leave/static/description/index.html` (same rules).
   Test: `TestReleaseFiles.test_readme_and_index` (T028)
   Covers: FR-019 (part).
-  Evidence: _(command, result, date)_
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestReleaseFiles` -> `test_readme_and_index` red before, green
+  after; no picture until T037. Not looked at in a browser (2026-12-25).
 - [ ] T028 [US4] `hr_portal_eg/tests/test_release_files.py`, class `TestReleaseFiles(TransactionCase)`, for each of the three addons (read the
   folders beside the core addon; a missing folder is skipped, because the store branch may hold one addon): `test_manifest` (version
   `19.0.1.0.0`, `LGPL-3`, author, website, `installable`, not `auto_install`, no `external_dependencies`, the files of `images` exist),
