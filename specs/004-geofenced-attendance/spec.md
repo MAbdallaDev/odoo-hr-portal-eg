@@ -201,7 +201,8 @@ remain.
 - Coordinates `0, 0` on a geofence-enabled location mean "not configured" (the point is in the
   Atlantic Ocean, never a real office).
 - Internal users who also have the native Attendances systray or a kiosk can still record
-  attendance without the geofence (gap G-L1-040).
+  attendance without the geofence (gap G-L1-040). Portal users cannot: the native systray routes
+  refuse them.
 
 ## Requirements *(mandatory)*
 
@@ -246,7 +247,7 @@ remain.
   of employees with portal access.
 - **FR-014**: Employees MUST have no access rights on attendances or work locations; all reading
   and writing for the portal happens in narrow server methods after the employee is resolved from
-  the session.
+  the session. The native attendance routes MUST refuse portal users.
 - **FR-015**: Each company MUST have a location retention setting in days (0 = keep, maximum
   3650); a daily job MUST clear coordinates, location text, IP address and accuracy of that
   company's attendances older than the setting.

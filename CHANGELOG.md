@@ -50,5 +50,6 @@ numbering: `19.0.x.y.z` in the manifest, tagged `vx.y.z` in git.
   `hpe_show_wage` is on; when off the field is not read and the key is absent.
 - `hr_portal_eg_attendance`: no access rights for portal or Portal Employee users on attendances or work
   locations; every portal read and write goes through five documented `sudo()` methods after the employee is
-  resolved from the session (checked by `TestSudoInventory`); the check route is POST with CSRF; the `hpe_*`
+  resolved from the session (checked by `TestSudoInventory`); the native systray routes of `hr_attendance` refuse
+  portal users, who could use them to check in without a position; the check route is POST with CSRF; the `hpe_*`
   attendance fields are visible to attendance officers only.

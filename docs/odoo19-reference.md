@@ -202,7 +202,7 @@ defined on `hr.version` and readable on the employee.
 | `hr.employee._attendance_action_change(geo_information=None)`: toggles; on check-in creates `hr.attendance` with `in_<key>` from the dict, on check-out writes `check_out` and `out_<key>` | `hr_attendance/models/hr_employee.py:208-246` |
 | `res.company.auto_check_out` (Boolean, default False), `auto_check_out_tolerance` (Float, default 2), `absence_management`, `attendance_device_tracking` | `hr_attendance/models/res_company.py:40-43` |
 | `res.config.settings` related fields for the same | `hr_attendance/models/res_config_settings.py:23-26` |
-| Systray route `/hr_attendance/systray_check_in_out` (`type='jsonrpc'`, `auth='user'`), uses `_get_geoip_response(mode='systray', latitude, longitude, ...)` (no geofence) | `hr_attendance/controllers/main.py:241-249`, `57-76` |
+| Systray route `/hr_attendance/systray_check_in_out` (`type='jsonrpc'`, `auth='user'`), uses `_get_geoip_response(mode='systray', latitude, longitude, ...)` (no geofence; open to portal users too, so spec 004 refuses them) | `hr_attendance/controllers/main.py:241-249`, `57-76` |
 | Groups: `group_hr_attendance_own_reader` (implied by `base.group_user`), `group_hr_attendance_officer`, `group_hr_attendance_user` (implies officer), `group_hr_attendance_manager` (implies user) | `hr_attendance/security/hr_attendance_security.xml:9`, `14-16`, `18`, `24-30`, `32-38` |
 | Global rule `hr_attendance_rule_employee_company` (`employee_id.company_id in company_ids`) | `hr_attendance/security/hr_attendance_security.xml:43-48` |
 | Rule `hr_attendance_rule_attendance_simple_user` (own reader: `employee_id.user_id = user.id`, read only) | `hr_attendance/security/hr_attendance_security.xml:78-87` |

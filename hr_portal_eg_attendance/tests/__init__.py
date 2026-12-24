@@ -6,6 +6,7 @@ from . import test_check_decision
 from . import test_check_state
 from . import test_check_validation
 from . import test_geo
+from . import test_native_guard
 from . import test_page_values
 from . import test_retention
 from . import test_status_card

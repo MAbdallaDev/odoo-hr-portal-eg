@@ -61,7 +61,8 @@ specs/004-geofenced-attendance/
 addons/hr_portal_eg_attendance/
 ├── __init__.py                                 (M) from . import controllers, models, tools   [skeleton by 001]
 ├── __manifest__.py                             (M) data, assets, demo lists (see below)
-├── controllers/__init__.py                     (M) from . import portal
+├── controllers/__init__.py                     (M) from . import native_guard, portal
+├── controllers/native_guard.py                 (C) HrPortalAttendanceNativeGuard: native systray routes refuse portal users
 ├── controllers/portal.py                       (C) HrPortalAttendance
 ├── data/ir_cron_data.xml                       (C) cron ir_cron_hpe_clear_old_locations
 ├── demo/hr_portal_eg_attendance_demo.xml       (C)
@@ -69,6 +70,7 @@ addons/hr_portal_eg_attendance/
 ├── models/hr_work_location.py                  (C) geofence fields, constraints, _hpe_is_usable, action_hpe_open_map
 ├── models/hr_employee.py                       (C) extra locations, check, page values, card, hooks
 ├── models/hr_attendance.py                     (C) in/out_mode selection_add, hpe_* fields, cron method
+├── models/ir_http.py                           (C) no native attendance data in lazy_session_info for portal users
 ├── models/res_company.py                       (C) hpe_location_retention_days
 ├── models/res_config_settings.py               (C) related field
 ├── security/ir.model.access.csv                (C) one row (officer on hr.work.location)
@@ -88,7 +90,8 @@ addons/hr_portal_eg_attendance/
     ├── test_geo.py  test_work_location.py  test_allowed_locations.py
     ├── test_check_validation.py  test_check_decision.py  test_check_state.py
     ├── test_page_values.py  test_status_card.py  test_retention.py
-    └── test_attendance_controller.py  test_attendance_security.py
+    ├── test_attendance_controller.py  test_attendance_security.py  test_native_guard.py
+    └── test_punch_script.py  attendance_punch_runner.js   (runs the Interaction in Node)
 ```
 
 Manifest additions (order binding, extending the skeleton of spec 001):
@@ -118,7 +121,7 @@ Manifest additions (order binding, extending the skeleton of spec 001):
 reason codes (D5). 6. Freshness 120 s back / 60 s forward (D6). 7. Waiting row lock; retry on serialization failure (D7,
 D16). 8. Native `_attendance_action_change` with mode `hpe_portal` (D8). 9. Rejections not stored; retention cron (D9).
 10. JSON answer from a POST route with CSRF (D10). 11. Dates in the employee timezone (D11). 12. Device tracking
-setting ignored (D12). 13. Browser texts rendered by QWeb (D13). 14. Validation inside the model method (D14).
+setting ignored (D12). 13. Browser texts rendered by QWeb (D13). 14. Validation inside the model method (D14). 15. The native systray routes answer 404 to portal users (D18).
 
 ### Template `hr_portal_eg_attendance.portal_hpe_attendance` (views/portal_templates.xml)
 
@@ -127,6 +130,7 @@ setting ignored (D12). 13. Browser texts rendered by QWeb (D13). 14. Validation 
 
 - `<section class="o_hpe_page o_hpe_attendance" t-att-data-hpe-state="hpe_att['state']">`
 - status block: `h2` "Attendance"; if `checked_in`: "Checked in since" `hpe_att['since']` and `hpe_att['since_location']`; else "Not checked in".
+- the status block above is always shown, also without an allowed location (FR-006).
 - if `not hpe_att['can_punch']`: empty state (`portal_hpe_empty_state` with title "No work location", text "No work location is set for you. Please contact HR.") and no button.
 - else the button `<button type="button" class="btn btn-primary btn-lg w-100 o_hpe_punch" t-att-data-action="'check_out' if hpe_att['state'] == 'checked_in' else 'check_in'">` with `fa fa-map-marker me-2` and text "Check in" / "Check out".
 - result area `<div class="alert d-none o_hpe_result" role="status" aria-live="polite"/>`.
@@ -243,7 +247,7 @@ Only `.o_hpe_attendance .o_hpe_punch { min-height: 4rem; font-size: 1.25rem; }` 
 |---|---|---|---|
 | `models/hr_employee.py` | `_hpe_attendance_check` | portal employees have no ACL on `hr.employee`, `hr.attendance`, `hr.work.location` | `self.id`, row lock, allowed-location check, state/action check |
 | `models/hr_employee.py` | `_hpe_allowed_work_locations` | read work locations without ACL | the employee's own `work_location_id`, extra locations and company |
-| `models/hr_employee.py` | `_hpe_attendance_page_values` | read own attendances | domain `employee_id = self.id`, `date >= today - 29` |
+| `models/hr_employee.py` | `_hpe_attendance_page_values` | read own attendances | domain `employee_id = self.id`, `date` from the first day of the week three weeks ago |
 | `models/hr_employee.py` | `_hpe_attendance_status_card` | read own last attendance | `employee_id = self.id` |
 | `models/hr_attendance.py` | `_cron_hpe_clear_old_locations` | scheduled cleanup without user | company retention setting and cutoff date |
 

@@ -169,6 +169,16 @@ G-GEN-011). Paths are relative to `odoo-src/odoo/`. Facts already listed in
 - **Decision**: totals sum the stored native `worked_hours` (calendar-aware), formatted with `format_duration` without the leading zero of the hours ("8:06", gap G-L1-121); an open
   attendance counts 0 (`worked_hours` is `False` while `check_out` is empty).
 
+### D18. The native systray routes refuse portal users
+
+- **Decision**: `/hr_attendance/systray_check_in_out` and `/hr_attendance/attendance_user_data` answer 404 when the user is not
+  internal, and `ir.http.lazy_session_info()` drops `attendance_user_data` for them. Internal users keep the native
+  behaviour (gap G-L1-040).
+- **Rationale**: both routes are `auth='user'` and use `request.env.user`, which is a sudo record, so no access right stops a
+  portal employee: the review of 2026-12-22 recorded an attendance without a position this way (FR-014).
+- **Alternatives**: refuse in `_attendance_action_change` (also used by the kiosk and by our own check); switch off the
+  "Attendances from backend" company setting (it only hides the button).
+
 ## Verified Odoo 19 facts
 
 | Fact | Source |
@@ -180,6 +190,9 @@ G-GEN-011). Paths are relative to `odoo-src/odoo/`. Facts already listed in
 | `work_location_id` is a field of `hr.version` (employee reads it through `_inherits`) | `addons/hr/models/hr_version.py:142` |
 | `check_company=True` is enforced on write and create only when the model sets `_check_company_auto = True` (default `False`); `hr.employee` does not set it, so `hpe_extra_work_location_ids` needs its own `@api.constrains` (T006) | `odoo/orm/models.py:451,4522,4749`; `grep _check_company_auto addons/hr/models` finds nothing |
 | `hr.employee._get_tz()`: calendar tz, then employee tz, then company calendar tz, then UTC | `addons/hr/models/hr_employee.py:1580-1585` |
+| Native `jsonrpc` routes `/hr_attendance/systray_check_in_out` and `/hr_attendance/attendance_user_data`, `auth="user"`, no group check | `addons/hr_attendance/controllers/main.py:241-254` |
+| `ir.http.lazy_session_info()` adds `attendance_user_data` for any user with an employee | `addons/hr_attendance/models/ir_http.py:10-16` |
+| Kiosk routes need `res.company.attendance_kiosk_key`, limited to `hr_attendance.group_hr_attendance_user` | `addons/hr_attendance/models/res_company.py:32` |
 | `hr.attendance.in_mode` selection `kiosk`, `systray`, `manual`, `technical`, default `manual`; `out_mode` adds `auto_check_out` | `addons/hr_attendance/models/hr_attendance.py:65-83` |
 | Native position fields `in_latitude`, `in_longitude` (digits (10,7)), `in_location`, `in_ip_address`, `in_browser` and `out_*` equivalents | `addons/hr_attendance/models/hr_attendance.py:60-76` |
 | `check_in` required, default now; `check_out`; `date` stored compute, `worked_hours` stored compute | `addons/hr_attendance/models/hr_attendance.py:50-53` |

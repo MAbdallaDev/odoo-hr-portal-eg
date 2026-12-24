@@ -150,7 +150,8 @@ department.
 | `group_hpe_employee` (portal) | 0 | 0 | 0 | 0 | no row |
 
 Rules: native global `hr_attendance_rule_employee_company`. Writes from the portal only through
-`hr.employee._hpe_attendance_check(...)` under sudo after the employee row lock. New fields are
+`hr.employee._hpe_attendance_check(...)` under sudo after the employee row lock; the native systray
+routes, open to every logged-in user, answer portal users 404 (`controllers/native_guard.py`). New fields are
 readonly in the UI and visible to attendance officers. Internal employees who also use the portal
 keep the native own-reader access (that is native behaviour, not a grant of this project).
 

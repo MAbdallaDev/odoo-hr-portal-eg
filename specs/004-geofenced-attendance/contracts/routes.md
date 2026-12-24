@@ -39,6 +39,19 @@ Controller: `addons/hr_portal_eg_attendance/controllers/portal.py`, class `HrPor
 `outside`, `error`, plus `no_access` (controller only). Texts are fixed and translated; no exception text is ever
 returned.
 
+## Native routes of `hr_attendance` (guarded, `controllers/native_guard.py`)
+
+`HrPortalAttendanceNativeGuard(HrAttendance)` overrides two native `type="jsonrpc"`, `auth="user"` routes. Without the
+guard a portal employee could record an attendance with no position (FR-014).
+
+| Route | Portal user (employee or customer) | Internal user |
+|---|---|---|
+| `/hr_attendance/systray_check_in_out` | 404, nothing recorded | native behaviour (gap G-L1-040) |
+| `/hr_attendance/attendance_user_data` | 404 | native behaviour |
+
+`ir.http.lazy_session_info()`, callable by RPC, returns the same data: the key `attendance_user_data` is removed for
+portal users (`models/ir_http.py`). The kiosk routes need the company's kiosk key, which portal users cannot read.
+
 ## Browser-side messages (not routes; rendered by the template, see plan "Interaction")
 
 | key | English text |
