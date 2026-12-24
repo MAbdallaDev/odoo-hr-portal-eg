@@ -227,6 +227,10 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A. The work session changes no task text except to fix a wrong fact.
 - Blocking: no.
 - Resolve when: the main session adds the missing tables before the review of spec 004.
+- Status: resolved (2026-12-24)
+- Decision: A, then after the review (finding F4) the requirement coverage table, design rules checklist, numbers
+  register and measured numbers were added to `tasks.md`. The task texts keep their old form (no `Covers:` lines; the
+  coverage table gives the tasks of each requirement).
 
 ## G-L1-120: Security model disagrees with spec 004 on stored accuracy and on clearing the browser
 - Spec: 004

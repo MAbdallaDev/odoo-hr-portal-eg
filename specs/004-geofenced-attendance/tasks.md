@@ -130,9 +130,100 @@ result and the date. A task or line marked `[MANUAL]` needs a person; an agent n
 - [X] T033 Coverage and lint: `make coverage ADDON=hr_portal_eg_attendance` (>= 90 %), `make lint`, `make test ADDON=hr_portal_eg_attendance` with a clean log (no WARNING). Fix gaps by adding tests, not by excluding files.
   Evidence: `make coverage ADDON=hr_portal_eg_attendance TEST_DB=hrp_test004b DEMO_DB=hrp_demo004b DB=hrp_demo004b ARGS="--http-port=8025"` -> 0 failed, 0 error(s) of 195 tests, clean log; every file of `hr_portal_eg_attendance` 100 % (`venv/bin/coverage report --include='hr_portal_eg_attendance/*'`: TOTAL 291 statements, 0 missed, 100 %), but the command exits 2: its report also counts `hr_portal_eg` and `hr_portal_eg_leave`, whose tests do not run with `ADDON` (TOTAL 66 %, gap G-L1-122). `make coverage TEST_DB=hrp_test004b DEMO_DB=hrp_demo004b DB=hrp_demo004b ARGS="--http-port=8025"` (all addons) -> clean log, TOTAL 906 statements, 5 missed, 99 % (the 5 in `hr_portal_eg`), attendance 291/0 100 %. The all-addons run first showed 3 failures in `hr_portal_eg/tests/test_profile_tiles.py` (`TestProfileTiles`: the attendance tile of T019 is a fourth tile when both addons are installed; `ADDON=hr_portal_eg_attendance` alone does not run these tests). Fixed as in T027: the spec 003 tests call the spec 003 hook (`hr_employee_profile.HrEmployee._hpe_service_tiles`) directly, and the dashboard test counts every tile of the hook. After: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileTiles TEST_DB=hrp_test004b DEMO_DB=hrp_demo004b DB=hrp_demo004b ARGS="--http-port=8025"` -> 0 failed of 6 tests, clean log; `make test TEST_DB=hrp_test004b DEMO_DB=hrp_demo004b DB=hrp_demo004b ARGS="--http-port=8025"` -> 0 failed, 0 error(s) of 581 tests, clean log; `make test ADDON=hr_portal_eg_attendance TEST_DB=hrp_test004b DEMO_DB=hrp_demo004b DB=hrp_demo004b ARGS="--http-port=8025"` -> 0 failed of 195 tests, clean log; `make lint` passed (2026-12-22).
 
+## Phase 8: Fixes after the review of 2026-12-22 (findings F1 to F4)
+
+Commands of this phase use `TEST_DB=hrp_test004b` or `hrp_test004c` and `ARGS="--http-port=8025"` or `8026`. The full suite runs in two
+halves at the same time, `TEST_TAGS=hpe_security` and `TEST_TAGS=/hr_portal_eg,/hr_portal_eg_attendance,-hpe_security`; the counts are added.
+
+- [X] T034 [US1] [STRONG] (F1) The native systray routes refuse portal users. Tests in `tests/test_native_guard.py` class `TestNativeAttendanceGuard` tagged `hpe_security`; code in `controllers/native_guard.py` and `models/ir_http.py` (`contracts/routes.md` "Native routes", research D18). Internal users keep the native behaviour (G-L1-040).
+  Test: `TestNativeAttendanceGuard`
+  Evidence: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestNativeAttendanceGuard` before the guard -> 9 failed (subtests counted) of 6 tests: `hpe_emp_a` was checked in and out with no position; after -> with `TestSudoInventory` 0 failed, 0 error(s) of 8 tests, clean log. `test_portal_user_cannot_read_kiosk_address` and `test_internal_user_keeps_native_check_in` passed before and after. Guard of `ir_http.py` broken -> `test_portal_user_gets_no_native_attendance_data` FAIL (2026-12-24). A strong model wrote it; the final review reads it again.
+- [X] T035 [US4] (F2) The status is shown also without an allowed location (FR-006). Test in `tests/test_attendance_controller.py`; template `views/portal_templates.xml`.
+  Test: `TestAttendanceTemplate.test_status_shown_without_location`
+  Evidence: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestAttendanceTemplate` with the old template -> 1 failed of 8 tests (`'Not checked in' not found`); with the new one the full suite passes, see "Measured numbers" (2026-12-24). The employee still cannot check out without a location: gap G-L1-044, unchanged.
+- [X] T036 [US1] [US2] (F3) Tests that run the script. `tests/attendance_punch_runner.js` runs the real `attendance_punch.js` in Node with a stubbed browser; `tests/test_punch_script.py` class `TestPunchScript` has the scenarios and posts what the script sends to the real route. Without Node the tests fail, they are not skipped.
+  Test: `TestPunchScript`
+  Evidence: 0 failed of 9 tests (in the full suite). The script needed no change, so red was seen by breaking a copy, one change at a time: `action` not sent -> `test_request_fields` and `test_server_accepts_what_the_script_sends` FAIL; `maximumAge: 60000` -> `test_position_read_only_on_press` FAIL; no stop on plain HTTP -> `test_no_position_read_without_https_or_support` FAIL; reload after a refusal -> `test_server_refusal_shown_without_reload` FAIL; wrong key for a timeout -> `test_browser_refusal_sends_nothing` FAIL (2026-12-24). Limit: the browser and Odoo's `Interaction` class are stubs; a real browser is T032.
+- [X] T037 (F4) Add the requirement coverage table, design rules checklist and numbers register below; close gap G-L1-119. No test; checked in the final review.
+  Evidence: the three sections below; every test name in them was searched in `tests/` by a script -> none missing (2026-12-24).
+
 ## Dependencies and order
 
-T001, T002 first (T002 independent). T003 -> T004. T003 -> T006 -> T007 -> T008. T010 after T005, T006, T007. T011 -> T012 -> T013 -> T014 -> T015 -> T016 -> T018 -> T019. T020 -> T021 after T018. T022 after T018. T023 -> T025 -> T024 -> T026. T027, T028 after T024. T029 after T007. T030 after T010. T033 last.
+T001, T002 first (T002 independent). T003 -> T004. T003 -> T006 -> T007 -> T008. T010 after T005, T006, T007. T011 -> T012 -> T013 -> T014 -> T015 -> T016 -> T018 -> T019. T020 -> T021 after T018. T022 after T018. T023 -> T025 -> T024 -> T026. T027, T028 after T024. T029 after T007. T030 after T010. T033 after them. T034 to T037 after the review.
+
+## Requirement coverage (keep in step with the tests)
+
+Every FR needs at least one named test. An SC with only a MANUAL task says why.
+
+| Requirement | Tasks | Tests (class.method) |
+|---|---|---|
+| FR-001 geofence fields and defaults | T003 | `TestWorkLocationFields.test_defaults`, `test_home_default_disabled`, `test_geofence_editable` |
+| FR-002 database limits | T003 | `TestWorkLocationFields.test_latitude_out_of_range`, `test_longitude_out_of_range`, `test_radius_out_of_range`, `test_accuracy_out_of_range`, `test_boundary_values_accepted` |
+| FR-003 form, map link, who may edit | T004, T008, T009 | `TestWorkLocationMethods.test_open_map_action`, `TestWorkLocationViews.test_form_view_has_geofence_fields`, `test_menu_visible_to_officer_only`, `TestAttendanceAcl.test_officer_can_create_and_edit_location`, `test_internal_user_reads_but_cannot_write_location` |
+| FR-004 extra locations | T006, T010 | `TestAllowedLocations.test_extra_field_hidden_from_non_hr`, `test_extra_field_company_check`, `TestBackendViewsLoad.test_employee_form_contains_field` |
+| FR-005 allowed locations | T006 | `TestAllowedLocations.test_current_work_location_is_allowed`, `test_extra_locations_added`, `test_other_company_extra_location_ignored`, `test_archived_location_ignored` |
+| FR-006 page content | T020, T021, T025, T035 | `TestPageValues.*`, `TestAttendanceTemplate.test_status_shown_without_location`, `test_rows_and_four_week_tabs`, `TestAttendanceController.test_page_shows_check_out_when_checked_in` |
+| FR-007 position only on press, fields sent | T026, T036 | `TestPunchScript.test_position_read_only_on_press`, `test_request_fields`, `test_server_accepts_what_the_script_sends`, `TestAttendanceController.test_post_without_csrf_is_400` |
+| FR-008 order of the checks | T011 to T016 | `TestCheckValidation.*`, `TestCheckState.test_double_check_in_answers_state_before_position`, `TestCheckDecision.test_accuracy_checked_before_distance`, `test_no_location`, `test_location_not_configured`, `test_home_location_accepts_any_position` |
+| FR-009 lock | T013, T014 | `TestCheckState.test_lock_statement_executed`, `test_double_check_in_creates_one_attendance`; the two-tab step of T032 (G-L1-046) |
+| FR-010 native attendance and stored values | T015, T018 | `TestCheckDecision.test_check_in_inside_creates_attendance`, `test_check_out_closes_attendance`, `TestAttendanceController.test_post_ip_and_browser_from_request` |
+| FR-011 fixed codes, nothing stored on refusal | T011, T015, T019 | `TestCheckValidation.*`, `TestCheckDecision.test_outside_radius_rejected`, `TestCheckError.*` |
+| FR-012 distance on the server | T002, T016, T023 | `TestHaversine.*`, `TestCheckDecision.test_exactly_on_radius_accepted`, `TestAttendanceController.test_post_extra_fields_ignored` |
+| FR-013 tile | T022 | `TestStatusCardAndTile.test_tile_present`, `test_tile_keeps_other_tiles` |
+| FR-014 no access outside the portal methods | T008, T027, T028, T034 | `TestAttendanceAcl.test_employee_group_has_no_acl`, `TestAttendanceSecurity.test_call_kw_denied_attendance`, `test_call_kw_denied_work_location`, `test_private_methods_not_callable`, `TestNativeAttendanceGuard.*`, `TestSudoInventory.*` |
+| FR-015 retention | T005, T029 | `TestRetentionSetting.*`, `TestRetentionCron.*` |
+| FR-016 honest statement | T025 | `TestAttendanceTemplate.test_security_statement_texts` |
+| FR-017 translatable, 360 px, right to left | T025, T026, T032 | `TestAttendanceTemplate.test_no_left_right_classes`, `test_messages_present`, `TestAttendanceAssets.test_scss_uses_no_left_or_right`; MANUAL T032 for the screen. The Arabic texts and their test come with spec 006 |
+| SC-001 check-in under 10 s | T032 | MANUAL only: it needs a real phone, its GPS and a network |
+| SC-002 every bad position refused | T011, T015 | `TestCheckValidation.*`, `TestCheckDecision.test_outside_radius_rejected`, `test_low_accuracy_rejected` |
+| SC-003 ten submissions, one attendance | T013 | `TestCheckState.test_ten_consecutive_check_ins_one_open_attendance` |
+| SC-004 no access for others | T027, T034 | `TestAttendanceSecurity.*`, `TestNativeAttendanceGuard.*` |
+| SC-005 cause and next step, no technical text | T019, T023, T036 | `TestCheckError.*`, `TestAttendanceController.test_unexpected_exception_returns_fixed_error`, `TestPunchScript.test_browser_refusal_sends_nothing`; not complete, see F11 |
+| SC-006 usable at 360 px | T032 | MANUAL only: it needs a screen |
+| SC-007 coverage | T033 | the number in "Measured numbers" (not a test) |
+
+**Known weak points.** The minor review findings F5 to F13 are open. Those that weaken a row above: no test for `groups=` on the `hpe_*` attendance
+fields (F5, FR-014); the lock test sees the SQL text, not the locked row (F6, FR-009); the cron skips archived companies (F7) and its
+next batch is not tested (F8, FR-015); an expired session shows the network message (F11, SC-005); the lower longitude limit and
+the 300-row limit are not tested (F13, FR-008, FR-006).
+
+## Design rules checklist
+
+Source: `docs/design/design-guide.md` (sections 1 to 7). A rule without a test was read in the template or SCSS on 2026-12-24.
+
+| # | Rule | Checked by |
+|---|---|---|
+| D-01 | Bootstrap variables only: no hex colour, no `--bs-` prefix, no `.btn-secondary` (section 1) | read: `grep -nE "#[0-9a-f]{3,6}\|--bs-\|btn-secondary"` on the SCSS and the template -> no match |
+| D-02 | Order: status, button, result, information lines, totals, today, last 4 weeks (section 7, row 004) | read in the template; MANUAL T032 |
+| D-03 | Weeks are four tabs with dates and total, in a second column from 992 px | `TestAttendanceTemplate.test_rows_and_four_week_tabs`; MANUAL T032 for the column |
+| D-04 | One `btn-primary` per screen; buttons at least 44 px high (section 4) | read: the punch button is 4rem, the tabs are 2.75rem (44 px); MANUAL T032 |
+| D-05 | Alert tones: info while working, success, danger (section 2) | `TestPunchScript.test_success_shows_message_and_reloads`, `test_server_refusal_shown_without_reload` |
+| D-06 | Empty state: no button when the employee cannot act (section 2) | `TestAttendanceTemplate.test_no_location_shows_empty_state_without_button` |
+| D-07 | `fa-map-marker` on the button, `fa-clock-o` on the tile; decorative icons `aria-hidden` (section 5) | `TestStatusCardAndTile.test_tile_present`; the button was read |
+| D-08 | Logical classes and properties only (section 6) | `TestAttendanceTemplate.test_no_left_right_classes`, `TestAttendanceAssets.test_scss_uses_no_left_or_right` |
+| D-09 | Names in `<bdi>` (section 6) | read: location names are in `<bdi>`; `test_location_names_are_escaped` covers the escaping |
+| D-10 | Dates, times and distances in `<bdi dir="ltr">` (section 6) | **Not satisfied**: review finding F10, open |
+| D-11 | Page title `h2.h4`, `mb-3` between blocks (section 3) | read; MANUAL T032 |
+| D-12 | No sideways scroll at 360 px, English and Arabic (section 6) | MANUAL T032 |
+
+## Numbers register
+
+A number written in more than one place. Change it only after running its grep in the repository root; fix every hit. "Places" below means
+`specs/004-geofenced-attendance docs CHANGELOG.md hr_portal_eg_attendance`.
+
+| Number | Meaning | Authoritative place | Copies (grep) |
+|---|---|---|---|
+| 120 s | oldest accepted position | `MAX_POSITION_AGE_MS` in `tools/geo.py` | `grep -rnE "120 ?s\b\|120 seconds\|120_000"` in the places |
+| 60 s | position time ahead of the server | `MAX_FUTURE_SKEW_MS` in `tools/geo.py` | `grep -rnE "60 ?s\b\|60 seconds\|60_000"` in the places |
+| 15 s | browser timeout | `TIMEOUT_MS` in `attendance_punch.js` | `grep -rnE "15 ?s\b\|15 second\|15000"` in the places |
+| 150 m and 50 m | default radius and maximum accuracy | `models/hr_work_location.py` | `grep -rnwE "150\|50"` in the places |
+| 10 to 5000 m, 5 to 500 m | allowed radius and maximum accuracy | constraints in `models/hr_work_location.py` | `grep -rnE "10\.\.5000\|5\.\.500\|\b5000\b"` in the places |
+| 0 to 3650 days | retention setting | constraint in `models/res_company.py` | `grep -rnw 3650` in the places |
+| 5000 rows | cleaned per company and run | `HPE_CRON_BATCH` in `models/hr_attendance.py` | `grep -rnw 5000` in the places |
+| 300 rows | attendances read for the page | `HPE_PAGE_ROW_LIMIT` in `models/hr_employee.py` | `grep -rnw 300` in the places |
+| 4 weeks | history on the page | `HPE_PAGE_WEEKS` in `models/hr_employee.py` | `grep -rniE "4 weeks\|four (calendar )?weeks\|four week"` in the places |
+| 7 | browser messages | `contracts/routes.md` | `MESSAGE_KEYS` in `tests/test_attendance_controller.py`; `grep -rn "seven"` in the spec folder |
+| 5 | `sudo()` methods | sudo inventory of `plan.md` | `INVENTORY` in `tests/test_attendance_security.py`; `grep -rn "five methods\|five documented"` in the places |
 
 ## Definition of done (spec 004)
 
@@ -162,7 +253,19 @@ T001, T002 first (T002 independent). T003 -> T004. T003 -> T006 -> T007 -> T008.
 - [X] New gaps are in `docs/gaps/L1.md`; the plan's sudo inventory matches the code.
   Evidence: the gaps of this spec are G-L1-119 to G-L1-122 in `docs/gaps/L1-part2.md` (the continuation of `L1.md`), each with an index row in `docs/gaps/README.md`; the sudo inventory of plan.md lists the five methods found by the grep above and by `TestSudoInventory` (2026-12-22).
 
-Measured numbers (2026-12-22, branch `004-geofenced-attendance`, options `TEST_DB=hrp_test004b DEMO_DB=hrp_demo004b DB=hrp_demo004b ARGS="--http-port=8025"`):
+## Measured numbers
+
+After the fixes T034 to T036 (2026-12-24, both halves under `make coverage`):
+
+- All addons: 597 tests (246 + 351), 0 failed, 0 errors, clean log. `hr_portal_eg_attendance` has 211 of them (195 before, 16 new).
+- `hpe_security`: 246 tests, 0 failed, clean log.
+- Coverage of the two halves together: `hr_portal_eg_attendance` 316 statements, 0 missed, 100 %; all addons 931 statements, 5 missed, 99 %.
+- `make demo`: clean log (also loads Arabic). `make lint`: passed.
+- Queries for the page values (warm): 13, measured by the reviewer on 2026-12-22; that method did not change.
+- Not run: `make test-ci` and `make demo-ci` (Docker was not running). The new script tests need Node in the CI image; the CI run of the
+  pull request must show it. T032 is `[MANUAL]`.
+
+Before the review (2026-12-22, branch `004-geofenced-attendance`, options `TEST_DB=hrp_test004b DEMO_DB=hrp_demo004b DB=hrp_demo004b ARGS="--http-port=8025"`):
 
 - `make test ADDON=hr_portal_eg_attendance`: 195 tests, 0 failed, 0 errors, clean log.
 - `make test` (all addons): 581 tests, 0 failed, clean log. `make test-ci` (Docker, `COMPOSE_PROJECT_NAME=hpe-004-ci`): 581 tests, 0 failed,
