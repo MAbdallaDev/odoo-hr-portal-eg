@@ -178,6 +178,7 @@ G-GEN-011). Paths are relative to `odoo-src/odoo/`. Facts already listed in
   portal employee: the review of 2026-12-22 recorded an attendance without a position this way (FR-014).
 - **Alternatives**: refuse in `_attendance_action_change` (also used by the kiosk and by our own check); switch off the
   "Attendances from backend" company setting (it only hides the button).
+- **Not covered**: the native kiosk routes. They are public and need only the kiosk key (gap G-L1-040).
 
 ## Verified Odoo 19 facts
 
@@ -192,7 +193,7 @@ G-GEN-011). Paths are relative to `odoo-src/odoo/`. Facts already listed in
 | `hr.employee._get_tz()`: calendar tz, then employee tz, then company calendar tz, then UTC | `addons/hr/models/hr_employee.py:1580-1585` |
 | Native `jsonrpc` routes `/hr_attendance/systray_check_in_out` and `/hr_attendance/attendance_user_data`, `auth="user"`, no group check | `addons/hr_attendance/controllers/main.py:241-254` |
 | `ir.http.lazy_session_info()` adds `attendance_user_data` for any user with an employee | `addons/hr_attendance/models/ir_http.py:10-16` |
-| Kiosk routes need `res.company.attendance_kiosk_key`, limited to `hr_attendance.group_hr_attendance_user` | `addons/hr_attendance/models/res_company.py:32` |
+| Kiosk routes are `auth="public"` and need only `res.company.attendance_kiosk_key` (field limited to `hr_attendance.group_hr_attendance_user`); `/hr_attendance/manual_selection` asks for the PIN only when `attendance_kiosk_use_pin` is on (default off) | `addons/hr_attendance/controllers/main.py:139-211`, `models/res_company.py:32-34` |
 | `hr.attendance.in_mode` selection `kiosk`, `systray`, `manual`, `technical`, default `manual`; `out_mode` adds `auto_check_out` | `addons/hr_attendance/models/hr_attendance.py:65-83` |
 | Native position fields `in_latitude`, `in_longitude` (digits (10,7)), `in_location`, `in_ip_address`, `in_browser` and `out_*` equivalents | `addons/hr_attendance/models/hr_attendance.py:60-76` |
 | `check_in` required, default now; `check_out`; `date` stored compute, `worked_hours` stored compute | `addons/hr_attendance/models/hr_attendance.py:50-53` |

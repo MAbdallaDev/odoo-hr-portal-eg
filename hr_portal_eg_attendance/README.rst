@@ -36,6 +36,10 @@ Limits:
 
 - A GPS position can be faked (browser developer tools, fake-GPS apps). The
   check reduces mistakes; it is not proof that the employee was present.
+- The kiosk of Odoo's Attendances app does not check the location, and anyone
+  who has its address can use it. Where a kiosk is used, turn on its employee
+  PIN in the Attendances settings, and create a new address if the old one
+  was shared.
 
 Retention:
 

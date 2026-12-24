@@ -77,7 +77,9 @@ class TestPunchScript(HpeAttendancePageMixin, HpeAttendanceHttpCommon):
 
     def test_position_read_only_on_press(self):
         seen = self._punch()
+        # Not while the page opens, and the press is the only event listened to.
         self.assertEqual(seen["before_click"], 0)
+        self.assertEqual(seen["dynamic_content"], {".o_hpe_punch": ["t-on-click"]})
         self.assertEqual(
             seen["geolocation"],
             [{"enableHighAccuracy": True, "timeout": 15000, "maximumAge": 0}],

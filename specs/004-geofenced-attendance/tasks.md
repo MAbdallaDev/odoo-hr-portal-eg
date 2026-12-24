@@ -130,7 +130,7 @@ result and the date. A task or line marked `[MANUAL]` needs a person; an agent n
 - [X] T033 Coverage and lint: `make coverage ADDON=hr_portal_eg_attendance` (>= 90 %), `make lint`, `make test ADDON=hr_portal_eg_attendance` with a clean log (no WARNING). Fix gaps by adding tests, not by excluding files.
   Evidence: `make coverage ADDON=hr_portal_eg_attendance TEST_DB=hrp_test004b DEMO_DB=hrp_demo004b DB=hrp_demo004b ARGS="--http-port=8025"` -> 0 failed, 0 error(s) of 195 tests, clean log; every file of `hr_portal_eg_attendance` 100 % (`venv/bin/coverage report --include='hr_portal_eg_attendance/*'`: TOTAL 291 statements, 0 missed, 100 %), but the command exits 2: its report also counts `hr_portal_eg` and `hr_portal_eg_leave`, whose tests do not run with `ADDON` (TOTAL 66 %, gap G-L1-122). `make coverage TEST_DB=hrp_test004b DEMO_DB=hrp_demo004b DB=hrp_demo004b ARGS="--http-port=8025"` (all addons) -> clean log, TOTAL 906 statements, 5 missed, 99 % (the 5 in `hr_portal_eg`), attendance 291/0 100 %. The all-addons run first showed 3 failures in `hr_portal_eg/tests/test_profile_tiles.py` (`TestProfileTiles`: the attendance tile of T019 is a fourth tile when both addons are installed; `ADDON=hr_portal_eg_attendance` alone does not run these tests). Fixed as in T027: the spec 003 tests call the spec 003 hook (`hr_employee_profile.HrEmployee._hpe_service_tiles`) directly, and the dashboard test counts every tile of the hook. After: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileTiles TEST_DB=hrp_test004b DEMO_DB=hrp_demo004b DB=hrp_demo004b ARGS="--http-port=8025"` -> 0 failed of 6 tests, clean log; `make test TEST_DB=hrp_test004b DEMO_DB=hrp_demo004b DB=hrp_demo004b ARGS="--http-port=8025"` -> 0 failed, 0 error(s) of 581 tests, clean log; `make test ADDON=hr_portal_eg_attendance TEST_DB=hrp_test004b DEMO_DB=hrp_demo004b DB=hrp_demo004b ARGS="--http-port=8025"` -> 0 failed of 195 tests, clean log; `make lint` passed (2026-12-22).
 
-## Phase 8: Fixes after the review of 2026-12-22 (findings F1 to F4)
+## Phase 8: Fixes after the reviews (findings F1 to F4, N1 and N2)
 
 Commands of this phase use `TEST_DB=hrp_test004b` or `hrp_test004c` and `ARGS="--http-port=8025"` or `8026`. The full suite runs in two
 halves at the same time, `TEST_TAGS=hpe_security` and `TEST_TAGS=/hr_portal_eg,/hr_portal_eg_attendance,-hpe_security`; the counts are added.
@@ -147,9 +147,13 @@ halves at the same time, `TEST_TAGS=hpe_security` and `TEST_TAGS=/hr_portal_eg,/
 - [X] T037 (F4) Add the requirement coverage table, design rules checklist and numbers register below; close gap G-L1-119. No test; checked in the final review.
   Evidence: the three sections below; every test name in them was searched in `tests/` by a script -> none missing (2026-12-24).
 
+- [X] T038 (N1, N2) Fixes after the final review of 2026-12-24. N1: the runner opens the page as Odoo does (`setup`, `willStart`, `start`) and the test also checks that the press is the only event listened to. N2: `spec.md`, `contracts/routes.md`, research D18, `docs/security-model.md`, `README.rst` and gap G-L1-040 say that the native kiosk is not covered.
+  Test: `TestPunchScript.test_position_read_only_on_press`
+  Evidence: read added to `start` or `setup`, and a listener added on hover, each in a copy of the script -> the runner reports a read before the press (1, expected 0) or a second event, which the test refuses; before the fix the final review saw the `start` case stay green. Full suite in three parts at the same time: `hpe_security` 246, `/hr_portal_eg,-hpe_security` 175, `/hr_portal_eg_attendance,-hpe_security` 176, together 597 tests, 0 failed, clean logs; `make lint` passed (2026-12-24).
+
 ## Dependencies and order
 
-T001, T002 first (T002 independent). T003 -> T004. T003 -> T006 -> T007 -> T008. T010 after T005, T006, T007. T011 -> T012 -> T013 -> T014 -> T015 -> T016 -> T018 -> T019. T020 -> T021 after T018. T022 after T018. T023 -> T025 -> T024 -> T026. T027, T028 after T024. T029 after T007. T030 after T010. T033 after them. T034 to T037 after the review.
+T001, T002 first (T002 independent). T003 -> T004. T003 -> T006 -> T007 -> T008. T010 after T005, T006, T007. T011 -> T012 -> T013 -> T014 -> T015 -> T016 -> T018 -> T019. T020 -> T021 after T018. T022 after T018. T023 -> T025 -> T024 -> T026. T027, T028 after T024. T029 after T007. T030 after T010. T033 after them. T034 to T037 after the review, T038 after the final review.
 
 ## Requirement coverage (keep in step with the tests)
 
@@ -182,7 +186,7 @@ Every FR needs at least one named test. An SC with only a MANUAL task says why.
 | SC-006 usable at 360 px | T032 | MANUAL only: it needs a screen |
 | SC-007 coverage | T033 | the number in "Measured numbers" (not a test) |
 
-**Known weak points.** The minor review findings F5 to F13 are open. Those that weaken a row above: no test for `groups=` on the `hpe_*` attendance
+**Known weak points.** The minor review findings F5 to F13 are open. The native kiosk is outside FR-014 (gap G-L1-040). Those that weaken a row above: no test for `groups=` on the `hpe_*` attendance
 fields (F5, FR-014); the lock test sees the SQL text, not the locked row (F6, FR-009); the cron skips archived companies (F7) and its
 next batch is not tested (F8, FR-015); an expired session shows the network message (F11, SC-005); the lower longitude limit and
 the 300-row limit are not tested (F13, FR-008, FR-006).

@@ -39,7 +39,7 @@ Controller: `addons/hr_portal_eg_attendance/controllers/portal.py`, class `HrPor
 `outside`, `error`, plus `no_access` (controller only). Texts are fixed and translated; no exception text is ever
 returned.
 
-## Native routes of `hr_attendance` (guarded, `controllers/native_guard.py`)
+## Native systray routes of `hr_attendance` (guarded, `controllers/native_guard.py`)
 
 `HrPortalAttendanceNativeGuard(HrAttendance)` overrides two native `type="jsonrpc"`, `auth="user"` routes. Without the
 guard a portal employee could record an attendance with no position (FR-014).
@@ -50,7 +50,11 @@ guard a portal employee could record an attendance with no position (FR-014).
 | `/hr_attendance/attendance_user_data` | 404 | native behaviour |
 
 `ir.http.lazy_session_info()`, callable by RPC, returns the same data: the key `attendance_user_data` is removed for
-portal users (`models/ir_http.py`). The kiosk routes need the company's kiosk key, which portal users cannot read.
+portal users (`models/ir_http.py`).
+**Not guarded: the native kiosk.** Its routes are `auth="public"` and need only the company's kiosk key, which is part of the
+kiosk page address. Portal users cannot read the key in Odoo (`test_portal_user_cannot_read_kiosk_address`), but whoever copies
+the address from the kiosk device can call `/hr_attendance/manual_selection` and record any employee of the company with
+no position. The kiosk PIN is off by default. Accepted risk: gap G-L1-040.
 
 ## Browser-side messages (not routes; rendered by the template, see plan "Interaction")
 

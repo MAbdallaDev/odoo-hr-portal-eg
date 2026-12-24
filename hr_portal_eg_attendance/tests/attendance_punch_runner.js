@@ -11,6 +11,7 @@ const source = fs.readFileSync(process.argv[2], "utf8");
 const scenario = JSON.parse(fs.readFileSync(0, "utf8"));
 const seen = {
   before_click: 0,
+  dynamic_content: {},
   geolocation: [],
   locked: [],
   registered: [],
@@ -30,6 +31,9 @@ class Interaction {
   waitFor(promise) {
     return promise;
   }
+  setup() {}
+  async willStart() {}
+  start() {}
 }
 
 const registry = {
@@ -110,6 +114,13 @@ const Punch = new Function(
 async function main() {
   const punch = new Punch(section);
   seen.selector = Punch.selector;
+  // Odoo's order when the page opens; nothing may read the position here.
+  punch.setup();
+  await punch.willStart();
+  punch.start();
+  for (const [selector, directives] of Object.entries(punch.dynamicContent)) {
+    seen.dynamic_content[selector] = Object.keys(directives);
+  }
   seen.before_click = seen.geolocation.length;
   await punch.dynamicContent[".o_hpe_punch"]["t-on-click"]({
     currentTarget: {dataset: {action: scenario.action}},
