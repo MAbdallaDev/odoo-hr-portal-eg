@@ -157,7 +157,7 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   Evidence: `TestStatusCardAndTile` on a clone of the installed test database, `odoo-bin -u <addon> --test-tags <the classes>
   --stop-after-init` (rules 19 and 27): before the code 2 red (`test_card_not_checked_in`, `test_card_failure_is_isolated`),
   after -> 0 failed; `make test ADDON=hr_portal_eg_attendance` -> 0 failed, 0 error(s) of 216 tests, clean log (2026-12-24).
-- [ ] T005 [P] [US1] Leave cards. Tests first, in the new file `hr_portal_eg_leave/tests/test_dashboard_card.py` (import it), class
+- [X] T005 [P] [US1] Leave cards. Tests first, in the new file `hr_portal_eg_leave/tests/test_dashboard_card.py` (import it), class
   `TestLeaveCards(HpeLeaveCommon)`; `setUpClass` sets `company_a.hpe_annual_leave_type_id = type_paid` (10 days for A, from the shared
   fixtures); the cards are read as `employee_a.with_user(user_a)`. `test_balance_card_positive` (3 approved days: "7 days", `neutral`,
   subtitle "Available"), `test_balance_card_without_allocation_is_zero` ("0 days", `warning`), `test_balance_card_negative_is_danger`
@@ -172,7 +172,11 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   `_hpe_amount_text` of spec 005 for "7 days" and "12 hours": no second text, no new `sudo()`, no second counting method.
   Test: `make test ADDON=hr_portal_eg_leave TEST_TAGS=/hr_portal_eg_leave:TestLeaveCards`, then `/hr_portal_eg_leave:TestSudoInventory`
   Covers: FR-003, FR-004, FR-006, FR-007, FR-008, FR-009, US1 scenarios 1, 3 and 4.
-  Evidence: _(command, result, date)_
+  Evidence: `TestLeaveCards` on a clone of the installed test database, `odoo-bin -u <addon> --test-tags <the classes>
+  --stop-after-init` (rules 19 and 27): before the code all 12 red, after -> 0 failed, with `TestSudoInventory` green (no new
+  `sudo()`); `make test ADDON=hr_portal_eg_leave` -> 0 failed, 0 error(s) of 341 tests, clean log. A first run of the addon
+  failed in `TestTimeOffTile.test_dashboard_page_links_to_time_off`: it took the first link to the page, now a card; it looks at
+  the tile only (2026-12-24).
 - [ ] T006 [US1] The three addons together. New file `hr_portal_eg_attendance/tests/test_release_dashboard.py` (import it), class
   `TestReleaseDashboard(HpeAttendanceHttpCommon)` (or `HpeAttendanceMixin` with `HpeHttpCommon`: see `tests/common.py`), extra tag
   `hpe_release`. `setUpClass` raises `SkipTest("needs hr_portal_eg_leave: run make test without ADDON")` when that addon is not
