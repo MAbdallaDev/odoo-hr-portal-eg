@@ -254,7 +254,7 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
 
 ## Phase 3: US2 - Arabic (P2)
 
-- [ ] T009 [US2] `Makefile`: target `i18n` (`## Export the .pot and ar.po of ADDON (default: all three)`), with `I18N_DB ?= hrp_i18n`. It
+- [X] T009 [US2] `Makefile`: target `i18n` (`## Export the .pot and ar.po of ADDON (default: all three)`), with `I18N_DB ?= hrp_i18n`. It
   installs `$(ALL_MODULES)` **without demo data** in a fresh `$(I18N_DB)` (demo names must not enter the catalogs), checks the log, runs
   `i18n loadlang -l ar` and `i18n export $(SELECTED) -l pot ar` (module names first, rule 8; both take `-c odoo.conf -d $(I18N_DB)` after the
   sub-command), sets the headers `Language: ar` and the six Arabic plural forms in each `ar.po` with `polib` (rule 9), fails when
@@ -263,7 +263,11 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   UNVERIFIED row of `research.md` and the file-name half of G-L1-085.
   Test: `make i18n ADDON=hr_portal_eg` writes both files; run twice, the second run changes only the dates
   Covers: FR-013 (tooling).
-  Evidence: _(command, result, date)_
+  Evidence: `make i18n ADDON=hr_portal_eg I18N_DB=hrp_test006_i18n` -> clean log, writes `hr_portal_eg.pot` and `ar.po` (118
+  entries); a second run changes only the two date headers of each file (`diff`). `make i18n` without `ADDON` writes the three
+  addons (118, 78 and 106 entries). `make help` lists the target. The headers are set by the new `scripts/finish_po.py`
+  (`polib`), which also keeps a text that is the same in Arabic: without that the check (8) of T033 could never pass
+  (2026-12-25).
 - **T010 and T011 are dropped** (2026-12-24, research D6). Both asked for an `ir.http` override so that `_t()` texts of the scripts reach the
   browser. No script uses `_t()`: the texts are rendered by QWeb in `.o_hpe_msg` elements and are translated with the page (spec 004 D13,
   spec 005 plan). FR-014 is proven by T014 and T015 instead. The numbers are not used again.

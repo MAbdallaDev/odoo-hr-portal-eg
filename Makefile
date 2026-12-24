@@ -34,6 +34,10 @@ TEST_DB  ?= hrp_test
 TEST_LOG := odoo-test.log
 DEMO_DB  ?= hrp_demo
 DEMO_LOG := odoo-demo.log
+# make i18n: a throw-away database, and a copy of each ar.po as it was before the export
+I18N_DB  ?= hrp_i18n
+I18N_LOG := odoo-i18n.log
+I18N_OLD := .tools/i18n
 ARGS     ?=
 CI_COMPOSE  := docker compose -f docker/docker-compose.ci.yml
 CI_LOG      := odoo-ci.log
@@ -42,10 +46,10 @@ CI_DEMO_LOG := odoo-ci-demo.log
 conf    = $(shell sed -n 's/^$(1) *= *//p' odoo.conf 2>/dev/null)
 DROPDB  = dropdb -w -h $(call conf,db_host) -p $(call conf,db_port) -U $(call conf,db_user) --if-exists --force
 
-.PHONY: help setup rtlcss run test test-ci demo demo-ci demo-test coverage shell lint release-apps
+.PHONY: help setup rtlcss run test test-ci demo demo-ci demo-test coverage i18n shell lint release-apps
 
 help: ## List targets
-	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
+	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
 
 rtlcss: ## Install rtlcss in .tools/ if missing (Odoo needs it for Arabic CSS)
 	@rtlcss --version > /dev/null 2>&1 || { \
@@ -119,6 +123,27 @@ demo-test: ## Same as make demo-ci without Docker: demo data and its tests on a 
 	@status=0; $(ODOO) -d $(TEST_DB) -i $(ALL_MODULES) --with-demo --test-tags $(DEMO_TEST) --stop-after-init $(ARGS) > $(TEST_LOG) 2>&1 || status=$$?; \
 	grep -E 'odoo\.tests\.result' $(TEST_LOG) | tail -n 1 || true; \
 	scripts/check_odoo_log.sh $(TEST_LOG) $(ADDONS) && exit $$status
+
+# No demo data: its names must not enter the catalogs. "i18n" is an odoo-bin subcommand
+# too, and the module names stand before -l, which takes every word after it.
+i18n: ## Export the .pot and ar.po of ADDON (default: all three)
+	$(DROPDB) $(I18N_DB)
+	@mkdir -p $(I18N_OLD); for addon in $(SELECTED); do \
+		if [ -f $$addon/i18n/ar.po ]; then cp $$addon/i18n/ar.po $(I18N_OLD)/$$addon.po; fi; \
+	done
+	@echo "Installing $(ALL_MODULES) in a fresh $(I18N_DB) (full log: $(I18N_LOG)) ..."
+	@status=0; { $(ODOO) -d $(I18N_DB) -i $(ALL_MODULES) --stop-after-init $(ARGS) && \
+		$(ODOO_BIN) i18n loadlang -c odoo.conf -d $(I18N_DB) -l ar && \
+		$(ODOO_BIN) i18n export -c odoo.conf -d $(I18N_DB) $(SELECTED) -l pot ar; \
+	} > $(I18N_LOG) 2>&1 || status=$$?; \
+	scripts/check_odoo_log.sh $(I18N_LOG) --no-tests && exit $$status
+	@for addon in $(SELECTED); do \
+		for file in $$addon.pot ar.po; do \
+			[ -s $$addon/i18n/$$file ] || { echo "make i18n: $$addon/i18n/$$file is missing"; exit 1; }; \
+		done; \
+		$(PYTHON) scripts/finish_po.py $$addon/i18n/ar.po $(I18N_OLD)/$$addon.po; \
+	done
+	@$(DROPDB) $(I18N_DB)
 
 # "shell" is an odoo-bin subcommand: it must come before -c, so $(ODOO) is not used here.
 shell: ## Odoo Python shell on database $(DB)

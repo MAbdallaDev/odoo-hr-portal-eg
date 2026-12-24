@@ -101,7 +101,7 @@ Exists since spec 002; this spec adds the first three helpers and the constant. 
 | Name | File | Contract |
 |---|---|---|
 | `scripts/check_reinstall.sh [DB]` | repository root `scripts/` | Creates throw-away database `hrp_reinstall`, installs the three addons (no demo), then uninstalls them (Odoo shell: `button_immediate_uninstall` on the three modules), installs again, and runs `scripts/check_odoo_log.sh` on each log; prints `check_reinstall: OK` or exits 1. Never touches `hrp_dev` or `hrp_demo`. |
-| `make i18n ADDON=<addon>` | `Makefile` | fresh `$(I18N_DB)` without demo data, `i18n loadlang -l ar`, `i18n export <addon> -l pot ar`, then the headers of `ar.po`; fails if a file is missing afterwards (research D7). |
+| `make i18n ADDON=<addon>` | `Makefile` | fresh `$(I18N_DB)` without demo data, `i18n loadlang -l ar`, `i18n export <addon> -l pot ar`, then `scripts/finish_po.py` for the headers of `ar.po` and the texts that stay English; fails if a file is missing afterwards (research D7). |
 | `make demo-test` | `Makefile` | the demo tests of `DEMO_TEST` on a fresh `$(TEST_DB)` with demo data, without Docker; `make demo-ci` is the same in Docker. |
 | `make reinstall-check` | `Makefile` | runs `scripts/check_reinstall.sh` |
 | `make release-apps` | `Makefile` (copied in 001) | unchanged; its `modules` list is the three level 1 addons (T032 verifies). |
