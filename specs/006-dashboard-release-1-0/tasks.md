@@ -193,7 +193,7 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   Evidence: `make test TEST_TAGS=hpe_release CHECK_ARGS=hr_portal_eg_attendance` -> 0 failed, 0 error(s) of 8 tests (6 of this
   task, 2 of T007), clean log. The code existed, so each test was seen red on a copy of the addons with a wrong sequence, url,
   tile order, wage in a subtitle and a narrower `except`: 6 of 6 failed (2026-12-24).
-- [ ] T007 [US1] Query budget. In `tests/test_release_dashboard.py` add class `TestReleaseDashboardQueries` (same base, same skip, tag
+- [X] T007 [US1] Query budget. In `tests/test_release_dashboard.py` add class `TestReleaseDashboardQueries` (same base, same skip, tag
   `hpe_release`): count the queries of the whole page as `TestQueryCount._page_queries` in
   `hr_portal_eg_leave/tests/test_query_count.py` does (one warm-up request, `flush_all`, `invalidate_all`, `sql_log_count` before and
   after). `test_query_count_does_not_grow` (1 closed attendance and 1 request, then 25 of each: equal counts), `test_query_count_within_bound`
@@ -202,7 +202,8 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   fix the code, never the bound.
   Test: `make test TEST_TAGS=/hr_portal_eg_attendance:TestReleaseDashboardQueries CHECK_ARGS=hr_portal_eg_attendance`
   Covers: SC-002 (queries).
-  Evidence: _(command, result, both counts, date)_
+  Evidence: the command of T006 -> 0 failed of 8 tests; log line `HPE_DASHBOARD_QUERY_COUNT 1 row: 27, 25 rows: 27`. With the
+  bound set to 1 on a copy: `test_query_count_within_bound` failed with "27 not less than or equal to 1" (2026-12-24).
 - [ ] T008 [P] [US1] Long words in a card. The tones, the odd card and the 992 px row exist in
   `hr_portal_eg/static/src/scss/hpe_portal.scss`; compare them once with `docs/design/design-guide.md` §1 to §3 and with the mockup, and
   add only `overflow-wrap: anywhere` to the card title, value and subtitle and to the tile label. Test first, in
@@ -534,7 +535,7 @@ A number written in more than one place. Change it only after its grep; fix ever
 |---|---|---|---|
 | Before this spec: tests of all addons / `hpe_security` | 929 / 445 | `specs/005-time-off/tasks.md` | 2026-12-24 |
 | Tests of all addons / `hpe_security` / `hpe_release` | | T031 | |
-| Queries of `GET /my/ess`, 1 and 25 attendances and requests | | T007 | |
+| Queries of `GET /my/ess`, 1 and 25 attendances and requests | 27 / 27 (warm request) | T007 | 2026-12-24 |
 | Entries of `ar.po`: core / attendance / leave | | T013, T014, T015 | |
 | Coverage: core / attendance / leave / total | | T030 | |
 | Time to open the dashboard, demo database | | T034 (MANUAL) | |

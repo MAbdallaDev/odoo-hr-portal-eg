@@ -4,6 +4,7 @@
 `make test TEST_TAGS=hpe_release CHECK_ARGS=hr_portal_eg_attendance`.
 """
 
+import logging
 from datetime import timedelta
 from unittest import SkipTest
 from unittest.mock import patch
@@ -15,8 +16,11 @@ from odoo.tests import tagged
 
 from odoo.addons.hr_portal_eg.controllers.portal import HrPortal
 from odoo.addons.hr_portal_eg.tests.common import HpeHttpCommon
+from odoo.addons.hr_portal_eg.tests.test_dashboard import HPE_DASHBOARD_MAX_QUERIES
 
 from .common import HpeAttendanceMixin
+
+_logger = logging.getLogger(__name__)
 
 LEAVE_ADDON = "hr_portal_eg_leave"
 
@@ -142,3 +146,74 @@ class TestReleaseDashboardWage(HpeReleaseCommon):
         self.assertEqual(len(cards), 3)
         for card in cards:
             self.assertNotIn(self.company_a.currency_id.symbol, card.text_content())
+
+
+@tagged("post_install", "-at_install", "hpe_release")
+class TestReleaseDashboardQueries(HpeReleaseCommon):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.free_type = cls.env["hr.leave.type"].create(
+            {
+                "name": "HPE Free",
+                "company_id": cls.company_a.id,
+                "requires_allocation": False,
+                "request_unit": "day",
+                "leave_validation_type": "hr",
+            }
+        )
+
+    def _make_rows(self, numbers):
+        """One closed attendance (past) and one pending request (future) per number."""
+        now = fields.Datetime.now()
+        today = fields.Date.today()
+        monday = today - timedelta(days=today.weekday()) + timedelta(weeks=1)
+        for number in numbers:
+            check_in = now - timedelta(days=number + 1)
+            self.env["hr.attendance"].create(
+                {
+                    "employee_id": self.employee_a.id,
+                    "check_in": check_in,
+                    "check_out": check_in + timedelta(hours=1),
+                }
+            )
+            week, day = divmod(number, 5)
+            date = monday + timedelta(weeks=week, days=day)
+            self.env["hr.leave"].create(
+                {
+                    "employee_id": self.employee_a.id,
+                    "holiday_status_id": self.free_type.id,
+                    "request_date_from": date,
+                    "request_date_to": date,
+                }
+            )
+
+    def _page_queries(self, pending):
+        """Count the queries of the page, with the caches of the records empty."""
+        self._page()  # warm up: templates and the caches a new request empties
+        self.env.flush_all()
+        self.env.invalidate_all()
+        before = self.cr.sql_log_count
+        _response, page = self._page()
+        count = self.cr.sql_log_count - before
+        values = [
+            " ".join(value.text_content().split())
+            for value in page.find_class("o_hpe_card_value")
+        ]
+        self.assertEqual(values, ["21 days", str(pending), "Not checked in"])
+        return count
+
+    def test_query_count_does_not_grow(self):
+        self._hpe_login("hpe_emp_a")
+        self._make_rows(range(1))
+        few = self._page_queries(1)
+        self._make_rows(range(1, 25))
+        many = self._page_queries(25)
+        _logger.info("HPE_DASHBOARD_QUERY_COUNT 1 row: %s, 25 rows: %s", few, many)
+        self.assertEqual(many, few)
+
+    def test_query_count_within_bound(self):
+        self._hpe_login("hpe_emp_a")
+        self._make_rows(range(25))
+        count = self._page_queries(25)
+        self.assertLessEqual(count, HPE_DASHBOARD_MAX_QUERIES)
