@@ -476,6 +476,33 @@ class HrEmployee(models.Model):
             }
         )
 
+    def _hpe_leave_withdraw(self, leave_id):
+        """Delete an own request nobody approved yet.
+
+        Return False if it is not found; raise HpeUserError if it is too late.
+        """
+        self.ensure_one()
+        leave = self._hpe_find_own_leave(leave_id)
+        if not leave:
+            return False
+        locked = HpeUserError(
+            self.env._(
+                "This request can no longer be changed from the portal. "
+                "Please contact HR."
+            )
+        )
+        if not self._hpe_leave_can_withdraw(leave):
+            raise locked
+        try:
+            # An approval or a second click at the same moment changes the same row:
+            # PostgreSQL refuses the later one, and Odoo runs it again from the start.
+            with self.env.cr.savepoint():
+                leave.unlink()
+        except UserError as error:
+            _logger.info("time off withdraw refused: %s", error)
+            raise locked from None
+        return True
+
     def _hpe_leave_preview(self, values):
         """Return the duration Odoo will count for the posted values, creating nothing.
 

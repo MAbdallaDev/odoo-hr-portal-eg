@@ -180,7 +180,7 @@ Not in this spec (007, 008).
 - Returns `True` when deleted; `False` when not found or not owned (controller -> 404). Raises
   `UserError("This request can no longer be changed from the portal. Please contact HR.")` when found but the guard fails
   (`state != 'confirm'` or `request_date_from < today`), and also when the native `unlink()` refuses (`UserError`).
-- Steps: `leave = self._hpe_find_own_leave(leave_id)`; guard `self._hpe_leave_can_withdraw(leave)`; `leave.unlink()`.
+- Steps: `leave = self._hpe_find_own_leave(leave_id)`; guard `self._hpe_leave_can_withdraw(leave)`; `leave.unlink()` in a savepoint.
 - `# sudo:` via `_hpe_find_own_leave`; the guard repeats what the record rules would check.
 
 ### 1.14 `_hpe_leave_cancel(self, leave_id, reason=None)` [STRONG]

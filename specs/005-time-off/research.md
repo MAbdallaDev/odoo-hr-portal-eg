@@ -67,6 +67,9 @@ Paths are relative to `odoo-src/odoo/addons/` unless they start with `odoo/` (fr
   from `confirm` (`hr_leave.py:1421-1465`); native `_unlink_if_correct_states` lets a non-officer delete `confirm`,
   `validate1`, `cancel` leaves that are not in the past (`:1020-1034`). `_check_approval_update` returns `True` under
   `sudo()` (`:1467-1470`), so the portal repeats the owner/state/date checks itself (security-model §4.3).
+- **Same moment** (T018): the delete and an approval, or two deletes, touch the same leave row, so PostgreSQL refuses the later
+  transaction and Odoo runs it again; it then finds an approved request (locked text) or none (404, also for a double click).
+  Proof: `TestWithdraw.test_withdraw_at_the_moment_of_an_approval` and `test_double_click_on_withdraw`, with real transactions.
 - **Alternatives**: delete also `validate1` (rejected: second-approval requests have a manager trail; cancelling keeps it;
   gap G-L1-063).
 

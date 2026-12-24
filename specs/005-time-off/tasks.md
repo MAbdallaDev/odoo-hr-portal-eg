@@ -54,13 +54,25 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
      `args[0]` may be a lazy translation, not a string.
   9. `assertRaises` of Odoo rolls back on its own, so it hides a missing savepoint. Where a controller catches an error and answers,
      prove with `try/except` that nothing stays behind.
-  10. A row lock with `SELECT ... FOR UPDATE` does not show the second request what the first one wrote (research D9). Think of it
-      again for withdraw and cancel (T018, T019): both change the leave row itself, so a second one gets a retry.
+  10. A row lock with `SELECT ... FOR UPDATE` does not show the second request what the first one wrote (research D9). Withdraw needs no
+      lock: it deletes the leave row, so the later of two transactions gets a retry (proved in T018). Cancel writes `state` on the same
+      row; T019 proves it the same way.
   11. Patch a hook of a controller with a function, never with a bare mock: Odoo's router takes a mock for a route and logs a warning.
   12. A dict literal inside `#{...}` of a `t-attf-` attribute breaks QWeb: put it in a `t-set` first.
-  13. T022: the form needs the company's upload limit for its help text; add `max_upload_mb` to `_hpe_leave_form_values`. A posted
-      value can also be a file object: refill the form with strings only.
+  13. A posted value can also be a file object: `_hpe_posted_values(keys)` of the controller returns text only. T031 uses it too.
   14. T025 adds the `static/src/interactions/**/*` line to the manifest, together with the script.
+- **Found while building T018, T022 and T023** (for the tasks still open):
+  15. T019: `HpeLeaveTwoTransactionsMixin._committed_leave("validate")` in `tests/test_withdraw_cancel.py` gives a committed leave and
+      cleans up; `TestWithdraw._race` can move to the mixin with the action as a parameter. The native cancel posts the reason before
+      it writes `state`, so it needs a savepoint around it, and only `UserError` may be mapped.
+  16. T024: the two forms, their CSRF field and the five notices exist already (`portal_hpe_time_off_detail`, `_hpe_notice_messages`).
+      A double click on "Yes, withdraw" ends on a 404 for the second request, because the leave is gone (research D6).
+  17. T025: the style sheet shows `.o_hpe_full` or `.o_hpe_half` by the checked `leave_length`. The script shows `.o_hpe_length` only for
+      `data-unit="half_day"` and must check `full` when it hides it. It removes `d-none` from `.o_hpe_balance` and `.o_hpe_support`.
+      `data-balance` already holds the text to show, "Not needed" included: static `data-` attributes are not translated by Odoo.
+  18. T031: `HPE_LEAVE_PREVIEW_KEYS` in the controller lists the keys of the preview; the hours and `form` are added there.
+  19. A quick way to break a guard: copy the addons to a temporary folder, clone the test database (`createdb -T`), and run with
+      `--addons-path` on the copy. The working tree stays untouched, and up to three guards run at the same time.
 
 ## Phase 1: Setup and shared test base
 
@@ -305,12 +317,19 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
 
 ## Phase 5: User Story 3 (P2): withdraw or cancel
 
-- [ ] T018 [US3] [STRONG] `_hpe_leave_withdraw`. Tests in `tests/test_withdraw_cancel.py` class `TestWithdraw(HpeLeaveCommon)`: `test_withdraw_confirm_future_deletes` (returns True, record gone), `test_withdraw_foreign_returns_false` (record of `employee_b` kept), `test_withdraw_unknown_returns_false`,
+- [X] T018 [US3] [STRONG] `_hpe_leave_withdraw`. Tests in `tests/test_withdraw_cancel.py` class `TestWithdraw(HpeLeaveCommon)`: `test_withdraw_confirm_future_deletes` (returns True, record gone), `test_withdraw_foreign_returns_false` (record of `employee_b` kept), `test_withdraw_unknown_returns_false`,
   `test_withdraw_validate1_locked`, `test_withdraw_validate_locked`, `test_withdraw_refused_locked`, `test_withdraw_cancelled_locked`, `test_withdraw_started_locked` (start today or earlier per patched `_hpe_today`: start == today is allowed, start < today is locked; boundary tested both sides), each locked case raises `UserError` with
   "This request can no longer be changed from the portal. Please contact HR." and leaves the record; `test_withdraw_native_unlink_refusal_is_mapped` (patch `hr.leave.unlink` to raise `UserError("native text")` -> the locked text). Implement per `contracts/methods.md` §1.13.
   Test: `TestWithdraw`
   Covers: FR-011.
-  Evidence: NOT RUN.
+  Evidence: red first (no such method), then update run: `TestWithdraw` 8 tests, 0 failed (2026-12-24). The four locked
+  states are one table-driven test, `test_withdraw_other_states_locked`. Two real transactions: a withdrawal that began
+  before an approval or before another withdrawal gets a serialization error, and on its second try the locked text or
+  "not found" (`test_withdraw_at_the_moment_of_an_approval`, `test_double_click_on_withdraw`).
+  Guards broken once each, restored: `_hpe_leave_can_withdraw` (`test_withdraw_other_states_locked`,
+  `test_withdraw_started_locked`, `test_withdraw_at_the_moment_of_an_approval` failed), the savepoint
+  (`test_withdraw_native_unlink_refusal_is_mapped`), only `UserError` mapped (both tests with two transactions).
+  `sudo()`: none new.
 - [ ] T019 [US3] [STRONG] `_hpe_leave_cancel`. Tests added to `tests/test_withdraw_cancel.py` class `TestCancel(HpeLeaveCommon)`: `test_cancel_approved_future` (state `cancel`, returns True), `test_cancel_validate1_future`, `test_cancel_with_reason_posts_internal_note` (last `mail.message` of the leave has subtype `mail.mt_note`, body contains the reason),
   `test_reason_is_escaped` (reason `<script>x</script>` appears escaped in the note body), `test_reason_too_long_501` ("The reason is too long. The maximum is 500 characters."; leave unchanged), `test_reason_500_ok`, `test_reason_none_ok`, `test_cancel_confirm_locked` (pending requests are withdrawn, not cancelled), `test_cancel_started_locked`, `test_cancel_refused_locked`,
   `test_cancel_already_cancelled_locked`, `test_cancel_foreign_returns_false`, `test_cancel_native_validation_error_mapped` (patch `hr.leave._action_user_cancel` to raise `ValidationError`: locked text), `test_cancel_guard_is_ours` (assert the leave `_check_approval_update` is bypassed under sudo, research fact `hr_leave.py:1467-1470`: a leave of `employee_b` is still refused by ownership, and a started leave of `employee_a` is refused by the portal guard). Implement per `contracts/methods.md` §1.14.
