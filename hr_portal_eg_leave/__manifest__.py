@@ -15,7 +15,6 @@
     "demo": ["demo/hr_portal_eg_leave_demo.xml"],
     "assets": {
         "web.assets_frontend": [
-            "hr_portal_eg_leave/static/src/interactions/**/*",
             "hr_portal_eg_leave/static/src/scss/**/*",
         ],
     },

@@ -71,7 +71,8 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   `static/src/scss/hpe_time_off.scss` (one comment line) so the module installs after every later task. Test:
   `make test ADDON=hr_portal_eg_leave` installs and the log is clean (`TestLeaveFixtures` keeps passing).
   Covers: setup (manifest, empty files).
-  Evidence: `make test ADDON=hr_portal_eg_leave`: installs, 1 test, 0 failed, clean log (2026-12-24).
+  Evidence: `make test ADDON=hr_portal_eg_leave`: installs, 1 test, 0 failed, clean log (2026-12-24). Corrected the same day: the
+  `make test` of all addons warned that `static/src/interactions/**/*` matches nothing, so T025 adds that line with the script.
 
 ## Phase 2: Foundational data (blocks all stories)
 
