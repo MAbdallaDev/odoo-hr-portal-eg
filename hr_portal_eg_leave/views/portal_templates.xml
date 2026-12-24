@@ -414,7 +414,11 @@
                             </div>
                             <div class="form-text mb-3" id="hpe_hours_help">
                                 <div t-out="length_text" />
-                                <div>Working hours: <bdi t-out="work_start" /> to <bdi
+                                <div>Working hours: <bdi
+                    dir="ltr"
+                    t-out="work_start"
+                  /> to <bdi
+                    dir="ltr"
                     t-out="work_end"
                   />. For another time, please contact HR.</div>
                             </div>

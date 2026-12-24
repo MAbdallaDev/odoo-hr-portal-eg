@@ -16,6 +16,8 @@ from . import test_preview
 from . import test_withdraw_cancel
 from . import test_tiles
 from . import test_query_count
+from . import test_time_off_design
+from . import test_time_off_demo
 from . import test_preview_script
 from . import test_time_off_security
 from . import test_native_guard

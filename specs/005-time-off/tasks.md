@@ -94,6 +94,13 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   27. Tests in seconds: keep one database with the addon installed, clone it (`createdb -T`) with a hard-linked copy of its filestore
       (`cp -al`), and run `-u hr_portal_eg_leave --test-tags ...` on the clone. Only the addons named in `-u` run their tests. The phase
       end still needs `make test`.
+- **Found while building T026, T027, T028 and T036** (for T030 and T033):
+  28. Only T030 and T033 are open. Not run yet: `make coverage ADDON=hr_portal_eg_leave`, `make test-ci`, `make demo-ci` (Docker was
+      off). Name `TEST_DB` and `DEMO_DB` in **every** `make` call: a variable exported in an earlier command is gone, and `make demo`
+      then rebuilds `hrp_demo`.
+  29. For the README and `CHANGELOG.md`: G-L1-124, G-L1-125 and the new G-L1-126 (a shared type of another country is not offered).
+      `docs/design/design-guide.md` rules in the table below still say "plan": T030 updates the sentence above it.
+  30. `TestTimeOffDemo` needs a demo database: clone the one of `make demo` and run it there (rule 27).
 
 ## Phase 1: Setup and shared test base
 
@@ -515,13 +522,21 @@ These tasks add checks; they do not change what T001 to T032 ask for.
   (`test_answer_during_the_debounce_is_dropped`), the redirect (`test_expired_session_is_not_a_network_failure`), the emptied
   duration and the shortest length (`test_authorization_end_times`), the required document
   (`test_document_required_follows_the_type`).
-- [ ] T036 Checks no earlier task asks for. `tests/test_time_off_design.py` class `TestTimeOffDesign(HpeLeaveHttpCommon)`: `test_hostile_values_are_escaped` (type name, description, file name with HTML on every page),
+- [X] T036 Checks no earlier task asks for. `tests/test_time_off_design.py` class `TestTimeOffDesign(HpeLeaveHttpCommon)`: `test_hostile_values_are_escaped` (type name, description, file name with HTML on every page),
   `test_dates_and_durations_in_ltr_bdi`, `test_names_in_bdi`, `test_decorative_icons_aria_hidden`, `test_status_shown_without_actions`, `test_scss_rules` (no hex colour, `--bs-`, `left`, `right`).
   `tests/test_time_off_demo.py` class `TestTimeOffDemo`: `test_demo_allocations_and_requests`, `test_demo_settings_and_roles`; skipped without demo data and run by `make demo-ci` like
   `TestDemoData` (the test named in T028 belongs to spec 006 and does not exist yet).
   Test: `TestTimeOffDesign`, `TestTimeOffDemo`
   Covers: FR-020 (texts, right to left), FR-021, design rules.
-  Evidence: NOT RUN.
+  Evidence: update run (2026-12-24): `TestTimeOffDesign` 6 tests, 0 failed. `TestTimeOffDemo` 2 tests, 0 failed, on a copy of a fresh
+  `make demo` database; it is skipped without demo data. Found and fixed: the working hours of the authorization form were not in
+  `<bdi dir="ltr">` (seen red). A duration is text ("2 days"), so it is in a plain `<bdi>`. Each other test was seen red on a broken
+  copy: description as markup, file name outside `<bdi>`, an icon without `aria-hidden`, an empty status, `margin-left` and a hex colour.
+  `make demo-ci` now names `TestTimeOffDemo`; it was not run, Docker was not running. Looked at with headless Chrome on the demo
+  database as Mona, 360 px, English and Arabic: list, form, authorization, pending request (the approved one in English only). No
+  sideways scroll, no field, link or button under 44 px, right to left mirrored. Three small things to judge in T029: "Choose a time"
+  is cut off in the two time lists, a single balance card fills half of the row, and the texts are English until spec 006. This does
+  not replace T029.
 - [ ] T033 Close-out: `CHANGELOG.md` `[Unreleased]` (Added and Security, and the "empty addon" line of `hr_portal_eg_leave`); addon `README.rst`; sudo inventory of `plan.md` and `docs/security-model.md` against
   `grep -rn "sudo(" hr_portal_eg_leave`; gaps and index; `research.md` UNVERIFIED rows; `docs/odoo19-reference.md` for shared facts; `Status` of `spec.md`; manifest lists and `__init__.py` imports; the
   tables of this file; the grep of every number in the register. The `.pot` and Arabic come with spec 006.
@@ -588,7 +603,7 @@ Source: `docs/design/design-guide.md` (sections 1 to 7). "Checked by" is the pla
 | D-08 | Status badges use `text-bg-*`; the text is clear without colour (section 2) | T016 `test_status_badge_classes` |
 | D-09 | `fa-calendar` on the tile; decorative icons `aria-hidden` (section 5) | T021 `test_tile_shape`, T036 `test_decorative_icons_aria_hidden` |
 | D-10 | Logical classes and properties only (section 6) | T022 `test_templates_use_logical_classes`, T036 `test_scss_rules` |
-| D-11 | Names in `<bdi>`; dates, times and numbers in `<bdi dir="ltr">` (section 6) | T036 `test_names_in_bdi`, `test_dates_and_durations_in_ltr_bdi` |
+| D-11 | Names in `<bdi>`; dates and times in `<bdi dir="ltr">` (section 6); a duration is text, in `<bdi>` | T036 `test_names_in_bdi`, `test_dates_and_durations_in_ltr_bdi` |
 | D-12 | Page title `h2.h4`, `mb-3` between blocks, `o_hpe_narrow` for form and detail (section 3) | read in the template; MANUAL T029 |
 | D-13 | No sideways scroll at 360 px, English and Arabic (section 6) | MANUAL T029 |
 
