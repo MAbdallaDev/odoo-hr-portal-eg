@@ -330,12 +330,20 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   `test_withdraw_started_locked`, `test_withdraw_at_the_moment_of_an_approval` failed), the savepoint
   (`test_withdraw_native_unlink_refusal_is_mapped`), only `UserError` mapped (both tests with two transactions).
   `sudo()`: none new.
-- [ ] T019 [US3] [STRONG] `_hpe_leave_cancel`. Tests added to `tests/test_withdraw_cancel.py` class `TestCancel(HpeLeaveCommon)`: `test_cancel_approved_future` (state `cancel`, returns True), `test_cancel_validate1_future`, `test_cancel_with_reason_posts_internal_note` (last `mail.message` of the leave has subtype `mail.mt_note`, body contains the reason),
+- [X] T019 [US3] [STRONG] `_hpe_leave_cancel`. Tests added to `tests/test_withdraw_cancel.py` class `TestCancel(HpeLeaveCommon)`: `test_cancel_approved_future` (state `cancel`, returns True), `test_cancel_validate1_future`, `test_cancel_with_reason_posts_internal_note` (last `mail.message` of the leave has subtype `mail.mt_note`, body contains the reason),
   `test_reason_is_escaped` (reason `<script>x</script>` appears escaped in the note body), `test_reason_too_long_501` ("The reason is too long. The maximum is 500 characters."; leave unchanged), `test_reason_500_ok`, `test_reason_none_ok`, `test_cancel_confirm_locked` (pending requests are withdrawn, not cancelled), `test_cancel_started_locked`, `test_cancel_refused_locked`,
   `test_cancel_already_cancelled_locked`, `test_cancel_foreign_returns_false`, `test_cancel_native_validation_error_mapped` (patch `hr.leave._action_user_cancel` to raise `ValidationError`: locked text), `test_cancel_guard_is_ours` (assert the leave `_check_approval_update` is bypassed under sudo, research fact `hr_leave.py:1467-1470`: a leave of `employee_b` is still refused by ownership, and a started leave of `employee_a` is refused by the portal guard). Implement per `contracts/methods.md` §1.14.
   Test: `TestCancel`
   Covers: FR-012.
-  Evidence: NOT RUN.
+  Evidence: red first (18 errors, no such method), then update run: `TestCancel` 15 tests and `TestWithdraw` 8, 0 failed
+  (2026-12-24). The locked states are one table-driven test, `test_cancel_other_states_locked`; an unknown id is checked in
+  `test_cancel_foreign_returns_false`. Two real transactions: a cancellation that began before a refusal, before a reset to
+  approval or before another cancellation gets a serialization error, and on its second try the locked text
+  (`test_cancel_at_the_moment_of_a_refusal`, `test_cancel_at_the_moment_of_a_reset`, `test_double_click_on_cancel`).
+  Guards broken once each, restored: `_hpe_leave_can_cancel` (eight of these tests failed, with a refused request
+  cancelled in `test_cancel_at_the_moment_of_a_refusal`), the length check (`test_reason_too_long_501`), the savepoint
+  (`test_cancel_native_validation_error_mapped`), only `UserError` mapped (the three tests with two transactions).
+  `sudo()`: none new; the leave comes from `_hpe_find_own_leave`.
 - [ ] T024 [US3] [STRONG] Routes: withdraw POST and cancel POST. HTTP tests first in `tests/test_time_off_controller.py` class `TestWithdrawCancelRoutes(HpeLeaveHttpCommon)`: `test_withdraw_success_redirect` (303 to `/my/ess/time-off?hpe_notice=time_off_withdrawn`, leave deleted), `test_cancel_success_redirect` (303 to detail with `time_off_cancelled`, state `cancel`), `test_cancel_with_reason_note`,
   `test_withdraw_foreign_404_and_unchanged`, `test_cancel_foreign_404_and_unchanged`, `test_withdraw_approved_redirects_locked_notice` (303 to detail `?hpe_notice=time_off_locked`; follow: the fixed text), `test_cancel_pending_locked_notice`, `test_cancel_started_locked_notice`, `test_reason_too_long_notice` (303 to detail with `time_off_reason_too_long`, leave unchanged), `test_withdraw_get_is_405`, `test_cancel_get_is_405`,
   `test_withdraw_without_csrf_is_400`, `test_cancel_without_csrf_is_400`, `test_extra_parameters_ignored` (`employee_id`, `state` in the POST). Implement `hpe_time_off_withdraw` and `hpe_time_off_cancel` exactly as `contracts/routes.md` §2.2-2.3 (`UserError` -> locked redirect; `False` -> `request.not_found()`; the cancel route checks `len(reason) <= 500` first and redirects with the reason notice).

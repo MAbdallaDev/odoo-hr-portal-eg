@@ -20,6 +20,7 @@ from .hr_leave import (
     HPE_LEAVE_DESCRIPTION_MAX,
     HPE_LEAVE_MAX_DAYS,
     HPE_LEAVE_PAGE_SIZE,
+    HPE_LEAVE_REASON_MAX,
 )
 
 _logger = logging.getLogger(__name__)
@@ -476,6 +477,14 @@ class HrEmployee(models.Model):
             }
         )
 
+    def _hpe_leave_locked_error(self):
+        return HpeUserError(
+            self.env._(
+                "This request can no longer be changed from the portal. "
+                "Please contact HR."
+            )
+        )
+
     def _hpe_leave_withdraw(self, leave_id):
         """Delete an own request nobody approved yet.
 
@@ -485,14 +494,8 @@ class HrEmployee(models.Model):
         leave = self._hpe_find_own_leave(leave_id)
         if not leave:
             return False
-        locked = HpeUserError(
-            self.env._(
-                "This request can no longer be changed from the portal. "
-                "Please contact HR."
-            )
-        )
         if not self._hpe_leave_can_withdraw(leave):
-            raise locked
+            raise self._hpe_leave_locked_error()
         try:
             # An approval or a second click at the same moment changes the same row:
             # PostgreSQL refuses the later one, and Odoo runs it again from the start.
@@ -500,7 +503,33 @@ class HrEmployee(models.Model):
                 leave.unlink()
         except UserError as error:
             _logger.info("time off withdraw refused: %s", error)
-            raise locked from None
+            raise self._hpe_leave_locked_error() from None
+        return True
+
+    def _hpe_leave_cancel(self, leave_id, reason=None):
+        """Cancel an own request that has an approval, and keep the reason as a note.
+
+        Return False if it is not found; raise HpeUserError if it is too late.
+        """
+        self.ensure_one()
+        leave = self._hpe_find_own_leave(leave_id)
+        if not leave:
+            return False
+        if reason and len(reason) > HPE_LEAVE_REASON_MAX:
+            raise HpeUserError(
+                self.env._("The reason is too long. The maximum is 500 characters.")
+            )
+        # Odoo allows every transition under sudo: this check is the only one.
+        if not self._hpe_leave_can_cancel(leave):
+            raise self._hpe_leave_locked_error()
+        try:
+            # Odoo posts the reason before it writes the state, so both are undone
+            # together. Two changes at the same moment: as in _hpe_leave_withdraw.
+            with self.env.cr.savepoint():
+                leave._action_user_cancel(reason or None)
+        except UserError as error:
+            _logger.info("time off cancel refused: %s", error)
+            raise self._hpe_leave_locked_error() from None
         return True
 
     def _hpe_leave_preview(self, values):
