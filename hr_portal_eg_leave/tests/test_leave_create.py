@@ -1,12 +1,25 @@
 import io
+from contextlib import closing
+from unittest.mock import patch
 
+from psycopg2.errors import SerializationFailure
 from werkzeug.datastructures import FileStorage
 
+from odoo.exceptions import ValidationError
+from odoo.sql_db import db_connect
 from odoo.tests import tagged
+from odoo.tools import mute_logger
 
 from odoo.addons.hr_portal_eg.tools.validation import HpeUserError
 
 from .common import HpeLeaveCommon
+
+LOGGER = "odoo.addons.hr_portal_eg_leave.models.hr_employee"
+OVERLAP = "You already have time off on some of these days."
+REFUSED = (
+    "Your time off request could not be submitted. "
+    "Please check the dates and try again."
+)
 
 
 class HpeLeaveCreateMixin:
@@ -121,3 +134,90 @@ class TestLeaveCreate(HpeLeaveCreateMixin, HpeLeaveCommon):
             with self.assertRaises(HpeUserError):
                 self._create(values, upload=upload)
         self.assertFalse(self._leaves())
+
+
+@tagged("post_install", "-at_install", "hpe_security")
+class TestLeaveCreateRobustness(HpeLeaveCreateMixin, HpeLeaveCommon):
+    def _native_create_raises(self, exception):
+        return patch.object(
+            self.env.registry["hr.leave"], "create", side_effect=exception
+        )
+
+    def test_double_submit_second_is_overlap(self):
+        self._create(self._values())
+        with self.assertRaises(HpeUserError) as caught:
+            self._create(self._values())
+        self.assertEqual(str(caught.exception), OVERLAP)
+        self.assertEqual(len(self._leaves()), 1)
+
+    def test_row_lock_statement_executed(self):
+        """The lock comes before the first read and the insert of a leave."""
+        statements = []
+        original = type(self.env.cr).execute
+
+        def record(cursor, query, *args, **kwargs):
+            statements.append(str(getattr(query, "code", query)))
+            return original(cursor, query, *args, **kwargs)
+
+        with patch.object(type(self.env.cr), "execute", new=record):
+            self._create(self._values())
+
+        def first(*words):
+            return next(
+                index
+                for index, statement in enumerate(statements)
+                if all(word in statement for word in words)
+            )
+
+        lock = first("UPDATE hr_employee", "WHERE id")
+        self.assertLess(lock, first('FROM "hr_leave"'))
+        self.assertLess(lock, first('INSERT INTO "hr_leave"'))
+
+    def test_second_transaction_must_start_again(self):
+        """Two real transactions: the one that comes second gets a retryable error."""
+        # A committed employee: other transactions cannot see the fixtures of a test.
+        employee = self.env.ref("hr.employee_admin")
+        connection = db_connect(self.env.cr.dbname)
+        with (
+            mute_logger("odoo.sql_db"),
+            closing(connection.cursor()) as first,
+            closing(connection.cursor()) as second,
+        ):
+            # A request already has its view of the data when it takes the lock.
+            second.execute("SELECT 1 FROM hr_employee LIMIT 1")
+            employee.with_env(self.env(cr=first))._hpe_leave_lock()
+            first.commit()
+            with self.assertRaises(SerializationFailure):
+                employee.with_env(self.env(cr=second))._hpe_leave_lock()
+
+    def test_native_validation_error_becomes_fixed_message(self):
+        for message in ("Employee Mona Adel has no allocation", "Mona 100% busy"):
+            with (
+                self._native_create_raises(ValidationError(message)),
+                self.assertLogs(LOGGER, "INFO") as logs,
+                self.assertRaises(HpeUserError) as caught,
+            ):
+                self._create(self._values())
+            self.assertEqual(str(caught.exception), REFUSED)
+            self.assertNotIn("Mona", repr(caught.exception.args))
+            self.assertEqual(len(logs.output), 1)
+
+    def test_no_leave_when_attachment_fails(self):
+        """The controller catches the error and answers, so nothing may stay behind."""
+        attachment = self.env.registry["ir.attachment"]
+        caught = None
+        with patch.object(attachment, "create", side_effect=ValueError("disk full")):
+            # Not assertRaises: the one of Odoo undoes the work itself.
+            try:
+                self._create(self._values(), upload=self._upload())
+            except ValueError as error:
+                caught = error
+        self.assertTrue(caught)
+        self.assertFalse(self._leaves())
+
+    def test_unexpected_exception_propagates(self):
+        with (
+            self._native_create_raises(RuntimeError("boom")),
+            self.assertRaises(RuntimeError),
+        ):
+            self._create(self._values())
