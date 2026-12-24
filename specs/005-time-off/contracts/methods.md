@@ -167,10 +167,10 @@ Not in this spec (007, 008).
 - Input: as 1.10; `upload` is a werkzeug `FileStorage` or `None`.
 - Returns: `int` id of the created `hr.leave`. Raises `UserError(fixed message)`.
 - Steps:
-  1. `self.ensure_one()`; lock the employee row: `self.env.cr.execute(SQL("SELECT id FROM hr_employee WHERE id = %s FOR UPDATE", self.id))`.
-  2. `type_id, vals, _new = self._hpe_leave_check(values, full=True, upload=upload, authorization=authorization)`.
+  1. `self.ensure_one()`; lock the employee row with `_hpe_leave_lock()`: `UPDATE hr_employee SET id = id WHERE id = %s` (`FOR UPDATE` is not enough, research D9).
+  2. `type_id, vals, _new, document = self._hpe_leave_check(values, full=True, upload=upload, authorization=authorization)`.
   3. `with self.env.cr.savepoint():` `leave = self.env["hr.leave"].sudo().create({**vals, "employee_id": self.id})`; on `(ValidationError, UserError)` from the native code: `_logger.info("time off create refused: %s", exception)` (no coordinates or personal data beyond the native text) and raise `UserError("Your time off request could not be submitted. Please check the dates and try again.")`.
-  4. if `upload` and not `authorization`: `filename, mimetype, raw = validate_upload(upload)` (already validated in 1.10; the tuple is reused) and create `ir.attachment` with `sudo()`: `{"name": filename, "raw": raw, "mimetype": mimetype, "res_model": "hr.leave", "res_id": leave.id}`.
+  4. in the same savepoint, if there is a `document`: `filename, mimetype, raw = document` and create `ir.attachment` with `sudo()`: `{"name": filename, "raw": raw, "mimetype": mimetype, "res_model": "hr.leave", "res_id": leave.id}`.
   5. return `leave.id`.
 - Side effects: native follower, activity for the approver, notification (native). The employee row stays locked until commit.
 - `# sudo:` no ACL; `employee_id` is forced to `self.id`; vals are built only from the allow-list; attachment linked server-side.

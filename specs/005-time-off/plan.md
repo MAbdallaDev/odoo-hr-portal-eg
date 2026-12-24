@@ -232,7 +232,8 @@ The classes `o_hpe_choice`, `o_hpe_half`, `o_hpe_balance`,
 | `models/hr_employee.py` | `_hpe_leave_check` | transient `hr.leave` needs type, calendar, mandatory days | `employee_id` forced to `self.id` |
 | `models/hr_employee.py` | `_hpe_leave_check_document` | no ACL on company settings | upload limit of the company of `self`; one number |
 | `models/hr_employee.py` | `_hpe_leave_detail_values` | no ACL on `resource.calendar` | timezone of `self` only |
-| `models/hr_employee.py` | `_hpe_leave_create` | native create without ACL; attachment link | `employee_id` forced, allow-listed vals, row lock |
+| `models/hr_employee.py` | `_hpe_leave_create` | native create without ACL | `employee_id` forced, allow-listed vals, row lock |
+| `models/hr_employee.py` | `_hpe_leave_attach` | no ACL on `hr.leave` for the file | the leave created in the same call |
 | `models/hr_employee.py` | `_hpe_annual_leave_balance`, `_hpe_pending_leave_count` | no ACL on types / `hr.leave` | `self.id`, company of the employee |
 | `models/res_company.py` | `_check_hpe_annual_leave_type_company`, `_check_hpe_authorization_type` | settings user may not read every type | reads `company_id` and `request_unit` of the validated type only |
 
@@ -279,7 +280,7 @@ Withdraw and cancel call `_hpe_find_own_leave` and then act on the record it ret
 | `new()` computed fields may behave differently from the form onchange (D3) | task T017 compares the preview with the duration of a real created leave for full days, half day, hours and a non-working day inside the range; failing test blocks the task (gap G-L1-062) |
 | `virtual_remaining_leaves` unit for hour types (D8) | test `test_hour_type_balance_unit` in T006; mismatch becomes a gap, not a code workaround |
 | Native refusal messages leak employee names | never shown; `test_native_error_is_not_shown` (T015) forces one |
-| Double tap creates two requests | row lock (D9); sequential double-submit test; manual two-tab check in quickstart |
+| Double tap creates two requests | row lock by an update that changes nothing (D9); test with two real transactions; manual two-tab check in quickstart |
 | Past-date check differs by one day around midnight (G-L1-065) | tested with a frozen "today" (`unittest.mock.patch` on `_hpe_today`) |
 | Native `hr.leave` signature changes in a newer Odoo commit | research table rows and the create/cancel tests fail loudly |
 | Portal user sees native "validate1" as plain Pending | status mapping fixed by FR-004; the detail page shows the native label |

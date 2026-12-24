@@ -235,15 +235,17 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   required document (`test_document_required_missing`), `validate_upload` (`test_optional_document_checked_for_every_type`),
   longest range (`test_very_long_range_refused` did not end). Too large and wrong type are one table-driven test. New: G-L1-124.
   `sudo()`: also in `_hpe_leave_check_document` (one number of the own company).
-- [ ] T014 [US2] [STRONG] `_hpe_leave_create`. Tests in `tests/test_leave_create.py` class `TestLeaveCreate(HpeLeaveCommon)`: `test_creates_confirm_leave_for_session_employee` (`hr.leave` exists with `employee_id == employee_a`, `state == "confirm"`, type, dates, `number_of_days == 2.0`),
+- [X] T014 [US2] [STRONG] `_hpe_leave_create`. Tests in `tests/test_leave_create.py` class `TestLeaveCreate(HpeLeaveCommon)`: `test_creates_confirm_leave_for_session_employee` (`hr.leave` exists with `employee_id == employee_a`, `state == "confirm"`, type, dates, `number_of_days == 2.0`),
   `test_employee_id_in_values_is_ignored` (`values["employee_id"] = employee_b.id` -> leave still belongs to `employee_a`), `test_state_in_values_is_ignored`, `test_description_stored` (`private_name`), `test_half_day_leave_created` (both periods `"pm"`, `number_of_days == 0.5`),
   `test_attachment_linked_server_side` (`ir.attachment` with `res_model == "hr.leave"`, `res_id`, safe `name`, mimetype `application/pdf`),
   `test_attachment_name_is_basename` (upload named `../../etc/passwd.pdf` -> `passwd.pdf`), `test_optional_attachment_linked` (upload on `type_free` is linked too), `test_no_attachment_without_upload`, `test_approver_activity_created` (a `mail.activity` for the
   employee's time off approver exists: `leave.activity_ids`), `test_no_validation_type_is_auto_approved` (`type_auto` -> `state == "validate"`), `test_returns_int_id`, `test_check_failure_creates_nothing`. Implement `_hpe_leave_create(values, upload=None)` per `contracts/methods.md` §1.12
-  steps 1-5 (row lock `SELECT id FROM hr_employee WHERE id = %s FOR UPDATE` with `odoo.tools.SQL`, `check`, savepoint, native `create`, attachment, id).
+  steps 1-5 (row lock with `odoo.tools.SQL`, corrected in research D9, `check`, savepoint, native `create`, attachment, id).
   Test: `TestLeaveCreate`
   Covers: FR-009, FR-010.
-  Evidence: NOT RUN.
+  Evidence: red first (no such method), then update run: `TestLeaveCreate` 12 tests, 0 failed (2026-12-24). Guard broken once:
+  the forced `employee_id` replaced by the posted one; `test_employee_id_in_values_is_ignored` failed; restored. `sudo()`:
+  `_hpe_leave_create`, `_hpe_leave_attach` (inventory updated). `test_returns_int_id` is an assertion in the `_create` helper.
 - [ ] T015 [US2] [STRONG] Create: double submit, native errors, no leakage. Tests added to `tests/test_leave_create.py` class `TestLeaveCreateRobustness(HpeLeaveCommon)`: `test_double_submit_second_is_overlap` (call twice with the same values: the second raises "You already have time off on some of these days.", one leave only),
   `test_row_lock_statement_executed` (patch `self.env.cr.execute` wrapper through `unittest.mock.patch.object(type(self.env.cr), "execute", autospec=True, side_effect=...)` recording statements: one contains `FOR UPDATE` and `hr_employee` before the first `INSERT INTO "hr_leave"`),
   `test_native_validation_error_becomes_fixed_message` (patch `hr.leave.create` on the model class to raise `ValidationError("Employee Mona Adel has no allocation")`: the raised `UserError` text equals "Your time off request could not be submitted. Please check the dates and try again." and does not contain "Mona"; `assertLogs("odoo.addons.hr_portal_eg_leave", "INFO")` has one line),

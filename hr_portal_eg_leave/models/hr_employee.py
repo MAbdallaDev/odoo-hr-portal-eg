@@ -1,7 +1,9 @@
+import logging
 from datetime import timedelta
 
 from odoo import models
-from odoo.tools import float_compare, formatLang
+from odoo.exceptions import UserError
+from odoo.tools import SQL, float_compare, formatLang
 from odoo.tools.misc import format_date
 
 from odoo.addons.hr_portal_eg.tools.validation import (
@@ -17,6 +19,8 @@ from .hr_leave import (
     HPE_LEAVE_MAX_DAYS,
     HPE_LEAVE_PAGE_SIZE,
 )
+
+_logger = logging.getLogger(__name__)
 
 
 class HrEmployee(models.Model):
@@ -412,3 +416,57 @@ class HrEmployee(models.Model):
         # sudo: no ACL on the company settings; one number of the own company is read
         max_mb = self.sudo().company_id.hpe_max_upload_mb
         return validate_upload(upload, max_bytes=max_mb * 1024 * 1024)
+
+    def _hpe_leave_lock(self):
+        """Let the requests of one employee run one after the other.
+
+        SELECT ... FOR UPDATE is not enough: the second request would wait, then go on
+        with its old view of the data and miss the first leave. After an update of the
+        row PostgreSQL refuses the second one, and Odoo runs it again from the start.
+        """
+        self.env.cr.execute(
+            SQL("UPDATE hr_employee SET id = id WHERE id = %s", self.id)
+        )
+
+    def _hpe_leave_create(self, values, upload=None):
+        """Create the checked request of this employee and return its id.
+
+        Raises HpeUserError with a fixed text when the request is refused.
+        """
+        self.ensure_one()
+        self._hpe_leave_lock()
+        _type_id, vals, _new_leave, document = self._hpe_leave_check(
+            values, upload=upload
+        )
+        try:
+            with self.env.cr.savepoint():
+                # sudo: no ACL on hr.leave; the values are the checked ones only and the
+                # employee is always self
+                leave = (
+                    self.env["hr.leave"].sudo().create({**vals, "employee_id": self.id})
+                )
+                if document:
+                    self._hpe_leave_attach(leave, document)
+        except UserError as error:
+            # The native text may name employees: it goes to the log, never to the page.
+            _logger.info("time off create refused: %s", error)
+            raise HpeUserError(
+                self.env._(
+                    "Your time off request could not be submitted. "
+                    "Please check the dates and try again."
+                )
+            ) from None
+        return leave.id
+
+    def _hpe_leave_attach(self, leave, document):
+        filename, mimetype, content = document
+        # sudo: no ACL on hr.leave; the file is linked to the leave just created
+        self.env["ir.attachment"].sudo().create(
+            {
+                "name": filename,
+                "raw": content,
+                "mimetype": mimetype,
+                "res_model": "hr.leave",
+                "res_id": leave.id,
+            }
+        )

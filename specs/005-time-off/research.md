@@ -92,13 +92,17 @@ Paths are relative to `odoo-src/odoo/addons/` unless they start with `odoo/` (fr
 
 ### D9. Employee row lock on create
 
-- **Decision**: `_hpe_leave_create` takes `SELECT id FROM hr_employee WHERE id = %s FOR UPDATE` (waiting lock, same
-  technique as spec 004 D7) before the overlap pre-check and the create.
-- **Rationale**: two simultaneous submits (double tap, two tabs) could both pass the overlap check. The lock serialises
-  them; the second sees the first request and gets the overlap message. The retry mechanism of the HTTP layer covers
-  serialization failures (`odoo/service/model.py:28-30`, `160-174`).
+- **Decision** (corrected on 2026-12-24 in T015): `_hpe_leave_create` runs `UPDATE hr_employee SET id = id WHERE id = %s`
+  before the overlap pre-check and the create. It changes no value.
+- **Rationale**: two simultaneous submits (double tap, two tabs) could both pass the overlap check. The first plan was
+  `SELECT ... FOR UPDATE`, as in spec 004 D7. That works for a punch only because the punch also updates the employee row. A
+  leave does not: Odoo runs in REPEATABLE READ, so the second request waits, gets the lock and goes on with its old view,
+  without the first leave. After an update PostgreSQL refuses the second transaction ("could not serialize access"), Odoo runs
+  the request again (`odoo/service/model.py:28-30`, `160-174`) and the overlap check sees the first leave.
+- **Proof**: two real transactions through `retrying()`: `FOR UPDATE` left 2 leaves, the update leaves 1 and the second request
+  gets the overlap message on its second try. `TestLeaveCreateRobustness.test_second_transaction_must_start_again` keeps it.
 - **Alternatives**: rely only on native `_check_date` (it also runs in the second transaction but cannot see the
-  uncommitted first one).
+  uncommitted first one); an advisory lock (same old view as `FOR UPDATE`).
 
 ### D10. Supporting document: required by the portal, optional natively
 
