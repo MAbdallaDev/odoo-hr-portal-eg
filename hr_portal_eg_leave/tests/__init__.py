@@ -8,3 +8,4 @@ from . import test_detail_values
 from . import test_page_values
 from . import test_form_values
 from . import test_time_off_controller
+from . import test_leave_check

@@ -4,6 +4,13 @@ from odoo import models
 from odoo.tools import formatLang
 from odoo.tools.misc import format_date
 
+from odoo.addons.hr_portal_eg.tools.validation import (
+    HpeUserError,
+    clean_text,
+    parse_date,
+    parse_int,
+)
+
 from .hr_leave import HPE_LEAVE_DESCRIPTION_MAX, HPE_LEAVE_PAGE_SIZE
 
 
@@ -263,3 +270,70 @@ class HrEmployee(models.Model):
             "today": self._hpe_today().isoformat(),
             "description_max": HPE_LEAVE_DESCRIPTION_MAX,
         }
+
+    def _hpe_leave_check_type(self, values):
+        """Return the posted type if this employee is offered it (a sudo record)."""
+        offered = self._hpe_offered_leave_types() - self._hpe_authorization_type()
+        try:
+            type_id = parse_int(values.get("holiday_status_id"), 1, 2**31 - 1)
+        except HpeUserError:
+            type_id = 0
+        leave_type = offered.filtered(lambda offer: offer.id == type_id)
+        if not leave_type:
+            raise HpeUserError(self.env._("This time off type is not available."))
+        return leave_type
+
+    def _hpe_leave_check_dates(self, values, leave_type):
+        """Return the native date and period values of a full or half day request."""
+        period_error = self.env._("The selected period is not valid.")
+        length = values.get("leave_length") or "full"
+        if length not in ("full", "half"):
+            raise HpeUserError(period_error)
+        if length == "half":
+            if leave_type.request_unit != "half_day":
+                raise HpeUserError(
+                    self.env._("This time off type cannot be taken as a half day.")
+                )
+            date_from = date_to = parse_date(values.get("half_day_date"))
+            period_from = period_to = values.get("half_day_period")
+            if period_from not in ("am", "pm"):
+                raise HpeUserError(period_error)
+        else:
+            date_from = parse_date(values.get("request_date_from"))
+            date_to = parse_date(values.get("request_date_to"))
+            if date_to < date_from:
+                raise HpeUserError(
+                    self.env._("The end date must be on or after the start date.")
+                )
+            period_from, period_to = "am", "pm"
+        vals = {"request_date_from": date_from, "request_date_to": date_to}
+        if leave_type.request_unit == "half_day":
+            vals["request_date_from_period"] = period_from
+            vals["request_date_to_period"] = period_to
+        return vals
+
+    def _hpe_leave_check_description(self, values):
+        try:
+            return clean_text(values.get("name"), HPE_LEAVE_DESCRIPTION_MAX)
+        except HpeUserError:
+            raise HpeUserError(
+                self.env._(
+                    "The description is too long. The maximum is %(max)s characters.",
+                    max=HPE_LEAVE_DESCRIPTION_MAX,
+                )
+            ) from None
+
+    def _hpe_leave_check(self, values, full=True):
+        """Validate the posted strings and return (type id, native values).
+
+        Only the keys read here count; every other posted key is ignored. Raises
+        HpeUserError with a fixed text at the first problem.
+        """
+        self.ensure_one()
+        leave_type = self._hpe_leave_check_type(values)
+        vals = {
+            "holiday_status_id": leave_type.id,
+            **self._hpe_leave_check_dates(values, leave_type),
+            "private_name": self._hpe_leave_check_description(values),
+        }
+        return leave_type.id, vals

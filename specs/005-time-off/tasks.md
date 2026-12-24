@@ -205,7 +205,7 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
 
 ## Phase 4: User Story 2 (P1): request time off
 
-- [ ] T012 [US2] [STRONG] `_hpe_leave_check` part 1: input validation. Tests in `tests/test_leave_check.py` class `TestLeaveCheckInput(HpeLeaveCommon)`, each calling
+- [X] T012 [US2] [STRONG] `_hpe_leave_check` part 1: input validation. Tests in `tests/test_leave_check.py` class `TestLeaveCheckInput(HpeLeaveCommon)`, each calling
   `employee_a._hpe_leave_check(values, full=False)` with `assertRaises(UserError)` and comparing `exception.args[0]` with the fixed text: `test_type_missing_or_not_numeric` (None, "", "abc", "1; drop", "0", "-5", "99999999999"
   -> "This time off type is not available."), `test_type_not_offered` (`type_hidden`, `type_other_company`, `type_noalloc` -> same message), `test_bad_date_format` ("2026-13-01", "01/02/2026", "", None ->
   "Please enter a valid date."), `test_end_before_start`, `test_full_day_on_half_day_type` (periods `am` and `pm`), `test_half_day` (one date,
@@ -214,7 +214,10 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   Implement steps 1-4 of `contracts/methods.md` §1.10 in `hr.employee._hpe_leave_check` (returns after step 4 for now with the vals dict; T013 completes it).
   Test: `TestLeaveCheckInput`
   Covers: FR-006, FR-008, FR-025.
-  Evidence: NOT RUN.
+  Evidence: update run: `TestLeaveCheckInput` 14 tests, 0 failed (2026-12-24). Guards broken once each, restored: the type taken
+  from all types instead of the offered ones (`test_type_not_offered`, `test_authorization_type_refused_in_time_off_form`
+  failed), the authorization type left in (`test_authorization_type_refused_in_time_off_form` failed). The tests compare
+  `str(exception)`: the texts of `tools.validation` are lazy translations, so `args[0]` is not a string.
 - [ ] T013 [US2] [STRONG] `_hpe_leave_check` part 2: duration, overlap, balance, mandatory day, document. Tests in `tests/test_leave_check.py` class `TestLeaveCheckRules(HpeLeaveCommon)`:
   `test_no_working_time` (Saturday and Sunday only -> "The selected dates contain no working time."), `test_overlap_with_pending` (`confirm` leave on the same days -> "You already have time off on some of these days."),
   `test_overlap_with_approved`, `test_no_overlap_with_refused_or_cancelled`, `test_overlap_not_checked_when_full_false`, `test_balance_enough`, `test_balance_not_enough` (11 days of `type_paid` -> "You do not have enough balance for this time off type."),
