@@ -108,3 +108,4 @@ Add one row per gap here when the level files are written:
 | G-L1-123 | [L1-part2.md](L1-part2.md) | Which files of a request the employee sees on the detail page | 005 | no |
 | G-L1-124 | [L1-part2.md](L1-part2.md) | Longest period of one time off request | 005 | no |
 | G-L1-125 | [L1-part2.md](L1-part2.md) | A portal employee cannot be the manager of another employee | 005 | no |
+| G-L1-126 | [L1-part2.md](L1-part2.md) | The country of a shared time off type can hide it without a message | 005 | no |

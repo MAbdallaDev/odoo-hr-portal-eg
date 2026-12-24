@@ -1,2 +1,132 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<odoo />
+<!-- Every date is relative to the day of the installation, so the requests age
+     (gap G-L1-108): reload with "make demo". -->
+<odoo noupdate="1">
+    <!-- Allocations of the current year. The window also covers the two requests below
+         when they fall in the year before or after. -->
+    <record id="hpe_leave_alloc_mona" model="hr.leave.allocation">
+        <field name="name">Paid Time Off (demo)</field>
+        <field name="holiday_status_id" ref="hr_holidays.leave_type_paid_time_off" />
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_mona" />
+        <field name="number_of_days">21</field>
+        <field name="state">confirm</field>
+        <field
+      name="date_from"
+      eval="(DateTime.today() + relativedelta(days=-21)).strftime('%Y-01-01')"
+    />
+        <field
+      name="date_to"
+      eval="(DateTime.today() + relativedelta(days=21)).strftime('%Y-12-31')"
+    />
+    </record>
+    <record id="hpe_leave_alloc_youssef" model="hr.leave.allocation">
+        <field name="name">Paid Time Off (demo)</field>
+        <field name="holiday_status_id" ref="hr_holidays.leave_type_paid_time_off" />
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_youssef" />
+        <field name="number_of_days">21</field>
+        <field name="state">confirm</field>
+        <field
+      name="date_from"
+      eval="(DateTime.today() + relativedelta(days=-21)).strftime('%Y-01-01')"
+    />
+        <field
+      name="date_to"
+      eval="(DateTime.today() + relativedelta(days=21)).strftime('%Y-12-31')"
+    />
+    </record>
+    <record id="hpe_leave_alloc_ahmed" model="hr.leave.allocation">
+        <field name="name">Paid Time Off (demo)</field>
+        <field name="holiday_status_id" ref="hr_holidays.leave_type_paid_time_off" />
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_ahmed" />
+        <field name="number_of_days">21</field>
+        <field name="state">confirm</field>
+        <field
+      name="date_from"
+      eval="(DateTime.today() + relativedelta(days=-21)).strftime('%Y-01-01')"
+    />
+        <field
+      name="date_to"
+      eval="(DateTime.today() + relativedelta(days=21)).strftime('%Y-12-31')"
+    />
+    </record>
+    <function model="hr.leave.allocation" name="action_approve">
+        <value eval="[ref('hpe_leave_alloc_mona')]" />
+    </function>
+    <function model="hr.leave.allocation" name="action_approve">
+        <value eval="[ref('hpe_leave_alloc_youssef')]" />
+    </function>
+    <function model="hr.leave.allocation" name="action_approve">
+        <value eval="[ref('hpe_leave_alloc_ahmed')]" />
+    </function>
+
+    <!-- Hala (HR officer) gives the second approval of "Paid Time Off" (gap G-L1-107). -->
+    <record id="hr_holidays.group_hr_holidays_user" model="res.groups">
+        <field
+      name="user_ids"
+      eval="[Command.link(ref('hr_portal_eg.hpe_user_hala'))]"
+    />
+    </record>
+    <record id="hr_holidays.leave_type_paid_time_off" model="hr.leave.type">
+        <field
+      name="responsible_ids"
+      eval="[Command.link(ref('hr_portal_eg.hpe_user_hala'))]"
+    />
+    </record>
+
+    <!-- Mona: a Wednesday and a Thursday about three weeks ago, approved, and about two
+         weeks ahead, pending. Both are working days of the Cairo calendar (Sun-Thu). -->
+    <record id="hpe_leave_mona_approved" model="hr.leave">
+        <field name="name">Family trip</field>
+        <field name="holiday_status_id" ref="hr_holidays.leave_type_paid_time_off" />
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_mona" />
+        <field
+      name="request_date_from"
+      eval="(DateTime.today() + relativedelta(days=-21, weekday=2)).strftime('%Y-%m-%d')"
+    />
+        <field
+      name="request_date_to"
+      eval="(DateTime.today() + relativedelta(days=-21, weekday=2) + relativedelta(days=1)).strftime('%Y-%m-%d')"
+    />
+    </record>
+    <function
+    model="hr.leave"
+    name="_action_validate"
+    eval="[[ref('hpe_leave_mona_approved')], False]"
+  />
+    <record id="hpe_leave_mona_pending" model="hr.leave">
+        <field name="name">Wedding of a relative</field>
+        <field name="holiday_status_id" ref="hr_holidays.leave_type_paid_time_off" />
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_mona" />
+        <field
+      name="request_date_from"
+      eval="(DateTime.today() + relativedelta(days=10, weekday=2)).strftime('%Y-%m-%d')"
+    />
+        <field
+      name="request_date_to"
+      eval="(DateTime.today() + relativedelta(days=10, weekday=2) + relativedelta(days=1)).strftime('%Y-%m-%d')"
+    />
+    </record>
+
+    <!-- "Unpaid" is counted in hours natively and would not be offered (gap G-L1-113). -->
+    <record id="hr_holidays.leave_type_unpaid" model="hr.leave.type">
+        <field name="request_unit">half_day</field>
+    </record>
+    <record id="hpe_leave_type_authorization" model="hr.leave.type">
+        <field name="name">Authorization</field>
+        <field name="request_unit">hour</field>
+        <field name="requires_allocation" eval="False" />
+        <field name="leave_validation_type">manager</field>
+        <field name="company_id" eval="False" />
+        <!-- Odoo would set the country of the installing company, and other countries
+             would not be offered the type. -->
+        <field name="country_id" eval="False" />
+    </record>
+    <function model="res.company" name="write">
+        <value
+      eval="[ref('hr_portal_eg.hpe_company_nile_heights'), ref('hr_portal_eg.hpe_company_nile_heights_ksa')]"
+    />
+        <value
+      eval="{'hpe_annual_leave_type_id': ref('hr_holidays.leave_type_paid_time_off'), 'hpe_authorization_type_id': ref('hpe_leave_type_authorization')}"
+    />
+    </function>
+</odoo>

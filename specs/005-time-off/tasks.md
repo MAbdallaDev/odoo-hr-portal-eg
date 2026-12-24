@@ -434,7 +434,7 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   an allocation), and 32 with 3 and with 20 when a type has an allocation (`test_query_count_with_an_allocation`, added): Odoo reads
   the leaves of that type once for the balance. Seen red on a copy that searches each leave again: 70 instead of 32, and 42 reads of
   `hr.leave` where at most 3 are allowed. The bound of 3 leaves out what Odoo reads for the balances.
-- [ ] T028 [P] [US3] Demo data `demo/hr_portal_eg_leave_demo.xml` (listed in the manifest `demo`, records `noupdate="1"`, ids prefix `hpe_leave_`): (1) `hr.leave.allocation` `hpe_leave_alloc_mona`, `hpe_leave_alloc_youssef`, `hpe_leave_alloc_ahmed`: `name` "Paid Time Off (demo)", `holiday_status_id` `ref="hr_holidays.leave_type_paid_time_off"`, `number_of_days` 21,
+- [X] T028 [P] [US3] Demo data `demo/hr_portal_eg_leave_demo.xml` (listed in the manifest `demo`, records `noupdate="1"`, ids prefix `hpe_leave_`): (1) `hr.leave.allocation` `hpe_leave_alloc_mona`, `hpe_leave_alloc_youssef`, `hpe_leave_alloc_ahmed`: `name` "Paid Time Off (demo)", `holiday_status_id` `ref="hr_holidays.leave_type_paid_time_off"`, `number_of_days` 21,
   employee refs `hr_portal_eg.hpe_employee_mona` etc., `state` `confirm`, `date_from` `time.strftime('%Y-01-01')`, `date_to` `time.strftime('%Y-12-31')`, followed by one `<function model="hr.leave.allocation" name="action_approve">` per record (pattern `hr_holidays/data/hr_holidays_demo.xml:83-91,122-124`);
   (2) `hr.leave` `hpe_leave_mona_approved` (Paid Time Off, for Mona, two consecutive days in the past: `request_date_from` = today minus 21 days and `request_date_to` = today minus 20 days, written as `eval="(DateTime.today() + relativedelta(days=-21)).strftime('%Y-%m-%d')"`; if either day is not a working day of the Cairo calendar the implementer shifts both by whole weeks (-28 / -27) until both are working days),
   then validated by `<function model="hr.leave" name="_action_validate" eval="[[ref('hpe_leave_mona_approved')], False]"/>` (second argument `check_state=False`; the `function` tag calls the method with `getattr`, so a private name is allowed, `odoo/tools/convert.py:185-200`); `hpe_leave_mona_pending` (Paid Time Off, two weekdays about 10 and 11 days ahead chosen the same way, state stays `confirm`); (3) Hala: `res.groups` record `hr_holidays.group_hr_holidays_user` with `users` `Command.link(ref('hr_portal_eg.hpe_user_hala'))`
@@ -443,7 +443,13 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   `hr_holidays.group_hr_holidays_responsible` (`hr_holidays/models/hr_employee.py:194-210`). Because demo dates age (gap G-L1-108), the file header comment says "reload with make demo".
   Test: `make demo` finishes with a clean log (`scripts/check_odoo_log.sh`), and spec 006 `TestDemoData.test_mona_has_pending_and_approved_leave` passes.
   Covers: FR-021.
-  Evidence: NOT RUN.
+  Evidence: `make demo DEMO_DB=hrp_demo005` finished with "OK - clean log" (2026-12-24), all three addons. What it holds is checked by
+  `TestTimeOffDemo` (T036). The spec 006 test named above does not exist yet: not run. Three things differ from the text: the
+  allocation runs from the year of today minus 21 days to the year of today plus 21 days, because in the last weeks of a year the
+  pending request falls in January, outside an allocation of one calendar year; the two requests are a Wednesday and a Thursday (three weeks ago, and
+  on or after today plus 10), checked by calculation for 800 days: always working days, never the "next Monday and Tuesday" of
+  `quickstart.md` §3; the type "Authorization" has an empty country, otherwise Odoo gives it the country of the first company and
+  Mona gets no button (new gap G-L1-126).
 - [ ] T029 [MANUAL] Run the quickstart (`quickstart.md`) on a fresh `make demo` database in English and Arabic (Arabic RTL check manual while `rtlcss` is missing, G-GEN-012); fix findings with tests, not by editing expectations; record the result in the pull request.
   Covers: SC-001, SC-006 (time), FR-020 (Arabic screens).
   Evidence: MANUAL, for the maintainer.

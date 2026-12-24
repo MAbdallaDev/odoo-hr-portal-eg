@@ -79,7 +79,7 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Options: A. add Hala from the demo file of 005. B. create a project-owned demo type and leave the native one alone.
 - Default chosen in the docs: A; the record is the annual leave type of both demo companies.
 - Blocking: no
-- Resolve when: the demo file is reviewed in spec 005 task T028.
+- Resolve when: resolved on 2026-12-24 (T028): the demo file does what option A says.
 
 ## G-L1-108: Demo dates age
 - Spec: 005, 006
@@ -301,3 +301,11 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A (no portal user can become an approver).
 - Blocking: no.
 - Resolve when: a company has team leaders without an internal user, or level 3 defines approvals in the portal.
+
+## G-L1-126: The country of a shared time off type can hide it without a message
+- Spec: 005
+- Context: Odoo gives a new time off type the country of the company in which it is created, also when the type has no company (`hr_holidays/models/hr_leave_type.py:75-79`). The portal offers a shared type only to companies of that country, or of every country when it is empty (native company rule). The company settings accept an annual leave or authorization type of another country: its balance or the "Request authorization" button is then missing, and nothing tells HR why. Found on 2026-12-24 in the demo data, where the type now has no country.
+- Options: A) keep it and name it in the README: use one type per country, or one created without a country; B) refuse such a type in the company settings.
+- Default chosen in the docs: A (nothing is shown that Odoo's own rule hides).
+- Blocking: no.
+- Resolve when: a group with companies in two countries reports a missing type.
