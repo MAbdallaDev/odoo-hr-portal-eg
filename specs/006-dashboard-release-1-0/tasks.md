@@ -95,6 +95,15 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
       the index of `docs/gaps/README.md`, and G-L1-101 and G-L1-109 can be closed from what now exists.
   19. For the maintainer in T035: "Check in" is one text for the button and the column, so both say "تسجيل الحضور" and not the
       imperative "سجّل حضورك" of the mockup (`docs/translation-glossary.md`).
+  20. For T029 onwards (found in T020 to T028): `AGENTS.md` §5 already has `make reinstall-check`; `README.md` still needs it, with
+      `make demo-test` and `make i18n`. The profile page is read-only: do not write that employees change their data. Read a text about
+      a page against its controller before you publish it.
+  21. T037: the store pages have no picture yet; put each one after "How it works". `test_readme_and_index` limits the page to 15 KB
+      (now about 2.5 KB) and forbids any `src` with `http` or `//`.
+  22. T031: the three addons in parallel take 4.5 minutes for all tests: `make test TEST_TAGS=/<addon> CHECK_ARGS=<addon>
+      TEST_DB=hrp_test006_<n> TEST_LOG=odoo-test006_<n>.log ARGS=--http-port=803<n>`. Use an own `DEMO_DB`, such as `hrp_demo006`, for
+      `make demo`: `hrp_demo` belongs to the maintainer. `make coverage` writes one `.coverage` file in the repository root: two
+      coverage runs at the same time need their own `COVERAGE_FILE`.
 
 ## Phase 1: US1 - the dashboard at a glance (P1)
 
@@ -364,13 +373,15 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   did (exit 1): `ADDONS="hr_portal_eg hr_portal_xx" scripts/check_reinstall.sh hrp_reinstall_wrong` (invalid module name in the
   log); a copy that does not uninstall the core addon ("left after the uninstall: hr_portal_eg.model_res_company, ..."); the
   databases `hrp_dev`, `hrp_demo` and one of another project (refused before anything is dropped) (2026-12-25).
-- [ ] T021 [P] [US4] `scripts/make_addon_images.py` (Pillow is in `venv`): `static/description/icon.png` (128 x 128) for the attendance and
+- [X] T021 [P] [US4] `scripts/make_addon_images.py` (Pillow is in `venv`): `static/description/icon.png` (128 x 128) for the attendance and
   leave addons in the style of the existing core icon (white symbol on the same purple; a pin and a calendar), and
   `static/description/cover.png` (1200 x 630, title and subtitle) for all three. The core icon exists: do not overwrite it. Run it once and
   commit the images. Add `"images": ["static/description/cover.png"]` to the three manifests.
   Test: `TestReleaseFiles.test_icon_and_cover` (T028)
   Covers: FR-019 (part).
-  Evidence: _(command, result, date)_
+  Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestReleaseFiles` -> `test_icon_and_cover` and `test_manifest`
+  red before the images and the manifest key, green after them. `venv/bin/python scripts/make_addon_images.py` run twice: the
+  same files; the core icon is unchanged. The images were looked at (2026-12-25).
 - [ ] T022 [P] [US4] Extend `hr_portal_eg/README.rst` (keep its sections Install and Groups): what the portal shows, Configuration (Settings >
   Employee Portal: wage switch, upload limit; granting and revoking access; the optional second schedule is information only and
   "Outside of a specific schedule" overtime would count the later hours, G-L1-114), Usage (`/my/ess`, the language list in the page
@@ -412,13 +423,14 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   `19.0.1.0.0`, `LGPL-3`, author, website, `installable`, not `auto_install`, no `external_dependencies`, the files of `images` exist),
   `test_no_enterprise_dependency` (the list of `AGENTS.md` §3), `test_demo_files_only_under_demo` (nothing named `demo` in `data`),
   `test_readme_and_index` (both exist; the page has no `http` source, no `<script`, under 15 KB), `test_icon_and_cover` (sizes with
-  `PIL.Image`), `test_attendance_docs_are_honest` (the three sentences in both files), `test_changelog_has_1_0_0` (T029; skipped when
-  `CHANGELOG.md` is not beside the addons: the store branch and the Docker run of CI hold only the addons, so CI does not prove it). The screenshot
-  tests come with T037. Write the tests first; T021 to T027 make them pass one by one, so commit T028 last.
+  `PIL.Image`), `test_attendance_docs_are_honest` (the three sentences in both files). The changelog test comes with T029, the screenshot
+  tests with T037. Write the tests first; T021 to T027 make them pass one by one, so commit T028 last.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestReleaseFiles`
   Covers: FR-019, FR-020, FR-021.
   Evidence: _(command, result, date)_
-- [ ] T029 [US4] `CHANGELOG.md`: rename `[Unreleased]` to `## [1.0.0] - <date>` with an empty `## [Unreleased]` above it; add the three cards,
+- [ ] T029 [US4] First add `test_changelog_has_1_0_0` to `TestReleaseFiles` (moved here from T028, so that no red test is committed): the
+  first two `## [` titles are `[Unreleased]` and `[1.0.0] - <date>`; skipped when `CHANGELOG.md` is not beside the addons (the store branch
+  and the Docker run of CI hold only the addons, so CI does not prove it). Then `CHANGELOG.md`: rename `[Unreleased]` to `## [1.0.0] - <date>` with an empty `## [Unreleased]` above it; add the three cards,
   the failure isolation, the Arabic texts and the release files; read every line once against the code. `README.md`: it still says
   "documentation and specifications only, no code yet", in English and in the Arabic summary: replace the status, link the three READMEs,
   correct "Planned commands" and the `addons/` row. `docs/README.md`: "Where work stands". The author corrects the date in T036 if the tag is

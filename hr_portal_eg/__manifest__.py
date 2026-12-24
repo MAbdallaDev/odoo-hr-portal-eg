@@ -28,6 +28,7 @@
     "assets": {
         "web.assets_frontend": ["hr_portal_eg/static/src/scss/hpe_portal.scss"],
     },
+    "images": ["static/description/cover.png"],
     "installable": True,
     "auto_install": False,
 }

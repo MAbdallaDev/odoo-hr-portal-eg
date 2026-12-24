@@ -19,6 +19,7 @@
             "hr_portal_eg_leave/static/src/interactions/**/*",
         ],
     },
+    "images": ["static/description/cover.png"],
     "installable": True,
     "auto_install": False,
 }
