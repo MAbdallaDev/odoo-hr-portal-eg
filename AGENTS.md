@@ -25,6 +25,12 @@ Reading everything costs a large part of a session, so read by session type
 **Main and review sessions, or any change to a spec:** also the full constitution,
 `docs/architecture.md`, `docs/security-model.md` and the whole spec folder.
 
+**Review sessions** also read `docs/implementation-guide.md` §4 and §7 in full: they are the procedure.
+
+**Paths.** Specs write `addons/<addon>/...`. In this checkout the addons sit at the repository root
+(`hr_portal_eg/`, `hr_portal_eg_attendance/`, ...): read `addons/hr_portal_eg/x` as `hr_portal_eg/x` and check with
+`ls` before you create a file (gap G-L1-020).
+
 Search, do not read in full: `docs/odoo19-reference.md` (verified Odoo facts),
 `docs/architecture.md` (extension points, request flows), `docs/conventions.md` (naming, style,
 tests, commits) and `docs/implementation-guide.md` (task loop, review checklist). If a task is
@@ -36,6 +42,7 @@ unclear after this, read more; never guess to save tokens.
    may run in parallel only if they touch different files).
 2. If the task is marked **`[STRONG]`**, follow section 6. Sonnet 5.5 may implement it, but must
    name it in the report for the strong-model review before merge. A weaker model stops and reports.
+   If the task is marked **`[MANUAL]`**, skip it: a person does it (section 7). Never tick it.
 3. Read the files the task names, plus the contract (`contracts/*.md`) and data model entries it
    refers to.
 4. **Write the test first** (the `Test:` line names the class and method). Run it and see it fail
@@ -45,7 +52,10 @@ unclear after this, read more; never guess to save tokens.
 6. Run the task's command, for example
    `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestCheckIn`,
    then `make test ADDON=<addon>` for the whole addon, then `make lint`.
-7. Tick the task (`- [X]`) in `tasks.md`. If something was unclear or wrong in the documents,
+7. Fill the task's `Evidence:` line in `tasks.md` with the command you ran, its real result and the
+   date, then tick the task (`- [X]`). No evidence, no tick. If you changed a number, a name or a
+   message that the documents also write, `grep` for it in `specs/`, `docs/`, `CHANGELOG.md` and the
+   addon and fix every copy in the same change. If something was unclear or wrong in the documents,
    fix the document in the same change or record a gap (section 8).
 8. One task, one commit (see `docs/conventions.md`). Never commit, push or merge unless the human
    maintainer asked you to.
@@ -118,7 +128,11 @@ A task is marked `[STRONG]` when it touches security groups, `ir.model.access.cs
 - a strong model or a human implements it, or reviews the weaker model's diff line by line;
 - the review uses the security part of the checklist in `docs/implementation-guide.md`;
 - its tests include the negative cases of rule S-13 (other employee, non-employee portal user,
-  anonymous, `/web/dataset/call_kw`).
+  anonymous, `/web/dataset/call_kw`);
+- each security test was seen to **fail** once with the guard it proves removed or broken (then
+  restored); the task's Evidence line says which guard and that it failed. A security test that
+  was never red proves nothing;
+- every new `sudo()` is added to the spec's sudo inventory in the same change.
 
 ## 7. Definition of done (task)
 
@@ -128,10 +142,19 @@ A task is marked `[STRONG]` when it touches security groups, `ir.model.access.cs
 - `make lint` passes.
 - Names, paths, routes and messages match the spec exactly.
 - No forbidden item of section 3 was introduced.
-- The task is ticked in `tasks.md`; gaps and document corrections are included.
+- The task's `Evidence:` line holds the real command and result; the task is ticked in `tasks.md`;
+  gaps and document corrections are included.
+- Every number you wrote or changed was searched in all documents (step 7 of section 2).
+
+**Never tick what you did not run.** A step that needs a person (the quickstart, a browser at 360 px,
+Arabic, a phone, an approval) is `[MANUAL]` in `tasks.md`. An agent leaves it unticked, writes no
+evidence for it and reports "not run (MANUAL)". The same holds for any "Definition of done" line
+that depends on such a step. The maintainer ticks them.
 
 A spec is done when every task is ticked, its quickstart passes by hand with the demo personas
-and its own "Definition of done" checklist at the end of `tasks.md` is satisfied.
+(`[MANUAL]`, by the maintainer) and its own "Definition of done" checklist at the end of `tasks.md`
+is satisfied, with evidence. Measured numbers (query counts, coverage, test counts) are written in
+the repository (the spec's `tasks.md`), not only in a pull request description.
 
 ## 8. Logging a gap
 
@@ -154,3 +177,50 @@ When a document is silent, ambiguous or contradicts the Odoo source:
 3. Add a row to the index in `docs/gaps/README.md` and mention the gap id in your report.
 
 Never leave `TODO`, `FIXME` or a silent guess in code or documents.
+
+## 9. Report template (every work session, at the end)
+
+Copy this, fill every line, write `none` where nothing applies. Do not shorten it, do not add
+praise. The reviewer compares it with `git diff` and with the `Evidence:` lines.
+
+```markdown
+## Report: spec NNN, tasks Txxx-Tyyy
+Branch / last commit: <branch> <short hash>. `git status`: clean / not clean (list).
+Result in one line: <what works, what does not>.
+
+### Tasks
+| Task | Ticked | Evidence (command -> result, as written in tasks.md) | Commit |
+|---|---|---|---|
+
+### Not run, MANUAL or skipped (never reported as done)
+- <task or check>: <why>
+
+### Requirements touched
+- <FR-/SC-> -> <test class.method>; the "Requirement coverage" table was updated: yes / no change
+
+### Numbers
+- <number>: <old> -> <new>; grep run: <command>; files fixed: <list>. Measured numbers written to: <file and row>.
+
+### Documents changed in this work
+- spec.md / plan.md / data-model.md / contracts / quickstart.md / research.md / CHANGELOG.md / gaps / odoo19-reference.md / .pot: <changed or "checked, no change">
+
+### Security
+- `[STRONG]` tasks I implemented (the reviewer must read these line by line): <list>
+- New or changed `sudo()`: <file:function> -> sudo inventory updated: yes / no
+- Security tests seen red before green (guard removed, test failed, guard restored): <test -> guard>
+
+### Design rules (docs/design/design-guide.md)
+- Checked: <D-xx list>. Left for the maintainer (MANUAL): <D-xx list>
+
+### Deviations and gaps
+- Differences from the spec: <list or none>. Gaps opened or changed: <G-ids or none>
+
+### Uncertain
+- <anything you are not sure about, in one line each>
+```
+
+## 10. Review sessions
+
+A reviewer agent follows `docs/implementation-guide.md` §4 (checklist) and §4.3 (evidence checks),
+and reports findings first, without fixing. When the spec has many `[STRONG]` tasks, a final
+independent review of the reviewer's work follows (`docs/implementation-guide.md` §7).

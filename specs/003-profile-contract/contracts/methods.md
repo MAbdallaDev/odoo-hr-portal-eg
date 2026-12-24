@@ -64,8 +64,8 @@ Rules: call `super()` first and append (never replace); no `ensure_one`, no quer
      `status = hpe_profile.contract_status(self._hpe_today(), start, end)`;
      `contract_status_label` from `{"none": _("No contract recorded"), "upcoming": _("Not started yet"), "active": _("Active"), "ended": _("Ended")}`;
      `contract_start`, `contract_end`, `trial_end` = `format_date(self.env, d)` or `""`.
-  6. Wage, last: `if employee.company_id.hpe_show_wage:` (company read under the same sudo) and `version.wage > 0`:
-     `values["wage"] = format_amount(self.env, version.wage, version.currency_id)`. Else the field is not read and the key
+  6. Wage, last: `if employee.company_id.hpe_show_wage:` (company read under the same sudo) then `wage = version["wage"]` and, if `wage > 0`:
+     `values["wage"] = format_amount(self.env, wage, version.currency_id)`. Else the field is not read and the key
      is not created.
 - Raises nothing for missing data. Never logs values.
 
@@ -133,9 +133,11 @@ Imports: `import json`, `from odoo.http import request, route`, `from .portal im
 | `_hpe_user_has_employee` | `(self) -> bool` | `bool(request.env["hr.employee"].sudo().search_count([("user_id", "=", request.env.user.id)]))`  # sudo: a bool only; active employees (default `active_test`) |
 | `_hpe_partner_is_employee_contact` | `(self, partner) -> bool` | `bool(partner) and bool(partner.sudo().employee_ids)`  # sudo: a bool only |
 | `_hpe_contact_managed_message` | `(self) -> str` | `request.env._("Your contact details are managed by HR. Please contact HR to change them.")` |
+| `_hpe_changes_contact_vat` | `(self, vat) -> bool` | true when `str(vat).strip()` is not empty (`None` counts as empty; a file part counts as a value, because Odoo stores `str(value)`), differs from the stripped `request.env.user.partner_id.commercial_partner_id.vat` and `_hpe_user_has_employee()`; no new `sudo()` |
+| `_hpe_contact_managed_refusal` | `(self) -> str` | `json.dumps({"invalid_fields": [], "messages": [self._hpe_contact_managed_message()]})` |
 | `_hpe_notice_messages` | `(self) -> dict` | `messages = super()._hpe_notice_messages()`; adds `contact_managed` and `account_managed`; returns it |
 | `account` | `(self, **kwargs)` | `@route()`; see `routes.md` 2.1 |
-| `portal_address_submit` | `(self, partner_id=None, **form_data)` | `@route()`; parses `partner_id` with `int()` inside `try/except (TypeError, ValueError)` (failure: delegate to `super()`); `partner = request.env["res.partner"].sudo().browse(pid).exists()`  # sudo: existence and a bool only; if `_hpe_partner_is_employee_contact(partner)` return `json.dumps({"invalid_fields": [], "messages": [self._hpe_contact_managed_message()]})`; else `return super().portal_address_submit(partner_id=partner_id, **form_data)` |
+| `portal_address_submit` | `(self, partner_id=None, **form_data)` | `@route()`; first, if `_hpe_changes_contact_vat(form_data.get("vat"))` return `_hpe_contact_managed_refusal()`; then parses `partner_id` with `int()` inside `try/except (TypeError, ValueError)` (failure: delegate to `super()`); `partner = request.env["res.partner"].browse(pid).exists()` (`exists()` is a raw existence query and needs no `sudo()`); if `_hpe_partner_is_employee_contact(partner)` return `_hpe_contact_managed_refusal()`; else `return super().portal_address_submit(partner_id=partner_id, **form_data)` |
 | `deactivate_account` | `(self, validation, password, **post)` | `@route()`; if `_hpe_user_has_employee()` return `self._hpe_redirect("/my", notice="account_managed")`; else `super()` |
 
 `account` body: `partner = request.env.user.partner_id`; if `_hpe_partner_is_employee_contact(partner)`: `employee =

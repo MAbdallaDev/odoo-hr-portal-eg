@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-12
 
-**Status**: Draft
+**Status**: Implemented, quickstart pending (T035)
 
 **Input**: User description: "Level 1, spec 003 of the HR Self-Service Portal: give a portal employee three read-only
 pages inside `/my/ess`: My Profile (who I am and how to reach me), My Contract (job, department, manager, work
@@ -137,7 +137,7 @@ as that employee and search the HTML for each marker.
    the user, or clearing the flag.
 6. **Given** Mona, **When** she calls `read`, `search_read` or `write` on `hr.employee`, `hr.version`, `hr.department`
    or `hr.job` through `/web/dataset/call_kw`, **Then** every call is refused; **When** she reads sensitive fields of
-   her own user record, **Then** none of the marker values is returned (gap G-L1-036).
+   her own user record, **Then** none of the marker values is returned (FR-053, G-L1-036 resolved).
 7. **Given** an employee who has two employee records (two companies), **When** she opens the pages, **Then** only the
    record of her current company is shown.
 
@@ -235,7 +235,8 @@ and, for Mona, an older and a future-dated version so that every rule above can 
   (the model field is a monetary field of the company currency).
 - A manager who is archived: the name is still shown (the many2one value), no link.
 - `/my/account?redirect=/my/addresses` (the native link on the addresses page): the redirect still leads to the profile.
-- An employee posts `/my/address/submit` without `partner_id` (a new delivery address): unaffected, native behaviour.
+- An employee posts `/my/address/submit` without `partner_id` (a new delivery address): unaffected, native behaviour,
+  unless a different Tax ID is sent (FR-061).
 - A `partner_id` that is not a number: the guard ignores it and native code answers as before.
 - Contract documents and attachments exist natively only as chatter attachments of the employee or Enterprise
   documents: none is shown (gap G-L1-033).
@@ -260,8 +261,8 @@ and, for Mona, an older and a future-dated version so that every rule above can 
 
 **Profile**
 
-- **FR-010**: The profile page MUST show exactly: photo (or generated initials), name, job title, company, work email,
-  work phone, work mobile, and the fixed sentence "These details are managed by HR. To change them, please contact
+- **FR-010**: The profile page MUST show exactly: photo (or generated initials), name, job title, company, department,
+  work email, work phone, work mobile, and the fixed sentence "These details are managed by HR. To change them, please contact
   HR."; empty values show "Not set".
 - **FR-011**: The profile page MUST NOT offer any way to change a value (decision G-L1-031).
 
@@ -275,7 +276,7 @@ and, for Mona, an older and a future-dated version so that every rule above can 
 - **FR-020**: The contract page MUST show, from the employee's current `hr.version` only: job title (the version's job
   title, else the job position name), department, manager name, work location name, hours per week and daily hours
   (the schedule name only when there are no day rows, FR-024), contract type name, contract status, contract start date, contract end date ("Open-ended"
-  when empty and a start date exists), trial period end date when set, and the wage only under FR-030.
+  when empty and a start date exists), trial period end date ("Not set" when empty), and the wage only under FR-030.
 - **FR-021**: The current version MUST be `employee.current_version_id` (the latest active version whose
   `date_version` is not after today, else the earliest one); the code MUST NOT use `employee.version_id`, a context key
   or any other version.
@@ -309,6 +310,7 @@ and, for Mona, an older and a future-dated version so that every rule above can 
   keep zero model access (brief section 6 rules 2 and 3).
 - **FR-052**: Every `sudo()` MUST live inside the three model methods (and the two small guard helpers of FR-061), carry
   a `# sudo:` comment, and its result MUST be reduced to plain values before leaving the method.
+- **FR-053**: A portal user must not read, through any RPC on their own user, a field that Odoo limits to a group.
 
 **Account guard (G-L1-023, G-L1-030)**
 
@@ -317,11 +319,14 @@ and, for Mona, an older and a future-dated version so that every rule above can 
   resolves); other users MUST get the native page.
 - **FR-061**: `POST /my/address/submit` MUST answer, without writing anything, the JSON
   `{"invalid_fields": [], "messages": ["Your contact details are managed by HR. Please contact HR to change them."]}`
-  when `partner_id` is the work contact of an active employee; otherwise the native method MUST run unchanged.
+  when `partner_id` is the work contact of an active employee, or when a user linked to an active employee sends a Tax ID
+  (`vat`) that differs from the one on their main contact (Odoo copies the Tax ID of an address to an empty one on its
+  parent, G-L1-118); otherwise the native method MUST run unchanged.
 - **FR-062**: `POST /my/deactivate_account` MUST redirect (303) to `/my?hpe_notice=account_managed` without deactivating
   anything when an active employee is linked to the current user; otherwise native behaviour.
-- **FR-063**: The two notice codes `contact_managed` and `account_managed` MUST be added to
-  `HrPortal._hpe_notice_messages()` with `super()`.
+- **FR-063**: The two notice codes `contact_managed` and `account_managed` MUST be added through
+  `HrPortalAccountGuard._hpe_notice_messages()`, which calls `super()` first; `HrPortal._hpe_notice_messages()` keeps
+  its base `no_access` code.
 
 **Tiles and demo**
 
@@ -348,18 +353,19 @@ and, for Mona, an older and a future-dated version so that every rule above can 
 
 - **SC-001**: Each of the three pages answers 200 for an employee, in at most 40 SQL queries (regression guard
   `HPE_PROFILE_MAX_QUERIES = 40`; the final budget belongs to spec 006, gap G-L1-089).
-- **SC-002**: 100% of the marker values of the never-exposed list (about 40 markers) are absent from the four ESS pages
+- **SC-002**: 100% of the marker values of the never-exposed list (48 markers: 42 strings and 6 dates) are absent from the four ESS pages
   (test `TestNeverExposed`).
 - **SC-003**: 0 occurrences of the wage amount in 4 pages x 2 `Accept` headers with the setting off; exactly 1 on the
   contract page with the setting on for the employee's company; 0 for the other company.
-- **SC-004**: 0 of 5 identifier-guessing attempts (two path forms, three query parameters) return data of another
-  employee.
+- **SC-004**: 0 of 7 identifier-guessing attempts (the path form `/my/ess/<page>/<id>` on each of the three pages, and the
+  query parameters `employee_id`, `id`, `version_id`, `department_id`) return data of another employee.
 - **SC-005**: 100% of the 4 lock-out variants (revoke, archive, group removed, flag cleared) and of the 4 non-employee
   cases (Sara, Omar, plain internal user, anonymous) are redirected on each of the three pages.
 - **SC-006**: 0 new access rows and 0 new record rules are created by this spec (the 002 scan test still passes).
 - **SC-007**: 3 of 3 account paths (`/my/account`, `/my/address/submit`, `/my/deactivate_account`) are refused for
   Mona and unchanged for Sara.
-- **SC-008**: Coverage of the code written by this spec is at least 90%.
+- **SC-008**: Coverage of the code written by this spec is at least 90%, measured as the total of `models/hr_employee_profile.py`,
+  `models/resource_calendar.py`, `tools/profile.py`, `controllers/profile.py` and `controllers/account_guard.py` (`make coverage`).
 
 ## Assumptions
 

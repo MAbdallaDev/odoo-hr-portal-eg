@@ -177,3 +177,40 @@ at `G-L1-101` so they never collide with `L1.md`.
   `UserError` the employee sees only the generic text, so those must become `HpeUserError`. Messages shown only in the
   backend may stay `UserError`.
 - Resolve when: each later spec is aligned before its first task.
+
+## G-L1-116: The PIN marker `MARK-PIN-29` is refused by Odoo's PIN constraint
+- Spec: 003
+- Context: `hr.employee` has `@api.constrains("pin") _verify_pin` (`addons/hr/models/hr_employee.py:1323-1327`) that
+  requires a PIN to be a sequence of digits. The never-exposed fixture of T002 cannot store the marker `MARK-PIN-29`.
+- Options: A) store a digits-only marker (`290029`); B) keep the PIN unset.
+- Default chosen in the docs: A; the marker is `290029` in `data-model.md` 6.3, `HPE_MARKERS` and T023.
+- Blocking: no.
+- Resolve when: the marker list of spec 003 is reviewed.
+
+## G-L1-117: `BaseModel.__getitem__` does not see dot-access field reads
+- Spec: 003
+- Context: The wage-not-read spy of T011 patches `odoo.models.BaseModel.__getitem__` (`odoo/orm/models.py:6693`),
+  but `hr.version.wage` goes through the field descriptor's `__get__` (`odoo/orm/fields.py:1643`) and never calls
+  `__getitem__`. The spy therefore sees `"wage"` only when the field is read with bracket access.
+- Options: A) read the wage with `version["wage"]` so the spy sees it; B) patch the field descriptor in the test.
+- Status: resolved (2026-12-22)
+- Decision: B. The spy of `TestWageRule` patches `fields.Monetary.__get__`, which sees both forms, so a read outside the
+  switch fails the test. `_hpe_contract_values` still reads `version["wage"]` only inside the switch.
+- Blocking: no.
+- Resolve when: resolved.
+
+## G-L1-118: A new address could fill an empty Tax ID on the work contact
+- Spec: 003
+- Status: resolved (2026-12-22)
+- Context: `POST /my/address/submit` without `partner_id` creates a child of the user's main contact. When a `vat` is sent
+  and the main contact has none, Odoo copies it up (`odoo/addons/base/models/res_partner.py:814-824`). An employee could
+  so write one field of a contact that HR manages. Found in the final review of spec 003 (F-05).
+- Options: A) refuse a different Tax ID for linked employees; B) accept the native behaviour.
+- Decision (2026-12-22, maintainer): A, in `HrPortalAccountGuard._hpe_changes_contact_vat` (FR-061). The unchanged value,
+  which the native form always sends, is accepted. Customers keep the native behaviour. Tests in `TestAccountGuard`.
+- Update (2026-12-22, independent review): a `vat` sent as a file part without a file name passed the first version of the
+  guard, and Odoo wrote its text form to the contact. The guard now compares `str(value)`, as Odoo stores it. Checked and
+  safe: `company_name` (Odoo clears it on a child, `res_partner.py:954-955`) and the address of the contact (only children
+  of type `contact` write upwards, and the portal creates `invoice`, `delivery` or `other`).
+- Blocking: no.
+- Resolve when: resolved.

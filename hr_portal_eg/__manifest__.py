@@ -16,11 +16,14 @@
         "views/res_config_settings_views.xml",
         "views/menus.xml",
         "views/portal_templates.xml",
+        "views/portal_profile_templates.xml",
+        "views/resource_calendar_views.xml",
     ],
     "demo": [
         "data/hpe_demo_companies.xml",
         "data/hpe_demo_users.xml",
         "data/hpe_demo_employees.xml",
+        "data/hpe_demo_contracts.xml",
     ],
     "assets": {
         "web.assets_frontend": ["hr_portal_eg/static/src/scss/hpe_portal.scss"],

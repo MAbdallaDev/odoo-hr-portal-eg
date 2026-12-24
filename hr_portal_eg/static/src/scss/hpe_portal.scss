@@ -74,6 +74,11 @@ body:has(.o_hpe_page) header .navbar a:focus-visible {
   flex-wrap: wrap;
 }
 
+.o_hpe_page .o_hpe_breadcrumbs .breadcrumb-item {
+  display: flex;
+  align-items: center;
+}
+
 .o_hpe_page .o_hpe_breadcrumbs .breadcrumb-item > a {
   display: inline-flex;
   align-items: center;
@@ -443,5 +448,151 @@ a.o_hpe_card:hover {
     block-size: 3.25rem;
     border-radius: 1rem;
     font-size: 1.625rem;
+  }
+}
+
+.o_hpe_page .o_hpe_avatar {
+  flex: none;
+  inline-size: 5rem;
+  block-size: 5rem;
+  object-fit: cover;
+  border-radius: 50% !important;
+}
+
+.o_hpe_section {
+  margin-block: 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.o_hpe_info dt {
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.o_hpe_info dd {
+  margin-block-end: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.o_hpe_info dd:last-child {
+  margin-block-end: 0;
+}
+
+.o_hpe_identity {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-block-end: 1rem;
+  padding-block-end: 1rem;
+  border-block-end: 1px solid var(--border-color-translucent);
+}
+
+.o_hpe_identity dd:last-of-type {
+  color: var(--secondary-color);
+}
+
+.o_hpe_identity dd:first-of-type {
+  margin-block-end: 0.125rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.o_hpe_rows > li {
+  padding-block: 0.5rem;
+  border-block-start: 1px solid var(--border-color-translucent);
+}
+
+.o_hpe_rows > li:first-child {
+  border-block-start: 0;
+  padding-block-start: 0;
+}
+
+.o_hpe_rows > li:last-child {
+  padding-block-end: 0;
+}
+
+.o_hpe_week > li > :last-child {
+  font-weight: 700;
+  text-align: end;
+}
+
+@media (min-width: 576px) {
+  .o_hpe_info {
+    display: grid;
+    grid-template-columns: minmax(9.5rem, max-content) minmax(0, 1fr);
+  }
+
+  .o_hpe_info dt,
+  .o_hpe_info dd {
+    inline-size: auto;
+  }
+
+  .o_hpe_info dt {
+    font-size: 0.875rem;
+  }
+
+  #hpe_contract_wage {
+    display: contents;
+  }
+
+  #hpe_contract_wage > * {
+    padding-inline: 0.75rem;
+  }
+
+  .o_hpe_identity .o_hpe_info {
+    display: block;
+  }
+}
+
+@media (min-width: 992px) {
+  .o_hpe_columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1rem;
+  }
+
+  .o_hpe_columns_side {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  #hpe_contract_schedule {
+    order: 1;
+    grid-column: 1 / -1;
+  }
+
+  .o_hpe_week.o_hpe_rows {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+    gap: 0.5rem;
+  }
+
+  .o_hpe_week.o_hpe_rows > li {
+    flex-direction: column;
+    padding: 0.625rem 0.75rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background-color: var(--o-hpe-icon-bg);
+  }
+
+  .o_hpe_week.o_hpe_rows > li > :last-child {
+    margin-block-end: auto;
+    text-align: start;
+  }
+
+  .o_hpe_profile_body {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    column-gap: 1.5rem;
+    align-items: center;
+  }
+
+  .o_hpe_identity {
+    block-size: 100%;
+    margin: 0;
+    padding: 0;
+    border-block-end: 0;
+    border-inline-end: 1px solid var(--border-color-translucent);
   }
 }

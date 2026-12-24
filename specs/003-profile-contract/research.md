@@ -116,7 +116,8 @@ Facts about specs 001 and 002 come from their own `research.md` and contracts.
   employee's own today (`_hpe_today()`, spec 001). **Rationale**: the native helpers are wrong or describe a version span.
 
 ### D4. Wage rule
-- **Decision**: the wage is read only inside `if employee.company_id.sudo().hpe_show_wage:` and only the field `wage`
+- **Decision**: the wage is read only inside `if employee.company_id.hpe_show_wage:` (the employee is the sudo
+  recordset) and only the field `wage`
   (F9), formatted with `format_amount(env, wage, version.currency_id)`; key absent otherwise; row hidden for 0.
   **Rationale**: brief section 6 rule 11; absent key and unread field make "never in a JSON payload" provable by a test on
   the dict. `contract_wage` is computed from `wage` (`hr_version.py:461-471`) and gives no extra information.
@@ -174,8 +175,8 @@ Facts about specs 001 and 002 come from their own `research.md` and contracts.
 ### D13. Tiles
 - **Decision**: override `hr.employee._hpe_service_tiles` in `models/hr_employee_profile.py` with the three tiles of the
   architecture table (`docs/architecture.md` section 4.3, spec 006 `data-model.md` 1.2). The icons exist in Font Awesome 4
-  shipped with Odoo (UNVERIFIED by grep here: the font file path differs; the classes `fa-file-text-o`, `fa-sitemap`,
-  `fa-user` are standard FA 4.7 names; spec 006 asserts the dashboard renders them).
+  shipped with Odoo (verified: `web/static/src/libs/fontawesome/css/font-awesome.css:2,161,786,826`, Font Awesome 4.7.0
+  defines `fa-user`, `fa-sitemap` and `fa-file-text-o`; spec 006 asserts the dashboard renders them).
 
 ### D14. Demo data
 - **Decision**: `data/hpe_demo_contracts.xml` adds `contract_type_id` through the employee records of spec 001, a
@@ -202,11 +203,13 @@ Facts about specs 001 and 002 come from their own `research.md` and contracts.
 
 ## UNVERIFIED summary
 
-| Item | Why | Gap | Fallback |
+All rows were verified by 2026-12-22; no row is open.
+
+| Item | Verification | Gap | Fallback |
 |---|---|---|---|
-| Reading `res.users` own sensitive fields by RPC returns nothing sensitive (F33-F35) | needs a running database | G-L1-036 | test `TestRpcSelfRead`; if a marker leaks, record the finding and add a `res.users._read_format` restriction in a follow-up task |
-| `employee.create_version` and `hr.version.create` with explicit dates in fixtures (F17, F18) | runtime behaviour | none | T002 adjusts the fixture; the test only needs three versions with distinct data |
-| Bytes versus str of `avatar_128` passed to `image_data_uri` (F15, F56) | runtime | none | task T006 converts with `.decode()` if the field returns bytes; test `test_avatar_is_data_uri` |
-| Font Awesome class files (D13) | path not found by grep | none | spec 006 test renders the dashboard |
-| `search` on `current_version_id.department_id` as a related path under sudo (D8) | runtime | none | fallback domain `[('department_id', '=', id)]` (inherited field) |
-| Behaviour of bare `@route()` on `portal_address_submit` (F51) | runtime | none | the log checker would show a warning at install; fix by copying the parent arguments |
+| Reading `res.users` own sensitive fields by RPC returns nothing sensitive (F33-F35) | verified at runtime by `TestRpcSelfRead` (`hr_portal_eg/tests/test_profile_security.py:556-769`, 6 tests green; T037, 2026-12-22) | G-L1-036 resolved | `_self_accessible_fields` hides group-limited fields for `share` users (FR-053) |
+| `employee.create_version` and `hr.version.create` with explicit dates in fixtures (F17, F18) | verified in the fixtures: `create_version` with explicit dates (`hr_portal_eg/tests/common_profile.py:265,277`) and tests pass | none | T002 adjusts the fixture; the test only needs three versions with distinct data |
+| Bytes versus str of `avatar_128` passed to `image_data_uri` (F15, F56) | verified: `avatar_128` bytes handled at `hr_portal_eg/models/hr_employee_profile.py:50-53`; `TestProfileValues.test_avatar_is_data_uri` (`hr_portal_eg/tests/test_profile_values.py:44`) passes | none | task T006 converts with `.decode()` if the field returns bytes; test `test_avatar_is_data_uri` |
+| Font Awesome class files (D13) | verified in the source: `web/static/src/libs/fontawesome/css/font-awesome.css:2,161,786,826` (4.7.0, `fa-user`, `fa-sitemap`, `fa-file-text-o`) | none | spec 006 test renders the dashboard |
+| `search` on `current_version_id.department_id` as a related path under sudo (D8) | verified at runtime: `hr_portal_eg/models/hr_employee_profile.py:147-158`; `TestDepartmentValues.test_members_of_own_department` (`hr_portal_eg/tests/test_department_values.py:18`) passes | none | fallback domain `[('department_id', '=', id)]` (inherited field) |
+| Behaviour of bare `@route()` on `portal_address_submit` (F51) | verified: bare decorators at `hr_portal_eg/controllers/account_guard.py:49-68`; `TestAccountGuard.test_overrides_are_decorated` (`hr_portal_eg/tests/test_account_guard.py:320`) passes and the log has no warning | none | the log checker would show a warning at install; fix by copying the parent arguments |

@@ -1,7 +1,7 @@
 # Data Model: Employee profile, job and contract summary
 
-Addon `hr_portal_eg` (files under `addons/hr_portal_eg/`). Spec 003 stores **nothing** and adds **no** model, no field on a
-native model, no SQL constraint, no access row and no record rule. It reads native data through three model methods and
+Addon `hr_portal_eg` (files under `addons/hr_portal_eg/`). Spec 003 adds **no** model and one
+optional field on a native model (`resource.calendar.hpe_second_calendar_id`, section 8), no SQL constraint, no access row and no record rule. It reads native data through three model methods and
 shows it through three templates. This document therefore describes: what is read and how (section 1), the plain
 values returned (section 2), formats and states (sections 3 and 4), the security position (section 5), the never-exposed
 list (section 6), constants, messages, views and demo data (sections 7 to 10).
@@ -118,7 +118,7 @@ None. The module keeps exactly one access row and two record rules (spec 002); a
 ### 5.2 Wage rule (single place of decision)
 
 ```text
-show = employee.company_id.sudo().hpe_show_wage      # per company, default False
+show = employee.company_id.hpe_show_wage      # employee is the sudo recordset; per company, default False
 if show and version.wage > 0:  values["wage"] = format_amount(env, version.wage, version.currency_id)
 else:                          the key "wage" does not exist, and the field was not read when `show` is False
 ```
@@ -129,22 +129,34 @@ There is no id in any URL. The employee is the session's (`_hpe_get_portal_emplo
 `employee.current_version_id` and is checked to belong to the employee; the department is that version's department;
 the colleagues are searched with the department and the employee's company. Nothing in the request selects data.
 
-### 5.4 sudo inventory (all in `models/hr_employee_profile.py` unless stated)
+### 5.4 sudo inventory
+
+Five functions make six `.sudo()` calls in four files; `controllers/profile.py` and
+`models/resource_calendar.py` have none.
 
 | Where | What | Why it is safe |
 |---|---|---|
-| `_hpe_profile_values` | one `self.sudo()` read of 8 listed values | portal user cannot read `hr.employee`; only the employee resolved from the session; result is plain strings |
-| `_hpe_contract_values` | one `self.sudo()` read of the current version; `company_id.sudo().hpe_show_wage`; wage only when on | fields need the HR manager group; reduced to strings |
-| `_hpe_department_values` | `self.sudo()` search of members in the employee's department and company | names and job titles only |
-| `controllers/account_guard.py` `_hpe_partner_is_employee_contact` | `request.env["res.partner"].sudo().browse(id).employee_ids` truthiness | returns a bool only; the portal user cannot read `employee_ids` |
-| `controllers/account_guard.py` `_hpe_user_has_employee` | `request.env["hr.employee"].sudo().search_count([("user_id", "=", uid)])` | returns a bool only |
+| `models/hr_employee_profile.py` `_hpe_profile_values` | one `self.sudo()` read of 8 listed values | portal user cannot read `hr.employee`; only the employee resolved from the session; result is plain strings |
+| `models/hr_employee_profile.py` `_hpe_contract_values` | one `self.sudo()` read of the current version and `employee.company_id.hpe_show_wage`; wage only when on | fields need the HR manager group; reduced to strings |
+| `models/hr_employee_profile.py` `_hpe_department_values` | two calls: `self.sudo()` for the department name and manager, then `self.env["hr.employee"].sudo()` for the member count and search in the employee's department and company | names and job titles only |
+| `controllers/account_guard.py` `_hpe_partner_is_employee_contact` | one `partner.sudo()` call for `employee_ids` truthiness (`portal_address_submit` checks existence with `browse(pid).exists()`, no sudo) | returns a bool only; the portal user cannot read `employee_ids` |
+| `controllers/account_guard.py` `_hpe_user_has_employee` | one `request.env["hr.employee"].sudo()` call for `search_count([("user_id", "=", uid)])` | returns a bool only |
 
 No `sudo()` in templates and none returns a recordset.
+
+### 5.5 Portal self-read of `res.users` (FR-053, G-L1-036)
+
+`models/res_users.py` overrides `_self_accessible_fields()` (no cache, no `sudo()`): it calls `super()` and, when
+`self.env.user.share` is true, removes from the readable set every field of `self._fields` that has `groups`. A portal
+user therefore gets the native field-access refusal (`AccessError`) for every group-limited field of their own user
+through any RPC (`read`, `search_read`, `web_read`, a search domain on the field). Internal users keep the native
+self-read. The `write()` protection of spec 002 and its 35 protected fields are unchanged. No access row or record rule
+is added.
 
 ## 6. The never-exposed list
 
 No portal page of this spec (and no dashboard card or tile) shows any of the following. Each row is a marker in the test
-fixture of `TestNeverExposed` (task T018); the marker is a unique string (or a date or number that is checked in its
+fixture of `TestNeverExposed` (task T021); the marker is a unique string (or a date or number that is checked in its
 formatted form) searched in the HTML of `/my/ess`, `/my/ess/profile`, `/my/ess/contract` and `/my/ess/department`.
 
 ### 6.1 Other people
@@ -174,13 +186,13 @@ formatted form) searched in the HTML of `/my/ess`, `/my/ess/profile`, `/my/ess/c
 | Private contact | `private_street`, `private_street2`, `private_city`, `private_zip`, `private_state_id`, `private_country_id`, `private_phone`, `private_email`, `private_car_plate`, `km_home_work`, `distance_home_work` | `MARK-STREET-18`, `MARK-STREET2-19`, `MARK-CITY-20`, `MARK-ZIP-21`, `MARK-PHONE-22`, `mark-private-23@example.test`, `MARK-PLATE-24`, distance `8731` |
 | Emergency contact | `emergency_contact`, `emergency_phone` | `MARK-EMERG-25`, `MARK-EPHONE-26` |
 | Bank and pay | `bank_account_ids`, `salary_distribution`, `contract_wage`, `structure_type_id`, `wage` when the switch is off | account number `MARK-IBAN-27`; wage `5233.00` |
-| Badge and PIN | `barcode`, `pin` | `MARK-BADGE-28`, `MARK-PIN-29` |
+| Badge and PIN | `barcode`, `pin` | `MARK-BADGE-28`, `290029` (digits only, G-L1-116) |
 | Education | `certificate`, `study_field`, `study_school` | `MARK-FIELD-30`, `MARK-SCHOOL-31` |
 | HR internal | `additional_note`, `hr_responsible_id`, `departure_reason_id`, `departure_description`, `departure_date`, `contract_template_id`, `category_ids` (tags), `employee_properties`, `hr.department.note` | `MARK-NOTE-32`, officer user name, tag `MARK-TAG-33`, department note `MARK-DEPTNOTE-34` |
 | Chatter and activities | `message_ids`, `activity_ids`, followers | message body `MARK-CHATTER-35` |
 | Technical | database ids of employee, version, partner and user; `user_id.login`; `work_contact_id`; `resource_id` | the ids are checked by regex: no `employee_id=`, `version_id=`, `/web/image/hr.employee` or `/hr.version/` in the HTML; the login `hpe_emp_a` absent |
 
-Count: about 40 markers (the exact fixture table is in task T002). A new sensitive field added by a later Odoo update is
+Count: 48 markers (42 string markers and 6 date markers; the exact fixture table is in task T002). A new sensitive field added by a later Odoo update is
 not shown because the methods read an explicit list; the test list is the documentation of that decision.
 
 ### 6.4 Other exposure channels checked by tests
@@ -189,7 +201,7 @@ not shown because the methods read an explicit list; the test list is the docume
 |---|---|
 | JSON-RPC `call_kw` read/search on `hr.employee`, `hr.version`, `hr.department`, `hr.job`, `hr.work.location`, `hr.contract.type`, `resource.calendar` | refused for the employee and for Sara |
 | `call_kw` on the private methods `_hpe_profile_values`, `_hpe_contract_values`, `_hpe_department_values` | refused (leading underscore) |
-| `res.users` read of own sensitive fields | none of the markers returned (gap G-L1-036) |
+| `res.users` read of own sensitive fields | grouped fields refused with `AccessError`; none of the markers returned (gap G-L1-036, FR-053) |
 | Responses with `Accept: application/json` | still HTML, wage absent |
 
 ## 7. Constants
@@ -250,8 +262,10 @@ All text output uses `t-out` (escaped). Logical classes only (`ms-*`, `me-*`, `t
 |---|---|---|
 | `hpe_employee_mona` (existing record of spec 001, fields added) | `hr.employee` | `contract_type_id` = `hr.contract_type_permanent` |
 | `hpe_employee_youssef` (existing) | `hr.employee` | `contract_type_id` = `hr.contract_type_temporary`, `contract_date_end` = today + 6 months, `trial_date_end` = today + 1 month |
-| `hpe_employee_ahmed` (existing) | `hr.employee` | `contract_type_id` = `hr.contract_type_full_time` |
+| `hpe_employee_ahmed` (existing) | `hr.employee` | `contract_type_id` = `hr.contract_type_full_time`, `parent_id` empty (Odoo gives a new department manager to every member without one; Ahmed works for the other company) |
+| `hpe_department_sales` (existing) | `hr.department` | `manager_id` = `hpe_employee_karim` (brief section 13); set before Ahmed's record |
 | `hpe_version_mona_old` | `hr.version` | `employee_id` Mona, `date_version` `2020-01-01`, `job_title` `Junior Sales Representative`, `wage` `7311`, no contract dates, same department and company; never visible on her pages |
+| `hpe_calendar_cairo_second` | `resource.calendar` | "Cairo late start Sun, Thu 10:00-18:00", company Nile Heights, tz `Africa/Cairo`, Sunday and Thursday 10.0-14.0 and 14.0-18.0; set as `hpe_second_calendar_id` of `hpe_calendar_cairo` |
 
 Spec 001's `date_version` for Mona is later than 2020-01-01, so her current version does not change. The old version has
 no contract start date, so the constraint "end requires start" is not triggered.

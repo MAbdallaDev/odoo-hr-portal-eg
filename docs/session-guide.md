@@ -24,7 +24,8 @@ one of the four places above before the session closes.
 |---|---|---|
 | Main | Plan, decide, change documents, start the next session. No addon code. | Opus 5.5 |
 | Work | Tasks of one spec: code, tests, explanation | Sonnet 5.5 (Opus 5.5 when most tasks of the next phase are `[STRONG]`) |
-| Review | Review one finished spec before merge | Opus 5.5 |
+| Review | Review one finished spec before merge (`implementation-guide.md` §4.3) | Opus 5.5 |
+| Final review | Second review of the implementation **and** of the review, only when `implementation-guide.md` §7 says so | Strongest model available, fresh session |
 
 - Work sessions never open other sessions. They report and stop; the main session (or the
   maintainer by hand) starts the next one.
@@ -132,11 +133,15 @@ A session is closed only when all of these are true:
       under the task in `tasks.md` and the task stays unticked.
 - [ ] `make test ADDON=<addon>` and `make lint` were run, and their real result is reported.
 - [ ] New gaps are in `docs/gaps/` and wrong documents are corrected.
+- [ ] Every ticked task has its `Evidence:` line filled with a real command and result; no
+      `[MANUAL]` task or Definition of done line was ticked.
 - [ ] `git status` is clean.
 - [ ] The reading tour and the check of learning mode are done, or the maintainer skipped them.
 
-The closing report has three lines: tasks done, test result, gaps opened. Do not open or propose the
-next session; that is decided in the main session.
+The closing report uses the template of [AGENTS.md](../AGENTS.md) §9 (tasks with evidence, what was
+not run, requirements touched, numbers changed, documents changed, `[STRONG]` tasks, sudo changes,
+design rules, gaps). The chat answer to the maintainer stays short (section 2); the template is the
+full report. Do not open or propose the next session; that is decided in the main session.
 
 ## 6. Review session (one per spec)
 
@@ -144,12 +149,28 @@ next session; that is decided in the main session.
 Review spec 001 before merge.
 
 Work as described in docs/session-guide.md.
-Review the whole branch against main with docs/implementation-guide.md §4, then check the
-definition of done in §6.2. Report the findings first, do not fix anything yet.
+Review the whole branch against main with docs/implementation-guide.md §4.3 first (evidence
+checks R1 to R9), then §4.1 and §4.2, then the definition of done in §6.2.
+Report the findings first as a table, then the ticks audited, the requirement matrix, the numbers
+searched, the mutations tried and what you did not check. Do not fix anything yet.
 ```
 
 A fresh session reviews better than the one that wrote the code. The manual quickstart is done by
-the maintainer.
+the maintainer; the reviewer never ticks it.
+
+### Final review (only when `implementation-guide.md` §7 applies)
+
+```text
+Final review of spec 003 after the review and its fixes.
+
+Work as described in docs/session-guide.md and docs/implementation-guide.md §7.
+Inputs: the branch against main, specs/003-profile-contract/tasks.md, the implementer's report,
+the reviewer's report and the fix commits.
+Repeat §4.3 on every [STRONG] tick and every SC, then audit the reviewer's work: each finding and
+its fix, three areas the reviewer called fine, and three of the reviewer's mutations.
+Report the findings and a decision (merge / merge after fixes / back to the implementer).
+Do not fix anything.
+```
 
 ## 7. When a session goes wrong
 

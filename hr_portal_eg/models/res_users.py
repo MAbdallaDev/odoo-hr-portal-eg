@@ -1,4 +1,4 @@
-from odoo import models
+from odoo import api, models
 from odoo.exceptions import AccessError
 
 HPE_PORTAL_PROTECTED_USER_FIELDS = frozenset(
@@ -44,6 +44,17 @@ HPE_PORTAL_PROTECTED_USER_FIELDS = frozenset(
 
 class ResUsers(models.Model):
     _inherit = "res.users"
+
+    @api.model
+    def _self_accessible_fields(self):
+        readable, writeable = super()._self_accessible_fields()
+        if self.env.user.share:
+            readable = frozenset(
+                name
+                for name in readable
+                if not (name in self._fields and self._fields[name].groups)
+            )
+        return readable, writeable
 
     def write(self, vals):
         if (

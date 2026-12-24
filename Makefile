@@ -99,8 +99,8 @@ test-ci: ## Same test run as GitHub CI: Postgres + official Odoo 19 image in Doc
 	grep -E 'odoo\.tests\.result|post-tests in' $(CI_LOG) | tail -n 2 || true; \
 	scripts/check_odoo_log.sh $(CI_LOG) $(CHECK_ARGS) && exit $$status
 
-# The demo data tests (spec 001 T021) run here once they exist
-DEMO_TEST = $(if $(wildcard hr_portal_eg/tests/test_demo_data.py),--test-tags=/hr_portal_eg:TestDemoData)
+# The demo data tests (spec 001 T021, spec 003 T027) run here: they need demo data
+DEMO_TEST = $(if $(wildcard hr_portal_eg/tests/test_demo_data.py),--test-tags=/hr_portal_eg:TestDemoData$(comma)/hr_portal_eg:TestProfileDemo)
 
 demo-ci: ## Same as make demo, in the CI Docker image, plus the demo data tests
 	@echo "Installing with demo data in Docker (full log: $(CI_DEMO_LOG)) ..."

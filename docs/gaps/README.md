@@ -83,4 +83,21 @@ Add one row per gap here when the level files are written:
 
 | Id | File | Title | Spec | Blocking |
 |---|---|---|---|---|
+| G-L1-023 | [L1.md](L1.md) | Native "My account" page lets employees edit their work contact | 002 (decided in 003) | no (resolved 2026-12-12) |
+| G-L1-030 | [L1.md](L1.md) | `/my/deactivate_account` is blocked for linked employees | 003 | no |
+| G-L1-031 | [L1.md](L1.md) | Profile is read-only in level 1 | 003 | no |
+| G-L1-032 | [L1.md](L1.md) | Private data is not shown on the profile | 003 | no |
+| G-L1-033 | [L1.md](L1.md) | Contract documents and attachments are excluded | 003 | no |
+| G-L1-034 | [L1.md](L1.md) | Only the current version is shown | 003 | no |
+| G-L1-035 | [L1.md](L1.md) | Wage display details | 003 | no |
+| G-L1-036 | [L1.md](L1.md) | Native `res.users` self-read returns own confidential employee fields | 003 | no (resolved 2026-12-22) |
+| G-L1-037 | [L1.md](L1.md) | Cross-spec inconsistencies found while writing 003 | 003 (001, 002) | no (resolved 2026-12-12) |
+| G-L1-038 | [L1.md](L1.md) | Schedule display and department list limit | 003 | no |
+| G-L1-039 | [L1.md](L1.md) | Native "Edit information" and address links stay visible | 003 | no |
+| G-L1-089 | [L1.md](L1.md) | Performance budget of the dashboard | 006 | no |
 | G-L1-090 | [L1.md](L1.md) | `hr_homeworking` adds seven self-writable weekday location fields | 002 | no (resolved 2026-12-19) |
+| G-L1-114 | [L1-part2.md](L1-part2.md) | The second allowed time is information only | 003, 005 | no |
+| G-L1-115 | [L1-part2.md](L1-part2.md) | Native error text could pass through `_hpe_error_message` | 001-005 | no |
+| G-L1-116 | [L1-part2.md](L1-part2.md) | The PIN marker `MARK-PIN-29` is refused by Odoo's PIN constraint | 003 | no |
+| G-L1-117 | [L1-part2.md](L1-part2.md) | `BaseModel.__getitem__` does not see dot-access field reads | 003 | no (resolved 2026-12-22) |
+| G-L1-118 | [L1-part2.md](L1-part2.md) | A new address could fill an empty Tax ID on the work contact | 003 | no (resolved 2026-12-22) |

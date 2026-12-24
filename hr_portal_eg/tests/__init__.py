@@ -18,3 +18,15 @@ from . import test_portal_shell
 from . import test_backend_views
 from . import test_settings
 from . import test_isolation
+from . import common_profile
+from . import test_profile_fixtures
+from . import test_profile_helpers
+from . import test_profile_values
+from . import test_profile_pages
+from . import test_contract_values
+from . import test_department_values
+from . import test_profile_tiles
+from . import test_profile_security
+from . import test_account_guard
+from . import test_profile_demo
+from . import test_second_schedule
