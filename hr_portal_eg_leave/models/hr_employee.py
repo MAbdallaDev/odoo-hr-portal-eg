@@ -1,5 +1,8 @@
 from odoo import models
 from odoo.tools import formatLang
+from odoo.tools.misc import format_date
+
+from .hr_leave import HPE_LEAVE_PAGE_SIZE
 
 
 class HrEmployee(models.Model):
@@ -91,3 +94,62 @@ class HrEmployee(models.Model):
         return leaves.search(
             [("id", "=", leave_id), ("employee_id", "=", self.id)], limit=1
         )
+
+    def _hpe_authorization_type(self):
+        """Return the company's authorization type if this employee may use it.
+
+        Internal: a sudo record, or an empty recordset.
+        """
+        self.ensure_one()
+        # sudo: no ACL on res.company settings; only the type of the own company is read
+        authorization_type = self.sudo().company_id.hpe_authorization_type_id
+        return self._hpe_offered_leave_types().filtered(
+            lambda leave_type: leave_type == authorization_type
+            and leave_type.request_unit == "hour"
+        )
+
+    def _hpe_status_labels(self):
+        return {
+            "pending": self.env._("Pending"),
+            "approved": self.env._("Approved"),
+            "refused": self.env._("Refused"),
+            "cancelled": self.env._("Cancelled"),
+        }
+
+    def _hpe_leave_row(self, leave):
+        """Reduce one leave to the plain values shared by the list and the detail."""
+        portal_status = leave._hpe_portal_status()
+        return {
+            "id": leave.id,
+            "type_name": leave.holiday_status_id.name,
+            "date_from": format_date(self.env, leave.request_date_from),
+            "date_to": format_date(self.env, leave.request_date_to),
+            "duration": leave.duration_display,
+            "portal_status": portal_status,
+            "status_label": self._hpe_status_labels()[portal_status],
+            "state_label": leave._hpe_time_off_state_labels()[leave.state],
+        }
+
+    def _hpe_time_off_page_values(self, page=1):
+        """Return the plain values of the time off page: balances and own requests."""
+        self.ensure_one()
+        # sudo: no ACL on hr.leave; the domain is pinned to this employee
+        leaves_sudo = self.env["hr.leave"].sudo()
+        domain = [("employee_id", "=", self.id)]
+        leaves = leaves_sudo.search(
+            domain,
+            order="request_date_from desc, id desc",
+            limit=HPE_LEAVE_PAGE_SIZE,
+            offset=(page - 1) * HPE_LEAVE_PAGE_SIZE,
+        )
+        return {
+            "can_request_authorization": bool(self._hpe_authorization_type()),
+            "balances": self._hpe_time_off_balances(),
+            "rows": [
+                {**self._hpe_leave_row(leave), "url": f"/my/ess/time-off/{leave.id}"}
+                for leave in leaves
+            ],
+            "total": leaves_sudo.search_count(domain),
+            "page": page,
+            "step": HPE_LEAVE_PAGE_SIZE,
+        }

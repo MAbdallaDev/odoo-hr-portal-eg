@@ -156,7 +156,7 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   Test: `TestStatusMapping`
   Covers: FR-004.
   Evidence: update run: `TestStatusMapping` 3 tests, 0 failed (2026-12-24). T006 used no literal, so nothing to replace.
-- [ ] T009 [US1] Page values. Tests in `tests/test_page_values.py` class `TestPageValues(HpeLeaveCommon)`: `test_empty` (no leave: `rows == []`,
+- [X] T009 [US1] Page values. Tests in `tests/test_page_values.py` class `TestPageValues(HpeLeaveCommon)`: `test_empty` (no leave: `rows == []`,
   `total == 0`, `step == 20`, balances present), `test_rows_of_other_employee_excluded`, `test_order_start_date_desc`, `test_row_shape` (keys exactly
   `id, type_name, date_from, date_to, duration, portal_status, status_label, state_label, url`; `url == "/my/ess/time-off/%d" % id`; dates are strings
   from `format_date`), `test_status_labels` (`Pending`, `Approved`, `Refused`, `Cancelled`), `test_pagination` (25 leaves: page 1 has 20 rows, page 2 has
@@ -164,7 +164,10 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   are `str`, `int`, `float`, `bool`, `list`, `dict`). Implement `_hpe_time_off_page_values(page=1)` per `contracts/methods.md` §1.6.
   Test: `TestPageValues`
   Covers: FR-003, FR-004.
-  Evidence: NOT RUN.
+  Evidence: red first (no such method), then update run: `TestPageValues` 8 tests, 0 failed (2026-12-24). With an empty domain
+  `test_rows_of_other_employee_excluded` failed; restored. The page beyond the end is part of `test_pagination`;
+  `test_can_request_authorization` is new. `_hpe_authorization_type()` (contract 1.4b) is added here, because the page needs it;
+  its own tests come with T031.
 - [ ] T010 [US1] [STRONG] Detail values and the two guards. Tests in `tests/test_detail_values.py` class `TestDetailValues(HpeLeaveCommon)`:
   `test_foreign_leave_returns_none`, `test_shape` (keys of `contracts/methods.md` §1.8), `test_description_returned` (`private_name`), `test_attachment_names_only`
   (an attachment on the leave: list of `{"name": ...}` only, no id, no url), `test_period_text_half_day` ("Morning" / "Afternoon" text, "" for a full day of a half-day type), `test_period_text_hours`
