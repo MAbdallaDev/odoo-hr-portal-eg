@@ -170,6 +170,9 @@ Portal create: `_hpe_leave_create(values)` with allow-listed keys (`holiday_stat
 leave type checked against the employee's company and allowed types. Portal withdraw/cancel:
 see §4.3.
 
+Native methods that answer every logged-in user with company holidays, mandatory days or the return date of a colleague refuse
+portal users (`hr_portal_eg_leave/models/native_guard.py`; tested list in `specs/005-time-off/research.md`).
+
 **`hr.leave.type`, `hr.leave.allocation`**: native rules and ACLs unchanged; no row for
 `group_hpe_employee`. Types and balances are read under sudo with the employee in context
 (`with_context(employee_id=employee.id)`), filtered on the employee's company.

@@ -217,15 +217,34 @@ duration of a transient leave built with `new()` (`TestLeavePreview.test_preview
 
 ## Native routes and methods a portal employee can call
 
-Found on 2026-12-24 by **reading** the source; nothing here was run yet. Task T034 tests each row and decides on a guard.
-`request.env.user` is a sudo record, so `env.user.employee_id` is one too: a method that continues from it skips access rights.
+Tested on 2026-12-24 (T034) with real requests of a portal employee and of a portal customer:
+`tests/test_native_guard.py` class `TestNativeLeaveGuard`. `request.env.user` is a sudo record, so `env.user.employee_id` is one
+too: a method that continues from it skips access rights. Internal users keep the native behaviour everywhere.
 
-| Entry point | What the source does | Expected for a portal employee |
+**Guarded in `models/native_guard.py`, because they answered:**
+
+| Entry point | What a portal user got | Now |
 |---|---|---|
-| `GET /leave/approve`, `/leave/validate`, `/leave/refuse`, `/allocation/validate`, `/allocation/refuse` (`hr_holidays/controllers/main.py`) | checks a signed token (`mail/controllers/mail.py:57-77`), then calls the action on a record **without** `sudo()`; every exception becomes a redirect | refused by access rights, also with a valid token; to be proven |
-| `hr.employee.get_public_holidays_data`, `get_mandatory_days_data`, `get_special_days_data` (`@api.model`), `get_mandatory_days` (`hr_holidays/models/hr_employee.py:290-378`) | continue from `env.user.employee_id` (sudo) when the context has no employee | **probably answer** with names and dates of the company's public holidays and mandatory days; no data of another employee |
-| `hr.employee.get_time_off_dashboard_data`, `get_allocation_requests_amount`; `hr.leave.type.get_allocation_data_request`, `has_accrual_allocation` | search `hr.leave.type` or `hr.leave.allocation` in the caller's environment | refused by access rights; to be proven |
-| `hr.leave.get_unusual_days` (`hr_leave.py:1658`) | drops sudo first (`employee.sudo(False)`) | refused by access rights; to be proven |
-| `res.users.leave_date_to` (`hr_holidays/models/res_users.py`) | added to `SELF_READABLE_FIELDS`, related to the own employee | own return date only; compare with `_self_accessible_fields` of spec 003 (G-L1-036) |
+| `hr.employee.get_public_holidays_data`, `get_mandatory_days_data`, `get_special_days_data`, `get_mandatory_days` (`hr_holidays/models/hr_employee.py:290-378`) | names and dates of public holidays and mandatory days, also as a customer; a posted `allowed_company_ids` gave **any company**, because `env.companies` is not checked under sudo | `AccessError` |
+| `res.users.leave_date_to`, `res.partner.leave_date_to` | the return date of a colleague, only when both contacts have the same parent contact (native rule `res_users_rule_portal`, G-L1-029) | `AccessError`; the own date stays readable |
+| `im_status` of a user or partner | "on leave" of such a colleague | the status without "on leave" |
+| `display_name` of a user with `formatted_display_name` in the context | "Back on <date>" of such a colleague | the name only |
 
-`hr_holidays_attendance` (`auto_install`, needs `hr_attendance` and `hr_holidays`) declares no route.
+**Refused by Odoo itself (tests, no code):**
+
+| Entry point | Result |
+|---|---|
+| `GET /leave/approve`, `/leave/validate`, `/leave/refuse`, `/allocation/validate`, `/allocation/refuse` (`hr_holidays/controllers/main.py`) with a **valid** token | a redirect; own and foreign records unchanged. The same links work for HR |
+| a portal user as `leave_manager_id` | Odoo refuses to save it (G-L1-125); with the value forced by SQL the links and `action_approve`, `action_refuse` of `hr.leave` and `hr.leave.report.calendar` are refused |
+| `hr.employee.get_time_off_dashboard_data`, `get_allocation_requests_amount`; `hr.leave.type.get_allocation_data_request`, `has_accrual_allocation` | `AccessError`; `has_accrual_allocation` is a constant `False` for a customer |
+| `get_unusual_days` of `hr.leave`, `hr.leave.report.calendar`, `calendar.event` | `AccessError`; for a user without employee every day is `False` |
+| `res.partner.get_working_hours_for_all_attendees` (`hr_calendar`, installed by itself): reads employees under sudo and would show a colleague's days off | `AccessError` on the schedule; `[]` for an employee without a contract |
+| `hr.leave.report`, `hr.leave.report.calendar`, `hr.leave.employee.type.report`; the wizards that cancel, generate and print | `AccessError` |
+| `/report/html/hr_holidays.report_holidayssummary` with a form | 403 |
+| files of a colleague's request through `/web/content` and `/web/image` | not served |
+| `mail.message`, `calendar.event` | only the own request: comments that are not internal, and the own calendar event |
+
+Besides these, every public method of every installed model (66,440 calls with guessed arguments, all addons installed) was called
+once as both users: none returned the type, reason, name or dates of a colleague's request. That was a search, not a test
+that stays in the repository, and it proves nothing about other arguments or modules installed later. `hr_holidays`,
+`hr_holidays_attendance` and `hr_calendar` do not extend `lazy_session_info` or `session_info`, and declare no `auth="public"` route.

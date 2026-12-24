@@ -293,3 +293,11 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A.
 - Blocking: no.
 - Resolve when: a company needs a longer single request (HR can always create it in the Time Off app).
+
+## G-L1-125: A portal employee cannot be the manager of another employee
+- Spec: 005
+- Context: `hr_holidays` makes the manager (`parent_id`) of an employee the time off approver and adds that user to the group "Time Off Responsible", which implies an internal user. For a portal user Odoo refuses to save the employee: "cannot be at the same time in exclusive groups" (seen on 2026-12-24; `hr_holidays/models/hr_employee.py:194-226`). A team leader who only has portal access can therefore not be set as manager once `hr_holidays` is installed.
+- Options: A) native behaviour: a manager has an internal user, or no user; B) skip the approver for a manager with a portal user, so that HR approves.
+- Default chosen in the docs: A (no portal user can become an approver).
+- Blocking: no.
+- Resolve when: a company has team leaders without an internal user, or level 3 defines approvals in the portal.

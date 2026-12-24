@@ -459,7 +459,7 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
 
 These tasks add checks; they do not change what T001 to T032 ask for.
 
-- [ ] T034 [STRONG] Native entry points. Read "Native routes and methods" in `research.md`. In `tests/test_native_guard.py` class `TestNativeLeaveGuard(HpeLeaveHttpCommon)`
+- [X] T034 [STRONG] Native entry points. Read "Native routes and methods" in `research.md`. In `tests/test_native_guard.py` class `TestNativeLeaveGuard(HpeLeaveHttpCommon)`
   tagged `hpe_security`, call each one as `hpe_emp_a` and `hpe_customer`: `test_leave_action_links_change_nothing` (`/leave/approve`, `/leave/validate`, `/leave/refuse` with a **valid**
   token, on own and foreign leaves, `confirm` and `validate`), `test_allocation_action_links_change_nothing` (`/allocation/validate`, `/allocation/refuse`), `test_native_rpc_methods_give_no_data`
   (every method of the research table), `test_portal_user_as_time_off_approver_cannot_approve` (`leave_manager_id` = the portal user), `test_internal_approver_keeps_native_links`. Where a call gives data or
@@ -467,7 +467,12 @@ These tasks add checks; they do not change what T001 to T032 ask for.
   code. Write in the documents only what the tests prove.
   Test: `TestNativeLeaveGuard`
   Covers: FR-013, FR-019, SC-002.
-  Evidence: NOT RUN.
+  Evidence: red first: 17 failures, all in two places (company holidays and mandatory days; return date of a colleague under the same
+  parent contact); every other entry point was already refused. Then update run (2026-12-24): `TestNativeLeaveGuard` 8 tests, 0 failed,
+  with this addon alone and with all addons, there together with `TestNativeAttendanceGuard` (14 tests, 0 failed). New guards in
+  `models/native_guard.py`, no `sudo()`. Broken once each, restored: the internal-user check (`test_company_days_give_no_data` failed),
+  the field access and the "on leave" filter (`test_return_date_of_a_colleague`). A search over all public methods found nothing more
+  (`research.md`). New gap G-L1-125.
 - [X] T035 Run the real script. `tests/time_off_preview_runner.js` and `tests/test_preview_script.py` class `TestPreviewScript(HpeLeaveHttpCommon)`, as `attendance_punch_runner.js` and `test_punch_script.py` of
   spec 004 (Node, stubbed browser, with `setup`, `willStart` and `start`): `test_registered_on_the_form`, `test_blocks_follow_the_type`, `test_document_required_follows_the_type`, `test_balance_follows_the_type`,
   `test_request_fields` (never the description or the file), `test_server_accepts_what_the_script_sends`, `test_message_written_as_text`, `test_network_failure_writes_nothing`,

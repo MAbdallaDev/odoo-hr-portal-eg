@@ -226,7 +226,16 @@ Returns `HPE_LEAVE_STATUS_MAP.get(self.state)` (single record).
 
 `_check_hpe_annual_leave_type_company`, `_check_hpe_authorization_type` and the hours check (data-model §1.2). No other method.
 
-## 4. Who may call what
+## 4. Native guards (file `models/native_guard.py`)
+
+- `hr.employee.get_public_holidays_data`, `get_mandatory_days_data`, `get_mandatory_days`: `AccessError` when `env.user` is not
+  internal; `get_special_days_data` calls the first two.
+- `res.users` and `res.partner`: `leave_date_to` is not readable by a portal user except on the own record;
+  `_get_on_leave_ids` and `_compute_display_name` tell a portal user nothing about others.
+
+What was tried and what Odoo refuses by itself: `research.md`, "Native routes and methods".
+
+## 5. Who may call what
 
 | Method | Caller | Guard |
 |---|---|---|

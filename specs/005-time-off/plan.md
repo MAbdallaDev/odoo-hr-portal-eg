@@ -78,6 +78,7 @@ addons/hr_portal_eg_leave/
 ├── models/res_config_settings.py                (C) related fields
 ├── models/hr_leave.py                           (C) module constants, _hpe_time_off_state_labels, _hpe_portal_status
 ├── models/hr_employee.py                        (C) tiles hook and all _hpe_* methods of contracts/methods.md §1
+├── models/native_guard.py                       (C) refuses native methods that answered a portal user (research.md)
 ├── static/src/interactions/time_off_preview.js  (C) HpeTimeOffPreview
 ├── static/src/scss/hpe_time_off.scss            (C)
 ├── views/hr_leave_type_views.xml                (C) checkbox on the type form
@@ -90,7 +91,8 @@ addons/hr_portal_eg_leave/
     ├── test_find_own_leave.py  test_page_values.py  test_detail_values.py  test_form_values.py
     ├── test_leave_check.py  test_leave_create.py  test_preview.py  test_withdraw_cancel.py
     ├── test_annual_balance.py  test_tiles.py  test_authorization.py
-    └── test_time_off_controller.py  test_time_off_security.py  test_query_count.py
+    ├── test_time_off_controller.py  test_time_off_security.py  test_native_guard.py
+    └── test_preview_script.py  test_query_count.py  test_time_off_design.py  test_time_off_demo.py
 ```
 
 Files that are NOT created: `security/ir.model.access.csv`, `security/ir_rules.xml`, `data/*.xml`, any model file for a new
