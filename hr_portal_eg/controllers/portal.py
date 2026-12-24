@@ -1,5 +1,8 @@
+import logging
 import re
 from urllib.parse import quote
+
+import psycopg2
 
 from odoo import models
 from odoo.http import request, route
@@ -8,10 +11,13 @@ from odoo.addons.portal.controllers.portal import CustomerPortal
 
 from ..tools.validation import HpeUserError
 
+_logger = logging.getLogger(__name__)
+
 HPE_NOTICE_PARAM = "hpe_notice"
 HPE_URL_PREFIX = "/my/ess"
 HPE_ICON_PATTERN = re.compile(r"^fa-[a-z0-9-]+$")
 HPE_DEFAULT_ICON = "fa-circle"
+HPE_CARD_TONES = ("neutral", "success", "warning", "danger")
 
 # A path that stays on this site: one leading "/", no backslash, no control character.
 _LOCAL_PATH_RE = re.compile(r"/(?![/\\])[^\\\x00-\x1f\x7f]*")
@@ -49,7 +55,9 @@ class HrPortal(CustomerPortal):
             hpe_page_key=page_key,
             hpe_employee=employee._hpe_portal_header_values(),
             hpe_nav_items=self._hpe_sort_items(
-                self._hpe_clean_tiles(employee._hpe_service_tiles())
+                self._hpe_clean_tiles(
+                    self._hpe_safe_hook(employee, "_hpe_service_tiles")
+                )
             ),
             hpe_breadcrumbs=self._hpe_breadcrumbs(title),
             hpe_notice=self._hpe_notice_text(notice),
@@ -101,25 +109,57 @@ class HrPortal(CustomerPortal):
         return self._hpe_generic_error()
 
     def _hpe_dashboard_items(self, employee):
-        """Return the sorted cards and cleaned, sorted tiles of the employee."""
-        cards = self._hpe_sort_items(employee._hpe_dashboard_cards())
-        tiles = self._hpe_sort_items(
-            self._hpe_clean_tiles(employee._hpe_service_tiles())
+        """Return (cards, tiles): cleaned, sorted lists of plain dicts."""
+        cards = self._hpe_clean_cards(
+            self._hpe_safe_hook(employee, "_hpe_dashboard_cards")
         )
-        return cards, tiles
+        tiles = self._hpe_clean_tiles(
+            self._hpe_safe_hook(employee, "_hpe_service_tiles")
+        )
+        return self._hpe_sort_items(cards), self._hpe_sort_items(tiles)
+
+    def _hpe_safe_hook(self, employee, name):
+        """Return what the hook `name` of the employee gives, or [] when it fails."""
+        try:
+            return getattr(employee, name)()
+        except psycopg2.Error:
+            # The transaction is aborted: Odoo has to retry or fail the request.
+            raise
+        except Exception:
+            # deliberate: a contributor must never break the portal
+            _logger.exception(
+                "Dashboard hook %s failed for employee %s", name, employee.id
+            )
+            return []
+
+    def _hpe_is_own_url(self, url):
+        """Tell whether the link stays under /my/ess."""
+        return (
+            isinstance(url, str)
+            and (url == HPE_URL_PREFIX or url.startswith(HPE_URL_PREFIX + "/"))
+            and "/../" not in url
+        )
+
+    def _hpe_clean_cards(self, cards):
+        """Drop cards without an own link; make the texts and the tone safe to show."""
+        cleaned = []
+        for card in cards or []:
+            if not isinstance(card, dict) or not self._hpe_is_own_url(card.get("url")):
+                continue
+            item = dict(card)
+            for key in ("title", "value", "subtitle"):
+                text = card.get(key)
+                item[key] = "" if text is None else str(text)
+            if card.get("tone") not in HPE_CARD_TONES:
+                item["tone"] = "neutral"
+            cleaned.append(item)
+        return cleaned
 
     def _hpe_clean_tiles(self, tiles):
         """Drop unsafe tile links and fill the defaults of the other keys."""
         cleaned = []
         for tile in tiles or []:
-            if not isinstance(tile, dict):
-                continue
-            url = tile.get("url")
-            if (
-                not isinstance(url, str)
-                or not (url == HPE_URL_PREFIX or url.startswith(HPE_URL_PREFIX + "/"))
-                or "/../" in url
-            ):
+            if not isinstance(tile, dict) or not self._hpe_is_own_url(tile.get("url")):
                 continue
             item = dict(tile)
             icon = tile.get("icon")

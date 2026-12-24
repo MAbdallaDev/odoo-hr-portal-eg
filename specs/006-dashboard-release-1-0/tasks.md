@@ -107,7 +107,7 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   Evidence: `make test` (all addons, start of the branch plus these tests) -> 17 failed, 1 error(s) of 942 tests; every failure
   is in `test_dashboard.py` (no isolation: HTTP 500; no `url`, `tone` or text check; no `<bdi>`), the 929 older tests are green.
   Green from the start, as guards for T002: `test_known_tones_kept`, `test_database_error_is_not_swallowed` (2026-12-24).
-- [ ] T002 [US1] Implement in `hr_portal_eg/controllers/portal.py` as in `contracts/methods.md` §6: constant `HPE_CARD_TONES`, a module
+- [X] T002 [US1] Implement in `hr_portal_eg/controllers/portal.py` as in `contracts/methods.md` §6: constant `HPE_CARD_TONES`, a module
   `_logger`, `_hpe_safe_hook(employee, name)` (calls one hook; `except psycopg2.Error: raise`; then `except Exception` with
   `_logger.exception("Dashboard hook %s failed for employee %s", name, employee.id)`, the comment
   `# deliberate: a contributor must never break the portal`, and `[]`), `_hpe_is_own_url(url)` (the rule now written inside
@@ -117,7 +117,10 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   `/my/ess/`, change nothing else in them.
   Test: the command of T001, then `make test ADDON=hr_portal_eg`.
   Covers: FR-001, FR-002, FR-007, FR-009, FR-010, FR-012.
-  Evidence: _(command, result, date)_
+  Evidence: the three classes of T001 with `TestDashboardItems`, `TestPortalShell`, `TestPortalNav` and
+  `TestPortalShellSecurity` on a clone of the installed test database, `odoo-bin -u <addon> --test-tags <the classes>
+  --stop-after-init` (rules 19 and 27) -> 0 failed, 0 error(s) of 47 tests; `make test ADDON=hr_portal_eg` -> 0 failed, 0
+  error(s) of 410 tests, clean log (2026-12-24).
 - [ ] T003 [US1] [STRONG] Add class `TestDashboardSecurity(HpeAccessHttpCommon)` with the tag `hpe_security` to
   `hr_portal_eg/tests/test_dashboard.py`: `test_other_company_sees_only_own_cards` (the patched cards hook returns one card with
   `value = "employee-%s-end" % self.id`: `hpe_emp_a` and `hpe_emp_c` each see only their own text), `test_employee_parameter_ignored`

@@ -44,9 +44,27 @@ class TestDashboardItems(HpeAccessCommon):
 
     def test_sorted_by_sequence_then_key(self):
         cards = [
-            {"key": "b", "sequence": 20, "title": "B", "value": "2"},
-            {"key": "z", "sequence": 10, "title": "Z", "value": "1"},
-            {"key": "a", "sequence": 10, "title": "A", "value": "1"},
+            {
+                "key": "b",
+                "sequence": 20,
+                "title": "B",
+                "value": "2",
+                "url": "/my/ess/b",
+            },
+            {
+                "key": "z",
+                "sequence": 10,
+                "title": "Z",
+                "value": "1",
+                "url": "/my/ess/z",
+            },
+            {
+                "key": "a",
+                "sequence": 10,
+                "title": "A",
+                "value": "1",
+                "url": "/my/ess/a",
+            },
         ]
         tiles = [
             {
@@ -79,8 +97,14 @@ class TestDashboardItems(HpeAccessCommon):
 
     def test_bad_sequence_does_not_break_sorting(self):
         cards = [
-            {"key": "b", "sequence": "high", "title": "B", "value": "1"},
-            {"key": "a", "sequence": 5, "title": "A", "value": "1"},
+            {
+                "key": "b",
+                "sequence": "high",
+                "title": "B",
+                "value": "1",
+                "url": "/my/ess/b",
+            },
+            {"key": "a", "sequence": 5, "title": "A", "value": "1", "url": "/my/ess/a"},
         ]
 
         result_cards, _tiles = self._items(cards, [])
@@ -168,7 +192,7 @@ class TestDashboardItems(HpeAccessCommon):
         self.assertEqual(result, ([], []))
 
     def test_returns_tuple_of_two_lists(self):
-        card = {"key": "c", "title": "C", "value": "1"}
+        card = {"key": "c", "title": "C", "value": "1", "url": "/my/ess/c"}
         tile = {"key": "t", "title": "T", "url": "/my/ess/t"}
 
         result = self._items([card], [tile])
@@ -324,6 +348,7 @@ class TestPortalShellSecurity(HpeAccessHttpCommon):
                 "key": f"card-{index}",
                 "title": f"Card {index}",
                 "value": str(index),
+                "url": f"/my/ess/card-{index}",
             }
             for index in range(3)
         ]

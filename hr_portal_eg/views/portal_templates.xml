@@ -89,15 +89,15 @@
                 class="o_hpe_card_title"
                 t-out="card.get('title') or ''"
               />
-                            <span
-                class="o_hpe_card_value"
-                t-out="card.get('value') or ''"
-              />
+                            <span class="o_hpe_card_value">
+                                <bdi t-out="card.get('value') or ''" />
+                            </span>
                             <span
                 t-if="card.get('subtitle')"
                 class="o_hpe_card_subtitle"
-                t-out="card.get('subtitle')"
-              />
+              >
+                                <bdi t-out="card.get('subtitle')" />
+                            </span>
                         </a>
                     </div>
                 </div>
