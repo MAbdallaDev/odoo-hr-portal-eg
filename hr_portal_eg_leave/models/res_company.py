@@ -1,0 +1,70 @@
+from odoo import api, fields, models
+from odoo.exceptions import ValidationError
+
+
+class ResCompany(models.Model):
+    _inherit = "res.company"
+
+    hpe_annual_leave_type_id = fields.Many2one(
+        "hr.leave.type",
+        string="Annual Leave Type",
+        ondelete="set null",
+        copy=False,
+        check_company=False,
+        help="Time off type whose remaining balance is shown on the Employee Portal "
+        "dashboard.",
+    )
+    hpe_authorization_type_id = fields.Many2one(
+        "hr.leave.type",
+        string="Authorization Type",
+        ondelete="set null",
+        copy=False,
+        check_company=False,
+        help="Time off type counted in hours that employees use to request an "
+        "authorization on the portal. Empty: no authorization button.",
+    )
+    hpe_authorization_min_hours = fields.Float(
+        string="Shortest Authorization (hours)", default=1.0
+    )
+    hpe_authorization_max_hours = fields.Float(
+        string="Longest Authorization (hours)", default=3.0
+    )
+
+    _hpe_authorization_hours_check = models.Constraint(
+        "CHECK(hpe_authorization_min_hours > 0"
+        " AND hpe_authorization_max_hours >= hpe_authorization_min_hours"
+        " AND hpe_authorization_max_hours <= 24)",
+        "The authorization hours are not valid.",
+    )
+
+    @api.constrains("hpe_annual_leave_type_id")
+    def _check_hpe_annual_leave_type_company(self):
+        for company in self:
+            # sudo: the constraint runs for a settings user who may not read every type
+            leave_type_sudo = company.hpe_annual_leave_type_id.sudo()
+            if leave_type_sudo.company_id and leave_type_sudo.company_id != company:
+                raise ValidationError(
+                    self.env._(
+                        "The annual leave type must be shared or belong "
+                        "to this company."
+                    )
+                )
+
+    @api.constrains("hpe_authorization_type_id")
+    def _check_hpe_authorization_type(self):
+        for company in self:
+            # sudo: the constraint runs for a settings user who may not read every type
+            leave_type_sudo = company.hpe_authorization_type_id.sudo()
+            if not leave_type_sudo:
+                continue
+            if leave_type_sudo.company_id and leave_type_sudo.company_id != company:
+                raise ValidationError(
+                    self.env._(
+                        "The authorization type must be shared or belong "
+                        "to this company."
+                    )
+                )
+            if leave_type_sudo.request_unit != "hour":
+                raise ValidationError(
+                    self.env._("The authorization type must be counted in hours.")
+                )

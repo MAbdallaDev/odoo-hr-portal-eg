@@ -35,6 +35,8 @@ class HpeLeaveMixin:
             "HPE Auto", leave_validation_type="no_validation"
         )
 
+        cls.company_a.hpe_authorization_type_id = cls.type_hours
+
         for employee in (cls.employee_a, cls.employee_b):
             cls._hpe_allocate(employee, cls.type_paid, 10)
 

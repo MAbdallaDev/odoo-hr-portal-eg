@@ -84,7 +84,7 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   Test: `TestLeaveTypeField`
   Covers: FR-016.
   Evidence: red first (`Invalid field hpe_portal_available`), then update run of the addon: 5 tests, 0 failed (2026-12-24).
-- [ ] T004 [US4] [STRONG] Company field, constraint and settings. Tests in `tests/test_company_setting.py` class
+- [X] T004 [US4] [STRONG] Company field, constraint and settings. Tests in `tests/test_company_setting.py` class
   `TestAnnualLeaveSetting(HpeLeaveCommon)`: `test_default_empty`, `test_shared_type_accepted` (type without company),
   `test_own_company_type_accepted`, `test_other_company_type_refused` (company A with `type_other_company` raises
   `ValidationError` with the text "The annual leave type must be shared or belong to this company."), `test_ondelete_set_null`
@@ -97,7 +97,10 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   both constraints has its `# sudo:` comment.
   Test: `TestAnnualLeaveSetting`, `TestAuthorizationSetting`
   Covers: FR-017, FR-022.
-  Evidence: NOT RUN.
+  Evidence: red first (unknown fields), then update run of the addon: 18 tests, 0 failed (2026-12-24). Guard broken once: the
+  company and the unit comparison in both constraints of `res_company.py`; `test_other_company_type_refused` (both classes) and
+  `test_day_type_refused` failed; restored. The hours limits are a database constraint, so the test expects `CheckViolation`.
+  `sudo()`: the two constraints of the plan inventory.
 
 ## Phase 3: User Story 1 (P1): see my balances and my requests
 

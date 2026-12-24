@@ -1,2 +1,41 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<odoo />
+<odoo>
+    <record id="res_config_settings_view_form_hpe_leave" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.hpe.leave</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="hr_portal_eg.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='hr_portal_eg']" position="inside">
+                <block title="Time Off" name="hpe_time_off_block">
+                    <setting
+            id="hpe_annual_leave_type_setting"
+            string="Annual Leave Type"
+            company_dependent="1"
+            help="The balance of this time off type is shown on the portal dashboard."
+          >
+                        <field
+              name="hpe_annual_leave_type_id"
+              domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]"
+            />
+                    </setting>
+                    <setting
+            id="hpe_authorization_setting"
+            string="Authorization"
+            company_dependent="1"
+            help="Short absence in hours. For a monthly balance, use an allocation with an accrual plan in Time Off."
+          >
+                        <field
+              name="hpe_authorization_type_id"
+              domain="[('request_unit', '=', 'hour'), '|', ('company_id', '=', False), ('company_id', '=', company_id)]"
+            />
+                        <div>
+                            From <field name="hpe_authorization_min_hours" /> to <field
+                name="hpe_authorization_max_hours"
+              /> hours
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>
