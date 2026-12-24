@@ -76,3 +76,18 @@ class HrEmployee(models.Model):
         if request_unit == "hour":
             return self.env._("%(amount)s hours", amount=text)
         return self.env._("%(amount)s days", amount=text)
+
+    def _hpe_find_own_leave(self, leave_id):
+        """Return this employee's leave as a sudo record, or an empty recordset.
+
+        The only way the portal reaches a leave by id: a missing one and one of
+        somebody else give the same answer. Internal.
+        """
+        self.ensure_one()
+        # sudo: no ACL on hr.leave; the owner is part of the domain
+        leaves = self.env["hr.leave"].sudo()
+        if not isinstance(leave_id, int) or isinstance(leave_id, bool):
+            return leaves
+        return leaves.search(
+            [("id", "=", leave_id), ("employee_id", "=", self.id)], limit=1
+        )

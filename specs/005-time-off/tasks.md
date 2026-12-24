@@ -136,14 +136,16 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   Evidence: update run: `TestBalances` 8 tests, 0 failed (2026-12-24); with `max_leaves` in place of `virtual_remaining_leaves`
   4 of them failed. The native value of an hour type is in hours (40.0 for 5 days of 8 hours): that half of G-L1-062 is settled,
   no adaptation needed.
-- [ ] T007 [US1] [STRONG] Ownership choke point. Tests in `tests/test_find_own_leave.py` class `TestFindOwnLeave(HpeLeaveCommon)`:
+- [X] T007 [US1] [STRONG] Ownership choke point. Tests in `tests/test_find_own_leave.py` class `TestFindOwnLeave(HpeLeaveCommon)`:
   `test_own_leave_found`, `test_foreign_leave_returns_empty` (leave of `employee_b` asked by `employee_a`), `test_other_company_leave_returns_empty`,
   `test_unknown_id_returns_empty`, `test_non_int_returns_empty` (`"1"`, `None`, `True`, `1.5`, `[1]`), `test_negative_and_zero_return_empty`,
   `test_result_is_sudo_record` (`result.env.su`). Implement `hr.employee._hpe_find_own_leave(leave_id)` per `contracts/methods.md` §1.7
   (reject `bool` explicitly: `isinstance(leave_id, int) and not isinstance(leave_id, bool)`).
   Test: `TestFindOwnLeave`
   Covers: FR-014.
-  Evidence: NOT RUN.
+  Evidence: red first (no such method), then update run: `TestFindOwnLeave` 7 tests, 0 failed (2026-12-24). Guards broken once
+  each: the owner in the domain (`test_foreign_leave_returns_empty`, `test_other_company_leave_returns_empty` failed) and the
+  type check (`test_non_int_returns_empty` failed); restored. `sudo()`: as in the plan inventory.
 - [ ] T008 [US1] Module constants and status helpers. Tests in `tests/test_detail_values.py` class `TestStatusMapping(HpeLeaveCommon)`:
   `test_status_map_all_states` (`HPE_LEAVE_STATUS_MAP` equals the dict of `data-model.md` §2 and covers every key of
   `hr.leave._fields["state"].selection`), `test_portal_status_per_leave` (records in `confirm`, `validate1`, `validate`, `refuse`, `cancel` give
