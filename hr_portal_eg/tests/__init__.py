@@ -15,6 +15,7 @@ from . import test_access_fixtures
 from . import test_validation
 from . import test_revoke
 from . import test_portal_shell
+from . import test_dashboard
 from . import test_backend_views
 from . import test_settings
 from . import test_isolation

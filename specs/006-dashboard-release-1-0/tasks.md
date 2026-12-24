@@ -85,7 +85,7 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
 
 ## Phase 1: US1 - the dashboard at a glance (P1)
 
-- [ ] T001 [US1] Write failing tests in the new file `hr_portal_eg/tests/test_dashboard.py` (import it in `tests/__init__.py`), with the
+- [X] T001 [US1] Write failing tests in the new file `hr_portal_eg/tests/test_dashboard.py` (import it in `tests/__init__.py`), with the
   module constant `HPE_DASHBOARD_MAX_QUERIES = 80` (used by T007). Class `TestDashboardCards(HpeAccessCommon)` calls
   `HrPortal()._hpe_dashboard_items(employee)` with patched hooks, as `TestDashboardItems` in `tests/test_portal_shell.py` does:
   `test_unknown_tone_becomes_neutral` (`"good"`, `None`, `'x" onclick="'`, a list), `test_known_tones_kept` (the four values),
@@ -104,7 +104,9 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestDashboardCards,/hr_portal_eg:TestDashboardFailures,/hr_portal_eg:TestDashboardHostileValues`
   (fails until T002).
   Covers: FR-001, FR-002, FR-007, FR-009, FR-012, US1 scenarios 5 and 6.
-  Evidence: _(command, result, date)_
+  Evidence: `make test` (all addons, start of the branch plus these tests) -> 17 failed, 1 error(s) of 942 tests; every failure
+  is in `test_dashboard.py` (no isolation: HTTP 500; no `url`, `tone` or text check; no `<bdi>`), the 929 older tests are green.
+  Green from the start, as guards for T002: `test_known_tones_kept`, `test_database_error_is_not_swallowed` (2026-12-24).
 - [ ] T002 [US1] Implement in `hr_portal_eg/controllers/portal.py` as in `contracts/methods.md` §6: constant `HPE_CARD_TONES`, a module
   `_logger`, `_hpe_safe_hook(employee, name)` (calls one hook; `except psycopg2.Error: raise`; then `except Exception` with
   `_logger.exception("Dashboard hook %s failed for employee %s", name, employee.id)`, the comment
