@@ -153,3 +153,60 @@ class HrEmployee(models.Model):
             "page": page,
             "step": HPE_LEAVE_PAGE_SIZE,
         }
+
+    def _hpe_leave_can_withdraw(self, leave):
+        """A request nobody approved yet, that has not started."""
+        return leave.state == "confirm" and leave.request_date_from >= self._hpe_today()
+
+    def _hpe_leave_can_cancel(self, leave):
+        """A request with an approval, that has not started."""
+        return (
+            leave.state in ("validate1", "validate")
+            and leave.request_date_from >= self._hpe_today()
+        )
+
+    def _hpe_hour_text(self, hour):
+        """Return 8.5 as "08:30"."""
+        hours, minutes = divmod(round(hour * 60), 60)
+        return f"{hours:02d}:{minutes:02d}"
+
+    def _hpe_leave_period_text(self, leave):
+        """Return the part of the day of a half day or an authorization, else ""."""
+        if leave.request_unit_hours:
+            return self.env._(
+                "%(start)s to %(end)s",
+                start=self._hpe_hour_text(leave.request_hour_from),
+                end=self._hpe_hour_text(leave.request_hour_to),
+            )
+        if (
+            leave.request_unit_half
+            and leave.request_date_from == leave.request_date_to
+            and leave.request_date_from_period == leave.request_date_to_period
+        ):
+            if leave.request_date_from_period == "am":
+                return self.env._("Morning")
+            return self.env._("Afternoon")
+        return ""
+
+    def _hpe_leave_detail_values(self, leave_id):
+        """Return the plain values of one own leave, or None if it is not found."""
+        self.ensure_one()
+        leave = self._hpe_find_own_leave(leave_id)
+        if not leave:
+            return None
+        # S-09: a file added by HR may belong to an internal note, so own files only
+        attachments = leave.attachment_ids.filtered(
+            lambda attachment: attachment.create_uid == leave.employee_id.user_id
+        )
+        # sudo: no ACL on the working calendar; only its timezone is used
+        tz_env = self.with_context(tz=self.sudo()._get_tz()).env
+        return {
+            **self._hpe_leave_row(leave),
+            "period_text": self._hpe_leave_period_text(leave),
+            "is_authorization": leave.request_unit_hours,
+            "description": leave.private_name or "",
+            "attachments": [{"name": attachment.name} for attachment in attachments],
+            "can_withdraw": self._hpe_leave_can_withdraw(leave),
+            "can_cancel": self._hpe_leave_can_cancel(leave),
+            "created": format_date(tz_env, leave.create_date),
+        }

@@ -277,3 +277,11 @@ at `G-L1-101` so they never collide with `L1.md`.
   check. `make coverage ADDON=hr_portal_eg_attendance` -> 211 tests, 316 statements, 100 %, exit 0; plain
   `make coverage` -> 597 tests, all three addons, 931 statements, 99 %, exit 0; the report of an addon at 51 % still
   exits 2. Plain `make coverage` checks the total of all addons, not each addon alone.
+
+## G-L1-123: Which files of a request the employee sees on the detail page
+- Spec: 005
+- Context: The contract lists the names of `attachment_ids`, which are all files of the record. Rule S-09 says that files of internal notes and other files of the record must never be shown. A file that HR adds to the request, or to an internal note on it, is also in `attachment_ids`.
+- Options: A) show only the files the employee added; B) show also the files HR added for the employee, once a file can be marked for that.
+- Default chosen in the docs: A (more restrictive).
+- Blocking: no.
+- Resolve when: spec 008 shows the conversation and its files.

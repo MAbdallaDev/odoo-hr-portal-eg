@@ -168,7 +168,7 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   `test_rows_of_other_employee_excluded` failed; restored. The page beyond the end is part of `test_pagination`;
   `test_can_request_authorization` is new. `_hpe_authorization_type()` (contract 1.4b) is added here, because the page needs it;
   its own tests come with T031.
-- [ ] T010 [US1] [STRONG] Detail values and the two guards. Tests in `tests/test_detail_values.py` class `TestDetailValues(HpeLeaveCommon)`:
+- [X] T010 [US1] [STRONG] Detail values and the two guards. Tests in `tests/test_detail_values.py` class `TestDetailValues(HpeLeaveCommon)`:
   `test_foreign_leave_returns_none`, `test_shape` (keys of `contracts/methods.md` §1.8), `test_description_returned` (`private_name`), `test_attachment_names_only`
   (an attachment on the leave: list of `{"name": ...}` only, no id, no url), `test_period_text_half_day` ("Morning" / "Afternoon" text, "" for a full day of a half-day type), `test_period_text_hours`
   ("08:00 to 10:00", `is_authorization` True), `test_can_withdraw_matrix` and `test_can_cancel_matrix` (table-driven over states `confirm`, `validate1`, `validate`, `refuse`, `cancel` x start
@@ -177,7 +177,10 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   `_hpe_leave_can_withdraw(leave)` / `_hpe_leave_can_cancel(leave)` in `models/hr_employee.py` (`contracts/methods.md` §1.8).
   Test: `TestDetailValues`
   Covers: FR-004, FR-011, FR-012.
-  Evidence: NOT RUN.
+  Evidence: update run: `TestDetailValues` 10 tests, 0 failed (2026-12-24). Guards broken once each, restored: the file filter
+  (`test_attachment_of_hr_not_shown`), the date in withdraw (`test_can_withdraw_matrix`, `test_today_is_employee_timezone`), the
+  states of cancel (`test_can_cancel_matrix`, `test_shape`); the owner was broken in T007. New: only files added by the employee
+  are listed (S-09, G-L1-123).
 - [ ] T011 [US2] Form values. Tests in `tests/test_form_values.py` class `TestFormValues(HpeLeaveCommon)`: `test_types_are_offered_types_only`, `test_type_dict_shape` (`id`, `name`,
   `request_unit` in `day`/`half_day`, `support_document`, `requires_allocation`, `remaining_text`), `test_authorization_type_absent`, `test_remaining_text_only_for_allocation_types`,
   `test_half_day_hours` (standard calendar: "08:00 - 12:00" and "13:00 - 17:00"), `test_half_day_hours_empty_when_days_differ`, `test_today_is_iso_date_of_employee_timezone`, `test_description_max` (1000).
