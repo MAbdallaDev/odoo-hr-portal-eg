@@ -95,8 +95,7 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
       (`cp -al`), and run `-u hr_portal_eg_leave --test-tags ...` on the clone. Only the addons named in `-u` run their tests. The phase
       end still needs `make test`.
 - **Found while building T026, T027, T028 and T036** (for T030 and T033):
-  28. Only T030 and T033 are open. Not run yet: `make coverage ADDON=hr_portal_eg_leave`, `make test-ci`, `make demo-ci` (Docker was
-      off). Name `TEST_DB` and `DEMO_DB` in **every** `make` call: a variable exported in an earlier command is gone, and `make demo`
+  28. Name `TEST_DB` and `DEMO_DB` in **every** `make` call: a variable exported in an earlier command is gone, and `make demo`
       then rebuilds `hrp_demo`.
   29. For the README and `CHANGELOG.md`: G-L1-124, G-L1-125 and the new G-L1-126 (a shared type of another country is not offered).
       `docs/design/design-guide.md` rules in the table below still say "plan": T030 updates the sentence above it.
@@ -460,9 +459,13 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
 - [ ] T029 [MANUAL] Run the quickstart (`quickstart.md`) on a fresh `make demo` database in English and Arabic (Arabic RTL check manual while `rtlcss` is missing, G-GEN-012); fix findings with tests, not by editing expectations; record the result in the pull request.
   Covers: SC-001, SC-006 (time), FR-020 (Arabic screens).
   Evidence: MANUAL, for the maintainer.
-- [ ] T030 Coverage and lint: `make coverage ADDON=hr_portal_eg_leave` (>= 90 %), `make lint`, `make test ADDON=hr_portal_eg_leave` with a clean log (no WARNING, ERROR, CRITICAL), `make test ADDON=hr_portal_eg_leave TEST_TAGS=hpe_security`. Add tests for uncovered lines; never exclude files. Check `grep -rn "sudo(" addons/hr_portal_eg_leave` against the sudo inventory of plan.md.
+- [X] T030 Coverage and lint: `make coverage ADDON=hr_portal_eg_leave` (>= 90 %), `make lint`, `make test ADDON=hr_portal_eg_leave` with a clean log (no WARNING, ERROR, CRITICAL), `make test ADDON=hr_portal_eg_leave TEST_TAGS=hpe_security`. Add tests for uncovered lines; never exclude files. Check `grep -rn "sudo(" addons/hr_portal_eg_leave` against the sudo inventory of plan.md.
   Covers: SC-007.
-  Evidence: NOT RUN.
+  Evidence: `make coverage ADDON=hr_portal_eg_leave` -> 315 tests, 0 failed, clean log, 545 statements, 1 missed, 99 %: the line
+  that lets Odoo run a submit again. Added `TestTimeOffRoutes.test_serialization_failure_is_retried` (with a file); it fails when
+  that `except` is removed. Then the addon in three parts under coverage: 316 tests, 0 failed, clean logs, 100 %.
+  `make test ADDON=hr_portal_eg_leave TEST_TAGS=hpe_security` -> 0 failed, clean log; 185 of its tests are of this addon. `make lint`
+  passed. The methods that call `sudo()` are those of the inventory (2026-12-24).
 
 ## Phase 7: User Story 5 (P2): authorization
 
@@ -537,12 +540,15 @@ These tasks add checks; they do not change what T001 to T032 ask for.
   sideways scroll, no field, link or button under 44 px, right to left mirrored. Three small things to judge in T029: "Choose a time"
   is cut off in the two time lists, a single balance card fills half of the row, and the texts are English until spec 006. This does
   not replace T029.
-- [ ] T033 Close-out: `CHANGELOG.md` `[Unreleased]` (Added and Security, and the "empty addon" line of `hr_portal_eg_leave`); addon `README.rst`; sudo inventory of `plan.md` and `docs/security-model.md` against
+- [X] T033 Close-out: `CHANGELOG.md` `[Unreleased]` (Added and Security, and the "empty addon" line of `hr_portal_eg_leave`); addon `README.rst`; sudo inventory of `plan.md` and `docs/security-model.md` against
   `grep -rn "sudo(" hr_portal_eg_leave`; gaps and index; `research.md` UNVERIFIED rows; `docs/odoo19-reference.md` for shared facts; `Status` of `spec.md`; manifest lists and `__init__.py` imports; the
   tables of this file; the grep of every number in the register. The `.pot` and Arabic come with spec 006.
   Test: `make test` (all addons), `make lint`, `make demo`, `make test-ci` when Docker is running.
   Covers: documents.
-  Evidence: NOT RUN.
+  Evidence: all addons at `e6b90ec`, in two runs at the same time: 386 and 526 tests, 0 failed, clean logs; `make demo`
+  (`hrp_demo005`) clean log; `make lint` passed. After that only the test of T030 and documents changed; with it 913 tests. A script
+  found every test named in the two tables above and every FR and SC of `spec.md`. `make test-ci` and `make demo-ci`
+  NOT RUN: Docker was off, so the new demo test in `demo-ci` is unproven until the CI of the pull request (2026-12-24).
 
 ## Dependencies and order
 
@@ -589,7 +595,8 @@ Added on 2026-12-24: T034 after T024 and T026. T035 after T025 and T032. T036 af
 
 ## Design rules checklist
 
-Source: `docs/design/design-guide.md` (sections 1 to 7). "Checked by" is the plan; no rule is checked yet.
+Source: `docs/design/design-guide.md` (sections 1 to 7). Every test named here exists and passed on 2026-12-24.
+The MANUAL parts wait for T029.
 
 | # | Rule | Checked by |
 |---|---|---|
@@ -631,21 +638,21 @@ A number written in more than one place. Change it only after its grep; fix ever
 
 | Number | Value | Command | Date |
 |---|---|---|---|
-| Tests of `hr_portal_eg_leave` / all addons / `hpe_security` | NOT RUN | T030, T033 | |
-| Coverage of `hr_portal_eg_leave` | NOT RUN | T030 | |
+| Tests of `hr_portal_eg_leave` / all addons / `hpe_security` of all addons | 316 / 913 / 431 | T030, T033 | 2026-12-24 |
+| Coverage of `hr_portal_eg_leave` | 100 % (545 statements) | T030 | 2026-12-24 |
 | Queries of `GET /my/ess/time-off` with 1 and 20 requests | 31 and 31 (32 and 32 with 3 and 20 requests, one type with an allocation) | T027 | 2026-12-24 |
 
 ## Definition of done (spec 005)
 
-- [ ] Every task above that is not `[MANUAL]` is ticked with evidence and its `Test:` command passed.
-- [ ] `make test ADDON=hr_portal_eg_leave` is green with a clean log (no WARNING, ERROR, CRITICAL).
-- [ ] `make test ADDON=hr_portal_eg_leave TEST_TAGS=hpe_security` is green.
-- [ ] `make coverage ADDON=hr_portal_eg_leave` is at least 90 %.
-- [ ] `make lint` is green.
-- [ ] `grep -rn "sudo(" addons/hr_portal_eg_leave` lists only the methods of the sudo inventory in plan.md, each with a `# sudo:` comment.
-- [ ] No ACL row and no record rule exist in the addon; no `str(exception)` in any response or URL; no native error text is ever shown.
-- [ ] No `publicWidget`, no external JS, no `console.log`, no inline JavaScript in templates; logical Bootstrap classes only.
-- [ ] Balance on the portal equals the native Time Off dashboard value and the preview equals the stored duration (tests of T006 and T017 green).
-- [ ] `make demo` is clean.
+- [X] Every task above that is not `[MANUAL]` is ticked with evidence and its `Test:` command passed.
+- [X] `make test ADDON=hr_portal_eg_leave` is green with a clean log (no WARNING, ERROR, CRITICAL).
+- [X] `make test ADDON=hr_portal_eg_leave TEST_TAGS=hpe_security` is green.
+- [X] `make coverage ADDON=hr_portal_eg_leave` is at least 90 %.
+- [X] `make lint` is green.
+- [X] `grep -rn "sudo(" addons/hr_portal_eg_leave` lists only the methods of the sudo inventory in plan.md, each with a `# sudo:` comment.
+- [X] No ACL row and no record rule exist in the addon; no `str(exception)` in any response or URL; no native error text is ever shown.
+- [X] No `publicWidget`, no external JS, no `console.log`, no inline JavaScript in templates; logical Bootstrap classes only.
+- [X] Balance on the portal equals the native Time Off dashboard value and the preview equals the stored duration (tests of T006 and T017 green).
+- [X] `make demo` is clean.
 - [ ] [MANUAL] The quickstart passed on a fresh `make demo` database in English and Arabic (including the two-tab step).
-- [ ] New gaps are in `docs/gaps/L1.md` or `docs/gaps/L1-part2.md`; the plan's sudo inventory matches the code.
+- [X] New gaps are in `docs/gaps/L1.md` or `docs/gaps/L1-part2.md`; the plan's sudo inventory matches the code.
