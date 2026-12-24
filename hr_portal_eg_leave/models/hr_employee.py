@@ -1,4 +1,5 @@
 import logging
+import math
 from datetime import timedelta
 
 from psycopg2 import OperationalError
@@ -12,6 +13,7 @@ from odoo.addons.hr_portal_eg.tools.validation import (
     HpeUserError,
     clean_text,
     parse_date,
+    parse_float,
     parse_int,
     validate_upload,
 )
@@ -24,6 +26,9 @@ from .hr_leave import (
 )
 
 _logger = logging.getLogger(__name__)
+
+# The latest time of a day the authorization form offers.
+HPE_LAST_HALF_HOUR = 23.5
 
 
 class HrEmployee(models.Model):
@@ -107,10 +112,14 @@ class HrEmployee(models.Model):
             for leave_type in leave_types
         ]
 
+    def _hpe_number_text(self, number):
+        """Return "8" or "2.50": a whole number has no decimals."""
+        digits = 0 if float(number).is_integer() else 2
+        return formatLang(self.env, number, digits=digits)
+
     def _hpe_amount_text(self, amount, request_unit):
-        """Return "8 days" or "2.50 hours"; a whole number has no decimals."""
-        digits = 0 if float(amount).is_integer() else 2
-        text = formatLang(self.env, amount, digits=digits)
+        """Return "8 days" or "2.50 hours"."""
+        text = self._hpe_number_text(amount)
         if request_unit == "hour":
             return self.env._("%(amount)s hours", amount=text)
         return self.env._("%(amount)s days", amount=text)
@@ -342,14 +351,73 @@ class HrEmployee(models.Model):
             "max_upload_mb": max_upload_mb,
         }
 
-    def _hpe_leave_check_type(self, values):
-        """Return the posted type if this employee is offered it (a sudo record)."""
-        offered = self._hpe_offered_leave_types() - self._hpe_authorization_type()
-        try:
-            type_id = parse_int(values.get("holiday_status_id"), 1, 2**31 - 1)
-        except HpeUserError:
-            type_id = 0
-        leave_type = offered.filtered(lambda offer: offer.id == type_id)
+    def _hpe_working_hours(self):
+        """Return the first and last half hour of the own schedule, as float hours.
+
+        Only for the choices and the hint of the form: the check is Odoo's own count.
+        """
+        self.ensure_one()
+        # sudo: no ACL on resource.calendar; only the hours of the own schedule are read
+        calendar = self.sudo().resource_calendar_id
+        lines = calendar.attendance_ids.filtered(
+            lambda line: not line.display_type and line.day_period != "lunch"
+        )
+        if not lines or calendar.flexible_hours:
+            return 0.0, HPE_LAST_HALF_HOUR
+        start = math.ceil(min(lines.mapped("hour_from")) * 2) / 2
+        end = math.floor(max(lines.mapped("hour_to")) * 2) / 2
+        return start, min(end, HPE_LAST_HALF_HOUR)
+
+    def _hpe_authorization_limits(self):
+        """Return the shortest and longest authorization of the company, in hours."""
+        # sudo: no ACL on the company settings; two numbers of the own company are read
+        company = self.sudo().company_id
+        return company.hpe_authorization_min_hours, company.hpe_authorization_max_hours
+
+    def _hpe_authorization_form_values(self):
+        """Return the plain values of the authorization form, or None without a type."""
+        self.ensure_one()
+        leave_type = self._hpe_authorization_type()
+        if not leave_type:
+            return None
+        remaining = {
+            balance["type_id"]: balance["remaining_text"]
+            for balance in self._hpe_time_off_balances()
+        }
+        start, end = self._hpe_working_hours()
+        shortest, longest = self._hpe_authorization_limits()
+        return {
+            "hour_options": [
+                {"value": str(half / 2), "label": self._hpe_hour_text(half / 2)}
+                for half in range(int(start * 2), int(end * 2) + 1)
+            ],
+            "work_start": self._hpe_hour_text(start),
+            "work_end": self._hpe_hour_text(end),
+            "min_hours": shortest,
+            "max_hours": longest,
+            "length_text": self.env._(
+                "From %(min)s to %(max)s hours.",
+                min=self._hpe_number_text(shortest),
+                max=self._hpe_number_text(longest),
+            ),
+            "remaining_text": remaining.get(leave_type.id, ""),
+            "today": self._hpe_today().isoformat(),
+            "description_max": HPE_LEAVE_DESCRIPTION_MAX,
+        }
+
+    def _hpe_leave_check_type(self, values, authorization=False):
+        """Return the type of the request if the employee is offered it (sudo record).
+
+        An authorization has the type of the settings; a posted one is not read.
+        """
+        leave_type = self._hpe_authorization_type()
+        if not authorization:
+            try:
+                type_id = parse_int(values.get("holiday_status_id"), 1, 2**31 - 1)
+            except HpeUserError:
+                type_id = 0
+            offered = self._hpe_offered_leave_types() - leave_type
+            leave_type = offered.filtered(lambda offer: offer.id == type_id)
         if not leave_type:
             raise HpeUserError(self.env._("This time off type is not available."))
         return leave_type
@@ -386,6 +454,61 @@ class HrEmployee(models.Model):
             vals["request_date_to_period"] = period_to
         return vals
 
+    def _hpe_leave_check_hours(self, values):
+        """Return the native date and hour values of an authorization."""
+        day = parse_date(values.get("request_date_from"))
+        try:
+            start, end = (
+                parse_float(values.get(key), 0, HPE_LAST_HALF_HOUR)
+                for key in ("request_hour_from", "request_hour_to")
+            )
+        except HpeUserError:
+            start = end = 0.0
+        if end <= start or (start * 2) % 1 or (end * 2) % 1:
+            raise HpeUserError(
+                self.env._(
+                    "Please choose a start and end time. "
+                    "The end must be after the start."
+                )
+            )
+        shortest, longest = self._hpe_authorization_limits()
+        if not shortest <= end - start <= longest:
+            raise HpeUserError(
+                self.env._(
+                    "An authorization must be from %(min)s to %(max)s hours.",
+                    min=self._hpe_number_text(shortest),
+                    max=self._hpe_number_text(longest),
+                )
+            )
+        return {
+            "request_date_from": day,
+            "request_date_to": day,
+            "request_hour_from": start,
+            "request_hour_to": end,
+        }
+
+    def _hpe_leave_check_working_time(self, new_leave, authorization):
+        """Refuse a request that Odoo counts as no time, or shorter than asked."""
+        if authorization:
+            asked = new_leave.request_hour_to - new_leave.request_hour_from
+            fits = not float_compare(
+                new_leave.number_of_hours, asked, precision_digits=2
+            )
+        else:
+            fits = new_leave.number_of_days > 0
+        if fits:
+            return
+        # Odoo counts time that is already approved as free: name the real reason.
+        self._hpe_leave_check_overlap(new_leave)
+        if authorization:
+            raise HpeUserError(
+                self.env._(
+                    "Please choose a working day and a time inside your working "
+                    "hours. For another time, please contact HR."
+                )
+            )
+        raise HpeUserError(self.env._("The selected dates contain no working time."))
+
     def _hpe_leave_check_description(self, values):
         try:
             return clean_text(values.get("name"), HPE_LEAVE_DESCRIPTION_MAX)
@@ -397,33 +520,34 @@ class HrEmployee(models.Model):
                 )
             ) from None
 
-    def _hpe_leave_check(self, values, full=True, upload=None):
+    def _hpe_leave_check(self, values, full=True, upload=None, authorization=False):
         """Validate a posted request; the only gate before a leave is created.
 
         Return (type id, native values, transient sudo leave, document); the document is
         the answer of validate_upload, or None. Only the keys read here count, every
         other posted key is ignored. Raises HpeUserError with a fixed text at the first
-        problem. Without `full` (the preview) it stops after the duration.
+        problem. Without `full` (the preview) it stops after the duration. An
+        `authorization` has a date and two hours, and no document.
         """
         self.ensure_one()
-        leave_type = self._hpe_leave_check_type(values)
+        leave_type = self._hpe_leave_check_type(values, authorization)
+        if authorization:
+            period = self._hpe_leave_check_hours(values)
+        else:
+            period = self._hpe_leave_check_dates(values, leave_type)
         vals = {
             "holiday_status_id": leave_type.id,
-            **self._hpe_leave_check_dates(values, leave_type),
+            **period,
             "private_name": self._hpe_leave_check_description(values),
         }
         # sudo: the transient record reads the type, the schedule and other leaves of
         # this employee, who has no ACL on them; the employee is always self
         new_leave = self.env["hr.leave"].sudo().new({**vals, "employee_id": self.id})
-        if new_leave.number_of_days <= 0:
-            # Odoo counts days that are already approved as free: name the real reason.
-            self._hpe_leave_check_overlap(new_leave)
-            raise HpeUserError(
-                self.env._("The selected dates contain no working time.")
-            )
+        self._hpe_leave_check_working_time(new_leave, authorization)
         document = None
         if full:
             self._hpe_leave_check_rules(leave_type, new_leave)
+        if full and not authorization:
             document = self._hpe_leave_check_document(leave_type, upload)
         return leave_type.id, vals, new_leave, document
 
@@ -490,7 +614,7 @@ class HrEmployee(models.Model):
             SQL("UPDATE hr_employee SET id = id WHERE id = %s", self.id)
         )
 
-    def _hpe_leave_create(self, values, upload=None):
+    def _hpe_leave_create(self, values, upload=None, authorization=False):
         """Create the checked request of this employee and return its id.
 
         Raises HpeUserError with a fixed text when the request is refused.
@@ -498,7 +622,7 @@ class HrEmployee(models.Model):
         self.ensure_one()
         self._hpe_leave_lock()
         _type_id, vals, _new_leave, document = self._hpe_leave_check(
-            values, upload=upload
+            values, upload=upload, authorization=authorization
         )
         try:
             with self.env.cr.savepoint():
@@ -588,7 +712,7 @@ class HrEmployee(models.Model):
             raise self._hpe_leave_locked_error() from None
         return True
 
-    def _hpe_leave_preview(self, values):
+    def _hpe_leave_preview(self, values, authorization=False):
         """Return the duration Odoo will count for the posted values, creating nothing.
 
         An answer for the page: {"ok": True, display, days, hours} or
@@ -596,7 +720,9 @@ class HrEmployee(models.Model):
         """
         self.ensure_one()
         try:
-            new_leave = self._hpe_leave_check(values, full=False)[2]
+            new_leave = self._hpe_leave_check(
+                values, full=False, authorization=authorization
+            )[2]
             return {
                 "ok": True,
                 "display": new_leave.duration_display,

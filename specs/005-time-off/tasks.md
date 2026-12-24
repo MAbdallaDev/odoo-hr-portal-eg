@@ -425,14 +425,19 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
 
 ## Phase 7: User Story 5 (P2): authorization
 
-- [ ] T031 [US5] [STRONG] Authorization in the model. Tests first in `tests/test_authorization.py` class `TestAuthorization(HpeLeaveCommon)` (standard calendar: 08:00 - 12:00 and 13:00 - 17:00): `test_type_from_setting` (empty when the setting is empty, the type is archived, hidden, of another company, or changed to days),
+- [X] T031 [US5] [STRONG] Authorization in the model. Tests first in `tests/test_authorization.py` class `TestAuthorization(HpeLeaveCommon)` (standard calendar: 08:00 - 12:00 and 13:00 - 17:00): `test_type_from_setting` (empty when the setting is empty, the type is archived, hidden, of another company, or changed to days),
   `test_form_values` (first option 08:00, last 17:00, `min_hours` 1.0, `max_hours` 3.0, `work_start`, `work_end`; `None` without a type), `test_create_two_hours` (09:00 to 11:00: `state == "confirm"`, `number_of_hours == 2.0`, `employee_id == employee_a`), `test_length_limits` (1 and 3 hours accepted, 0.5 and 3.5 refused with the fixed text),
   `test_company_limits_used` (maximum 2 in the settings: 3 hours refused), `test_bad_hours` ("-1", "24", "abc", "9.25", end <= start), `test_outside_schedule_refused` (07:00 to 09:00, 16:00 to 18:00, 17:00 to 18:00), `test_across_break_refused` (11:00 to 14:00), `test_non_working_day_refused`,
   `test_second_schedule_not_considered` (main schedule 08:00 - 16:00, `hpe_second_calendar_id` 10:00 - 18:00: 15:00 to 17:00 refused), `test_posted_type_ignored` (`holiday_status_id` of `type_paid` still creates `type_hours`), `test_upload_ignored`, `test_overlap_refused`,
   `test_no_allocation_no_limit` (four requests of 3 hours accepted), `test_balance_with_allocation` (type needs an allocation, 4 hours allocated: 3 accepted, then 2 refused with the balance text; `remaining_text == "4 hours"` before), `test_preview_equals_created_hours`. Implement `_hpe_authorization_type`, `_hpe_working_hours`, `_hpe_authorization_form_values`
   and the `authorization=True` path of `_hpe_leave_check`, `_hpe_leave_preview`, `_hpe_leave_create` (`contracts/methods.md` §1.4b, 1.4c, 1.9b to 1.12). Test: `TestAuthorization`
   Covers: FR-022 to FR-025, SC-004.
-  Evidence: NOT RUN.
+  Evidence: red first (no `authorization` argument, no form values), then update run: `TestAuthorization` 21 tests, and with the
+  check, create and preview classes 82, 0 failed (2026-12-24). Added here: the hours of a changed schedule, a start at 00:00 (Odoo
+  reads 0.0 as "not given"), an overlap with an approved request, a posted employee. Guards broken once each, restored: the
+  counted length must equal the asked one (`test_outside_schedule_refused`, `test_across_break_refused`,
+  `test_second_schedule_not_considered` and two more failed), the posted type is not read (`test_posted_type_ignored`), the limits
+  of the company (`test_length_limits`, `test_company_limits_used`).
 - [ ] T032 [US5] [STRONG] Authorization page, routes and button. HTTP tests first in `tests/test_time_off_controller.py` class `TestAuthorizationRoutes(HpeLeaveHttpCommon)`: `test_button_only_with_type`, `test_form_200` (date, two time lists, hint with the working hours, no type, employee or file input), `test_form_without_type_redirects`, `test_post_success_redirects_to_detail`
   (detail shows "Date" and "Time"), `test_post_without_type_creates_nothing`, `test_post_invalid_refills_form`, `test_post_extra_parameters_ignored`, `test_post_without_csrf_is_400`, `test_preview_authorization`; add both routes to the route lists of `TestTimeOffSecurity` (anonymous, customer, revoked). Implement `contracts/routes.md` §1.2b, §2.1b and the `form` key
   of §2.4, template `portal_hpe_time_off_authorization`, the button on the list page, and the end times in the Interaction. Test: `TestAuthorizationRoutes`, `TestTimeOffSecurity`
@@ -555,6 +560,7 @@ A number written in more than one place. Change it only after its grep; fix ever
 | 500 | characters of the cancel reason | `HPE_LEAVE_REASON_MAX` | `grep -rnw 500` in the places |
 | 1 and 3 hours | default authorization limits | `models/res_company.py` | `grep -rnE "1 (and\|to) 3 hours\|1\.0 and 3\.0"` in the places |
 | 24 | highest maximum of an authorization | constraint in `models/res_company.py` | `grep -rnw 24` in the places |
+| 23.5 | latest time of the authorization form | `HPE_LAST_HALF_HOUR` in `models/hr_employee.py` | `grep -rnw "23\.5"` in the places |
 | 10 MB | default upload limit | `hpe_max_upload_mb` (spec 002) | `grep -rn "10 MB"` in the places |
 | 50 | sequence of the tile | `contracts/methods.md` §1.1 | `grep -rn "sequence.*50"` in the places |
 | 300 ms | debounce of the preview | `time_off_preview.js` | `grep -rnw 300` in the places |

@@ -84,7 +84,7 @@ Not in this spec (007, 008).
 
 - Returns `(start, end)`: smallest `hour_from` and largest `hour_to` of the employee's main schedule (lines without
   `display_type`, not `lunch`), rounded inwards to half hours; `(0.0, 23.5)` when there is no schedule, it is flexible or has no
-  line. Used only for the choices and the hint of the form; the real check is step 5 of 1.10.
+  line; the end is at most 23.5. Used only for the choices and the hint of the form; the real check is step 5 of 1.10.
 - `_hpe_half_day_hours(self)` returns `{"am": "08:00 - 12:00", "pm": "12:00 - 16:00"}` from the native
   `calendar._get_hours_for_date(date, "morning" | "afternoon")` of every working day of the next 7 days when all days agree; `{}` otherwise.
 - `# sudo:` no ACL on `resource.calendar`; schedule of `self` only.
@@ -130,10 +130,11 @@ Not in this spec (007, 008).
 - Returns `{"types": [{"id", "name", "request_unit" ("day"|"half_day"), "support_document": bool, "requires_allocation": bool, "remaining_text": str|""}], "half_day_hours": dict (1.4c), "today": "YYYY-MM-DD", "description_max": 1000, "max_upload_mb": int}`.
 - Types from `_hpe_offered_leave_types()` without the authorization type; `remaining_text` from the balances of 1.5.
 
-### 1.9b `_hpe_authorization_form_values(self)`
+### 1.9b `_hpe_authorization_form_values(self)`, `_hpe_authorization_limits(self)` (internal)
 
+- `_hpe_authorization_limits` returns `(min, max)` hours of the employee's company.
 - Returns `None` when `_hpe_authorization_type()` is empty, else
-  `{"hour_options": [{"value": "8.0", "label": "08:00"}, ...], "work_start": "08:00", "work_end": "16:00", "min_hours": float, "max_hours": float, "remaining_text": str|"", "today": "YYYY-MM-DD", "description_max": 1000}`.
+  `{"hour_options": [{"value": "8.0", "label": "08:00"}, ...], "work_start": "08:00", "work_end": "16:00", "min_hours": float, "max_hours": float, "length_text": "From 1 to 3 hours.", "remaining_text": str|"", "today": "YYYY-MM-DD", "description_max": 1000}`.
   `hour_options` are the half hours from start to end of `_hpe_working_hours()`.
 
 ### 1.10 `_hpe_leave_check(self, values, full=True, upload=None, authorization=False)` [STRONG] (internal)
@@ -147,7 +148,7 @@ Not in this spec (007, 008).
   2. dates: `leave_length` is `full` (default when absent) or `half`, else "The selected period is not valid."; `half` on a type that is not `half_day` -> "This time off type cannot be taken as a half day." Full: `parse_date` both ("Please enter a valid date."); `to >= from` else "The end date must be on or after the start date."; more than `HPE_LEAVE_MAX_DAYS` days -> "Please enter a valid date." (G-L1-124). Half: `parse_date(half_day_date)` is both dates. Authorization: `parse_date(request_date_from)` is both dates.
   3. periods and hours: `half_day` type, full: `request_date_from_period = "am"`, `request_date_to_period = "pm"`; half: `half_day_period` must be in `("am", "pm")`, else "The selected period is not valid.", and is written to both. Authorization: hours via `parse_float(value, 0, 23.5)`, multiple of 0.5, `to > from`, else "Please choose a start and end time. The end must be after the start."; then `min_hours <= to - from <= max_hours` of the employee's company, else "An authorization must be from %(min)s to %(max)s hours." `day` type: neither is written.
   4. description length <= 1000 else "The description is too long. The maximum is 1000 characters."
-  5. build `new_leave = self.env["hr.leave"].sudo().new(vals_with_employee)`. Time off: if `new_leave.number_of_days <= 0` -> the overlap message when step 7 applies (Odoo counts days with an approved leave as free), else "The selected dates contain no working time." Authorization: if `float_compare(new_leave.number_of_hours, to - from, precision_digits=2) != 0` -> "Please choose a working day and a time inside your working hours. For another time, please contact HR."
+  5. build `new_leave = self.env["hr.leave"].sudo().new(vals_with_employee)`. Time off: if `new_leave.number_of_days <= 0` -> the overlap message when step 7 applies (Odoo counts days with an approved leave as free), else "The selected dates contain no working time." Authorization: if `float_compare(new_leave.number_of_hours, to - from, precision_digits=2) != 0` -> also the overlap message when step 7 applies, else "Please choose a working day and a time inside your working hours. For another time, please contact HR."
   6. if `not full`: return.
   7. overlap: if the type's `allow_request_on_top` is false and `new_leave.dashboard_warning_message` -> "You already have time off on some of these days."
   8. balance: for `requires_allocation` types: requested (`number_of_hours` for hour types else `number_of_days`) > `remaining + (max_allowed_negative if allows_negative else 0)`, with `remaining` from `get_allocation_data` on the first day of the leave, as native `_check_validity` does, -> "You do not have enough balance for this time off type."

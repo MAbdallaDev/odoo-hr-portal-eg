@@ -169,7 +169,7 @@ role="alert" t-out="hpe_error"/>`. Fields (names as in `routes.md` §2.1):
 
 Form `<form method="post" action="/my/ess/time-off/authorization" class="o_hpe_time_off_form o_hpe_authorization_form">` with
 `csrf_token`, a hidden `form` = `authorization` (read only by the preview route), the same error alert, `<input type="date" name="request_date_from" required>`, two
-`<select required>` (`request_hour_from`, `request_hour_to`) from `hour_options`, help "From 1 to 3 hours.", the hint of `routes.md` §1.2b,
+`<select required>` (`request_hour_from`, `request_hour_to`) from `hour_options`, help `length_text` ("From 1 to 3 hours."), the hint of `routes.md` §1.2b,
 `<output>` "Available balance" only with `remaining_text`, `.o_hpe_duration`, `<textarea name="name" maxlength="1000">`, "Send request"
 and "Back". The Interaction keeps only end times from start + `data-min-hours` to start + `data-max-hours`; without JavaScript
 every time is listed and the server checks.
@@ -228,7 +228,7 @@ The classes `o_hpe_choice`, `o_hpe_half`, `o_hpe_balance`,
 | File | Method | Why sudo | Bound by |
 |---|---|---|---|
 | `models/hr_employee.py` | `_hpe_offered_leave_types` | portal employee has no ACL on `hr.leave.type` / allocations | domain on the employee's company; employee fixed in the context |
-| `models/hr_employee.py` | `_hpe_authorization_type`, `_hpe_working_hours`, `_hpe_half_day_hours` | no ACL on company settings, types, `resource.calendar` | company and schedule of `self`; plain values leave the method |
+| `models/hr_employee.py` | `_hpe_authorization_type`, `_hpe_authorization_limits`, `_hpe_working_hours`, `_hpe_half_day_hours` | no ACL on company settings, types, `resource.calendar` | company and schedule of `self`; plain values leave the method |
 | `models/hr_employee.py` | `_hpe_time_off_balances` | same | types of the previous method; employee is `self` |
 | `models/hr_employee.py` | `_hpe_time_off_page_values` | no ACL on `hr.leave` | `employee_id = self.id` |
 | `models/hr_employee.py` | `_hpe_find_own_leave` | no ACL on `hr.leave` | `employee_id = self.id` in the domain |

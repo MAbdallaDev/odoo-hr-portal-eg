@@ -11,6 +11,7 @@ from . import test_form_values
 from . import test_time_off_controller
 from . import test_leave_check
 from . import test_leave_create
+from . import test_authorization
 from . import test_preview
 from . import test_withdraw_cancel
 from . import test_tiles
