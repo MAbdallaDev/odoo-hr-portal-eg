@@ -407,7 +407,7 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   T022. The script sends nothing while a shown field is empty, and it has one text of its own (an expired session), in
   `portal_hpe_time_off_duration`. The end times are in the script; their form comes with T032. What the script does is proved in
   T035; the browser step of `quickstart.md` §3 is MANUAL and not run.
-- [ ] T026 [STRONG] Security test suite. `tests/test_time_off_security.py` class `TestTimeOffSecurity(HpeLeaveHttpCommon)` tagged `hpe_security`: `test_anonymous_redirected_to_login` (every route of `contracts/routes.md` §4: GET pages `assertRedirectsToLogin`; POST routes redirect, nothing created),
+- [X] T026 [STRONG] Security test suite. `tests/test_time_off_security.py` class `TestTimeOffSecurity(HpeLeaveHttpCommon)` tagged `hpe_security`: `test_anonymous_redirected_to_login` (every route of `contracts/routes.md` §4: GET pages `assertRedirectsToLogin`; POST routes redirect, nothing created),
   `test_customer_get_redirects_to_my_with_notice` (login `hpe_customer`: list, new, detail -> 303 to `/my?hpe_notice=no_access`), `test_customer_preview_is_403_json`, `test_customer_post_creates_nothing`, `test_employee_a_cannot_open_b_leave` (detail 404, withdraw 404, cancel 404, records unchanged), `test_company_b_employee_cannot_open_company_a_leave`,
   `test_not_found_and_not_owned_are_indistinguishable` (status, body length), `test_post_without_csrf_400_all_post_routes`, `test_post_extra_fields_ignored`, `test_get_routes_change_nothing`, `test_revoked_employee_redirected` (set `hpe_portal_enabled = False` for `employee_a`: list and detail redirect to `/my?hpe_notice=no_access`), `test_archived_employee_redirected`,
   `test_call_kw_denied_on_leave_models` (`assertCallKwDenied` for `hpe_emp_a` and `hpe_customer` on `hr.leave` `search_read`, `hr.leave` `create`, `hr.leave.type` `search_read`, `hr.leave.allocation` `search_read`, and for the private methods `_hpe_leave_create`, `_hpe_find_own_leave` on `hr.employee`), `test_attachment_not_downloadable` (own leave with an attachment: `/web/content/<id>` as `hpe_emp_a` is not 200 and returns no bytes),
@@ -415,7 +415,17 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   Run through `make test ADDON=hr_portal_eg_leave TEST_TAGS=hpe_security`. Review line by line with `implementation-guide.md` §4.2.
   Test: `TestTimeOffSecurity`
   Covers: FR-014, FR-015, FR-019, SC-002, SC-005.
-  Evidence: NOT RUN.
+  Evidence: the pages exist since T032, so each guard was seen red on a broken copy. Update run (2026-12-24, rule 27): `TestTimeOffSecurity`
+  15 tests and `TestSudoInventory` 2 tests, 0 failed. Broken once each, restored: the owner in `_hpe_find_own_leave`
+  (`test_employee_a_cannot_open_b_leave`, `test_company_b_employee_cannot_open_company_a_leave` and
+  `test_not_found_and_not_owned_are_indistinguishable` failed), a posted `employee_id` and a posted `notes` used in the create
+  (`test_post_extra_fields_ignored`), the portal flag of a revoked employee (`test_revoked_employee_redirected`), the file of the own
+  request made public (`test_attachment_not_downloadable`), CSRF of withdraw (`test_post_without_csrf_400_all_post_routes`), the
+  native text in the create error (`test_error_text_is_fixed`), a read ACL for `group_hpe_employee` on `hr.leave`
+  (`test_call_kw_denied_on_leave_models` and `test_no_acl_rows_in_addon`), a `sudo()` outside the inventory (both tests of
+  `TestSudoInventory`). An archived employee is refused in more than one place: `test_archived_employee_redirected` failed only when
+  the active filter, the portal flag and the group check were all removed. The three `test_customer_...` names of the task are one
+  test, `test_customer_gets_nothing`. No new `sudo()`.
 - [ ] T027 [P] Query budget (SC-006). `tests/test_query_count.py` class `TestQueryCount(HpeLeaveHttpCommon)`: `test_list_query_count_does_not_grow` (log in, warm up, count queries of `GET /my/ess/time-off` with 1 request, create 19 more, count again with `self.assertQueryCount`-style helper or `self.cr.sql_log_count` difference: equal),
   `test_page_values_two_queries_for_rows` (the two searches of `_hpe_time_off_page_values` counted by statement text containing `FROM "hr_leave"`: at most 3). If counts grow, fix with prefetch (`mapped` before the loop), never raise the bound.
   Test: `TestQueryCount`
@@ -546,10 +556,10 @@ Added on 2026-12-24: T034 after T024 and T026. T035 after T025 and T032. T036 af
 | FR-024 monthly balance stays native | T031 | `TestAuthorization.test_no_allocation_no_limit`, `test_balance_with_allocation` |
 | FR-025 days here, hours there | T012, T031 | `TestLeaveCheckInput.test_authorization_type_refused_in_time_off_form`, `test_hours_ignored` |
 | SC-001 request in under 1 minute on a phone | T029 | MANUAL only: it needs a person and a phone |
-| SC-002 security tests | T026, T034 | `TestTimeOffSecurity.*`, `TestNativeLeaveGuard.*` |
+| SC-002 security tests | T026, T034 | `TestTimeOffSecurity.*`, `TestSudoInventory.*`, `TestNativeLeaveGuard.*` |
 | SC-003 balance equals Odoo's | T006 | `TestBalances.test_equals_native_dashboard_value` |
 | SC-004 preview equals stored duration | T017, T031 | `TestLeavePreview.test_preview_equals_created_duration`, `TestAuthorization.test_preview_equals_created_hours` |
-| SC-005 no native error text | T015, T023, T026 | `TestLeaveCreateRobustness.test_native_validation_error_becomes_fixed_message`, `TestTimeOffRoutes.test_post_unexpected_exception_shows_generic_text` |
+| SC-005 no native error text | T015, T023, T026 | `TestLeaveCreateRobustness.test_native_validation_error_becomes_fixed_message`, `TestTimeOffRoutes.test_post_unexpected_exception_shows_generic_text`, `TestTimeOffSecurity.test_error_text_is_fixed` |
 | SC-006 query count and 1 second | T027, T029 | `TestQueryCount.*`; the time is MANUAL |
 | SC-007 coverage | T030 | the number in "Measured numbers" (not a test) |
 
