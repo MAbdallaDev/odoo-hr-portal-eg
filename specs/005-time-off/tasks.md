@@ -73,6 +73,12 @@ For a `[STRONG]` task the evidence also names the guard that was broken once and
   18. T031: `HPE_LEAVE_PREVIEW_KEYS` in the controller lists the keys of the preview; the hours and `form` are added there.
   19. A quick way to break a guard: copy the addons to a temporary folder, clone the test database (`createdb -T`), and run with
       `--addons-path` on the copy. The working tree stays untouched, and up to three guards run at the same time.
+- **Found while building T019 and T024** (for the tasks still open):
+  20. T026: `TestWithdrawCancelRoutes` already covers a foreign id, CSRF, GET and extra parameters for the two routes. An unexpected
+      error in them shows the "locked" notice, because `contracts/routes.md` has no notice for the generic text.
+  21. To make Odoo run a request again in an HTTP test, raise a subclass of `SerializationFailure` with `pgcode = "40001"`: one made
+      by hand has no code, and Odoo then answers 500 (`test_serialization_failure_is_retried`).
+  22. After a cancellation the last message of a leave is the tracking of the state, with an empty body: search the reason by its text.
 
 ## Phase 1: Setup and shared test base
 
