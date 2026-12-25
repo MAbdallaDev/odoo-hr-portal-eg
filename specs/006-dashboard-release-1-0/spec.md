@@ -288,4 +288,4 @@ G-L1-083 (attendance card subtitle), G-L1-084 (pending card ownership after 007)
 review by a native speaker), G-L1-086 (screenshot and GIF tooling), G-L1-087 (version of the first
 release), G-L1-088 (Apps Store approval and listing), G-L1-089 (performance budget of the
 dashboard). See [docs/gaps/L1.md](../../docs/gaps/L1.md). Gaps found while completing the documents:
-G-L1-101, G-L1-107, G-L1-108, G-L1-109 and G-L1-110 in [docs/gaps/L1-part2.md](../../docs/gaps/L1-part2.md).
+G-L1-101, G-L1-107 to G-L1-110 and G-L1-127 (`DRY_RUN` of the release script) in [docs/gaps/L1-part2.md](../../docs/gaps/L1-part2.md).

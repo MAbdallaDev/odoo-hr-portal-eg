@@ -510,12 +510,17 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   Test: the commands above
   Covers: FR-022, FR-023, SC-006, SC-007, the automated lines of the Definition of done.
   Evidence: _(command and result of each, date)_
-- [ ] T032 [US4] [STRONG] Dry run of the store branch: read `scripts/release_apps.sh` line by line; `DRY_RUN=1 make release-apps` lists exactly the
+- [X] T032 [US4] [STRONG] Dry run of the store branch: read `scripts/release_apps.sh` line by line; `DRY_RUN=1 make release-apps` lists exactly the
   three addon folders, `LICENSE` and `README.md`, and prints "nothing pushed"; `git ls-remote origin` is the same before and after. Never run
   `make release-apps` without `DRY_RUN=1`, never push, create no tag: the script writes to the remote, and the tag belongs to T036.
   Test: `DRY_RUN=1 make release-apps`
   Covers: FR-023, US4 scenario 3.
-  Evidence: _(command, result, date)_
+  Evidence: 2026-12-25, on d17f0d3, before T031, because the dry run needs no picture; run it again after T037. `DRY_RUN=1 make release-apps` lists
+  `LICENSE`, `README.md` and the three addon folders, nothing else, and prints "nothing pushed"; the four trees are identical to HEAD.
+  `git ls-remote origin` (14 refs) and the local refs are the same before and after; no `19.0`, no tag. The script was read line by
+  line. Guard broken once: in a clone without a remote, on a copy whose `git push` only prints, the `exit 0` of the `DRY_RUN` block was
+  removed: with `DRY_RUN=1` the copy reached the push line; with the block whole it stopped before it. Found: `DRY_RUN=true` is not a
+  dry run (G-L1-127).
 - [ ] T034 [US4] [MANUAL] The maintainer runs `quickstart.md` §1 to §4 on a fresh `make demo`, in English and Arabic, with a stopwatch for the two
   times: the three values are read within 3 seconds (SC-001), the page opens in under 2 seconds (SC-002).
   Test: the maintainer's note
@@ -643,7 +648,7 @@ A number written in more than one place. Change it only after its grep; fix ever
 - [ ] `CHANGELOG.md` has `[1.0.0]`; the manifests are `19.0.1.0.0`; `README.md` no longer says that there is no code.
 - [ ] Coverage is at least 90 % per addon; `make lint`, `make test` and `make reinstall-check` are clean; CI is green on the pull request.
 - [ ] The sudo inventories match the code: spec 006 adds no `sudo()`, no access row and no record rule.
-- [ ] The gaps G-L1-080 to G-L1-089, G-L1-101 and G-L1-107 to G-L1-110 were reviewed; the measured numbers are filled.
+- [ ] The gaps G-L1-080 to G-L1-089, G-L1-101, G-L1-107 to G-L1-110 and G-L1-127 were reviewed; the measured numbers are filled.
 - [ ] Nothing was pushed to `19.0`, no tag was created and nothing was published without the author's written approval.
 - [ ] [MANUAL] The quickstart passed on a fresh `make demo` database in English and Arabic (T034).
 - [ ] [MANUAL] Every page was checked at 360 px and from 992 px in both languages, and a native speaker read the Arabic (T035).

@@ -314,3 +314,13 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A (nothing is shown that Odoo's own rule hides).
 - Blocking: no.
 - Resolve when: a group with companies in two countries reports a missing type.
+
+## G-L1-127: The release script pushes for every value of `DRY_RUN` except `1`
+- Spec: 006 (script of spec 001)
+- Context: `scripts/release_apps.sh` compares `DRY_RUN` with `1` only. `DRY_RUN=true make release-apps` therefore takes the real path: it
+  fetches, builds from `origin/main` and pushes `19.0`. Seen on 2026-12-25 on a copy in a clone without a remote.
+- Options: A) keep the script and write only `DRY_RUN=1` in the documents; B) accept an empty value, `0` and `1`, and stop with an
+  error for anything else, before the first `git` command.
+- Default chosen in the docs: A, because spec 006 adds no code at this point. Recommended: B, before the first real release.
+- Blocking: no; every real push needs its own approval (G-L1-088).
+- Resolve when: the maintainer decides, before T036.
