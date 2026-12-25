@@ -31,9 +31,9 @@ and are not translated. C-06 to C-09 change that rule.
 
 | # | Change | Where | Status |
 |---|---|---|---|
-| C-10 | The link filter of cards and tiles also refuses a backslash, `%2e` and a final `/..` | `_hpe_is_own_url` in `hr_portal_eg/controllers/portal.py` | open |
-| C-11 | A hook that does not return a list is treated as a failed hook, not as HTTP 500 | `_hpe_clean_cards`, `_hpe_clean_tiles` in the same file | open |
-| C-12 | "Tap to check in" is not shown to an employee without an allowed work location | `_hpe_attendance_status_card` in `hr_portal_eg_attendance/models/hr_employee.py` | open |
+| C-10 | (G-L1-128) The link filter of cards and tiles also refuses a backslash, `%2e` and a final `/..` | `_hpe_is_own_url` in `hr_portal_eg/controllers/portal.py` | open |
+| C-11 | (G-L1-129) A hook that does not return a list is treated as a failed hook, not as HTTP 500 | `_hpe_clean_cards`, `_hpe_clean_tiles` in the same file | open |
+| C-12 | (G-L1-130) "Tap to check in" is not shown to an employee without an allowed work location | `_hpe_attendance_status_card` in `hr_portal_eg_attendance/models/hr_employee.py` | open |
 | C-13 | The quickstarts of specs 004 and 006 name the menu in full: Employees > Employee Portal | `specs/004-geofenced-attendance/quickstart.md`, `specs/006-dashboard-release-1-0/quickstart.md` | open |
 
 C-10 and C-11 change a controller: `docs/implementation-guide.md` §7 then asks for a final independent review.

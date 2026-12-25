@@ -325,3 +325,32 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Blocking: no; every real push needs its own approval (G-L1-088).
 - Status: resolved (2026-12-25). Decision of the maintainer: B. Another value ends with exit code 2 before the first `git` command
   (`scripts/tests/test_release_apps.sh`, also run by CI).
+
+## G-L1-128: The link rule of cards and tiles accepts encoded and final `..`
+- Spec: 006 (rule of spec 002)
+- Context: `_hpe_is_own_url` (`hr_portal_eg/controllers/portal.py`) refuses `/../` only. It accepts `/my/ess/..`,
+  `/my/ess/%2e%2e/...` and forms with a backslash, which a browser may open outside `/my/ess`. The link stays on the same site, and
+  only the code of an addon sets it, never a user. Found on 2026-12-25 in the review of spec 006 (F4).
+- Options: A) keep the rule; B) refuse a backslash, `%2e` and a final `/..` too, with these links in `test_card_with_bad_url_dropped`
+  and `test_external_url_dropped`.
+- Default chosen in the docs: A for 1.0; B is recommended.
+- Blocking: no.
+- Resolve when: the next change of `controllers/portal.py` (spec 007), at the latest before a link holds a value that a user typed.
+
+## G-L1-129: A dashboard hook that does not return a list breaks the page
+- Spec: 006
+- Context: `_hpe_safe_hook` protects the call of the hook, but the cleaning runs after it. A hook that returns a number, or a generator
+  that fails later, still gives HTTP 500. No addon of level 1 does this. Found on 2026-12-25 by reading (review of spec 006, F5).
+- Options: A) keep it; B) treat a result that is not a list as a failed hook: log it and return `[]`, with a test.
+- Default chosen in the docs: A for 1.0; B is recommended.
+- Blocking: no.
+- Resolve when: the next change of `controllers/portal.py` (spec 007), before the addons of level 2 add their cards.
+
+## G-L1-130: The attendance card says "Tap to check in" without a work location
+- Spec: 006 (card of spec 004)
+- Context: an employee without an allowed work location sees "Tap to check in" on the dashboard. The attendance page then shows "No work
+  location is set for you. Please contact HR." and no button. Found on 2026-12-25 by reading (review of spec 006, F6).
+- Options: A) keep the text of the approved mockup (G-L1-083); B) an empty subtitle in that case; C) the subtitle "No work location".
+- Default chosen in the docs: A for 1.0; B is recommended. B and C read the allowed locations on the dashboard: measure the queries again.
+- Blocking: no.
+- Resolve when: the maintainer chooses.
