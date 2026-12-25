@@ -107,7 +107,7 @@ test-ci: ## Same test run as GitHub CI: Postgres + official Odoo 19 image in Doc
 	scripts/check_odoo_log.sh $(CI_LOG) $(CHECK_ARGS) && exit $$status
 
 # The demo data tests of the three addons: they are skipped where demo data is not loaded
-DEMO_TEST := /hr_portal_eg:TestDemoData,/hr_portal_eg:TestArabicDemo,/hr_portal_eg:TestProfileDemo,/hr_portal_eg_attendance:TestAttendanceDemo,/hr_portal_eg_attendance:TestPersonaDashboards,/hr_portal_eg_leave:TestTimeOffDemo
+DEMO_TEST := /hr_portal_eg:TestDemoData,/hr_portal_eg:TestArabicDemo,/hr_portal_eg:TestProfileDemo,/hr_portal_eg_attendance:TestAttendanceDemo,/hr_portal_eg_attendance:TestPersonaDashboards,/hr_portal_eg_attendance:TestArabicPersonaPages,/hr_portal_eg_leave:TestTimeOffDemo
 
 demo-ci: ## Same as make demo, in the CI Docker image, plus the demo data tests
 	@echo "Installing with demo data in Docker (full log: $(CI_DEMO_LOG)) ..."

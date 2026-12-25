@@ -294,13 +294,16 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   مبيعات"), clean log. `test_departments_and_jobs_in_arabic` failed in a copy of the addon without the `name@ar` texts. Whole core addon, all
   test classes in parallel runs with own databases -> 0 failed of 515 tests (the demo classes are skipped there); `make lint` passed.
   2026-12-26
-- [ ] T019 [US3] Class `TestArabicPersonaPages` in `hr_portal_eg_attendance/tests/test_attendance_demo.py` (needs demo data; add it to `DEMO_TEST`): open
+- [X] T019 [US3] Class `TestArabicPersonaPages` in `hr_portal_eg_attendance/tests/test_attendance_demo.py` (needs demo data; add it to `DEMO_TEST`): open
   the dashboard, profile, contract, department and attendance pages as `mona` in Arabic, `test_no_english_left` (every word with Latin letters in the
-  text of the page is in a short list in the test: the company name, "HTTPS", "GPS", codes, e-mail addresses, and the language list of the
+  text of the page is in a short list in the test: the company name and its initials, "HTTPS", "GPS", codes, e-mail addresses, and the language list of the
   footer, G-L1-133), `test_english_pages_unchanged` (no Arabic letter outside the language list).
   Test: `make demo-test`
   Covers: SC-003, FR-016.
-  Evidence: _(command, result, date)_
+  Evidence: `make demo-test` -> 0 failed of 30 tests, clean log. `test_no_english_left` first failed on all five pages with one word, "NH": the
+  initials of the company in the header, now in the list. In a copy of the addons where the Arabic name is never chosen it failed on all five
+  pages ("Mona Adel"). Whole attendance addon, all test classes in parallel runs with own databases -> 0 failed of 236 tests (the demo classes
+  are skipped there); `make lint` passed after the formatter. 2026-12-26
 - [ ] T020 [P] [US3] `docs/translation-glossary.md`: replace "Names of people, departments, work locations and companies (they are data)" under "Not
   translated" with a section "Translated data": who writes the Arabic of the person and the work location (HR, "Arabic Name"), of the job and the
   department (HR, Odoo's translation button), of a custom job title (nobody: it is shown as written), and that company names stay. Add the terms of

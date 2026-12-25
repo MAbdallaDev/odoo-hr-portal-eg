@@ -3,6 +3,7 @@
 Runs only where demo data is loaded: `make demo-test`, or `make demo-ci` in Docker.
 """
 
+import re
 from datetime import timedelta
 from unittest import SkipTest
 
@@ -13,6 +14,7 @@ from odoo.tests import TransactionCase, tagged
 from odoo.tests.common import loaded_demo_data
 
 from odoo.addons.hr_portal_eg.tests.common import HpeHttpCommon
+from odoo.addons.hr_portal_eg.tests.translation_helpers import HPE_ARABIC_LANG
 
 LOGINS = (
     "mona",
@@ -131,3 +133,64 @@ class TestPersonaDashboards(HpeHttpCommon):
                 self.assertEqual(session.uid, user.id)
                 response = self.url_open("/my", allow_redirects=False)
                 self.assertEqual(response.status_code, 200)
+
+
+@tagged("post_install", "-at_install")
+class TestArabicPersonaPages(HpeHttpCommon):
+    """The five pages of Mona as she reads them, in Arabic and in English."""
+
+    PAGES = (
+        "/my/ess",
+        "/my/ess/profile",
+        "/my/ess/contract",
+        "/my/ess/department",
+        "/my/ess/attendance",
+    )
+    LATIN_WORD = re.compile(r"[A-Za-z][A-Za-z0-9.@_-]*")
+    ARABIC_LETTER = re.compile("[\u0600-\u06ff]")
+    # The company name and its initials in the header are not translated (glossary);
+    # the other two are the same words in Arabic. _text leaves out the language list
+    # of the footer (G-L1-133).
+    ALLOWED = {"Nile", "Heights", "Developments", "NH", "GPS", "HTTPS"}
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        if not loaded_demo_data(cls.env):
+            raise SkipTest("Demo data is not loaded")
+        cls.env["res.lang"]._activate_lang(HPE_ARABIC_LANG)
+        cls.env["ir.module.module"].search(
+            [("state", "=", "installed")]
+        )._update_translations([HPE_ARABIC_LANG])
+        cls.mona = cls.env.ref("hr_portal_eg.hpe_user_mona")
+
+    def _text(self, path, direction):
+        response = self.url_open(path, allow_redirects=False)
+        self.assertEqual(response.status_code, 200, path)
+        page = html.fromstring(response.text)
+        self.assertEqual(page.get("dir") or "ltr", direction, path)
+        for node in page.xpath(
+            "//head | //script | //style | //*[hasclass('js_language_selector')]"
+        ):
+            node.drop_tree()
+        return " ".join(page.xpath("string(//body)").split())
+
+    def test_no_english_left(self):
+        self.mona.lang = HPE_ARABIC_LANG
+        email = self.env.ref("hr_portal_eg.hpe_employee_mona").work_email
+        self.authenticate("mona", "demo")
+        for path in self.PAGES:
+            with self.subTest(path=path):
+                text = self._text(f"/ar{path}", "rtl")
+                self.assertIn("منى عادل", text)
+                words = set(self.LATIN_WORD.findall(text))
+                self.assertFalse(words - self.ALLOWED - {email})
+
+    def test_english_pages_unchanged(self):
+        self.mona.lang = "en_US"
+        self.authenticate("mona", "demo")
+        for path in self.PAGES:
+            with self.subTest(path=path):
+                text = self._text(path, "ltr")
+                self.assertIn("Mona Adel", text)
+                self.assertFalse(self.ARABIC_LETTER.findall(text))
