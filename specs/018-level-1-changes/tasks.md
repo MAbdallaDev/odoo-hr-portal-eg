@@ -102,15 +102,22 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   failed; target of the browser ignored -> `test_target_is_kept` failed. Changed old test
   `TestIsolation.test_employee_cannot_use_other_employee_ids` (research §2; decided by the main session, for the review T031): it still
   failed with a temporary route `/my/ess/x/<int:employee_id>` and with `/odoo/x/<path:subpath>`; both removed. 2026-12-25
-- [ ] T003 [US1] [STRONG] Tests only, unless one finds a defect: class `TestLoginLandingSecurity(HpeAccessHttpCommon)` (`hpe_security`) in
+- [X] T003 [US1] [STRONG] Tests only, unless one finds a defect: class `TestLoginLandingSecurity(HpeAccessHttpCommon)` (`hpe_security`) in
   `hr_portal_eg/tests/test_login_landing.py`: `test_revoked_employee_sees_message`, `test_employee_of_other_company_sees_message`,
   `test_archived_employee_like_customer`, `test_request_values_do_not_choose` (`employee_id`, `uid`, `company_id`, `login_success`,
   `hpe_notice` in the address and the form), `test_target_outside_the_site` (`https://example.com/x`, `//example.com/x`: the same answer as
   Odoo's own class gives), `test_second_factor` (step 2 opens the landing page; no code: no page), `test_invitation` (`/web/signup` with a
-  token), `test_wrong_password_no_landing`, `test_expired_session_goes_to_login`, `test_no_redirect_loop` (at most 5 redirects for each user).
+  token), `test_wrong_password_no_landing`, `test_expired_session_goes_to_login`, `test_landing_needs_a_valid_session` (the second check of
+  the session, asked of the method: Odoo logs an invalid session out before any route runs), `test_no_redirect_loop` (at most 5 redirects for each user).
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestLoginLandingSecurity`
   Covers: FR-002, FR-003, FR-005, SC-005, US1 scenario 6.
-  Evidence: _(command, result, date)_
+  Evidence: the `Test:` command -> 0 failed of 11 tests, clean log; tests only, no defect found. Whole addon, all test classes in four
+  parallel `make test` runs with own databases -> 0 failed of 450 tests (`test_landing_needs_a_valid_session` was added after it); `make
+  lint` passed. Guards broken once, in a copy of the addon, and the test that failed: `request.env(user=uid)` -> `test_second_factor` and
+  the landings from the login form; `check_session` -> `test_landing_needs_a_valid_session`; `employee_id` or `uid` of the request used ->
+  `test_request_values_do_not_choose`; a target with `//` ignored -> `test_target_outside_the_site`; company not asked ->
+  `test_employee_of_other_company_sees_message`; archived employees counted -> `test_archived_employee_like_customer`; `/my/ess` for
+  everyone -> `test_revoked_employee_sees_message`. 2026-12-25
 
 **Checkpoint**: Mona needs one step to her dashboard; Omar reads the message; Sara and Karim see no change.
 

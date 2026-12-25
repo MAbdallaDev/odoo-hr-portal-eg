@@ -1,9 +1,15 @@
+import base64
+import time
+from types import SimpleNamespace
+from unittest.mock import patch
 from urllib.parse import urlsplit
 
 from lxml import html
 
+from odoo.http import root
 from odoo.tests import tagged
 
+from .common import PORTAL_EMPLOYEE_GROUPS
 from .common_access import HpeAccessHttpCommon
 
 NO_ACCESS = (
@@ -13,6 +19,13 @@ NO_ACCESS_URL = "/my?hpe_notice=no_access"
 # The three addresses a person starts from: the login page, the bare site, the backend.
 START_PATHS = ("/web/login", "/", "/odoo")
 MAX_REDIRECTS = 5
+
+
+def _native_login_redirect(controller, uid, redirect=None):
+    """What Odoo answers without our class."""
+    from ..controllers.web import HpeHome
+
+    return super(HpeHome, controller)._login_redirect(uid, redirect=redirect)
 
 
 class HpeLandingMixin:
@@ -178,5 +191,238 @@ class TestLoginLanding(HpeLandingMixin, HpeAccessHttpCommon):
                 with self.subTest(login=login, path=path):
                     self._hpe_login(login)
                     response = self.url_open(path, allow_redirects=False)
+
+                    self.assertEqual(response.status_code, 200)
+
+
+@tagged("post_install", "-at_install", "hpe_security")
+class TestLoginLandingSecurity(HpeLandingMixin, HpeAccessHttpCommon):
+    def _assert_message(self, login):
+        for start in START_PATHS:
+            with self.subTest(login=login, start=start):
+                response, paths = self._log_in_from(login, start)
+
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(paths[-1], NO_ACCESS_URL, paths)
+                self.assertNotIn("/my/ess", paths)
+                self.assertIn(NO_ACCESS, response.text)
+
+    def test_revoked_employee_sees_message(self):
+        self.employee_a.with_user(self.user_officer)._hpe_revoke_portal_access()
+
+        self._assert_message("hpe_emp_a")
+
+    def test_employee_of_other_company_sees_message(self):
+        self.employee_a.company_id = self.company_b
+
+        self._assert_message("hpe_emp_a")
+
+    def test_archived_employee_like_customer(self):
+        self.employee_a.active = False
+
+        for start in START_PATHS:
+            with self.subTest(start=start):
+                response, paths = self._log_in_from("hpe_emp_a", start)
+
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(urlsplit(response.url).path, "/my", paths)
+                self.assertNotIn(NO_ACCESS, response.text)
+
+    def test_request_values_do_not_choose(self):
+        cases = {
+            "hpe_emp_a": ("/my/ess", self.employee_no_access, self.user_no_access),
+            "hpe_no_access": (NO_ACCESS_URL, self.employee_b, self.user_b),
+            "hpe_customer": ("/my", self.employee_b, self.user_b),
+        }
+        for login, (landing, employee, user) in cases.items():
+            values = {
+                "employee_id": employee.id,
+                "uid": user.id,
+                "company_id": self.company_b.id,
+                "login_success": "1",
+                "hpe_notice": "no_access" if login != "hpe_no_access" else "",
+            }
+            with self.subTest(login=login):
+                fields = self._login_form("/web/login", **values)
+                response = self.url_open(
+                    "/web/login",
+                    params=values,
+                    data={
+                        **fields,
+                        **values,
+                        "login": login,
+                        "password": self._password(login),
+                    },
+                    allow_redirects=False,
+                )
+
+                self.assertTrue(response.is_redirect)
+                self.assertEqual(self._path(response.headers["Location"]), landing)
+            if login == "hpe_customer":
+                continue
+            for start in ("/", "/odoo"):
+                with self.subTest(login=login, start=start):
+                    self._hpe_login(login)
+                    response = self.url_open(
+                        start, params=values, allow_redirects=False
+                    )
+
+                    self.assertEqual(self._path(response.headers["Location"]), landing)
+
+    def test_target_outside_the_site(self):
+        from ..controllers.web import HpeHome
+
+        for target in ("https://example.com/x", "//example.com/x"):
+            with self.subTest(target=target):
+                fields = self._login_form("/web/login", redirect=target)
+                self.assertEqual(fields["redirect"], target)
+                ours = self._submit("hpe_emp_a", fields).headers["Location"]
+                fields = self._login_form("/web/login", redirect=target)
+                with patch.object(HpeHome, "_login_redirect", _native_login_redirect):
+                    odoo = self._submit("hpe_emp_a", fields).headers["Location"]
+
+                self.assertEqual(ours, odoo)
+                self.assertNotIn("example.com", urlsplit(ours).netloc)
+
+    def _enable_second_factor(self, user):
+        """Turn the second factor on; return a function that gives a valid code."""
+        if "totp_secret" not in self.env["res.users"]._fields:
+            self.skipTest("the second factor (auth_totp) is not installed")
+        from odoo.addons.auth_totp.models.totp import TIMESTEP, hotp
+
+        key = b"hpe-landing-test-key"
+        user.sudo().totp_secret = base64.b32encode(key).decode()
+        self.env.flush_all()
+        return lambda: hotp(key, int(time.time() / TIMESTEP))
+
+    def test_second_factor(self):
+        cases = {
+            "hpe_emp_a": (self.user_a, "/my/ess"),
+            "hpe_no_access": (self.user_no_access, NO_ACCESS_URL),
+        }
+        for login, (user, landing) in cases.items():
+            with self.subTest(login=login):
+                code = self._enable_second_factor(user)
+                answer = self._submit(login, self._login_form("/web/login"))
+                step = answer.headers["Location"]
+                self.assertEqual(urlsplit(step).path, "/web/login/totp")
+                self.assertNotIn(str(user.login), step)
+
+                # Without a code no page opens.
+                page = self.url_open(landing, allow_redirects=False)
+                self.assertTrue(page.is_redirect)
+                self.assertIn("/web/login", page.headers["Location"])
+
+                form = html.fromstring(self.url_open(step).text).xpath(
+                    "//form[.//input[@name='totp_token']]"
+                )[0]
+                fields = {
+                    field.get("name"): field.get("value") or ""
+                    for field in form.xpath(".//input[@type='hidden']")
+                }
+                wrong = self.url_open(
+                    "/web/login/totp",
+                    data={**fields, "totp_token": (code() + 1) % 1000000},
+                    allow_redirects=False,
+                )
+                self.assertFalse(wrong.is_redirect)
+
+                response, paths = self._follow(
+                    self.url_open(
+                        "/web/login/totp",
+                        data={**fields, "totp_token": code()},
+                        allow_redirects=False,
+                    )
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(paths[-1], landing, paths)
+
+    def test_invitation(self):
+        partner = self.user_a.partner_id
+        partner.signup_prepare(signup_type="reset")
+        token = partner._generate_signup_token()
+        self.env.flush_all()
+        self.authenticate(None, None)
+        page = self.url_open("/web/signup", params={"token": token})
+        form = html.fromstring(page.text).xpath(
+            "//form[.//input[@name='confirm_password']]"
+        )[0]
+        fields = {
+            field.get("name"): field.get("value") or ""
+            for field in form.xpath(".//input[@name]")
+        }
+        fields.update(password="hpe-new-secret", confirm_password="hpe-new-secret")
+
+        response, paths = self._follow(
+            self.url_open("/web/signup", data=fields, allow_redirects=False)
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(paths[-1], "/my/ess", paths)
+
+    def test_wrong_password_no_landing(self):
+        fields = self._login_form("/web/login")
+        response = self._submit("hpe_emp_a", fields, password="hpe-wrong-password")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("Location", response.headers)
+        self.assertNotIn("/my/ess", response.text)
+        self.assertNotIn(self.employee_a.name, response.text)
+        page = self.url_open("/my/ess", allow_redirects=False)
+        self.assertIn("/web/login", page.headers["Location"])
+
+    def test_expired_session_goes_to_login(self):
+        for login in ("hpe_emp_a", "hpe_no_access"):
+            for start in ("/", "/odoo", "/odoo/x", "/my/ess"):
+                with self.subTest(login=login, start=start):
+                    self._hpe_login(login)
+                    # What a changed password does to every other session.
+                    self.session.session_token = "0" * 64
+                    root.session_store.save(self.session)
+                    response, paths = self._follow(
+                        self.url_open(start, allow_redirects=False)
+                    )
+
+                    self.assertEqual(urlsplit(response.url).path, "/web/login", paths)
+                    # Our landing is not decided for a session that is not valid.
+                    self.assertNotIn(NO_ACCESS_URL, paths)
+                    if start != "/my/ess":
+                        self.assertNotIn("/my/ess", paths)
+                    self.assertNotIn(NO_ACCESS, response.text)
+
+    def test_landing_needs_a_valid_session(self):
+        # Odoo logs an invalid session out before any route runs, so a page cannot
+        # show this second check: ask the method itself.
+        from ..controllers import web
+
+        env = self.env(user=self.user_a)
+        fake = SimpleNamespace(session=SimpleNamespace(uid=self.user_a.id), env=env)
+        controller = web.HpeHome()
+        with (
+            patch.object(web, "request", fake),
+            patch.object(web, "is_user_internal", return_value=False),
+        ):
+            for valid, landing in ((True, "/my/ess"), (False, None)):
+                with patch.object(web.security, "check_session", return_value=valid):
+                    self.assertEqual(controller._hpe_session_landing(), landing)
+            fake.session.uid = None
+            self.assertIsNone(controller._hpe_session_landing())
+
+    def test_no_redirect_loop(self):
+        flag_only = self._hpe_new_user("hpe_flag_only", "base.group_portal")
+        self._hpe_new_employee("HPE Flag Only", flag_only)
+        self._hpe_new_user("hpe_group_only", PORTAL_EMPLOYEE_GROUPS)
+        # _follow() fails after MAX_REDIRECTS.
+        for login in (
+            "hpe_emp_a",
+            "hpe_no_access",
+            "hpe_flag_only",
+            "hpe_group_only",
+            "hpe_customer",
+            "hpe_officer",
+        ):
+            for start in (*START_PATHS, "/my/ess"):
+                with self.subTest(login=login, start=start):
+                    response, _paths = self._log_in_from(login, start)
 
                     self.assertEqual(response.status_code, 200)
