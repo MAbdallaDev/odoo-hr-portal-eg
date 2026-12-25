@@ -6,6 +6,11 @@ from odoo.tools import mute_logger
 from .common_access import HpeAccessHttpCommon
 from .test_access_matrix import PORTAL_DENIED_MODELS
 
+# Odoo's own addresses below /odoo. HpeHome.web_client only registers them again and
+# never reads the path; no other rule of the addon may take a parameter.
+WEB_CLIENT_MODULE = "odoo.addons.hr_portal_eg.controllers.web"
+NATIVE_WEB_CLIENT_RULES = ("/odoo/<path:subpath>", "/scoped_app/<path:subpath>")
+
 
 @tagged("post_install", "-at_install", "hpe_security")
 class TestIsolation(HpeAccessHttpCommon):
@@ -43,6 +48,12 @@ class TestIsolation(HpeAccessHttpCommon):
 
         self.assertIn("/my/ess", {rule.rule for rule in own_rules})
         for rule in own_rules:
+            if (
+                rule.rule in NATIVE_WEB_CLIENT_RULES
+                and rule.endpoint.__module__ == WEB_CLIENT_MODULE
+                and rule.endpoint.__qualname__ == "HpeHome.web_client"
+            ):
+                continue
             with self.subTest(rule=rule.rule):
                 self.assertFalse(
                     rule.arguments,

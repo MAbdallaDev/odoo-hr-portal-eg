@@ -87,15 +87,21 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   inventory of `models/hr_employee.py`). Whole addon, all test classes in three parallel `make test` runs with own databases -> 0 failed of
   432 tests; `make lint` passed. Guards broken once, in a copy of the addon: no check of the public user, archived employees counted, no
   `user_id` in the search -> `test_user_is_not_employee` failed each time. 2026-12-25
-- [ ] T002 [US1] [STRONG] New file `hr_portal_eg/controllers/web.py` with `HpeHome` (contracts/methods.md §4), imported in
+- [X] T002 [US1] [STRONG] New file `hr_portal_eg/controllers/web.py` with `HpeHome` (contracts/methods.md §4), imported in
   `controllers/__init__.py`. New file `hr_portal_eg/tests/test_login_landing.py`, class `TestLoginLanding(HpeAccessHttpCommon)`, which posts the
   real login form (rule 1): `test_employee_lands_on_dashboard` (from `/web/login`, `/` and `/odoo`), `test_target_is_kept` (`/my/ess/profile`
   and `/my`), `test_employee_without_access_sees_message` (the text on the page, from the same three addresses),
   `test_customer_lands_on_my_without_message`, `test_internal_user_lands_in_backend`, `test_open_session_on_root_and_odoo` (already logged in),
-  `test_my_never_redirects`.
+  `test_path_below_odoo_has_no_effect`, `test_my_never_redirects`. `TestIsolation` allows the two native rules below `/odoo` (research §2).
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestLoginLanding`
   Covers: FR-001, FR-002, FR-003, FR-004, SC-001, US1 scenarios 1 to 5.
-  Evidence: _(command, result, date)_
+  Evidence: the `Test:` command -> 0 failed of 8 tests; with `TestIsolation` 0 failed of 15, clean log; before the code 12 failures (`/my`
+  instead of `/my/ess` or `/my?hpe_notice=no_access`, from all addresses). Whole addon, all test classes in four parallel `make test` runs
+  with own databases -> 0 failed of 440 tests; `make lint` passed. Guards broken once, in a copy of the addon: access not asked in
+  `_hpe_landing` -> `test_employee_without_access_sees_message` failed; `is_user_internal` removed -> `test_internal_user_lands_in_backend`
+  failed; target of the browser ignored -> `test_target_is_kept` failed. Changed old test
+  `TestIsolation.test_employee_cannot_use_other_employee_ids` (research §2; decided by the main session, for the review T031): it still
+  failed with a temporary route `/my/ess/x/<int:employee_id>` and with `/odoo/x/<path:subpath>`; both removed. 2026-12-25
 - [ ] T003 [US1] [STRONG] Tests only, unless one finds a defect: class `TestLoginLandingSecurity(HpeAccessHttpCommon)` (`hpe_security`) in
   `hr_portal_eg/tests/test_login_landing.py`: `test_revoked_employee_sees_message`, `test_employee_of_other_company_sees_message`,
   `test_archived_employee_like_customer`, `test_request_values_do_not_choose` (`employee_id`, `uid`, `company_id`, `login_success`,
@@ -342,7 +348,7 @@ Names without a class in a row belong to the class before them. "exists" = alrea
 | FR-002 target kept | T002, T003 | `TestLoginLanding.test_target_is_kept`, `TestLoginLandingSecurity.test_target_outside_the_site` |
 | FR-003 message without access | T002, T003 | `TestLoginLanding.test_employee_without_access_sees_message`, `TestLoginLandingSecurity.test_revoked_employee_sees_message` |
 | FR-004 others unchanged | T002 | `TestLoginLanding.test_customer_lands_on_my_without_message`, `test_internal_user_lands_in_backend` |
-| FR-005 same check, nothing from the request | T001, T003, T005, T028 | `TestPortalEmployee.test_user_is_employee`, `test_user_is_not_employee`, `TestLoginLandingSecurity.test_request_values_do_not_choose`, `TestHeaderValues.test_name_is_own_name_only` |
+| FR-005 same check, nothing from the request | T001, T002, T003, T005, T028 | `TestPortalEmployee.test_user_is_employee`, `test_user_is_not_employee`, `TestLoginLanding.test_path_below_odoo_has_no_effect`, `TestLoginLandingSecurity.test_request_values_do_not_choose`, `TestHeaderValues.test_name_is_own_name_only` |
 | FR-006 logo and name | T005, T006, T009 | `TestHeaderBrand.test_company_with_logo`, `test_brand_on_every_page`, `TestHeaderDesign.*` |
 | FR-007 initials without a logo | T004, T005, T006 | `TestProfileHelpers.test_company_initials`, `TestHeaderBrand.test_company_without_logo` |
 | FR-008 menu | T005, T007 | `TestHeaderMenu.test_three_items_in_order`, `test_native_menu_without_access` |

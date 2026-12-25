@@ -35,3 +35,4 @@ from . import test_profile_security
 from . import test_account_guard
 from . import test_profile_demo
 from . import test_second_schedule
+from . import test_login_landing

@@ -151,6 +151,7 @@ Every other test must stay green without a change (SC-005). A red test that is n
 | `TestLogicalProperties` (`BIDI_VALUES`) | the name of the company and of the employee in the header | T006, T007 |
 | `TestDemoData` and the file `test_attendance_demo.py` | new checks of the Arabic demo; the old ones stay | T017, T019 |
 | `TestStatusCardAndTile` | a new test without a location; `test_card_not_checked_in` stays (its employee has a location) | T023 |
+| `TestIsolation.test_employee_cannot_use_other_employee_ids` | `HpeHome.web_client` registers Odoo's own `/odoo/<path:subpath>` and `/scoped_app/<path:subpath>` again, so they count as routes of the addon; the test allows exactly these two rules on that endpoint, whose code never reads the path. Every other rule still may not take a parameter | T002 |
 | `Makefile` `DEMO_TEST` | the two new classes of demo tests | T018, T019 |
 
 Tests that look as if they must change, but must **not**: `TestPortalNav.test_header_photo_on_our_pages`, `test_header_unchanged_elsewhere` (a
