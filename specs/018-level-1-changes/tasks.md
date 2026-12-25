@@ -260,14 +260,20 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   Covers: FR-013, FR-016, US3 scenario 5.
   Evidence: the `Test:` command -> 0 failed of 63 tests, clean log; before the code 8 failures (normal names on the page, the card and in the
   messages). Whole addon, all test classes in parallel runs with own databases -> 0 failed of 235 tests; `make lint` passed. 2026-12-26
-- [ ] T016 [US3] [STRONG] Tests only, unless one finds a defect. In `hr_portal_eg/tests/test_arabic_names.py`, class
+- [X] T016 [US3] [STRONG] Tests only, unless one finds a defect. In `hr_portal_eg/tests/test_arabic_names.py`, class
   `TestArabicPagesSecurity(HpeProfileHttpCommon)` (`hpe_security`): `test_hostile_arabic_names_escaped` (person, manager, colleague and location on
   dashboard, header, profile, contract, department), `test_other_company_not_listed`, `test_queries_do_not_grow_with_colleagues` (department page in
   Arabic with 1 and 25 colleagues: the same count, at most `HPE_PROFILE_MAX_QUERIES`). In
   `hr_portal_eg_attendance/tests/test_arabic_locations.py`: `test_hostile_location_escaped` (page, card, message).
-  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestArabicPagesSecurity,/hr_portal_eg:TestHostileValues,/hr_portal_eg:TestProfileQueries`
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestArabicPagesSecurity,/hr_portal_eg:TestHostileValues,/hr_portal_eg:TestProfileQueries`, then
+  `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestArabicLocationSecurity`
   Covers: FR-016, SC-004, SC-005.
-  Evidence: _(command, result, date)_
+  Evidence: the `Test:` commands -> 0 failed of 7 and of 1 tests, clean logs; no defect found. Department page in Arabic: 21 queries with 1 and
+  with 25 colleagues (bound 40). All test classes in parallel runs with own databases -> core 0 failed of 515 tests, attendance 0 failed of
+  236; `make lint` passed. Guards broken once, in copies of the addons: the Arabic name trusted as HTML -> `test_hostile_arabic_names_escaped`
+  and `test_hostile_location_escaped` (page) failed; the company taken out of the search of colleagues -> `test_other_company_not_listed`
+  failed; one more search for each colleague -> `test_queries_do_not_grow_with_colleagues` failed. The card stayed safe even with a trusted
+  name, because the dashboard turns every value into plain text. 2026-12-26
 - [ ] T017 [P] [US3] Arabic texts of data-model §5 in `hr_portal_eg/data/hpe_demo_companies.xml` (`name@ar` for departments and jobs, `hpe_name_ar` for
   work locations) and `hr_portal_eg/data/hpe_demo_employees.xml`. Tests in class `TestDemoData` (`tests/test_demo_data.py`):
   `test_every_person_and_location_has_an_arabic_name` (every record of the two files, found by its XML id).
@@ -408,7 +414,7 @@ Names without a class in a row belong to the class before them. "exists" = alrea
 | FR-013 Arabic or normal name | T011, T014, T015 | `TestProfileHelpers.test_local_name`, `TestArabicValues.test_empty_arabic_name_shows_normal_name`, `TestArabicLocations.*`, `TestArabicLocationPage.*` |
 | FR-014 job title | T011, T014 | `TestProfileHelpers.test_job_title_text`, `TestArabicValues.test_custom_job_title_in_both_languages` |
 | FR-015 Odoo's translation | T014, T018 | `TestArabicValues.test_job_and_department_translated_by_odoo`, `TestArabicDemo.test_departments_and_jobs_in_arabic` |
-| FR-016 the same everywhere | T014, T015, T016, T019 | `TestArabicValues.*`, `TestArabicLocations.*`, `TestArabicPersonaPages.test_no_english_left` |
+| FR-016 the same everywhere | T014, T015, T016, T019 | `TestArabicValues.*`, `TestArabicLocations.*`, `TestArabicPagesSecurity.*`, `TestArabicLocationSecurity.*`, `TestArabicPersonaPages.test_no_english_left` |
 | FR-017 demo data | T017, T018 | `TestDemoData.test_every_person_and_location_has_an_arabic_name`, `TestArabicDemo.*` (need demo data: `make demo-test`) |
 | FR-018 glossary | T020, T027 | a document: `grep` in T020 |
 | FR-019 link rule | T021 | `TestDashboardItems.test_external_url_dropped`, `TestDashboardCards.test_card_with_bad_url_dropped`, `test_good_links_kept` |
@@ -467,7 +473,7 @@ README.md` and the three addons.
 | Tests of all addons / `hpe_security` / `hpe_release` / `make demo-test` | | T029 | |
 | Dashboard, warm, 1 and 25 records / 1 and 25 colleagues | | T026 | |
 | Profile / contract / department / attendance, warm | | T026 | |
-| Department page, 1 and 25 colleagues | | T016 | |
+| Department page, 1 and 25 colleagues | 21 / 21 (Arabic, warm request) | T016 `test_queries_do_not_grow_with_colleagues` | 2026-12-26 |
 | Queries that the header adds to `/my/security` | 2 (14, Odoo's own header 12; warm request) | T010 `test_header_adds_few_queries` | 2026-12-25 |
 | Entries of `ar.po`: core / attendance / leave (before: 118 / 78 / 106) | | T025 | |
 | Coverage: core / attendance / leave (before: 99 % / 100 % / 100 %) | | T029 | |

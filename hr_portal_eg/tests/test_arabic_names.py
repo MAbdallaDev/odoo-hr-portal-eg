@@ -1,13 +1,18 @@
 """The Arabic names that HR types: who may use the fields (spec 018)."""
 
-from lxml import etree
+import logging
+
+from lxml import etree, html
 
 from odoo.exceptions import AccessError
 from odoo.tests import tagged
 
 from .common_access import HpeAccessHttpCommon
-from .common_profile import HpeProfileCommon
-from .translation_helpers import HPE_ARABIC_LANG
+from .common_profile import HpeProfileCommon, HpeProfileHttpCommon
+from .test_profile_pages import HPE_PROFILE_MAX_QUERIES
+from .translation_helpers import HPE_ARABIC_LANG, HpeArabicMixin
+
+_logger = logging.getLogger(__name__)
 
 NAME_AR = "منى عادل"
 LOCATION_AR = "المقر الرئيسي بالقاهرة"
@@ -260,3 +265,105 @@ class TestArabicValues(HpeArabicNamesMixin, HpeProfileCommon):
             with self.subTest(lang=lang):
                 rows = self._as_a(lang)._hpe_department_values()["members"]
                 self.assertEqual([row["is_me"] for row in rows], [False, True])
+
+
+@tagged("post_install", "-at_install", "hpe_security")
+class TestArabicPagesSecurity(
+    HpeArabicMixin, HpeArabicNamesMixin, HpeProfileHttpCommon
+):
+    DASHBOARD = "/ar/my/ess"
+    PROFILE = "/ar/my/ess/profile"
+    CONTRACT = "/ar/my/ess/contract"
+    DEPARTMENT = "/ar/my/ess/department"
+    HEADER = "/ar/my/security"
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._hpe_arabic_setup(["hr_portal_eg"], cls.user_a)
+        cls._hpe_arabic_names()
+
+    def _arabic_page(self, path):
+        response = self.url_open(path, allow_redirects=False)
+        self.assertEqual(response.status_code, 200, path)
+        self.assertEqual(html.fromstring(response.text).get("dir"), "rtl", path)
+        return response.text
+
+    def test_hostile_arabic_names_escaped(self):
+        records = {
+            "person": self.employee_a,
+            "manager": self.manager,
+            "colleague": self.colleague,
+            "location": self.location,
+        }
+        for mark, record in records.items():
+            record.hpe_name_ar = (
+                f'<script>{mark}()</script>"><img src=x onerror={mark}()>'
+            )
+        self._hpe_login("hpe_emp_a")
+        for path, marks in (
+            (self.DASHBOARD, ("person",)),
+            (self.HEADER, ("person",)),
+            (self.PROFILE, ("person",)),
+            (self.CONTRACT, ("person", "manager", "location")),
+            (self.DEPARTMENT, ("person", "manager", "colleague")),
+        ):
+            text = self._arabic_page(path)
+            document = html.fromstring(text)
+            self.assertFalse(document.xpath("//img[@onerror]"), path)
+            for mark in marks:
+                with self.subTest(path=path, mark=mark):
+                    self.assertIn(f"&lt;script&gt;{mark}()", text)
+                    self.assertNotIn(f"<script>{mark}()", text)
+
+    def test_other_company_not_listed(self):
+        shared = self.env["hr.department"].create(
+            {"name": "HPE Shared Dept", "company_id": False}
+        )
+        (self.employee_a | self.colleague).write({"department_id": shared.id})
+        self.employee_c.write({"department_id": shared.id, "hpe_name_ar": "سارة"})
+        self.employee_b.hpe_name_ar = "بسمة"
+        self._hpe_login("hpe_emp_a")
+
+        department = self._arabic_page(self.DEPARTMENT)
+
+        self.assertIn("آدم الزميل", department)
+        for path in (self.DASHBOARD, self.PROFILE, self.CONTRACT, self.DEPARTMENT):
+            text = self._arabic_page(path)
+            for employee in (self.employee_b, self.employee_c):
+                with self.subTest(path=path, employee=employee.name):
+                    self.assertNotIn(employee.hpe_name_ar, text)
+                    self.assertNotIn(employee.name, text)
+
+    def _department_queries(self, colleagues):
+        self._arabic_page(self.DEPARTMENT)
+        before = self.cr.sql_log_count
+        text = self._arabic_page(self.DEPARTMENT)
+        count = self.cr.sql_log_count - before
+        self.assertEqual(text.count("زميل رقم"), colleagues - 1)
+        _logger.info(
+            "HPE_DEPARTMENT_QUERY_COUNT colleagues=%s count=%s", colleagues, count
+        )
+        return count
+
+    def test_queries_do_not_grow_with_colleagues(self):
+        self._hpe_login("hpe_emp_a")
+        few = self._department_queries(1)
+        self.env["hr.employee"].create(
+            [
+                {
+                    "name": f"HPE Colleague {number}",
+                    "hpe_name_ar": f"زميل رقم {number}",
+                    "company_id": self.company_a.id,
+                    "department_id": self.dept_sales.id,
+                    "job_id": self.job_sales.id,
+                }
+                for number in range(2, 26)
+            ]
+        )
+
+        many = self._department_queries(25)
+
+        self.assertGreater(few, 0)
+        self.assertEqual(many, few)
+        self.assertLessEqual(many, HPE_PROFILE_MAX_QUERIES)

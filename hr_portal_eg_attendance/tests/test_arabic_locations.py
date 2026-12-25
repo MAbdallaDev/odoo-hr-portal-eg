@@ -1,5 +1,7 @@
 """The Arabic name of a work location on the page, the card and in the messages."""
 
+from lxml import html
+
 from odoo.tests import tagged
 
 from odoo.addons.hr_portal_eg.tests.translation_helpers import (
@@ -132,3 +134,33 @@ class TestArabicLocationPage(
         page = self.url_open("/ar/my/ess/attendance", allow_redirects=False).text
         self.assertIn(CAIRO_AR, page)
         self.assertNotIn("Cairo HQ Test", page)
+
+
+@tagged("post_install", "-at_install", "hpe_security")
+class TestArabicLocationSecurity(
+    HpeArabicMixin, HpeAttendancePageMixin, HpeAttendanceHttpCommon
+):
+    HOSTILE = '<script>place()</script>"><img src=x onerror=place()>'
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._hpe_arabic_setup(["hr_portal_eg", "hr_portal_eg_attendance"], cls.user_a)
+        cls.loc_cairo.hpe_name_ar = cls.HOSTILE
+
+    def test_hostile_location_escaped(self):
+        self._hpe_login("hpe_emp_a")
+
+        response = self._hpe_post(CHECK, self._position())
+
+        # The message is JSON: the script of the page writes it with textContent.
+        self.assertEqual(
+            response.headers["Content-Type"], "application/json; charset=utf-8"
+        )
+        self.assertIn(self.HOSTILE, response.json()["message"])
+        for path in ("/ar/my/ess/attendance", "/ar/my/ess"):
+            with self.subTest(path=path):
+                text = self.url_open(path, allow_redirects=False).text
+                self.assertIn("&lt;script&gt;place()", text)
+                self.assertNotIn("<script>place()", text)
+                self.assertFalse(html.fromstring(text).xpath("//img[@onerror]"))
