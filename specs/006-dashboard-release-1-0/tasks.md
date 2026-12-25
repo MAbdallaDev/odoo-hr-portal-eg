@@ -525,8 +525,9 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   `LICENSE`, `README.md` and the three addon folders, nothing else, and prints "nothing pushed"; the four trees are identical to HEAD.
   `git ls-remote origin` (14 refs) and the local refs are the same before and after; no `19.0`, no tag. The script was read line by
   line. Guard broken once: in a clone without a remote, on a copy whose `git push` only prints, the `exit 0` of the `DRY_RUN` block was
-  removed: with `DRY_RUN=1` the copy reached the push line; with the block whole it stopped before it. Found: `DRY_RUN=true` is not a
-  dry run (G-L1-127).
+  removed: with `DRY_RUN=1` the copy reached the push line; with the block whole it stopped before it. Found: `DRY_RUN=true` was not a
+  dry run (G-L1-127). Fixed the same day on the maintainer's decision: `bash scripts/tests/test_release_apps.sh` (a fake `git`) failed
+  for 7 wrong values before the fix and passes for all 10 values after it; `DRY_RUN=1 make release-apps` still lists the same five.
 - [ ] T034 [US4] [MANUAL] The maintainer runs `quickstart.md` §1 to §4 on a fresh `make demo`, in English and Arabic, with a stopwatch for the two
   times: the three values are read within 3 seconds (SC-001), the page opens in under 2 seconds (SC-002).
   Test: the maintainer's note

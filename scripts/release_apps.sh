@@ -14,7 +14,16 @@
 # Usage: scripts/release_apps.sh [ref]       ref defaults to origin/main
 #        DRY_RUN=1 scripts/release_apps.sh [ref]
 #                  build and show, fetch and push nothing; ref defaults to HEAD
+#        any DRY_RUN other than empty, 0 or 1 is refused: a typing mistake never pushes
 set -eu
+
+case "${DRY_RUN:-0}" in
+    0 | 1) ;;
+    *)
+        echo "release_apps: DRY_RUN must be 0 or 1, not '$DRY_RUN'; nothing done." >&2
+        exit 2
+        ;;
+esac
 
 remote="origin"
 branch="19.0"

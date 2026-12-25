@@ -321,6 +321,7 @@ at `G-L1-101` so they never collide with `L1.md`.
   fetches, builds from `origin/main` and pushes `19.0`. Seen on 2026-12-25 on a copy in a clone without a remote.
 - Options: A) keep the script and write only `DRY_RUN=1` in the documents; B) accept an empty value, `0` and `1`, and stop with an
   error for anything else, before the first `git` command.
-- Default chosen in the docs: A, because spec 006 adds no code at this point. Recommended: B, before the first real release.
+- Default chosen in the docs: A until the maintainer decided.
 - Blocking: no; every real push needs its own approval (G-L1-088).
-- Resolve when: the maintainer decides, before T036.
+- Status: resolved (2026-12-25). Decision of the maintainer: B. Another value ends with exit code 2 before the first `git` command
+  (`scripts/tests/test_release_apps.sh`, also run by CI).
