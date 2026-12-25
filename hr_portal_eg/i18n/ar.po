@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 17:13+0000\n"
-"PO-Revision-Date: 2026-12-25 17:13+0000\n"
+"POT-Creation-Date: 2026-12-25 22:24+0000\n"
+"PO-Revision-Date: 2026-12-25 22:24+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ar\n"
@@ -62,6 +62,12 @@ msgid ""
 msgstr ""
 "الموظف الذي لديه حق الدخول إلى البوابة يجب أن يكون مرتبطًا بمستخدم. اسحب "
 "الدخول إلى البوابة أولًا."
+
+#. module: hr_portal_eg
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_employee__hpe_name_ar
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.hr_employee_view_form_hpe
+msgid "Arabic Name"
+msgstr "الاسم بالعربية"
 
 #. module: hr_portal_eg
 #. odoo-python
@@ -548,6 +554,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_department
 msgid "Showing"
 msgstr "يظهر"
+
+#. module: hr_portal_eg
+#: model:ir.model.fields,help:hr_portal_eg.field_hr_employee__hpe_name_ar
+msgid "Shown on Arabic portal pages. Empty: the normal name is shown."
+msgstr "يظهر في صفحات البوابة العربية. إذا كان فارغًا، يظهر الاسم العادي."
 
 #. module: hr_portal_eg
 #. odoo-python

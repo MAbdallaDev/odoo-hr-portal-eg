@@ -214,14 +214,18 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   Covers: FR-013, FR-014.
   Evidence: the `Test:` command -> 0 failed of 13 tests, clean log; before the code 32 errors (the two functions did not exist). Whole addon,
   all test classes in parallel runs with own databases -> 0 failed of 493 tests; `make lint` passed after the formatter. 2026-12-26
-- [ ] T012 [US3] [STRONG] Add `hpe_name_ar` to `hr.employee` in `hr_portal_eg/models/hr_employee.py` (data-model §1) and to the form in
+- [X] T012 [US3] [STRONG] Add `hpe_name_ar` to `hr.employee` in `hr_portal_eg/models/hr_employee.py` (data-model §1) and to the form in
   `hr_portal_eg/views/hr_employee_views.xml`. New file `hr_portal_eg/tests/test_arabic_names.py`, class `TestArabicNameAccess(HpeAccessHttpCommon)`
   (`hpe_security`): `test_officer_reads_and_writes`, `test_internal_user_refused` (read and write), `test_portal_user_refused` (own record, read
   and write by `call_kw`), `test_not_on_public_employee_nor_user` (`hr.employee.public`, `res.users`), `test_not_copied`,
   `test_field_in_form_for_officer_only`.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestArabicNameAccess,/hr_portal_eg:TestBackendViews,/hr_portal_eg:TestResUsersProtection`
   Covers: FR-012, SC-005.
-  Evidence: _(command, result, date)_
+  Evidence: the `Test:` command -> 0 failed of 18 tests, clean log; before the code `setUpClass` failed (`hr.employee` has no attribute
+  `hpe_name_ar`). `make i18n ADDON=hr_portal_eg` -> two new texts, both translated; `TestTranslations` green. Whole addon, all test classes in
+  parallel runs with own databases -> 0 failed of 499 tests; `make lint` passed. Guards broken once, in copies of the addon: `groups` of the
+  field removed -> `test_internal_user_refused` failed; also an access row for `group_hpe_employee`, no `copy=False` and the field on
+  `res.users` -> `test_portal_user_refused`, `test_not_copied` and `test_not_on_public_employee_nor_user` failed. 2026-12-26
 - [ ] T013 [P] [US3] Add `hpe_name_ar` to `hr.work.location` in the new file `hr_portal_eg/models/hr_work_location.py`, and the new file
   `hr_portal_eg/views/hr_work_location_views.xml` (manifest). Class `TestArabicLocationField(HpeAccessHttpCommon)` in `tests/test_arabic_names.py`:
   `test_field_in_form`, `test_hr_manager_writes`, `test_portal_user_refused`. In `hr_portal_eg_attendance/tests/test_work_location.py`:

@@ -25,6 +25,11 @@
           groups="hr_portal_eg.group_hpe_officer"
         />
             </xpath>
+            <xpath expr="//div[hasclass('oe_title')]/h1" position="after">
+                <h5 groups="hr.group_hr_user">
+                    <field name="hpe_name_ar" placeholder="Arabic Name" class="w-100" />
+                </h5>
+            </xpath>
             <xpath expr="//group[@name='user']" position="inside">
                 <field
           name="hpe_portal_state"

@@ -37,3 +37,4 @@ from . import test_profile_demo
 from . import test_second_schedule
 from . import test_login_landing
 from . import test_header
+from . import test_arabic_names

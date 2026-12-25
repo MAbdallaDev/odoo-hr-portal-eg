@@ -14,6 +14,13 @@ class HrEmployee(models.Model):
         groups="hr.group_hr_user",
         tracking=False,
     )
+    hpe_name_ar = fields.Char(
+        string="Arabic Name",
+        copy=False,
+        groups="hr.group_hr_user",
+        tracking=True,
+        help="Shown on Arabic portal pages. Empty: the normal name is shown.",
+    )
 
     @api.model
     def _hpe_get_portal_employee(self):
