@@ -1,7 +1,9 @@
 import base64
+import logging
 import re
 from io import BytesIO
 from pathlib import Path
+from unittest.mock import patch
 
 from lxml import html
 from PIL import Image
@@ -14,6 +16,10 @@ from odoo.tests import tagged
 from .common import PORTAL_EMPLOYEE_GROUPS
 from .common_access import HpeAccessCommon, HpeAccessHttpCommon
 
+_logger = logging.getLogger(__name__)
+
+# What the header may add to a warm page of Odoo (SC-004).
+HPE_HEADER_MAX_QUERIES = 3
 HOSTILE = '<script>alert(1)</script>"><img src=x onerror=alert(1)>'
 EMPTY_HEADER = {"is_employee": False, "has_menu": False, "name": "", "initials": ""}
 
@@ -229,18 +235,28 @@ class TestHeaderBrand(HpeHeaderPageMixin, HpeAccessHttpCommon):
                     self._header(url), "NH", "Nile Heights Developments"
                 )
 
-    def test_photo_on_every_page(self):
-        # On phones the user name is hidden: the photo is what a finger finds.
-        for login, urls in (
-            ("hpe_emp_a", self.PAGES),
-            ("hpe_no_access", ("/my",)),
-            ("hpe_customer", ()),
-        ):
+    def test_photo_or_icon_on_every_page(self):
+        # On phones the user name is hidden: this is what a finger finds. The photo
+        # costs 5 queries, so it is on our own pages only.
+        cases = {
+            "hpe_emp_a": {
+                "/my/ess": (1, 0),
+                "/my/ess/profile": (1, 0),
+                "/my": (0, 1),
+                "/my/security": (0, 1),
+                "/my/ess/nothing": (0, 1),
+            },
+            "hpe_no_access": {"/my": (0, 1)},
+            "hpe_customer": {"/my": (0, 0)},
+        }
+        for login, pages in cases.items():
             self._hpe_login(login)
-            for url in urls or ("/my",):
+            for url, expected in pages.items():
                 with self.subTest(login=login, url=url):
-                    photos = self._by_class(self._header(url), "rounded-circle")
-                    self.assertEqual(len(photos), 1 if urls else 0)
+                    header = self._header(url)
+                    photos = self._by_class(header, "rounded-circle")
+                    icons = self._by_class(header, "o_hpe_user_icon")
+                    self.assertEqual((len(photos), len(icons)), expected)
 
     def test_brand_for_employee_without_access(self):
         self._hpe_login("hpe_no_access")
@@ -409,6 +425,9 @@ class TestHeaderDesign(HpeAccessCommon):
         )
         self.assertDeclares(".o_hpe_brand_logo", "flex: none", "object-fit: contain")
         self.assertDeclares(
+            ".o_hpe_user_icon", "inline-size: 2rem", "block-size: 2rem", "flex: none"
+        )
+        self.assertDeclares(
             f"{self.SCOPE} header .navbar",
             "border-block-end: 1px solid var(--border-color-translucent)",
         )
@@ -454,8 +473,138 @@ class TestHeaderDesign(HpeAccessCommon):
         used = {
             name
             for selector, body in self.rules
-            if "brand" in selector or "header" in selector or "user_menu" in selector
+            if "brand" in selector or "header" in selector or "user_" in selector
             for name in re.findall(r"var\((--o-hpe-[\w-]+)\)", body)
         }
         self.assertTrue(used)
         self.assertLessEqual(used, defined)
+
+
+@tagged("post_install", "-at_install", "hpe_security")
+class TestHeaderSecurity(HpeHeaderPageMixin, HpeAccessHttpCommon):
+    OLD = "hpe_emp_a"
+    NEW = "HPE-New-Password-018"
+
+    def _logs_in(self, password):
+        """Tell whether the real login form accepts the password."""
+        self.authenticate(None, None)
+        form = html.fromstring(self.url_open("/web/login").text)
+        response = self.url_open(
+            "/web/login",
+            data={
+                "csrf_token": form.xpath("//input[@name='csrf_token']/@value")[0],
+                "login": "hpe_emp_a",
+                "password": password,
+            },
+            allow_redirects=False,
+        )
+        return response.is_redirect
+
+    def _change_password(self, old, new):
+        return self._hpe_post(
+            "/my/security", data={"old": old, "new1": new, "new2": new}
+        )
+
+    def test_password_page_works(self):
+        self._hpe_login("hpe_emp_a")
+        page = html.fromstring(self.url_open("/my/security").text)
+        for name in ("old", "new1", "new2"):
+            self.assertEqual(len(page.xpath(f"//input[@name='{name}']")), 1)
+
+        refused = self._change_password("not-the-password", self.NEW)
+        self.assertEqual(refused.status_code, 200)
+        self.assertIn("The old password you provided is incorrect", refused.text)
+        self.assertFalse(self._logs_in(self.NEW))
+        self.assertTrue(self._logs_in(self.OLD))
+
+        self._hpe_login("hpe_emp_a")
+        changed = self._change_password(self.OLD, self.NEW)
+        self.assertEqual(changed.status_code, 200)
+        # The header of the answer is still ours, and the session stays open.
+        self.assertIn("o_hpe_user_menu", changed.text)
+        self.assertEqual(self.url_open("/my/ess").status_code, 200)
+        self.assertFalse(self._logs_in(self.OLD))
+        self.assertTrue(self._logs_in(self.NEW))
+
+    def test_account_page_still_guarded(self):
+        cases = {
+            "hpe_emp_a": "/my/ess/profile?hpe_notice=contact_managed",
+            "hpe_no_access": "/my?hpe_notice=contact_managed",
+        }
+        for login, target in cases.items():
+            with self.subTest(login=login):
+                self._hpe_login(login)
+                response = self.url_open("/my/account", allow_redirects=False)
+
+                self.assertEqual(response.status_code, 303)
+                self.assertEqual(response.headers["Location"], target)
+
+    def test_own_address_still_refused(self):
+        partner = self.employee_a.work_contact_id
+        before = partner.read(["name", "email", "phone", "street", "city"])
+        self._hpe_login("hpe_emp_a")
+
+        response = self._hpe_post(
+            "/my/address/submit",
+            data={
+                "partner_id": str(partner.id),
+                "name": "HPE Changed Name",
+                "email": "hpe.changed@example.test",
+                "phone": "+20 100 000 9999",
+                "street": "HPE Changed Street",
+                "city": "HPE Changed City",
+                "zip": "11511",
+                "country_id": str(self.env.ref("base.eg").id),
+                "address_type": "billing",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        [message] = response.json()["messages"]
+        self.assertIn("managed by HR", message)
+        partner.invalidate_recordset()
+        self.assertEqual(
+            partner.read(["name", "email", "phone", "street", "city"]), before
+        )
+
+    def test_addresses_page_still_opens(self):
+        self._hpe_login("hpe_emp_a")
+
+        # Only the card is gone: the page itself has no new rule (FR-011).
+        self._header("/my/addresses")
+
+    def test_no_foreign_name_in_header(self):
+        people = {
+            "hpe_emp_a": ("HPE Employee A", "Nile Heights Developments"),
+            "hpe_emp_b": ("HPE Employee B", "Nile Heights Developments"),
+            "hpe_emp_c": ("HPE Employee C", "Red Sea Trading"),
+        }
+        texts = {text for pair in people.values() for text in pair}
+        for login, own in people.items():
+            self._hpe_login(login)
+            for url in (*self.PAGES, f"/my?employee_id={self.employee_b.id}"):
+                with self.subTest(login=login, url=url):
+                    header = self._header(url).text_content()
+
+                    self.assertEqual({text for text in texts if text in header}, {*own})
+
+    def test_header_adds_few_queries(self):
+        model = type(self.env["hr.employee"])
+        self._hpe_login("hpe_emp_a")
+
+        def queries():
+            # The first request fills the caches of the worker.
+            self._header("/my/security")
+            before = self.cr.sql_log_count
+            self._header("/my/security")
+            return self.cr.sql_log_count - before
+
+        with_header = queries()
+        with patch.object(
+            model, "_hpe_account_header_values", return_value=dict(EMPTY_HEADER)
+        ):
+            native = queries()
+
+        _logger.info("queries of /my/security: %s, native %s", with_header, native)
+        self.assertGreater(with_header, native)
+        self.assertLessEqual(with_header - native, HPE_HEADER_MAX_QUERIES)

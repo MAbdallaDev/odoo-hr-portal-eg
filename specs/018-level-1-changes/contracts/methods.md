@@ -113,7 +113,7 @@ allowed locations are not read.
 | `portal_hpe_header_brand` | `portal.frontend_layout` | **5** (research D5) | sets `hpe_header`; logo or initials, and the name |
 | `portal_hpe_user_menu` | `portal.user_dropdown` | 40 | own name in `<bdi>`, own menu; the native menu only without `has_menu` |
 | `portal_hpe_my_home_cards` | `portal.portal_my_home` | 40 | the two cards only when not `hpe_own_menu` |
-| `portal_hpe_header_avatar` (spec 002) | `portal.frontend_layout` | as before | the photo of the user on our pages and on every page of an employee: on phones the name is hidden, so the photo is what opens the menu |
+| `portal_hpe_header_avatar` (spec 002) | `portal.frontend_layout` | as before | the photo of the user on our pages, as before; on every other page of an employee Odoo's user icon (`_icon`): phones hide the name, and the photo costs 5 queries (G-L1-137) |
 
 `portal.user_dropdown` can be called without our variable: always write `hpe_header and hpe_header['has_menu']`. The content of `/my` is drawn
 before the layout, so `hpe_header` does not exist there: `portal_hpe_my_home_cards` uses the value of the controller.

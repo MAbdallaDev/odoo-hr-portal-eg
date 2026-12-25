@@ -412,3 +412,23 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A: the spec speaks of portal employees, and nothing is taken away from internal users.
 - Blocking: no.
 - Resolve when: internal users use the portal pages every day.
+
+## G-L1-137: The photo of the user is only on the pages of the portal suite
+- Spec: 018
+- Context: phones hide the user name, so something else has to open the account menu. On the pages below `/my/ess` it is the photo, as before. Odoo
+  reads the photo with 5 queries, and T010 allows the header at most 3 queries more than Odoo's own (measured: 2 without the photo, 7 with it).
+- Options: A) an icon on the other pages of an employee (`/my`, `/my/security`, "not found"); B) the photo everywhere and a higher bound; C) the photo as
+  a picture with its own address, which costs one more request per page.
+- Default chosen in the docs: A.
+- Blocking: no.
+- Resolve when: the maintainer looks at the header by hand (T030).
+
+## G-L1-138: With the `website` addon a logged-in employee cannot open the home page at `/`
+- Spec: 018
+- Context: `HpeHome.index` sends a portal employee from `/` to `/my/ess` (contracts/routes.md §1). With `website` installed, `/` is the public home
+  page: customers and internal users see it, a logged-in portal employee does not. The login page and `/odoo` are right with `website` too (tried
+  2026-12-25). `TestLoginLanding` expects a login form at `/`, so its tests for `/` fail when `website` is installed.
+- Options: A) keep it; B) leave `/` to `website` when that addon is installed.
+- Default chosen in the docs: A: level 1 does not depend on `website`, and the other pages of the site stay open.
+- Blocking: no.
+- Resolve when: a company uses the portal and `website` in one database.

@@ -96,6 +96,17 @@ body:has(.o_hpe_page, .o_hpe_brand_name) header .navbar a:focus-visible {
   border-radius: 0.25rem;
 }
 
+.o_hpe_user_icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 50%;
+  background-color: var(--o-hpe-icon-bg);
+  color: var(--o-hpe-icon);
+}
+
 .o_hpe_user_menu .dropdown-item {
   display: flex;
   align-items: center;

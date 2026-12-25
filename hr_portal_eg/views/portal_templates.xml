@@ -197,10 +197,13 @@
     inherit_id="portal.frontend_layout"
   >
         <xpath expr="//t[@t-call='portal.user_dropdown']" position="inside">
+            <!-- Phones hide the name. The photo costs 5 queries: our pages only; an icon elsewhere. -->
+            <t t-set="_avatar" t-value="bool(hpe_page_key)" />
             <t
-        t-set="_avatar"
-        t-value="bool(hpe_page_key or (hpe_header and hpe_header['is_employee']))"
+        t-set="_icon"
+        t-value="bool(not hpe_page_key and hpe_header and hpe_header['is_employee'])"
       />
+            <t t-set="_icon_wrap_class" t-value="'o_hpe_user_icon'" />
         </xpath>
     </template>
 

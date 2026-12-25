@@ -179,8 +179,8 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   Bootstrap variables), `.o_hpe_brand_name` (cut with an ellipsis, `min-inline-size: 0`; Odoo gives `.navbar-brand` `flex: 0 0 auto`), menu
   items at least 44 px high; the user name stays hidden on phones for the eye, not for a screen reader. Class `TestHeaderDesign(HpeAccessCommon)`
   in `tests/test_header.py`: `test_brand_styles_exist`, `test_grey_page_and_width_stay_ours`, `test_long_name_is_cut`,
-  `test_variables_defined_for_the_header`. The photo of `portal_hpe_header_avatar` is on every page of an employee, because phones hide the name:
-  `TestHeaderBrand.test_photo_on_every_page`.
+  `test_variables_defined_for_the_header`. Phones hide the name, so `portal_hpe_header_avatar` shows the photo on our pages and an icon on every other page
+  of an employee (G-L1-137): `TestHeaderBrand.test_photo_or_icon_on_every_page`.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestHeaderDesign,/hr_portal_eg:TestPortalShell,/hr_portal_eg:TestProfileDesign,/hr_portal_eg:TestLogicalProperties`
   Covers: FR-006, US2 scenario 7 (the look is MANUAL T030).
   Evidence: the `Test:` command, with `TestHeaderBrand` and `TestPortalNav` -> 0 failed of 39 tests, clean log; before the code 24 failures
@@ -188,14 +188,21 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   of 485 tests; `make lint` passed after the formatter. Also looked at in Chrome from saved pages without scripts, at 360 px (English and
   Arabic, long company name, open menu) and 1280 px: the name is cut and nothing scrolls sideways; this does not replace T030. `website`
   installs over the addon: exit code 0, no `ERROR`. 2026-12-25
-- [ ] T010 [US2] [STRONG] Tests only, unless one finds a defect: class `TestHeaderSecurity(HpeAccessHttpCommon)` (`hpe_security`) in
+- [X] T010 [US2] [STRONG] Tests only, unless one finds a defect: class `TestHeaderSecurity(HpeAccessHttpCommon)` (`hpe_security`) in
   `tests/test_header.py`: `test_password_page_works` (page, wrong old password refused, new password logs in), `test_account_page_still_guarded`,
   `test_own_address_still_refused`, `test_addresses_page_still_opens`, `test_no_foreign_name_in_header` (two employees and two companies),
   `test_header_adds_few_queries` (warm request of `/my/security`, with and without our header values: at most 3 more). Run the test of
   `HPE_SHELL_MAX_QUERIES` (20) again. If it is red, find the reason first; the bound changes only with the measured number in "Measured numbers".
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestHeaderSecurity,/hr_portal_eg:TestAccountGuard,/hr_portal_eg:TestPortalShellSecurity`
   Covers: FR-009, FR-011, SC-004, SC-005.
-  Evidence: _(command, result, date)_
+  Evidence: the `Test:` command, with the classes of T006 and T009 -> 0 failed of 67 tests, clean log. One defect found: the photo that T009
+  put on every page made the header cost 7 queries more than Odoo's (limit 3), `test_header_adds_few_queries` failed; now an icon outside
+  our pages (G-L1-137): 2 more (14 to 12). The test of `HPE_SHELL_MAX_QUERIES` (20) is green, bound not changed. Whole addon, all test
+  classes in four parallel `make test` runs with own databases -> 0 failed of 491 tests; attendance 0 failed of 227, leave 0 failed of 352;
+  `make demo-test` 0 failed of 24; `make lint` passed. Guards broken once, in a copy of the addon: the contact guard of `account_guard.py`
+  -> `test_account_page_still_guarded` and `test_own_address_still_refused` failed; the name of another employee ->
+  `test_no_foreign_name_in_header` failed; the old password not checked -> `test_password_page_works` failed.
+  `test_addresses_page_still_opens` proves no guard: the page has no new rule. 2026-12-25
 
 **Checkpoint**: "Your logo" is on no page of an employee; everything she needs is in the menu; customers see no change.
 
@@ -326,7 +333,7 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   in" and on the links); `docs/security-model.md` §3.1 (the new field on both models); `docs/architecture.md` (login, header);
   `docs/design/design-guide.md` §4 (company logo **and** name, initials, menu; still no user name on phones); `docs/odoo19-reference.md` (research §1 to
   §3: login, `priority`, `name@ar`, `--load-language`); `docs/level-1-changes.md` (C-01, C-03 to C-13: done); `docs/gaps/L1-part2.md` and its index
-  (G-L1-128 to G-L1-130 resolved, G-L1-131 to G-L1-136 checked again); `docs/README.md`, `docs/roadmap.md`, `README.md` (row 018); sudo inventory of
+  (G-L1-128 to G-L1-130 resolved, G-L1-131 to G-L1-138 checked again); `docs/README.md`, `docs/roadmap.md`, `README.md` (row 018); sudo inventory of
   `plan.md` against the code; every other file of this folder against the code.
   Test: `make lint`, and `grep -rn "Tap to check in\|Your logo" docs CHANGELOG.md README.md` shows no wrong sentence.
   Covers: FR-018, FR-023.
@@ -378,7 +385,7 @@ Names without a class in a row belong to the class before them. "exists" = alrea
 | FR-003 message without access | T002, T003 | `TestLoginLanding.test_employee_without_access_sees_message`, `TestLoginLandingSecurity.test_revoked_employee_sees_message` |
 | FR-004 others unchanged | T002 | `TestLoginLanding.test_customer_lands_on_my_without_message`, `test_internal_user_lands_in_backend` |
 | FR-005 same check, nothing from the request | T001, T002, T003, T005, T028 | `TestPortalEmployee.test_user_is_employee`, `test_user_is_not_employee`, `TestLoginLanding.test_path_below_odoo_has_no_effect`, `TestLoginLandingSecurity.test_request_values_do_not_choose`, `TestHeaderValues.test_name_is_own_name_only` |
-| FR-006 logo and name | T005, T006, T009 | `TestHeaderBrand.test_company_with_logo`, `test_brand_on_every_page`, `test_photo_on_every_page`, `TestHeaderDesign.*` |
+| FR-006 logo and name | T005, T006, T009 | `TestHeaderBrand.test_company_with_logo`, `test_brand_on_every_page`, `test_photo_or_icon_on_every_page`, `TestHeaderDesign.*` |
 | FR-007 initials without a logo | T004, T005, T006 | `TestProfileHelpers.test_company_initials`, `TestHeaderBrand.test_company_without_logo` |
 | FR-008 menu | T005, T007 | `TestHeaderMenu.test_three_items_in_order`, `test_native_menu_without_access` |
 | FR-009 password | T007, T010 | `TestHeaderMenu.test_every_link_opens`, `TestHeaderSecurity.test_password_page_works`, `TestAccountGuard.test_password_change_still_works` (exists) |
@@ -448,7 +455,7 @@ README.md` and the three addons.
 | Dashboard, warm, 1 and 25 records / 1 and 25 colleagues | | T026 | |
 | Profile / contract / department / attendance, warm | | T026 | |
 | Department page, 1 and 25 colleagues | | T016 | |
-| Queries that the header adds to `/my/security` | | T010 | |
+| Queries that the header adds to `/my/security` | 2 (14, Odoo's own header 12; warm request) | T010 `test_header_adds_few_queries` | 2026-12-25 |
 | Entries of `ar.po`: core / attendance / leave (before: 118 / 78 / 106) | | T025 | |
 | Coverage: core / attendance / leave (before: 99 % / 100 % / 100 %) | | T029 | |
 
@@ -459,7 +466,7 @@ README.md` and the three addons.
 - [ ] "Your logo" is on no portal page of an employee; the menu has three items; both cards are gone for employees with access only.
 - [ ] The five pages of Mona are Arabic with the demo data; an empty Arabic name shows the normal name.
 - [ ] Only HR reads and writes the Arabic name of an employee; the stored location of an attendance is the normal name.
-- [ ] G-L1-128, G-L1-129 and G-L1-130 are resolved; G-L1-131 to G-L1-136 were reviewed; the index is current.
+- [ ] G-L1-128, G-L1-129 and G-L1-130 are resolved; G-L1-131 to G-L1-138 were reviewed; the index is current.
 - [ ] No old test was changed except those of `research.md` §2.
 - [ ] The sudo inventories match the code; no access row, no record rule, no version change.
 - [ ] The three catalogs are complete; `CHANGELOG.md` lists the changes under `[1.0.0]`.
