@@ -42,6 +42,7 @@ C-10 and C-11 change a controller: `docs/implementation-guide.md` §7 then asks 
 ## Order
 
 1. Spec 006 is merged without the pictures (2026-12-25); T019, T037, T031, T034 and T035 stay open.
-2. Spec 018 is written and its three decisions are confirmed (2026-12-25). Next: its plan and tasks.
+2. Spec 018 is written and its three decisions are confirmed (2026-12-25). Its plan and tasks are
+   written (2026-12-25): 31 tasks in `specs/018-level-1-changes/tasks.md`.
 3. Build them, then make the pictures (T019, T037), the checks by hand (T034, T035), the last gate (T031) and the tag `v1.0.0` (T036): almost
    every page changes, so doing these before would mean doing them twice.

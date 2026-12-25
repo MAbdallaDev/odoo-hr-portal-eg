@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-25
 
-**Status**: Decided, ready for the plan
+**Status**: Planned, ready for the implementation
 
 **Input**: The maintainer used level 1 by hand and wrote down what must change before the release 1.0 pictures and tag:
 `docs/level-1-changes.md`, rows C-01 and C-03 to C-13. Dark mode (C-02) is not part of this spec.

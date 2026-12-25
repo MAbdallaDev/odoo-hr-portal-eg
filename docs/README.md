@@ -51,6 +51,7 @@ only, nothing written.
 | 004 | [004-geofenced-attendance](../specs/004-geofenced-attendance/) | 1 | `hr_portal_eg_attendance` | complete |
 | 005 | [005-time-off](../specs/005-time-off/) | 1 | `hr_portal_eg_leave` | complete |
 | 006 | [006-dashboard-release-1-0](../specs/006-dashboard-release-1-0/) | 1 | all L1 addons | complete |
+| 018 | [018-level-1-changes](../specs/018-level-1-changes/) | 1 | `hr_portal_eg`, `hr_portal_eg_attendance` | complete |
 | 007 | [007-my-requests-center](../specs/007-my-requests-center/) | 2 | `hr_portal_eg` + source addons | complete |
 | 008 | [008-employee-chat](../specs/008-employee-chat/) | 2 | `hr_portal_eg` + source addons | template |
 | 009 | [009-expenses](../specs/009-expenses/) | 2 | `hr_portal_eg_expense` | template |

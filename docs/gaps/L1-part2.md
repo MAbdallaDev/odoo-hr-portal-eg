@@ -336,6 +336,7 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A for 1.0; B is recommended.
 - Blocking: no.
 - Resolve when: the next change of `controllers/portal.py` (spec 007), at the latest before a link holds a value that a user typed.
+- Decided 2026-12-25: B, built by spec 018 (T021); this gap is resolved when that task is done.
 
 ## G-L1-129: A dashboard hook that does not return a list breaks the page
 - Spec: 006
@@ -345,6 +346,7 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A for 1.0; B is recommended.
 - Blocking: no.
 - Resolve when: the next change of `controllers/portal.py` (spec 007), before the addons of level 2 add their cards.
+- Decided 2026-12-25: B, built by spec 018 (T022); this gap is resolved when that task is done.
 
 ## G-L1-130: The attendance card says "Tap to check in" without a work location
 - Spec: 006 (card of spec 004)
@@ -354,3 +356,59 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A for 1.0; B is recommended. B and C read the allowed locations on the dashboard: measure the queries again.
 - Blocking: no.
 - Resolve when: the maintainer chooses.
+- Decided 2026-12-25: B, built by spec 018 (T023); this gap is resolved when that task is done.
+
+## G-L1-131: With the `website` addon the header shows the logo of the website
+- Spec: 018
+- Context: `website` replaces the brand link of the portal header, so an employee sees the logo of the website, not ours. The login, the account
+  menu and the names still work. `website` is not a dependency of the addons. Tried on 2026-12-25 on a throw-away database.
+- Options: A) leave it: a site with `website` manages its own header; B) a small extra addon for `website`.
+- Default chosen in the docs: A. Our template has priority 5, so that `website` can be installed.
+- Blocking: no.
+- Resolve when: a user of `website` asks for it.
+
+## G-L1-132: A job title typed in an Arabic session becomes a custom title
+- Spec: 018
+- Context: Odoo compares the typed title with the name of the job in the language of the session (`hr/models/hr_version.py:214-228`). HR who works
+  in Arabic and types the English title of the same job makes it a custom title, and it is then shown as typed in both languages.
+- Options: A) follow Odoo's mark; B) compare with the name of the job in every language.
+- Default chosen in the docs: A, because B would guess what HR meant. To go back: empty the title, or choose the job again.
+- Blocking: no.
+- Resolve when: HR reports it.
+
+## G-L1-133: Some data stays as typed on Arabic pages
+- Spec: 018
+- Context: the name of a working schedule (`resource.calendar.name`) and of a company cannot be translated in Odoo. The name of the schedule is shown
+  only when the schedule has no rows. The language list in the footer shows each language in its own name ("English (US)").
+- Options: A) leave them; B) an Arabic name for schedules too.
+- Default chosen in the docs: A. The test of SC-003 leaves out the company name and the language list.
+- Blocking: no.
+- Resolve when: an employee sees an English schedule name in real use.
+
+## G-L1-134: Without the attendance addon only HR managers edit work locations
+- Spec: 018
+- Context: the Arabic name of a work location is in `hr_portal_eg`. Odoo lets only `hr.group_hr_manager` change a work location
+  (`hr/security/ir.model.access.csv:16-17`); the attendance addon gives this right to Portal Officers. With the core addon alone, an officer cannot
+  type the Arabic name of a location.
+- Options: A) keep Odoo's rights; B) give the right in the core addon.
+- Default chosen in the docs: A: spec 018 adds no access row.
+- Blocking: no.
+- Resolve when: the core addon is used alone by an officer without the HR manager right.
+
+## G-L1-135: An archived employee whose login is still active gets no message
+- Spec: 018
+- Context: after the login only a user linked to an **active** employee sees the "no access" message. A person whose employee record is archived is
+  treated as a customer: Odoo's normal `/my`, Odoo's header, no message. Archiving already revokes the portal access (spec 002).
+- Options: A) like a customer; B) the message for them too.
+- Default chosen in the docs: A: a person who left is not an employee, and may still be a customer.
+- Blocking: no.
+- Resolve when: the maintainer wants the message.
+
+## G-L1-136: Internal users keep Odoo's account menu on portal pages
+- Spec: 018
+- Context: an internal user who is an employee sees the logo and the name of the company, but Odoo's own menu and the two cards of `/my`, also with
+  the flag "Employee Portal Access". The native menu holds the way back to the backend.
+- Options: A) as described; B) our menu with a fourth item for the backend.
+- Default chosen in the docs: A: the spec speaks of portal employees, and nothing is taken away from internal users.
+- Blocking: no.
+- Resolve when: internal users use the portal pages every day.

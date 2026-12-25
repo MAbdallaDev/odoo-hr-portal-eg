@@ -11,7 +11,7 @@ the **default chosen in the documents**, so implementation can continue unless t
 | File | Id scheme | Scope | Written by |
 |---|---|---|---|
 | `general.md` | `G-GEN-nnn` | Project-wide: ownership, hosting, upgrade, tooling, privacy, future levels | Foundation documents |
-| `L1.md` | `G-L1-nnn` | Specs 001-006 | Level 1 spec writers and implementers |
+| `L1.md` | `G-L1-nnn` | Specs 001-006 and 018 | Level 1 spec writers and implementers |
 | `L2.md` | `G-L2-nnn` | Specs 007-011 | Level 2 |
 | `L3.md` | `G-L3-nnn` | Specs 012-017 | Level 3 |
 
@@ -129,3 +129,9 @@ Add one row per gap here when the level files are written:
 | G-L1-128 | [L1-part2.md](L1-part2.md) | The link rule of cards and tiles accepts encoded and final `..` | 006 (002) | no |
 | G-L1-129 | [L1-part2.md](L1-part2.md) | A dashboard hook that does not return a list breaks the page | 006 | no |
 | G-L1-130 | [L1-part2.md](L1-part2.md) | The attendance card says "Tap to check in" without a work location | 006 (004) | no |
+| G-L1-131 | [L1-part2.md](L1-part2.md) | With the `website` addon the header shows the logo of the website | 018 | no |
+| G-L1-132 | [L1-part2.md](L1-part2.md) | A job title typed in an Arabic session becomes a custom title | 018 | no |
+| G-L1-133 | [L1-part2.md](L1-part2.md) | Some data stays as typed on Arabic pages | 018 | no |
+| G-L1-134 | [L1-part2.md](L1-part2.md) | Without the attendance addon only HR managers edit work locations | 018 | no |
+| G-L1-135 | [L1-part2.md](L1-part2.md) | An archived employee whose login is still active gets no message | 018 | no |
+| G-L1-136 | [L1-part2.md](L1-part2.md) | Internal users keep Odoo's account menu on portal pages | 018 | no |

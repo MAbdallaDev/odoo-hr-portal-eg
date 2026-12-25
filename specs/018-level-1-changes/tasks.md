@@ -1,0 +1,432 @@
+# Tasks: Level 1 changes after the first use
+
+**Input**: `specs/018-level-1-changes/` (spec, plan, research, data-model, contracts, quickstart)
+**Addons**: `hr_portal_eg`, `hr_portal_eg_attendance` (all paths below are relative to the repository root); `hr_portal_eg_leave` only runs its tests
+**Prerequisites**: specs 001 to 006 are merged into `main` (`9a51caf`).
+
+Format: `- [ ] T001 [P] [US1] Description with exact file path`. `[P]` = can run in parallel with other `[P]` tasks (different
+files). `[STRONG]` = login, `sudo()`, access or a security rule: implement or review with a strong model. `[MANUAL]` = needs a
+person. Every task: write the test first, see it fail for the right reason, implement, run the `Test:` command, then
+`make test ADDON=<addon>` and `make lint`. Test command pattern:
+`make test ADDON=<addon> TEST_TAGS=/<addon>:<Class>[.<method>]`. Test classes are `@tagged("post_install", "-at_install")`;
+security classes add `"hpe_security"`. Names, messages and signatures come from `contracts/methods.md`, `contracts/routes.md` and
+`data-model.md`; do not invent others.
+
+Fixture names: `company_a/b`, `employee_a/b` (company A), `employee_c` (company B), logins `hpe_emp_a/b/c`, `hpe_customer`, `hpe_officer`;
+helpers `_hpe_login`, `_hpe_post`, `_hpe_text`, `assertHpeNotFound`, `assertRedirectsToLogin`, `assertCallKwDenied` from
+`hr_portal_eg/tests/common.py`; `HpeArabicMixin` from `tests/translation_helpers.py`; `HpeAttendanceCommon` from the attendance addon.
+Tests never use demo data, except the classes that say so. "T019 of spec 006" always means the other file; a bare number means this file.
+
+## Rules for this file (read before T001)
+
+- **Paths.** `addons/<addon>/x` in older documents means `<addon>/x` at the repository root (G-L1-020).
+- **Preflight (no tick).** Every name must print one file. If one prints nothing, stop and report.
+
+  ```bash
+  for n in _hpe_get_portal_employee _hpe_portal_header_values _hpe_user_has_employee _hpe_profile_values _hpe_contract_values \
+    _hpe_department_values _hpe_safe_hook _hpe_is_own_url _LOCAL_PATH_RE hpe_has_access portal_hpe_header_avatar portal_hpe_my_home_entry \
+    HPE_SHELL_MAX_QUERIES HPE_PROFILE_MAX_QUERIES HPE_DASHBOARD_MAX_QUERIES BIDI_VALUES HpeArabicMixin HpeAccessHttpCommon \
+    HpeProfileHttpCommon HpeAttendanceCommon _hpe_allowed_work_locations _hpe_attendance_status_card TestSudoInventory TestAccountGuard \
+    TestDemoData TestPersonaDashboards TestReleaseDashboardQueries; do printf "%s: " "$n"; \
+    grep -rl "$n" hr_portal_eg* --include=*.py --include=*.xml --include=*.scss | head -1; echo; done
+  ```
+
+- **Evidence.** Before a task is ticked, replace its `Evidence:` line with the exact command, the real result and the date. If a command was
+  not run, write `NOT RUN` and leave the task without a tick. For a `[STRONG]` task the evidence also names the guard that was broken once
+  and the test that failed.
+- **MANUAL.** An agent never ticks a `[MANUAL]` task or line and writes no evidence for it. The report says "not run (MANUAL)".
+- **Tables.** When a test is added, renamed or dropped, or a number changes, update the tables below in the same commit.
+- **Documents in the same commit.** A changed name, number, message or behaviour is also changed in `spec.md`, `plan.md`, `data-model.md`,
+  `contracts/*` and `quickstart.md`. T027 checks what was missed; it does not replace this rule.
+- **An old test that turns red** is a defect of the new code, unless `research.md` §2 lists it. Do not change another old test to make it green.
+- **What already exists** (read on 2026-12-25):
+
+  | Task | On `main` | Missing |
+  |---|---|---|
+  | T001 | the same search in `HrPortalAccountGuard._hpe_user_has_employee` | the model method |
+  | T006 | `portal_hpe_header_avatar`, SCSS of the header for our pages | logo and name, on every page |
+  | T008 | `hpe_has_access` for `/my` | `hpe_own_menu` |
+  | T010 | `TestAccountGuard.*`, with `test_password_change_still_works` | the pages opened from the menu |
+  | T016 | `TestHostileValues`, `TestProfileQueries` | the Arabic name in them |
+  | T021, T022 | `_LOCAL_PATH_RE`, `_hpe_safe_hook`, `TestDashboardFailures` | the stricter rules |
+  | T025 | `make i18n`, `TestTranslations` | the new texts |
+
+- **Read before the code** (each point was tried or read for this plan, see `research.md`):
+  1. `_login_redirect` alone is not enough: the login form often holds `redirect=/odoo?` (D1). Test the way a person goes: open the page
+     while logged out, post the form with its hidden fields, follow every redirect.
+  2. In step 1 of the second factor `request.env` has no user: use `request.env(user=uid)` (D3).
+  3. A test of `/web/login/totp` must not send `remember`: Odoo then reads the browser of the request, and the test client has none (F6).
+  4. Import `Home` from `odoo.addons.web.controllers.home`, not from `portal` (D2).
+  5. The brand template needs `priority="5"`; with 16 or more, `website` cannot be installed (D5).
+  6. `hasclass()` does not find the menu of `portal.user_dropdown`, because its class is `t-attf-class`: use `//div[@role='menu']` (F7).
+  7. The content of a page is drawn before the layout: `hpe_header` does not exist in `/my` (contracts/methods.md §7).
+  8. `hpe_name_ar` of the employee has a group. A read without `sudo()` as a portal user raises `AccessError`: in the tests too.
+  9. `self.env.lang` is `None` in many tests and `ar_001` on Arabic pages. Set the language with `with_context(lang="ar_001")`, or in a
+     page test as `HpeArabicMixin` does; Arabic must be active first.
+  10. `is_custom_job_title` is computed when `job_title` is written: to test a custom title, write the title, not the flag.
+  11. The stored text `geo_information["location"]` stays the normal name (D7). Do not replace every `matched.name`.
+  12. `--load-language` does not load the Arabic of departments, jobs and contract types (D9).
+  13. `_logger.error` fails the log check: every test of T022 needs `assertLogs`.
+  14. The leave addon and the attendance addon have their own `TestSudoInventory`; the one of the core addon scans only the files it lists.
+  15. Rules of older files that stay valid: `git add` before `make lint`; `make i18n` only, never the plain export; `make test
+      TEST_TAGS=hpe_release CHECK_ARGS=hr_portal_eg_attendance` for the tests of all addons together; read the number of tests, because 0 or
+      "skipped" is not green; name `TEST_DB` and `DEMO_DB` in every `make` call, `hrp_demo` belongs to the maintainer; three test runs at
+      once with own databases, logs and ports (`specs/006-dashboard-release-1-0/tasks.md`, "Read before the code", 6, 13, 14, 22).
+
+## Phase 1: US1 - land on my page after login (P1)
+
+- [ ] T001 [US1] [STRONG] Add `_hpe_user_is_employee()` to `hr_portal_eg/models/hr_employee.py` (contracts/methods.md §2.1) and let
+  `_hpe_user_has_employee` in `hr_portal_eg/controllers/account_guard.py` call it, without its own `sudo()`. Tests in
+  `hr_portal_eg/tests/test_portal_employee.py`: `test_user_is_employee` (access, no flag, no group: `True`), `test_user_is_not_employee`
+  (customer, public user, archived employee: `False`), `test_user_is_employee_of_another_company` (`True`: a bool only). Update
+  `TestSudoInventory` in `tests/test_profile_security.py`: remove `("controllers/account_guard.py", "_hpe_user_has_employee")`, add
+  `models/hr_employee.py` to `SOURCE_FILES` with its methods.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestPortalEmployee,/hr_portal_eg:TestAccountGuard,/hr_portal_eg:TestSudoInventory`
+  Covers: FR-005, FR-011.
+  Evidence: _(command, result, date)_
+- [ ] T002 [US1] [STRONG] New file `hr_portal_eg/controllers/web.py` with `HpeHome` (contracts/methods.md §4), imported in
+  `controllers/__init__.py`. New file `hr_portal_eg/tests/test_login_landing.py`, class `TestLoginLanding(HpeAccessHttpCommon)`, which posts the
+  real login form (rule 1): `test_employee_lands_on_dashboard` (from `/web/login`, `/` and `/odoo`), `test_target_is_kept` (`/my/ess/profile`
+  and `/my`), `test_employee_without_access_sees_message` (the text on the page, from the same three addresses),
+  `test_customer_lands_on_my_without_message`, `test_internal_user_lands_in_backend`, `test_open_session_on_root_and_odoo` (already logged in),
+  `test_my_never_redirects`.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestLoginLanding`
+  Covers: FR-001, FR-002, FR-003, FR-004, SC-001, US1 scenarios 1 to 5.
+  Evidence: _(command, result, date)_
+- [ ] T003 [US1] [STRONG] Tests only, unless one finds a defect: class `TestLoginLandingSecurity(HpeAccessHttpCommon)` (`hpe_security`) in
+  `hr_portal_eg/tests/test_login_landing.py`: `test_revoked_employee_sees_message`, `test_employee_of_other_company_sees_message`,
+  `test_archived_employee_like_customer`, `test_request_values_do_not_choose` (`employee_id`, `uid`, `company_id`, `login_success`,
+  `hpe_notice` in the address and the form), `test_target_outside_the_site` (`https://example.com/x`, `//example.com/x`: the same answer as
+  Odoo's own class gives), `test_second_factor` (step 2 opens the landing page; no code: no page), `test_invitation` (`/web/signup` with a
+  token), `test_wrong_password_no_landing`, `test_expired_session_goes_to_login`, `test_no_redirect_loop` (at most 5 redirects for each user).
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestLoginLandingSecurity`
+  Covers: FR-002, FR-003, FR-005, SC-005, US1 scenario 6.
+  Evidence: _(command, result, date)_
+
+**Checkpoint**: Mona needs one step to her dashboard; Omar reads the message; Sara and Karim see no change.
+
+## Phase 2: US2 - header and account menu (P1)
+
+- [ ] T004 [P] [US2] Add `company_initials` to `hr_portal_eg/tools/profile.py` with tests in `hr_portal_eg/tests/test_profile_helpers.py`:
+  `test_company_initials` (the rows of contracts/methods.md §1, one word, `None`, `False`, `""`, `"---"`).
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileHelpers`
+  Covers: FR-007.
+  Evidence: _(command, result, date)_
+- [ ] T005 [US2] [STRONG] Add `_hpe_account_header_values()` to `hr_portal_eg/models/hr_employee.py` (contracts/methods.md §2.2; the name is the
+  normal one until T014). New file `hr_portal_eg/tests/test_header.py`, class `TestHeaderValues(HpeAccessCommon)` (`hpe_security`):
+  `test_keys_and_plain_values`, `test_employee_with_access`, `test_employee_without_access`, `test_internal_employee` (with and without the
+  flag: `is_employee`, no `has_menu`), `test_customer_and_public_user_empty`, `test_name_is_own_name_only` (two employees),
+  `test_company_of_the_session`, `test_not_callable_by_rpc`, `test_query_count` (at most 2 for an employee, 0 for the public user).
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestHeaderValues,/hr_portal_eg:TestSudoInventory`
+  Covers: FR-005, FR-006, FR-007, FR-008.
+  Evidence: _(command, result, date)_
+- [ ] T006 [US2] Add `portal_hpe_header_brand` (priority 5) to `hr_portal_eg/views/portal_templates.xml` (contracts/routes.md §3). Class
+  `TestHeaderBrand(HpeAccessHttpCommon)` in `tests/test_header.py`: `test_company_with_logo`, `test_company_without_logo` (initials, name, no
+  "Your logo", no `/logo.png`), `test_brand_on_every_page` (`/my`, `/my/security`, `/my/ess`, `/my/ess/profile`, a page that does not exist),
+  `test_brand_for_employee_without_access`, `test_brand_for_internal_employee`, `test_customer_header_native`, `test_company_name_escaped`
+  (a hostile name). Add the name to `BIDI_VALUES` in `tests/test_logical_properties.py`.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestHeaderBrand,/hr_portal_eg:TestPortalNav,/hr_portal_eg:TestLogicalProperties`
+  Covers: FR-006, FR-007, SC-002, US2 scenarios 1 and 2.
+  Evidence: _(command, result, date)_
+- [ ] T007 [US2] Add `portal_hpe_user_menu` to `hr_portal_eg/views/portal_templates.xml`. Class `TestHeaderMenu(HpeAccessHttpCommon)` in
+  `tests/test_header.py`: `test_three_items_in_order` (texts and addresses, one menu only), `test_every_link_opens` (the first two answer 200 with
+  the same header, "Log out" ends the session), `test_native_menu_without_access`, `test_native_menu_for_customer`,
+  `test_native_menu_for_internal_user` (the way to the backend stays), `test_menu_gone_after_revoke`, `test_name_escaped`.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestHeaderMenu,/hr_portal_eg:TestLogicalProperties`
+  Covers: FR-008, FR-009, US2 scenarios 3 and 4.
+  Evidence: _(command, result, date)_
+- [ ] T008 [US2] Set `hpe_own_menu` in `_prepare_home_portal_values` (`hr_portal_eg/controllers/portal.py`) and add `portal_hpe_my_home_cards` to
+  `hr_portal_eg/views/portal_templates.xml`. Tests in class `TestMyHomeEntry` (`tests/test_portal_shell.py`): `test_account_cards_hidden_with_access`,
+  `test_account_cards_for_customer`, `test_account_cards_without_access`, `test_account_cards_for_internal_user`,
+  `test_account_cards_back_after_revoke`.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestMyHomeEntry`
+  Covers: FR-010, US2 scenarios 5 and 6.
+  Evidence: _(command, result, date)_
+- [ ] T009 [US2] SCSS in `hr_portal_eg/static/src/scss/hpe_portal.scss`: the header rules apply to every page with `.o_hpe_brand_name`, not only
+  to `.o_hpe_page`; the grey page background and the width of the content stay for `.o_hpe_page`; `.o_hpe_brand_mark` (32 px, colours from
+  Bootstrap variables), `.o_hpe_brand_name` (cut with an ellipsis, `min-inline-size: 0`; Odoo gives `.navbar-brand` `flex: 0 0 auto`), menu
+  items at least 44 px high; the user name stays hidden on phones for the eye, not for a screen reader. Class `TestHeaderDesign(HpeAccessCommon)`
+  in `tests/test_header.py`: `test_brand_styles_exist`, `test_long_name_is_cut`, `test_variables_defined_for_the_header`.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestHeaderDesign,/hr_portal_eg:TestPortalShell,/hr_portal_eg:TestProfileDesign,/hr_portal_eg:TestLogicalProperties`
+  Covers: FR-006, US2 scenario 7 (the look is MANUAL T030).
+  Evidence: _(command, result, date)_
+- [ ] T010 [US2] [STRONG] Tests only, unless one finds a defect: class `TestHeaderSecurity(HpeAccessHttpCommon)` (`hpe_security`) in
+  `tests/test_header.py`: `test_password_page_works` (page, wrong old password refused, new password logs in), `test_account_page_still_guarded`,
+  `test_own_address_still_refused`, `test_addresses_page_still_opens`, `test_no_foreign_name_in_header` (two employees and two companies),
+  `test_header_adds_few_queries` (warm request of `/my/security`, with and without our header values: at most 3 more). Run the test of
+  `HPE_SHELL_MAX_QUERIES` (20) again. If it is red, find the reason first; the bound changes only with the measured number in "Measured numbers".
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestHeaderSecurity,/hr_portal_eg:TestAccountGuard,/hr_portal_eg:TestPortalShellSecurity`
+  Covers: FR-009, FR-011, SC-004, SC-005.
+  Evidence: _(command, result, date)_
+
+**Checkpoint**: "Your logo" is on no page of an employee; everything she needs is in the menu; customers see no change.
+
+## Phase 3: US3 - my data in Arabic (P2)
+
+- [ ] T011 [P] [US3] Add `local_name` and `job_title_text` to `hr_portal_eg/tools/profile.py`, tests in `hr_portal_eg/tests/test_profile_helpers.py`:
+  `test_local_name` and `test_job_title_text` with every row of contracts/methods.md §1, and `None`, `False` for each argument.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileHelpers`
+  Covers: FR-013, FR-014.
+  Evidence: _(command, result, date)_
+- [ ] T012 [US3] [STRONG] Add `hpe_name_ar` to `hr.employee` in `hr_portal_eg/models/hr_employee.py` (data-model §1) and to the form in
+  `hr_portal_eg/views/hr_employee_views.xml`. New file `hr_portal_eg/tests/test_arabic_names.py`, class `TestArabicNameAccess(HpeAccessHttpCommon)`
+  (`hpe_security`): `test_officer_reads_and_writes`, `test_internal_user_refused` (read and write), `test_portal_user_refused` (own record, read
+  and write by `call_kw`), `test_not_on_public_employee_nor_user` (`hr.employee.public`, `res.users`), `test_not_copied`,
+  `test_field_in_form_for_officer_only`.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestArabicNameAccess,/hr_portal_eg:TestBackendViews,/hr_portal_eg:TestResUsersProtection`
+  Covers: FR-012, SC-005.
+  Evidence: _(command, result, date)_
+- [ ] T013 [P] [US3] Add `hpe_name_ar` to `hr.work.location` in the new file `hr_portal_eg/models/hr_work_location.py`, and the new file
+  `hr_portal_eg/views/hr_work_location_views.xml` (manifest). Class `TestArabicLocationField(HpeAccessHttpCommon)` in `tests/test_arabic_names.py`:
+  `test_field_in_form`, `test_hr_manager_writes`, `test_portal_user_refused`. In `hr_portal_eg_attendance/tests/test_work_location.py`:
+  `test_officer_writes_arabic_name`.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestArabicLocationField`, then
+  `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestWorkLocationFields,/hr_portal_eg_attendance:TestWorkLocationViews`
+  Covers: FR-012.
+  Evidence: _(command, result, date)_
+- [ ] T014 [US3] Add `_hpe_local_name()` to both models and `_hpe_job_title_text()` in the new file `hr_portal_eg/models/hr_version.py`
+  (contracts/methods.md §2.3, §3). Use them in `_hpe_account_header_values`, `_hpe_portal_header_values` (`models/hr_employee.py`) and in the
+  three methods of `models/hr_employee_profile.py`, for the keys of data-model §3.2. Class `TestArabicValues(HpeProfileCommon)` in
+  `tests/test_arabic_names.py`: `test_welcome_and_header`, `test_profile`, `test_contract` (manager, location, job), `test_department` (manager and
+  colleagues), `test_empty_arabic_name_shows_normal_name` (empty and spaces), `test_english_page_shows_normal_name`,
+  `test_job_and_department_translated_by_odoo`, `test_custom_job_title_in_both_languages`, `test_empty_records_give_empty_text`,
+  `test_colleagues_sorted_by_normal_name`.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestArabicValues,/hr_portal_eg:TestProfileValues,/hr_portal_eg:TestContractValues,/hr_portal_eg:TestDepartmentValues,/hr_portal_eg:TestPortalEmployee`
+  Covers: FR-013, FR-014, FR-015, FR-016, US3 scenarios 1 to 4.
+  Evidence: _(command, result, date)_
+- [ ] T015 [US3] Use `_hpe_local_name()` for every shown location in `hr_portal_eg_attendance/models/hr_employee.py` (contracts/methods.md §6). New
+  file `hr_portal_eg_attendance/tests/test_arabic_locations.py`, class `TestArabicLocations(HpeAttendanceCommon)`: `test_page_values`
+  (`since_location`, `location_names`, rows), `test_card_subtitle`, `test_messages` (check in, check out, outside the area),
+  `test_stored_location_keeps_normal_name`, `test_empty_arabic_name_shows_normal_name`, `test_english_page_shows_normal_name`; one page test
+  posts a check with an Arabic page and reads the message.
+  Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestArabicLocations,/hr_portal_eg_attendance:TestCheckDecision,/hr_portal_eg_attendance:TestPageValues,/hr_portal_eg_attendance:TestStatusCardAndTile`
+  Covers: FR-013, FR-016, US3 scenario 5.
+  Evidence: _(command, result, date)_
+- [ ] T016 [US3] [STRONG] Tests only, unless one finds a defect. In `hr_portal_eg/tests/test_arabic_names.py`, class
+  `TestArabicPagesSecurity(HpeProfileHttpCommon)` (`hpe_security`): `test_hostile_arabic_names_escaped` (person, manager, colleague and location on
+  dashboard, header, profile, contract, department), `test_other_company_not_listed`, `test_queries_do_not_grow_with_colleagues` (department page in
+  Arabic with 1 and 25 colleagues: the same count, at most `HPE_PROFILE_MAX_QUERIES`). In
+  `hr_portal_eg_attendance/tests/test_arabic_locations.py`: `test_hostile_location_escaped` (page, card, message).
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestArabicPagesSecurity,/hr_portal_eg:TestHostileValues,/hr_portal_eg:TestProfileQueries`
+  Covers: FR-016, SC-004, SC-005.
+  Evidence: _(command, result, date)_
+- [ ] T017 [P] [US3] Arabic texts of data-model §5 in `hr_portal_eg/data/hpe_demo_companies.xml` (`name@ar` for departments and jobs, `hpe_name_ar` for
+  work locations) and `hr_portal_eg/data/hpe_demo_employees.xml`. Tests in class `TestDemoData` (`tests/test_demo_data.py`):
+  `test_every_person_and_location_has_an_arabic_name` (every record of the two files, found by its XML id).
+  Test: `make demo-test`
+  Covers: FR-017.
+  Evidence: _(command, result, date)_
+- [ ] T018 [US3] In the `demo` target of the `Makefile` replace `--load-language=ar_001` with `$(ODOO_BIN) i18n loadlang -c odoo.conf -d
+  $(DEMO_DB) -l ar`, as the target `i18n` does; correct `docs/dev-environment.md`. New file `hr_portal_eg/tests/test_arabic_demo.py`, class
+  `TestArabicDemo(TransactionCase)` (needs demo data; add it to `DEMO_TEST`), which activates Arabic and loads the translations of the addons:
+  `test_departments_and_jobs_in_arabic`, `test_contract_type_in_arabic`, `test_english_unchanged`.
+  Test: `make demo-test`, then `make demo DEMO_DB=hrp_demo018` and in that database
+  `select name->>'ar_001' from hr_contract_type` and the same for `hr_department`: no value is empty for the records of the demo personas.
+  Covers: FR-015, FR-017, US3 scenario 6.
+  Evidence: _(command, result, date)_
+- [ ] T019 [US3] Class `TestArabicPersonaPages` in `hr_portal_eg_attendance/tests/test_attendance_demo.py` (needs demo data; add it to `DEMO_TEST`): open
+  the dashboard, profile, contract, department and attendance pages as `mona` in Arabic, `test_no_english_left` (every word with Latin letters in the
+  text of the page is in a short list in the test: the company name, "HTTPS", "GPS", codes, e-mail addresses, and the language list of the
+  footer, G-L1-133), `test_english_pages_unchanged` (no Arabic letter outside the language list).
+  Test: `make demo-test`
+  Covers: SC-003, FR-016.
+  Evidence: _(command, result, date)_
+- [ ] T020 [P] [US3] `docs/translation-glossary.md`: replace "Names of people, departments, work locations and companies (they are data)" under "Not
+  translated" with a section "Translated data": who writes the Arabic of the person and the work location (HR, "Arabic Name"), of the job and the
+  department (HR, Odoo's translation button), of a custom job title (nobody: it is shown as written), and that company names stay. Add the terms of
+  contracts/methods.md §9.
+  Test: `grep -n "Translated data" docs/translation-glossary.md`, and `grep -rn "are not translated" docs` finds no old rule.
+  Covers: FR-018.
+  Evidence: _(command, result, date)_
+
+**Checkpoint**: the five pages of Mona are Arabic; an empty Arabic name never leaves an empty place.
+
+## Phase 4: US4 - findings of the review (P3)
+
+- [ ] T021 [P] [US4] [STRONG] Stricter `_hpe_is_own_url` in `hr_portal_eg/controllers/portal.py` (contracts/methods.md §5). Add these links to the lists
+  of `TestDashboardItems.test_external_url_dropped` and `TestDashboardCards.test_card_with_bad_url_dropped`: `/my/ess/..`, `/my/ess/..?x=1`,
+  `/my/ess/..#x`, `/my/ess/%2e%2e/web`, `/my/ess/%2E%2E`, `/my/ess/.%2e`, `/my/ess\\..`, `/my/ess/a\tb`, `/my/ess/x\n`. New
+  `TestDashboardCards.test_good_links_kept`: `/my/ess`, `/my/ess/time-off/7`, `/my/ess/x?next=..`, `/my/ess/a..b`.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestDashboardItems,/hr_portal_eg:TestDashboardCards`
+  Covers: FR-019, US4 scenario 1.
+  Evidence: _(command, result, date)_
+- [ ] T022 [US4] [STRONG] `_hpe_safe_hook` in `hr_portal_eg/controllers/portal.py` accepts only a list. Tests in `TestDashboardFailures`
+  (`hr_portal_eg/tests/test_dashboard.py`): `test_result_that_is_not_a_list` (`None`, `5`, `"text"`, a dict, a tuple, a generator that would fail; for
+  cards and tiles: 200, the rest of the page is there), `test_not_a_list_is_logged_without_content` (hook, type and id; not the content, not a name),
+  `test_database_error_is_not_swallowed` (exists, stays green).
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestDashboardFailures`
+  Covers: FR-020, US4 scenario 2.
+  Evidence: _(command, result, date)_
+- [ ] T023 [P] [US4] `_hpe_attendance_status_card` in `hr_portal_eg_attendance/models/hr_employee.py`: empty second line without an allowed work location.
+  Tests in `TestStatusCardAndTile`: `test_card_without_allowed_location`, `test_card_with_extra_location_only` ("Tap to check in"),
+  `test_checked_in_does_not_read_allowed_locations`.
+  Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestStatusCardAndTile`
+  Covers: FR-021, US4 scenario 3.
+  Evidence: _(command, result, date)_
+- [ ] T024 [P] [US4] `specs/004-geofenced-attendance/quickstart.md` (section 1, step 1) and `specs/006-dashboard-release-1-0/quickstart.md` (section 2.4,
+  step 1) name the backend menu "Employees > Employee Portal > Work Locations". "Settings > Employee Portal" is the settings app and stays.
+  Test: `grep -n "Employee Portal" specs/004-geofenced-attendance/quickstart.md specs/006-dashboard-release-1-0/quickstart.md`
+  Covers: FR-022.
+  Evidence: _(command, result, date)_
+
+**Checkpoint**: G-L1-128, G-L1-129 and G-L1-130 can be resolved.
+
+## Phase 5: close-out
+
+- [ ] T025 Run `make i18n` for `hr_portal_eg` and `hr_portal_eg_attendance` after the last text is final, and translate the new entries in
+  `hr_portal_eg/i18n/ar.po` (contracts/methods.md §9, glossary first). No demo name may enter a catalog.
+  Test: `make test TEST_TAGS=/hr_portal_eg:TestTranslations,/hr_portal_eg_attendance:TestTranslations,/hr_portal_eg_leave:TestTranslations`
+  Covers: FR-023 (catalogs).
+  Evidence: _(command, result, date)_
+- [ ] T026 In `TestReleaseDashboardQueries` (`hr_portal_eg_attendance/tests/test_release_dashboard.py`) add `test_query_count_does_not_grow_with_colleagues` (1
+  and 25 colleagues in the department, page in Arabic). Measure the dashboard, profile, contract, department and attendance pages (warm request) and
+  fill "Measured numbers".
+  Test: `make test TEST_TAGS=hpe_release CHECK_ARGS=hr_portal_eg_attendance`
+  Covers: SC-004.
+  Evidence: _(command, result, date)_
+- [ ] T027 Documents: `CHANGELOG.md` under `[1.0.0]` (login, header and menu, Arabic names, the three rules, `make demo`; correct the lines on "Tap to check
+  in" and on the links); `docs/security-model.md` §3.1 (the new field on both models); `docs/architecture.md` (login, header);
+  `docs/design/design-guide.md` §4 (company logo **and** name, initials, menu; still no user name on phones); `docs/odoo19-reference.md` (research §1 to
+  §3: login, `priority`, `name@ar`, `--load-language`); `docs/level-1-changes.md` (C-01, C-03 to C-13: done); `docs/gaps/L1-part2.md` and its index
+  (G-L1-128 to G-L1-130 resolved, G-L1-131 to G-L1-136 checked again); `docs/README.md`, `docs/roadmap.md`, `README.md` (row 018); sudo inventory of
+  `plan.md` against the code; every other file of this folder against the code.
+  Test: `make lint`, and `grep -rn "Tap to check in\|Your logo" docs CHANGELOG.md README.md` shows no wrong sentence.
+  Covers: FR-018, FR-023.
+  Evidence: _(command, result, date)_
+- [ ] T028 [STRONG] Security pass over the whole diff with `docs/implementation-guide.md` §4.2 and `docs/security-model.md` §7. Add to
+  `TestSudoInventory` (core) the files `controllers/web.py`, `controllers/portal.py`, `models/hr_version.py`, `models/hr_work_location.py`. Run every
+  `hpe_security` test. Break each of these guards once, see a red test, and restore it: `is_user_internal` in `_hpe_landing`; `active` and `user_id` in
+  `_hpe_user_is_employee`; `groups` of `hpe_name_ar`; `has_menu` in the cards of `/my`.
+  Test: `make test TEST_TAGS=hpe_security`
+  Covers: SC-005, FR-005, FR-011.
+  Evidence: _(command, result, date)_
+- [ ] T029 Final gate on the last code: all tests of the three addons, coverage of each addon, `make demo-test`, `make reinstall-check`, `make lint`; and the
+  installation of `website` over our addons on a throw-away database: exit code 0, no `ERROR` line, and the login of an employee still opens `/my/ess`.
+  Fill "Measured numbers".
+  Test: `make coverage ADDON=<addon>` for each addon, and the commands above
+  Covers: SC-005, SC-006.
+  Evidence: _(command, result, date)_
+- [ ] T030 [MANUAL] The quickstart of this folder on a fresh `make demo`, in English and Arabic, at 360 px and from 1200 px, with and without a company
+  logo; a person who speaks Arabic reads the texts of data-model §5 and contracts/methods.md §9.
+  Test: `quickstart.md` §5
+  Covers: SC-001, SC-002, SC-003, US2 scenario 7.
+  Evidence: _(maintainer: date, result)_
+- [ ] T031 [STRONG] Final independent review in a fresh session that wrote none of the code (`docs/implementation-guide.md` §7: a native login route, a
+  controller and `sudo()` change). It re-measures "Measured numbers" and tries the login by hand as four users. The session that implemented this spec
+  does not tick it.
+  Test: the report of the review; every finding is fixed or is a gap
+  Covers: SC-005.
+  Evidence: _(reviewer: date, result)_
+
+## Dependencies and order
+
+- T001 -> T002 -> T003. T004 -> T005 (after T001) -> T006 -> T007 -> T008 -> T009 -> T010.
+- T011 -> T014. T012 and T013 -> T014 (after T005) -> T015, T016. T013 -> T017 -> T018 -> T019 (after T014, T015). T020 any time.
+- T021 -> T022 (same file). T023 after T015 (same file). T024 any time.
+- T025 after every text is final -> T026 -> T027 -> T028 -> T029. T030 and T031 after T029, in any order.
+- Then, in `specs/006-dashboard-release-1-0/tasks.md`: T019, T037, T031, T034, T035 and, last, T036.
+
+**Expected work sessions: 4.** (1) T001 to T010; (2) T011 to T020; (3) T021 to T029; (4) T031, a fresh session. A session that reaches its context
+limit stops after a ticked task, never inside one.
+
+## Requirement coverage (keep in step with the tests)
+
+Names without a class in a row belong to the class before them. "exists" = already on `main`.
+
+| Requirement | Tasks | Tests (class.method) |
+|---|---|---|
+| FR-001 landing on `/my/ess` | T002 | `TestLoginLanding.test_employee_lands_on_dashboard`, `test_open_session_on_root_and_odoo` |
+| FR-002 target kept | T002, T003 | `TestLoginLanding.test_target_is_kept`, `TestLoginLandingSecurity.test_target_outside_the_site` |
+| FR-003 message without access | T002, T003 | `TestLoginLanding.test_employee_without_access_sees_message`, `TestLoginLandingSecurity.test_revoked_employee_sees_message` |
+| FR-004 others unchanged | T002 | `TestLoginLanding.test_customer_lands_on_my_without_message`, `test_internal_user_lands_in_backend` |
+| FR-005 same check, nothing from the request | T001, T003, T005, T028 | `TestPortalEmployee.test_user_is_employee`, `test_user_is_not_employee`, `TestLoginLandingSecurity.test_request_values_do_not_choose`, `TestHeaderValues.test_name_is_own_name_only` |
+| FR-006 logo and name | T005, T006, T009 | `TestHeaderBrand.test_company_with_logo`, `test_brand_on_every_page`, `TestHeaderDesign.*` |
+| FR-007 initials without a logo | T004, T005, T006 | `TestProfileHelpers.test_company_initials`, `TestHeaderBrand.test_company_without_logo` |
+| FR-008 menu | T005, T007 | `TestHeaderMenu.test_three_items_in_order`, `test_native_menu_without_access` |
+| FR-009 password | T007, T010 | `TestHeaderMenu.test_every_link_opens`, `TestHeaderSecurity.test_password_page_works`, `TestAccountGuard.test_password_change_still_works` (exists) |
+| FR-010 two cards | T008 | `TestMyHomeEntry.test_account_cards_*` |
+| FR-011 guard of the contact data | T001, T010, T028 | `TestAccountGuard.*` (exist), `TestHeaderSecurity.test_account_page_still_guarded`, `test_own_address_still_refused` |
+| FR-012 HR types the names | T012, T013 | `TestArabicNameAccess.*`, `TestArabicLocationField.*`, `TestWorkLocationFields.test_officer_writes_arabic_name` |
+| FR-013 Arabic or normal name | T011, T014, T015 | `TestProfileHelpers.test_local_name`, `TestArabicValues.test_empty_arabic_name_shows_normal_name`, `TestArabicLocations.*` |
+| FR-014 job title | T011, T014 | `TestProfileHelpers.test_job_title_text`, `TestArabicValues.test_custom_job_title_in_both_languages` |
+| FR-015 Odoo's translation | T014, T018 | `TestArabicValues.test_job_and_department_translated_by_odoo`, `TestArabicDemo.test_departments_and_jobs_in_arabic` |
+| FR-016 the same everywhere | T014, T015, T016, T019 | `TestArabicValues.*`, `TestArabicLocations.*`, `TestArabicPersonaPages.test_no_english_left` |
+| FR-017 demo data | T017, T018 | `TestDemoData.test_every_person_and_location_has_an_arabic_name`, `TestArabicDemo.*` (need demo data: `make demo-test`) |
+| FR-018 glossary | T020, T027 | a document: `grep` in T020 |
+| FR-019 link rule | T021 | `TestDashboardItems.test_external_url_dropped`, `TestDashboardCards.test_card_with_bad_url_dropped`, `test_good_links_kept` |
+| FR-020 hook rule | T022 | `TestDashboardFailures.test_result_that_is_not_a_list`, `test_not_a_list_is_logged_without_content`, `test_database_error_is_not_swallowed` (exists) |
+| FR-021 card without a location | T023 | `TestStatusCardAndTile.test_card_without_allowed_location` |
+| FR-022 quickstarts | T024 | a document: `grep` in T024 |
+| FR-023 catalogs, changelog | T025, T027 | `TestTranslations.*` in the three addons, `TestReleaseFiles.test_changelog_has_1_0_0` (exist) |
+| SC-001 one step | T002, T030 | `TestLoginLanding.test_employee_lands_on_dashboard`; by hand T030 |
+| SC-002 no "Your logo" | T006, T030 | `TestHeaderBrand.test_company_without_logo`, `test_brand_on_every_page` |
+| SC-003 no English on five pages | T019, T030 | `TestArabicPersonaPages.test_no_english_left` (needs demo data) |
+| SC-004 80 queries, no growth | T010, T016, T026 | `TestReleaseDashboardQueries.*`, `TestArabicPagesSecurity.test_queries_do_not_grow_with_colleagues`, `TestHeaderSecurity.test_header_adds_few_queries` |
+| SC-005 nobody sees more | T003, T010, T012, T016, T028, T029, T031 | every `hpe_security` test |
+| SC-006 coverage 90 % | T029 | the numbers in "Measured numbers" (not a test) |
+
+## Design rules checklist
+
+Source: `docs/design/design-guide.md` (sections 1 to 8) and the approved mockup `docs/design/portal-level-1.html`.
+
+| # | Rule | Checked by |
+|---|---|---|
+| D-01 | Bootstrap variables only: no hex colour, no `--bs-` prefix (section 1) | `TestProfileDesign.test_scss_rules` (exists), T009 |
+| D-02 | Header white with a bottom border; logo, initials and photo 32 px; no user name on phones (section 4) | T009; MANUAL T030 |
+| D-03 | Logo **and** company name on every page of an employee (mockup, C-01) | T006 `test_brand_on_every_page` |
+| D-04 | Every navigation link and menu item at least 44 px high (section 4) | T009; MANUAL T030 |
+| D-05 | Focus ring of 2 px on links (section 4) | MANUAL T030 |
+| D-06 | Logical classes and properties only (section 6) | `TestLogicalProperties.*` (exists) |
+| D-07 | Names and data in `<bdi>` (section 6) | T006, T007 (`BIDI_VALUES`) |
+| D-08 | No sideways scroll at 360 px, English and Arabic (sections 6, 7) | T009 `test_long_name_is_cut`; MANUAL T030 |
+| D-09 | A card is clear without its second line (section 2) | T023 `test_card_without_allowed_location` |
+| D-10 | Dark mode is not in 1.0 | nothing to build: own spec later |
+
+## Numbers register
+
+A number written in more than one place. Change it only after its grep; fix every hit. "Places" means `specs/018-level-1-changes docs CHANGELOG.md
+README.md` and the three addons.
+
+| Number | Meaning | Authoritative place | Copies (grep) |
+|---|---|---|---|
+| 80 | query bound of the dashboard | `HPE_DASHBOARD_MAX_QUERIES` | `grep -rn "DASHBOARD_MAX_QUERIES\|80 queries"` in the places |
+| 40 | query bound of a profile page | `HPE_PROFILE_MAX_QUERIES` | `grep -rn "PROFILE_MAX_QUERIES"` in the places |
+| 20 | query guard of the shell | `HPE_SHELL_MAX_QUERIES` | `grep -rn "SHELL_MAX_QUERIES"` in the places |
+| 2 and 3 | queries of the header values, and what the header may add to a page | T005, T010 | `grep -rn "at most [23]"` in this folder |
+| 3 | items of the account menu | contracts/routes.md §3 | `grep -rniE "three items\|3 items"` in the places |
+| 5 and 40 | priorities of the new templates | contracts/methods.md §7 | `grep -rn "priority"` in this folder and `portal_templates.xml` |
+| 18 | Arabic texts of the demo: 7 people, 3 departments, 4 jobs, 4 locations | data-model §5 | `grep -rn "18 Arabic"` in this folder |
+| 32 px, 44 px, 360 px | logo, touch height, phone width | `docs/design/design-guide.md` | `grep -rnE "(32\|44\|360) px"` in the places |
+| 90 % | lowest coverage | `fail_under` in `.coveragerc` | `grep -rn "90 \?%"` in the places |
+| `19.0.1.0.0`, `1.0.0` | versions; not changed here | the three manifests, `CHANGELOG.md` | `grep -rn "19\.0\.1\.0\.0"` in the places |
+
+## Measured numbers (fill from real output; the reviewer re-measures)
+
+| Number | Value | Command | Date |
+|---|---|---|---|
+| Before this spec: tests of all addons / `hpe_security` / `hpe_release` / `make demo-test` | 1016 / 451 / 8 / 24 | `specs/006-dashboard-release-1-0/tasks.md` | 2026-12-25 |
+| Before this spec: dashboard, 1 and 25 records | 27 / 27 (warm request) | the same | 2026-12-24 |
+| Tests of all addons / `hpe_security` / `hpe_release` / `make demo-test` | | T029 | |
+| Dashboard, warm, 1 and 25 records / 1 and 25 colleagues | | T026 | |
+| Profile / contract / department / attendance, warm | | T026 | |
+| Department page, 1 and 25 colleagues | | T016 | |
+| Queries that the header adds to `/my/security` | | T010 | |
+| Entries of `ar.po`: core / attendance / leave (before: 118 / 78 / 106) | | T025 | |
+| Coverage: core / attendance / leave (before: 99 % / 100 % / 100 %) | | T029 | |
+
+## Definition of done (spec 018)
+
+- [ ] Every task above that is not `[MANUAL]` is ticked with evidence and its `Test:` command passed.
+- [ ] Mona, Omar, Sara and Karim land where contracts/routes.md §1 says, from `/web/login`, `/` and `/odoo`; the second factor and the invitation too.
+- [ ] "Your logo" is on no portal page of an employee; the menu has three items; both cards are gone for employees with access only.
+- [ ] The five pages of Mona are Arabic with the demo data; an empty Arabic name shows the normal name.
+- [ ] Only HR reads and writes the Arabic name of an employee; the stored location of an attendance is the normal name.
+- [ ] G-L1-128, G-L1-129 and G-L1-130 are resolved; G-L1-131 to G-L1-136 were reviewed; the index is current.
+- [ ] No old test was changed except those of `research.md` §2.
+- [ ] The sudo inventories match the code; no access row, no record rule, no version change.
+- [ ] The three catalogs are complete; `CHANGELOG.md` lists the changes under `[1.0.0]`.
+- [ ] Coverage is at least 90 % per addon; `make lint`, `make test`, `make demo-test` and `make reinstall-check` are clean.
+- [ ] `website` can be installed over the addons.
+- [ ] The final independent review is done (T031) and its findings are closed.
+- [ ] Nothing was pushed, merged, tagged or published without the maintainer's approval.
+- [ ] [MANUAL] The quickstart passed in English and Arabic, at 360 px and from 1200 px, and a person who speaks Arabic read the texts (T030).

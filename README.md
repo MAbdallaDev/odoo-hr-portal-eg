@@ -46,7 +46,7 @@ Levels 1-3 form one independent project that runs on Community, developed locall
 | [004](specs/004-geofenced-attendance/) | Work locations and geofenced attendance | `hr_portal_eg_attendance` | 1 |
 | [005](specs/005-time-off/) | Time off | `hr_portal_eg_leave` | 1 |
 | [006](specs/006-dashboard-release-1-0/) | Dashboard, translations, demo data, release 1.0 | all L1 addons | 1 |
-| [018](specs/018-level-1-changes/) | Level 1 changes after the first use | all L1 addons | to plan |
+| [018](specs/018-level-1-changes/) | Level 1 changes after the first use | all L1 addons | 1 |
 | [007](specs/007-my-requests-center/) | My Requests center | `hr_portal_eg` + source addons | 2 |
 | [008](specs/008-employee-chat/) | Employee-visible conversation with HR | `hr_portal_eg` + source addons | 2 |
 | [009](specs/009-expenses/) | Expenses | `hr_portal_eg_expense` | 2 |
