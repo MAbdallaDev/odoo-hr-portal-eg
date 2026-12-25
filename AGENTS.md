@@ -108,15 +108,18 @@ write `UNVERIFIED` and open a gap.
 
 ## 5. Commands
 
-Run from the repository root inside WSL (planned targets; spec 001 creates the `Makefile`).
+Run from the repository root inside WSL.
 
 | Command | What it does |
 |---|---|
 | `make setup` | Clone Odoo 19 into `odoo-src/`, create `venv/`, install requirements and dev tools, create `odoo.conf`, install `rtlcss`, install the git hook |
 | `make run` | Odoo on database `hrp_dev`, port 8020 (`ARGS="..."` adds options) |
 | `make demo` | Fresh `hrp_demo` with all addons, demo personas and Arabic loaded; fails on any warning in the log |
+| `make demo-test` | The demo data tests on a fresh `hrp_test` with demo data (`make demo-ci` does the same in Docker) |
 | `make test` | Fresh `hrp_test`, install the addons, run their tests, check the log. `ADDON=<addon>` narrows the install and default tags; `TEST_TAGS=<spec>` overrides the tags (`[-][tag][/module][:class][.method]`) |
 | `make coverage` | `make test` under coverage.py: reports all addons and fails below 90 % in total. `ADDON=<addon>` reports and checks that addon only |
+| `make i18n` | Rewrite the `.pot` and `ar.po` of the addons, or of `ADDON=<addon>` (`docs/conventions.md` §9) |
+| `make reinstall-check` | Install the three addons, uninstall them, install them again in a throw-away database; fails on a log that is not clean or on data left behind |
 | `make lint` | Every pre-commit hook on all files |
 | `make shell` | Odoo shell on `hrp_dev` |
 

@@ -24,6 +24,7 @@
             "hr_portal_eg_attendance/static/src/scss/**/*",
         ],
     },
+    "images": ["static/description/cover.png"],
     "installable": True,
     "auto_install": False,
 }

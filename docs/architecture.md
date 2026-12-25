@@ -224,11 +224,10 @@ class HrPortal(CustomerPortal):
         employee = self._hpe_employee_or_redirect()
         if not isinstance(employee, models.BaseModel):
             return employee  # the redirect response
-        values = {
-            "employee": employee,
-            "hpe_cards": employee._hpe_dashboard_cards(),
-            "hpe_tiles": employee._hpe_service_tiles(),
-        }
+        # Never call the two hooks directly: this helper isolates a failing hook, cleans
+        # and sorts (spec 006, contracts/methods.md §6)
+        cards, tiles = self._hpe_dashboard_items(employee)
+        values = {"employee": employee, "hpe_cards": cards, "hpe_tiles": tiles}
         return self._hpe_render("hr_portal_eg.portal_hpe_dashboard", values, "dashboard")
 ```
 
@@ -337,21 +336,23 @@ def _hpe_dashboard_cards(self):
     self.ensure_one()
     return []
 
-# addons/hr_portal_eg_leave/models/hr_employee.py
+# addons/hr_portal_eg_attendance/models/hr_employee.py
 def _hpe_dashboard_cards(self):
     cards = super()._hpe_dashboard_cards()
-    days = self._hpe_annual_leave_remaining_days()   # spec 005
-    cards.append({
-        "key": "leave_balance",
-        "sequence": 10,
-        "title": self.env._("Annual leave balance"),
-        "value": self.env._("%(days)s days", days=days),
-        "subtitle": self.env._("Available"),
-        "url": "/my/ess/time-off",
-        "tone": "neutral",
-    })
+    try:
+        cards.append(self._hpe_attendance_status_card())  # returns one card dict
+    except psycopg2.Error:
+        # The transaction is aborted: Odoo has to retry or fail the request.
+        raise
+    except Exception:
+        # deliberate: a card must never break the portal
+        _logger.exception("Attendance card failed for employee %s", self.id)
     return cards
 ```
+
+Every addon protects its own cards like this. The controller protects only the whole chain: without the
+`try`, one failing card removes the cards of all addons. An addon with several cards gives each its own `try`
+(`hr_portal_eg_leave/models/hr_employee_dashboard.py`). Contract: spec 006 `contracts/methods.md` §1 and §3.
 
 ### 4.5 My Requests rows (spec 007)
 

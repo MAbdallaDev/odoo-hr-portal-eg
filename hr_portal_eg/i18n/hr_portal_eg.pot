@@ -1,0 +1,713 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* hr_portal_eg
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-24 22:18+0000\n"
+"PO-Revision-Date: 2026-12-24 22:18+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+msgid ""
+"<br/>\n"
+"                                            <span class=\"fw-normal\">or</span>"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.res_config_settings_view_form
+msgid "<span class=\"ms-2\">MB</span>"
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/resource_calendar.py:0
+msgid "A schedule cannot be its own second schedule."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_employee_access.py:0
+msgid ""
+"A user with this email already exists but is not linked to this employee. "
+"Ask an administrator to link it on the Settings tab of the employee."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_employee_profile.py:0
+#: model:ir.model.fields.selection,name:hr_portal_eg.selection__hr_employee__hpe_portal_state__active
+msgid "Active"
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_employee_access.py:0
+msgid ""
+"An employee with portal access must have a linked user. Revoke the portal "
+"access first."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_employee_access.py:0
+msgid "Archived employees cannot get portal access."
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_my_home_entry
+msgid "Attendance, time off, requests and your HR information"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.hr_portal_access_wizard_view_form
+msgid "Cancel"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_department
+msgid "Colleagues"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:ir.model,name:hr_portal_eg.model_res_company
+msgid "Companies"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__company_id
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_profile
+msgid "Company"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:ir.model,name:hr_portal_eg.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.res_config_settings_view_form
+msgid "Contract"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+msgid "Contract type"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_department
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_profile
+msgid "Department"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__display_name
+#: model:ir.model.fields,field_description:hr_portal_eg.field_res_company__display_name
+#: model:ir.model.fields,field_description:hr_portal_eg.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:hr_portal_eg.field_res_users__display_name
+#: model:ir.model.fields,field_description:hr_portal_eg.field_resource_calendar__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:ir.model,name:hr_portal_eg.model_hr_employee
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__employee_id
+msgid "Employee"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:ir.ui.menu,name:hr_portal_eg.menu_hpe_root
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.res_config_settings_view_form
+msgid "Employee Portal"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_employee__hpe_portal_enabled
+msgid "Employee Portal Access"
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/controllers/portal.py:0
+#: model:res.groups.privilege,name:hr_portal_eg.res_groups_privilege_hpe
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_dashboard
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_my_home_entry
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_nav
+msgid "Employee Self-Service"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+msgid "End date"
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_employee_profile.py:0
+msgid "Ended"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__user_id
+msgid "Existing User"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.hr_portal_access_wizard_view_form
+msgid "Grant Access"
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_employee_access.py:0
+#: model:ir.model,name:hr_portal_eg.model_hr_portal_access_wizard
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.hr_employee_view_form_hpe
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.hr_portal_access_wizard_view_form
+msgid "Grant Portal Access"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+msgid "HR has not recorded your job and contract details yet."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/controllers/portal.py:0
+msgid "Home"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_employee__id
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__id
+#: model:ir.model.fields,field_description:hr_portal_eg.field_res_company__id
+#: model:ir.model.fields,field_description:hr_portal_eg.field_res_config_settings__id
+#: model:ir.model.fields,field_description:hr_portal_eg.field_res_users__id
+#: model:ir.model.fields,field_description:hr_portal_eg.field_resource_calendar__id
+msgid "ID"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+msgid "Job"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_profile
+msgid "Job title"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.res_config_settings_view_form
+msgid ""
+"Largest file an employee may upload from the portal, in megabytes (1 to 25)."
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__login
+msgid "Login (Email)"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_department
+msgid "Manager"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.res_config_settings_view_form
+msgid "Maximum Upload Size"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:ir.model.fields,field_description:hr_portal_eg.field_res_company__hpe_max_upload_mb
+#: model:ir.model.fields,field_description:hr_portal_eg.field_res_config_settings__hpe_max_upload_mb
+msgid "Maximum Upload Size (MB)"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+msgid "Monthly gross wage"
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/controllers/profile.py:0
+#: code:addons/hr_portal_eg/models/hr_employee_profile.py:0
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+msgid "My Contract"
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/controllers/profile.py:0
+#: code:addons/hr_portal_eg/models/hr_employee_profile.py:0
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_department
+msgid "My Department"
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/controllers/profile.py:0
+#: code:addons/hr_portal_eg/models/hr_employee_profile.py:0
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_profile
+msgid "My Profile"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_profile
+msgid "Name"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:ir.model.fields.selection,name:hr_portal_eg.selection__hr_employee__hpe_portal_state__broken
+msgid "Needs Attention"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.hr_employee_view_search_hpe
+msgid "No Portal Access"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+msgid "No contract information"
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_employee_profile.py:0
+msgid "No contract recorded"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_department
+msgid "No department"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_empty_state
+msgid "No services are available for you yet. Please contact HR."
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:ir.model.fields.selection,name:hr_portal_eg.selection__hr_employee__hpe_portal_state__not_granted
+msgid "Not Granted"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_info_row
+msgid "Not set"
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_employee_profile.py:0
+msgid "Not started yet"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_empty_state
+msgid "Nothing to show yet"
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_employee_access.py:0
+msgid "Only HR officers can grant or revoke portal access."
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+msgid "Open-ended"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:ir.model.fields,help:hr_portal_eg.field_resource_calendar__hpe_second_calendar_id
+msgid ""
+"Optional schedule that holds only the days with a second allowed time. Shown"
+" on the Employee Portal; attendance and time off keep using the main "
+"schedule."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/tools/validation.py:0
+msgid "Please enter a number between %(min)s and %(max)s."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/tools/validation.py:0
+msgid "Please enter a valid date."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_employee_access.py:0
+msgid "Please enter a valid email address as the login."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/tools/validation.py:0
+msgid "Please enter a valid number."
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:ir.actions.act_window,name:hr_portal_eg.action_hpe_portal_access
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_employee__hpe_portal_state
+#: model:ir.ui.menu,name:hr_portal_eg.menu_hpe_portal_access
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.hr_employee_view_list_hpe_access
+msgid "Portal Access"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.hr_employee_view_search_hpe
+msgid "Portal Access Granted"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.hr_employee_view_search_hpe
+msgid "Portal Access Needs Attention"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:res.groups,name:hr_portal_eg.group_hpe_employee
+msgid "Portal Employee"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:res.groups,name:hr_portal_eg.group_hpe_manager
+msgid "Portal Manager"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:res.groups,name:hr_portal_eg.group_hpe_officer
+msgid "Portal Officer"
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_employee_access.py:0
+msgid "Portal access granted by %(user)s."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_portal_access_wizard.py:0
+msgid ""
+"Portal access granted to %(name)s, but the invitation email could not be "
+"sent."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_portal_access_wizard.py:0
+msgid "Portal access granted to %(name)s."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_portal_access_wizard.py:0
+msgid "Portal access granted to %(name)s. An invitation email was sent."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_employee_access.py:0
+msgid "Portal access revoked because the employee was archived."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_employee_access.py:0
+msgid "Portal access revoked by %(user)s."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_employee_access.py:0
+msgid "Portal access revoked for %(name)s."
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:ir.model,name:hr_portal_eg.model_resource_calendar
+msgid "Resource Working Time"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.hr_employee_view_form_hpe
+msgid "Revoke Portal Access"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.hr_employee_view_form_hpe
+msgid ""
+"Revoke the portal access of this employee? The employee will not be able to "
+"use Employee Self-Service."
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:ir.model.fields,field_description:hr_portal_eg.field_resource_calendar__hpe_second_calendar_id
+msgid "Second Schedule"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__send_invitation
+msgid "Send Invitation Email"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:ir.actions.act_window,name:hr_portal_eg.action_hpe_config_settings
+#: model:ir.ui.menu,name:hr_portal_eg.menu_hpe_settings
+msgid "Settings"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.res_config_settings_view_form
+msgid "Show Wage"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:ir.model.fields,field_description:hr_portal_eg.field_res_company__hpe_show_wage
+#: model:ir.model.fields,field_description:hr_portal_eg.field_res_config_settings__hpe_show_wage
+msgid "Show Wage on the Portal"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.res_config_settings_view_form
+msgid ""
+"Show the wage on the contract page of the portal. It is never shown on the "
+"dashboard."
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_department
+msgid "Showing"
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/controllers/portal.py:0
+msgid "Something went wrong. Please try again or contact HR."
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+msgid "Start date"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+msgid "Status"
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/tools/validation.py:0
+msgid "The file is empty."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/tools/validation.py:0
+msgid "The file is too large. The maximum size is %(max_mb)s MB."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_employee_access.py:0
+msgid "The main company of the user must be the company of the employee."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/res_company.py:0
+#: model:ir.model.constraint,message:hr_portal_eg.constraint_res_company_hpe_max_upload_mb_range
+msgid "The maximum upload size must be between 1 and 25 MB."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_employee_access.py:0
+msgid "The portal user could not be created. Please contact an administrator."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/resource_calendar.py:0
+msgid "The second schedule must be shared or belong to the same company."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/tools/validation.py:0
+msgid "The text is too long. The maximum is %(max)s characters."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_employee_access.py:0
+msgid ""
+"The user linked to this employee is archived. Ask an administrator to "
+"restore it first."
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_profile
+msgid "These details are managed by HR. To change them, please contact HR."
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.hr_portal_access_wizard_view_form
+msgid ""
+"This employee already has a user. Only the portal employee group is added; "
+"the user type and other groups do not change."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/tools/validation.py:0
+msgid "This field is required."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/tools/validation.py:0
+msgid "This file type is not allowed. Allowed types: PDF, JPEG, PNG, WEBP."
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+msgid "Trial period end"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.res_config_settings_view_form
+msgid "Uploads"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:ir.model,name:hr_portal_eg.model_res_users
+msgid "User"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_dashboard
+msgid "Welcome,"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_profile
+msgid "Work email"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+msgid "Work location"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_profile
+msgid "Work mobile"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_profile
+msgid "Work phone"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+msgid "Working schedule"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_department
+msgid "You"
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/res_users.py:0
+msgid ""
+"You are not allowed to change these details yourself. Please contact HR."
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_department
+msgid "You are not assigned to a department yet."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/controllers/portal.py:0
+msgid ""
+"Your account does not have access to Employee Self-Service. Please contact "
+"HR."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/controllers/account_guard.py:0
+msgid ""
+"Your account is linked to your employee record, so it cannot be deleted "
+"here. Please contact HR."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/controllers/account_guard.py:0
+msgid ""
+"Your contact details are managed by HR. Please contact HR to change them."
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_department
+msgid "colleagues."
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+msgid "hours per week"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_department
+msgid "of"
+msgstr ""

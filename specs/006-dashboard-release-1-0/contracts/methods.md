@@ -10,14 +10,20 @@ pinned to `self.id`; return plain values, never recordsets; contributors never r
 
 ## 1. `hr.employee._hpe_dashboard_cards()` in `hr_portal_eg_attendance`
 
-File `addons/hr_portal_eg_attendance/models/hr_employee_dashboard.py`.
+File `hr_portal_eg_attendance/models/hr_employee.py`. The override exists (spec 004); this spec adds the
+isolation.
 
 ```python
 def _hpe_dashboard_cards(self):
     cards = super()._hpe_dashboard_cards()
-    card = self._hpe_attendance_card()
-    if card:
-        cards.append(card)
+    try:
+        cards.append(self._hpe_attendance_status_card())
+    except psycopg2.Error:
+        # The transaction is aborted: Odoo has to retry or fail the request.
+        raise
+    except Exception:
+        # deliberate: a card must never break the portal
+        _logger.exception("Attendance card failed for employee %s", self.id)
     return cards
 ```
 
@@ -25,29 +31,14 @@ def _hpe_dashboard_cards(self):
 |---|---|
 | Inputs | none |
 | Returns | `super()` list plus at most one card `attendance_status` |
-| Raises | never (the card helper catches `Exception`, logs, returns `None`) |
+| Raises | only `psycopg2.Error` |
 | Caller | `HrPortal._hpe_dashboard_items` |
 
-## 2. `hr.employee._hpe_attendance_card()` in `hr_portal_eg_attendance`
+## 2. `hr.employee._hpe_attendance_status_card()` in `hr_portal_eg_attendance`
 
-```python
-def _hpe_attendance_card(self):
-    """Return the attendance card dict, or None when it cannot be computed."""
-```
-
-Algorithm:
-
-1. `employee = self.sudo()  # sudo: portal employee has no ACL on hr.employee; self.id is the session employee`.
-2. `attendance = employee.last_attendance_id`; open = `attendance and not attendance.check_out`.
-3. `tz = employee._get_tz()`.
-4. Open: `check_in` (naive UTC) -> local datetime with `pytz`; time text =
-   `format_time(self.env, check_in, tz=tz, time_format="short")`; when the local date differs from
-   `self._hpe_today()`, text = `format_datetime(self.env, check_in, tz=tz, dt_format="short")`.
-   `value = self.env._("Checked in since %(time)s", time=text)`; `tone = "success"`;
-   `subtitle` = name of `attendance.hpe_in_work_location_id` or `""`.
-5. Not open: `value = self.env._("Not checked in")`, `tone = "neutral"`,
-   `subtitle = self.env._("Tap to check in")`.
-6. Card: `{"key": "attendance_status", "sequence": 30, "title": self.env._("Attendance"), "value": ..., "subtitle": ..., "url": "/my/ess/attendance", "tone": ...}`.
+Defined by spec 004 (`contracts/methods.md` §3.4), with its `sudo()` in the inventory of that spec. This spec
+changes one value: not checked in, the `subtitle` is `self.env._("Tap to check in")` instead of `""` (approved
+mockup, G-L1-083). Checked in, it stays the name of `hpe_in_work_location_id` or `""`.
 
 An open attendance of an earlier day is still "Checked in since <date time>" (edge case of the
 spec). No coordinates, IP or distance ever appear in the card.
@@ -55,61 +46,68 @@ spec). No coordinates, IP or distance ever appear in the card.
 ## 3. `hr.employee._hpe_dashboard_cards()` in `hr_portal_eg_leave`
 
 File `addons/hr_portal_eg_leave/models/hr_employee_dashboard.py`. Appends `leave_balance` then
-`pending_requests` (each from its helper, each only when the helper returns a dict).
+`pending_requests` (each from its helper, each only when the helper returns a dict). Each helper call has its own `try` as in
+§1, so one failing card does not remove the other.
 
 ## 4. `hr.employee._hpe_leave_balance_card()` in `hr_portal_eg_leave`
 
 ```python
 def _hpe_leave_balance_card(self):
-    """Return the annual leave card dict or None (no type configured, archived, other company, error)."""
+    """Return the annual leave card dict, or None when the company has no usable type."""
 ```
 
 1. `balance = self._hpe_annual_leave_balance()` (spec 005 `contracts/methods.md` 1.15: `None` or
    `{"remaining": float, "unit": "days" | "hours"}`; `None` when no annual type is configured, the
    type is archived, belongs to another company or needs no allocation). `None` -> return `None`.
    `remaining = balance["remaining"]`.
-2. Unit text: `balance["unit"] == "hours"` -> `self.env._("%(amount)s hours", amount=text)`, else
-   `self.env._("%(amount)s days", amount=text)` (the same two translatable strings spec 005 uses for
-   the type balances, so one Arabic entry serves both). `text = formatLang(self.env, remaining,
-   digits=0 if float(remaining).is_integer() else 2)` (`odoo.tools.misc.formatLang`, so the number
-   follows the user's language).
-3. Tone: `> 0` neutral, `== 0` warning, `< 0` danger (compare after rounding to 2 digits).
+2. Value: `self._hpe_amount_text(remaining, "hour" if balance["unit"] == "hours" else "day")` (spec 005: "17 days",
+   "2.50 hours", in the user's number format), so one Arabic entry serves the card and the time off page.
+   `remaining` is rounded to 2 digits first.
+3. Tone: `> 0` neutral, `== 0` warning, `< 0` danger (the rounded number).
 4. Card: `{"key": "leave_balance", "sequence": 10, "title": "Annual leave balance", "value": ..., "subtitle": "Available", "url": "/my/ess/time-off", "tone": ...}`.
 
 ## 5. `hr.employee._hpe_pending_requests_card()` in `hr_portal_eg_leave`
 
 ```python
 def _hpe_pending_requests_card(self):
-    """Return the pending requests card dict or None on error."""
+    """Return the pending requests card dict."""
 ```
 
 The count comes from `count = self._hpe_pending_leave_count()` (spec 005 `contracts/methods.md` 1.17, an
 `int`: `search_count` of `[("employee_id", "=", self.id), ("state", "in", ("confirm", "validate1"))]`
 under `sudo()`). This spec adds no second counting method and no `sudo()` of its own in the leave
-addon (T005 checks with `grep`).
+addon (`TestSudoInventory` of spec 005 fails on a new one).
 
-`_hpe_pending_requests_card()` returns `{"key": "pending_requests", "sequence": 20, "title": "Pending requests", "value": str(count), "subtitle": "Waiting for approval", "url": "/my/ess/time-off", "tone": "warning" if count else "neutral"}`; wrapped in try/except like the others.
+`_hpe_pending_requests_card()` returns `{"key": "pending_requests", "sequence": 20, "title": "Pending requests", "value": str(count), "subtitle": "Waiting for approval", "url": "/my/ess/time-off", "tone": "warning" if count else "neutral"}`.
 
 ## 6. `HrPortal._hpe_dashboard_items(employee)` (controller, spec 002 file, changed here)
 
 ```python
 def _hpe_dashboard_items(self, employee):
-    """Return (cards, tiles): sorted lists of plain dicts, never raises."""
+    """Return (cards, tiles): cleaned, sorted lists of plain dicts."""
 ```
 
-See `routes.md`. Uses `self._hpe_sort_items` and `HPE_CARD_TONES`. Not a route.
+Exists since spec 002; this spec adds the first three helpers and the constant. None is a route.
+
+| Name | Contract |
+|---|---|
+| `HPE_CARD_TONES` | `("neutral", "success", "warning", "danger")` |
+| `_hpe_safe_hook(employee, name)` | calls the hook `name` on the employee; `psycopg2.Error` is raised again; any other exception is logged with the hook name and the employee id only, and gives `[]`. Used for the cards, the tiles **and** the navigation in `_hpe_render` |
+| `_hpe_clean_cards(cards)` | copies; drops what is not a dict and a card whose `url` is missing or is not an own URL; `title`, `value`, `subtitle` become text (`None` -> `""`); an unknown `tone` becomes `neutral` |
+| `_hpe_is_own_url(url)` | the rule of `_hpe_clean_tiles` (text, `/my/ess` or below, no `/../`), now shared by both cleaners |
 
 ## 7. Release helpers
 
 | Name | File | Contract |
 |---|---|---|
-| `scripts/check_reinstall.sh [DB]` | repository root `scripts/` | Creates throw-away database `hrp_reinstall`, installs the three addons (no demo), then uninstalls them (Odoo shell: `button_immediate_uninstall` on the three modules), installs again, and runs `scripts/check_odoo_log.sh` on each log; prints `check_reinstall: OK` or exits 1. Never touches `hrp_dev` or `hrp_demo`. |
-| `make i18n ADDON=<addon>` | `Makefile` | `i18n loadlang -l ar_001` on `$(DB)`, then `i18n export -l pot ar <addon>`; fails if either file is missing afterwards. |
+| `scripts/check_reinstall.sh [DB]` | repository root `scripts/` | Creates the throw-away database `hrp_reinstall`, installs the three addons (no demo), uninstalls them in an Odoo shell (`button_immediate_uninstall`, dependants first), checks that no `ir.model.data` row and no `hpe_` table or column is left, installs again, runs `scripts/check_odoo_log.sh` on each log (`odoo-reinstall-1.log` to `-3.log`) and drops the database; prints `check_reinstall: OK` or exits 1. Accepts only a database name that begins with `hrp_reinstall`, so never `hrp_dev` or `hrp_demo`. |
+| `make i18n ADDON=<addon>` | `Makefile` | fresh `$(I18N_DB)` without demo data, `i18n loadlang -l ar`, `i18n export <addon> -l pot ar`, then `scripts/finish_po.py` for the headers of `ar.po` and the texts that stay English; fails if a file is missing afterwards (research D7). |
+| `make demo-test` | `Makefile` | the demo tests of `DEMO_TEST` on a fresh `$(TEST_DB)` with demo data, without Docker; `make demo-ci` is the same in Docker. |
 | `make reinstall-check` | `Makefile` | runs `scripts/check_reinstall.sh` |
 | `make release-apps` | `Makefile` (copied in 001) | unchanged; its `modules` list is the three level 1 addons (T032 verifies). |
 
 ## 8. Tests-only helpers
 
-`hr_portal_eg/tests/test_dashboard.py` defines `_patched_cards(cards)` and `_patched_tiles(tiles)`
-context managers using `unittest.mock.patch.object(type(self.env["hr.employee"]), "_hpe_dashboard_cards", lambda self: list(cards))`.
-They exist only in tests.
+The tests patch the hooks on the registry class, `patch.object(type(self.env["hr.employee"]), "_hpe_dashboard_cards", ...)`,
+as `hr_portal_eg/tests/test_portal_shell.py` does. `HpeTranslationMixin` (`hr_portal_eg/tests/translation_helpers.py`) holds the
+catalog tests of the three addons.

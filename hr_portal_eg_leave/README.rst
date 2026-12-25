@@ -2,8 +2,8 @@
 ESS HR Portal – Egypt: Time Off
 ===============================
 
-Employees see their balances and request time off from the employee portal
-(spec 005). Managers and HR approve in Odoo's Time Off app, as before.
+Employees see their balances and request time off from the employee portal.
+Managers and HR approve in Odoo's Time Off app, as before.
 
 Install
 =======
@@ -24,12 +24,35 @@ Settings
 - Settings > Employee Portal > "Authorization": a type counted in hours for a
   short absence, with its shortest and longest length (1 and 3 hours by
   default). Without this type, employees do not see "Request authorization".
-  For a monthly balance, use an allocation with an accrual plan in Time Off.
+  See "Monthly authorization balance" below.
 - On a time off type, untick "Available on Employee Portal" to hide it from
   the request form.
 
+Monthly authorization balance
+=============================
+
+For example 4 hours each month, lost when they are not used:
+
+1. On the authorization type (Time Off > Configuration > Time Off Types), tick
+   "Requires allocation".
+2. In Time Off > Configuration > Accrual Plans, create a plan and keep "At the
+   end of the accrual period". Create one milestone: 4 Hours, Monthly, on day 1
+   of the month (Odoo proposes 1 Days, Daily). Tick "Define a balance cap?" and
+   enter 4.
+3. In Time Off > Management > Allocations, create an "Accrual Allocation" for the
+   employee with this type and this plan, and approve it. Use the first day of a
+   month as start date: Odoo gives only a part of the hours for a part of a month.
+
+The first 4 hours arrive on the first day of the next month. After that the
+balance goes back to 4 hours each month and never above it. Do not choose "At the
+start of the accrual period": Odoo then goes above the cap (6 hours, then 10, in a
+test with 2 hours taken).
+
 On the portal
 =============
+
+- The dashboard shows two cards: the balance of the annual leave type (no card
+  when no type is chosen) and the number of requests that wait for approval.
 
 - ``/my/ess/time-off`` lists the balances and the employee's own requests.
 - A request is one or more full days, or one half day. An absence in hours is
@@ -56,4 +79,19 @@ Limits
   country, or a shared type without a country.
 - Files that HR adds to a request are not shown on the portal. Employees see
   only the names of the files they sent, and cannot change or download them.
-- The portal texts are in English; Arabic comes with spec 006.
+- Documents are added when the request is sent, not later.
+- Employees cannot ask for an allocation on the portal; HR allocates in Odoo.
+- The notification emails of Odoo link to the backend, which a portal user cannot
+  open. The employee finds the request on ``/my/ess/time-off``.
+
+Credits
+=======
+
+* Author: Mostafa Abdallah
+* Source, documentation and issues:
+  https://github.com/MAbdallaDev/odoo-hr-portal-eg
+
+License
+=======
+
+LGPL-3. See https://www.gnu.org/licenses/lgpl-3.0.html.

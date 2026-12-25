@@ -30,7 +30,7 @@ Level 1 cards:
 | `attendance_status` | 30 | `hr_portal_eg_attendance` | "Attendance" | "Checked in since 08:57" (with date when not today) or "Not checked in" | location name when checked in and known, else `""`; "Tap to check in" when not checked in | `/my/ess/attendance` | `success` / `neutral` |
 
 CSS: the template adds the class `o_hpe_card_<tone>`; the tone-to-colour mapping lives in
-`static/src/scss/hpe_portal.scss` (T008). Allowed tones are asserted in the core test.
+`static/src/scss/hpe_portal.scss` (since spec 002). Allowed tones are asserted in the core test.
 
 ### 1.2 Service tile (brief §12, architecture §4.3)
 
@@ -68,18 +68,18 @@ int or `False`. Level 1 tiles (owners in other specs):
 | Addon | Template | Arabic | Covers |
 |---|---|---|---|
 | `hr_portal_eg` | `addons/hr_portal_eg/i18n/hr_portal_eg.pot` | `addons/hr_portal_eg/i18n/ar.po` | Python messages, QWeb templates, backend views, wizard, groups/privilege names, menus, settings, `data` and `demo` translatable fields |
-| `hr_portal_eg_attendance` | `.../hr_portal_eg_attendance.pot` | `.../ar.po` | same, plus JavaScript messages (`odoo-javascript` entries) |
+| `hr_portal_eg_attendance` | `.../hr_portal_eg_attendance.pot` | `.../ar.po` | same; the browser messages are template texts (research D6) |
 | `hr_portal_eg_leave` | `.../hr_portal_eg_leave.pot` | `.../ar.po` | same |
 
-Rules: header `Language: ar`, `Plural-Forms` for Arabic (six forms); no empty `msgstr` (tests T012-T015);
+Rules: header `Language: ar`, `Plural-Forms` for Arabic (six forms); no empty `msgstr` (tests of T012 to T015);
 placeholders (`%(name)s`, `%s`) identical to the source; terms from `docs/translation-glossary.md`.
-Demo data: translatable names of demo records (departments, jobs, work locations, leave type
-names) are translated only when the demo file marks them; persona names stay as they are.
+Demo data: the catalogs are exported from a database without demo data, so names of demo records
+are not in them and stay in English.
 
 ## 4. Demo records that must exist after `make demo` (cross-check list)
 
 Ids are `hr_portal_eg.<id>` unless another addon is named. Created by the specs shown; this spec
-only checks them (task T017 test `TestDemoData`).
+checks what no test checked before (T017); `TestDemoData`, `TestProfileDemo` and `TestTimeOffDemo` exist.
 
 | Group | Ids | Spec |
 |---|---|---|
@@ -89,11 +89,11 @@ only checks them (task T017 test `TestDemoData`).
 | Work locations | `hpe_work_location_cairo_hq`, `hpe_work_location_alexandria`, `hpe_work_location_riyadh`, `hpe_work_location_home` | 001 (coordinates by 004) |
 | Users | `hpe_user_mona`, `hpe_user_youssef`, `hpe_user_mostafa`, `hpe_user_karim`, `hpe_user_hala`, `hpe_user_omar`, `hpe_user_ahmed`, `hpe_user_sara_customer` | 001/002 |
 | Employees | `hpe_employee_mona`, `hpe_employee_youssef`, `hpe_employee_mostafa`, `hpe_employee_karim`, `hpe_employee_hala`, `hpe_employee_omar`, `hpe_employee_ahmed` | 001/002 |
-| Attendance history | at least 5 closed attendances in the last 7 days for Mona and Youssef, Ahmed 2, Mona with an **open** attendance only when the demo is loaded in working hours is **not** assumed; Mona has none open by default (card "Not checked in") | 004 (`hr_portal_eg_attendance/demo/hr_portal_eg_attendance_demo.xml`) |
+| Attendance history | 3 closed attendances each for Mona and Youssef, on the three previous working days; none for Ahmed; no open attendance (card "Not checked in") | 004 (`hr_portal_eg_attendance/demo/hr_portal_eg_attendance_demo.xml`) |
 | Time off | allocation 21 days "Paid Time Off" for Mona, Youssef, Ahmed; Mona: 1 approved (2 days, past or future) + 1 pending (future); annual type and `hr_portal_eg_leave.hpe_leave_type_authorization` set on both companies | 005 (`hr_portal_eg_leave/demo/hr_portal_eg_leave_demo.xml`) |
 
 Stability rule (FR-018): ids are never renamed after release 1.0; later levels add records with new
-ids. Demo files are `noupdate="1"` and listed under `demo` in the manifests, never under `data`.
+ids. The demo files of the core are `hr_portal_eg/data/hpe_demo_*.xml` (G-L1-020). Demo files are `noupdate="1"` and listed under `demo` in the manifests, never under `data`.
 
 ## 5. Release files (per addon, all under `addons/<addon>/`)
 
@@ -102,7 +102,7 @@ ids. Demo files are `noupdate="1"` and listed under `demo` in the manifests, nev
 | `README.rst` | OCA-style: summary, Installation, Configuration, Usage, Known issues (GPS can be faked, HTTPS), Credits, License; screenshots referenced from `static/description/` |
 | `static/description/index.html` | Apps Store page (self-contained HTML + inline CSS, images from the same folder) |
 | `static/description/icon.png` | 128 x 128 PNG |
-| `static/description/cover.png` | listing cover (manifest `images`) |
+| `static/description/cover.png` | 1200 x 630 PNG, listing cover (manifest `images`) |
 | `static/description/screenshot_*.png` | at least two per addon, English; Arabic variants named `*_ar.png` |
 | `static/description/checkin.gif` | attendance addon only (author records it, G-L1-086) |
 
@@ -110,6 +110,6 @@ Repository root: `CHANGELOG.md` (Keep a Changelog; section `[1.0.0] - <release d
 
 ## 6. Security data
 
-No ACL rows, no record rules. Checks that nothing was added: test `test_no_acl_for_employee_group`
-(T003) scans `ir.model.access` of the three addons for `base.group_portal` and
+No ACL rows, no record rules. Checks that nothing was added: test `test_no_access_for_employee_group`
+(T003) scans `ir.model.access` and `ir.rule` of the three addons for `base.group_portal` and
 `hr_portal_eg.group_hpe_employee` and expects none.

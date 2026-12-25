@@ -4,6 +4,7 @@ from . import test_company_setting
 from . import test_offered_types
 from . import test_balances
 from . import test_annual_balance
+from . import test_dashboard_card
 from . import test_find_own_leave
 from . import test_detail_values
 from . import test_page_values
@@ -21,3 +22,4 @@ from . import test_time_off_demo
 from . import test_preview_script
 from . import test_time_off_security
 from . import test_native_guard
+from . import test_translations

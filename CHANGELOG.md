@@ -6,6 +6,11 @@ numbering: `19.0.x.y.z` in the manifest, tagged `vx.y.z` in git.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-25
+
+The first release: level 1, the three addons `hr_portal_eg`, `hr_portal_eg_attendance` and `hr_portal_eg_leave`
+(manifest version `19.0.1.0.0`).
+
 ### Added
 
 - Project tooling: Makefile, linters, Odoo log checker, Docker and GitHub CI, release script.
@@ -21,6 +26,9 @@ numbering: `19.0.x.y.z` in the manifest, tagged `vx.y.z` in git.
   with their three dashboard tiles; the second schedule `resource.calendar.hpe_second_calendar_id`
   shown on the contract page; demo contract types, Youssef's fixed-term dates, Mona's older version
   and Karim as Sales department manager in `data/hpe_demo_contracts.xml`.
+- `hr_portal_eg`: the dashboard shows the cards and tiles of the installed addons, in a fixed order. A card or tile
+  list that fails is logged and left out, and the rest of the page still opens; a database error still reaches Odoo.
+  Cards and tiles whose link leaves `/my/ess` are dropped, and an unknown tone becomes neutral.
 - `hr_portal_eg`: shared base for the next addons: employee resolution, portal controller, page
   layout, checks of form values and uploads, and test classes.
 - `hr_portal_eg`: demo data with two companies and eight people.
@@ -30,7 +38,7 @@ numbering: `19.0.x.y.z` in the manifest, tagged `vx.y.z` in git.
   the position only on the button press and the server decides (allowed location, radius, accuracy, a position at
   most 120 s old, the employee row locked), then stores the matched location, distance and accuracy on the native
   attendance (mode "Employee Portal"); today, this week and the last four weeks; the dashboard tile "Attendance"
-  and card "attendance_status".
+  and a card with the current state: not checked in ("Tap to check in"), or checked in and since when.
 - `hr_portal_eg_attendance`: company setting "Location retention" (0-3650 days, default 0 keeps) and a daily
   scheduled action that clears the coordinates, location text, IP address and accuracy of older attendances
   (times, browser, matched location and distance stay; G-L1-120).
@@ -42,13 +50,17 @@ numbering: `19.0.x.y.z` in the manifest, tagged `vx.y.z` in git.
 - `hr_portal_eg_leave`: "Request authorization", a short absence in hours, when the company has set an authorization type.
 - `hr_portal_eg_leave`: company settings for the annual leave type, the authorization type and its shortest and longest
   length (default 1 to 3 hours); the field "Available on Employee Portal" on the time off type.
-- `hr_portal_eg_leave`: the dashboard tile "Time Off", and the annual balance and pending count for the cards of spec 006.
+- `hr_portal_eg_leave`: the dashboard tile "Time Off" and two cards: the balance of the annual leave type (no card
+  without one) and the number of requests that wait for approval.
 - `hr_portal_eg_leave`: demo allocations for Mona, Youssef and Ahmed, one approved and one pending request of Mona,
-  the type "Authorization", and Hala as second approver of "Paid Time Off".
+  the type "Authorization", "Unpaid" counted in half days, and Hala as second approver of "Paid Time Off".
 - `hr_portal_eg_leave`: known limits: one request covers at most 1096 days and starts at most 366 days from today
   (G-L1-124); a portal employee cannot be the manager of another employee (G-L1-125); a shared type with the country
   of another company is not offered (G-L1-126).
-- `make coverage ADDON=<addon>` reports and checks only that addon.
+- Arabic translation of the three addons, the browser messages included; pages run from right to left in Arabic.
+- Release files of each addon: `README.rst`, store page, icon and cover.
+- `make coverage ADDON=<addon>` reports and checks only that addon; `make demo-test` tests the demo data, `make i18n`
+  exports the translation catalogs, `make reinstall-check` installs, uninstalls and installs the addons again.
 
 ### Security
 

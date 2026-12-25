@@ -1,7 +1,7 @@
 # Documentation index
 
-Everything in this repository is documentation and specification; no code exists yet. Read in the
-order given in the root [README.md](../README.md#how-an-implementer-starts).
+The documents and specifications behind the addons. The three addons of level 1 are implemented; levels 2
+and 3 are specifications only. Read in the order given in the root [README.md](../README.md#how-an-implementer-starts).
 
 ## Project-wide documents
 
@@ -17,6 +17,7 @@ order given in the root [README.md](../README.md#how-an-implementer-starts).
 | [session-guide.md](session-guide.md) | The fixed shape of a Claude Code session: main and work sessions, opening message, closing checklist, review. | When opening or closing a session |
 | [dev-environment.md](dev-environment.md) | WSL setup, `make` targets, ports, databases, geolocation testing, troubleshooting. | Before the first run |
 | [roadmap.md](roadmap.md) | Milestones, levels 4-5 outline, risks. | Planning |
+| [level-1-changes.md](level-1-changes.md) | Changes wanted after the first use of level 1, with their state. | Before the branch of the level 1 changes |
 | [translation-glossary.md](translation-glossary.md) | English to Arabic terms for every screen and message. | While writing templates or `ar.po` |
 | [gaps/README.md](gaps/README.md) | How open decisions are recorded, id scheme, index of all gaps. | Before a spec, and whenever a decision is missing |
 
@@ -62,12 +63,11 @@ only, nothing written.
 | 016 | [016-attendance-correction-overtime](../specs/016-attendance-correction-overtime/) | 3 | `hr_portal_eg_request_attendance` | partial (spec, data model and checklist only) |
 | 017 | [017-borrow-items-release-1-2](../specs/017-borrow-items-release-1-2/) | 3 | `hr_portal_eg_request_equipment` | partial (no plan, quickstart, tasks) |
 
-**Where work stands (2026-12-12).** **Level 1 is fully specified**: all six specs, 001 to 006, are
-complete and consistent with each other, and implementation can start at 001 and follow the order
-in `roadmap.md`. Open decisions are in `gaps/L1.md` and `gaps/L1-part2.md`; none of them blocks the
-start of implementation. One is marked `Blocking: yes` for a later moment only: `G-L1-088` blocks
-publication to the Apps Store, which needs the author's written approval anyway. The security finding
-`G-L1-008` is resolved in spec 002 and `G-L1-036` is resolved in spec 003 (T037, FR-053). Levels 2 and 3 were paused on purpose so that level 1 could be finished first;
-their complete, partial and template folders are kept as they were and are not ready to implement.
+**Where work stands (2026-12-25).** **Level 1 is implemented.** Specs 001 to 005 are merged into `main`; 006
+(dashboard, Arabic, release 1.0) is on its branch and waits for the checks a person does, the review and the merge;
+its `tasks.md` holds the state of every task. Open decisions are in `gaps/L1.md`, `gaps/L1-part2.md` and
+`gaps/general.md`. Three block publication only, not development: `G-L1-088`, `G-GEN-001` and `G-GEN-007` (nothing goes
+to the Apps Store without the author's written approval). Levels 2 and 3 were paused on purpose so that level 1 could be finished first; their complete, partial and
+template folders are kept as they were and are not ready to implement.
 
 Spec Kit templates live in `.specify/templates/`, the Spec Kit skills in `.claude/skills/`.

@@ -1,0 +1,29 @@
+<section style="max-width:960px;margin:0 auto;padding:16px;font-family:Lato,Arial,sans-serif;color:#333;line-height:1.5">
+  <div style="background:#714b67;color:#fff;border-radius:12px;padding:32px 24px">
+    <h1 style="font-size:30px;margin:0 0 8px;color:#fff">ESS HR Portal – Egypt: Attendance</h1>
+    <p style="font-size:18px;margin:0">Check in and check out from the phone, near an allowed work location.</p>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;margin:16px -8px">
+    <div style="flex:1 1 220px;border:1px solid #ddd;border-radius:12px;padding:16px;margin:8px"><h3 style="font-size:18px;margin:0 0 8px">Geofence per work location</h3><p style="margin:0">HR sets a centre, a radius and a maximum accuracy for each location.</p></div>
+    <div style="flex:1 1 220px;border:1px solid #ddd;border-radius:12px;padding:16px;margin:8px"><h3 style="font-size:18px;margin:0 0 8px">Checked on the server</h3><p style="margin:0">A position that is outside, not accurate enough or older than 120 seconds is refused, with a clear message.</p></div>
+    <div style="flex:1 1 220px;border:1px solid #ddd;border-radius:12px;padding:16px;margin:8px"><h3 style="font-size:18px;margin:0 0 8px">Audit trail</h3><p style="margin:0">HR sees the matched work location and the distance on the attendance, and chooses how long positions are kept.</p></div>
+  </div>
+  <h2>How it works</h2>
+  <ol>
+    <li>HR gives a work location its coordinates and allows it for the employees.</li>
+    <li>The employee opens the attendance page and presses “Check in”.</li>
+    <li>The attendance is stored in Odoo’s own Attendances app.</li>
+  </ol>
+  <h2>Honest limits</h2>
+  <ul>
+    <li>Browser location can be faked (developer tools, fake GPS apps): the geofence is a deterrent with an audit trail, not proof of presence.</li>
+    <li>Check-in needs HTTPS or localhost; browsers refuse location on plain HTTP.</li>
+    <li>The location is read only when the employee presses the button.</li>
+  </ul>
+  <h2>Works with</h2>
+  <p>Odoo 19 Community, with the Attendances app and the core addon hr_portal_eg.</p>
+  <h2>Arabic and phones</h2>
+  <p>Every page is in English and Arabic, from right to left in Arabic, and is made for a phone screen first.</p>
+  <h2>Licence and author</h2>
+  <p>LGPL-3. Mostafa Abdallah. Source, documentation and issues: <a href="https://github.com/MAbdallaDev/odoo-hr-portal-eg">github.com/MAbdallaDev/odoo-hr-portal-eg</a></p>
+</section>

@@ -78,6 +78,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: bash scripts/tests/test_check_odoo_log.sh
+      - run: bash scripts/tests/test_release_apps.sh
       - name: Install Odoo, the tools and the configuration
         run: |
           sudo apt-get update

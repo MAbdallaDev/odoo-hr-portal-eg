@@ -151,6 +151,13 @@ body:has(.o_hpe_page) header .navbar a:focus-visible {
   font-weight: 500;
 }
 
+.o_hpe_card .o_hpe_card_title,
+.o_hpe_card .o_hpe_card_value,
+.o_hpe_card .o_hpe_card_subtitle,
+.o_hpe_tile > span {
+  overflow-wrap: anywhere;
+}
+
 .o_hpe_card_success .o_hpe_card_title::before {
   content: "";
   display: inline-block;

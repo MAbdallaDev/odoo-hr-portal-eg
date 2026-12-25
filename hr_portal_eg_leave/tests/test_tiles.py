@@ -66,6 +66,9 @@ class TestTimeOffTile(HpeLeaveHttpCommon):
         response = self.url_open("/my/ess", allow_redirects=False)
         self.assertEqual(response.status_code, 200)
         page = html.fromstring(response.text)
-        links = page.xpath("//main//a[@href='/my/ess/time-off']")
-        self.assertTrue(links)
+        # The leave cards of spec 006 link to the same page.
+        links = page.xpath(
+            "//main//a[@href='/my/ess/time-off'][contains(@class, 'o_hpe_tile')]"
+        )
+        self.assertEqual(len(links), 1)
         self.assertIn("Time Off", links[0].text_content())

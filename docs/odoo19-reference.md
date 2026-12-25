@@ -69,7 +69,13 @@ and add it here.
 | `HttpCase.url_open(url, data=None, files=None, timeout=12, headers=None, json=None, params=None, allow_redirects=True, cookies=None, method=None)` | `odoo/odoo/tests/common.py:2357` |
 | `HttpCase.authenticate(user, password, ...)`, `logout()`, `make_jsonrpc_request(route, params=None, ...)`, `start_tour(url_path, tour_name, ...)` | `odoo/odoo/tests/common.py:2393`, `2389`, `2643`, `2590` |
 | `--test-tags` spec format `[-][tag][/module][:class][.method]` | `odoo/odoo/tests/tag_selector.py:11-20` |
-| i18n CLI: `odoo-bin i18n export [-l LANG ...] MODULE ...` (writes into each module's `i18n/`), `odoo-bin i18n import`, `odoo-bin i18n loadlang -l LANG` | `odoo/odoo/cli/i18n.py:36-103` |
+| i18n CLI: `odoo-bin i18n export MODULE ... [-l LANG ...]` (modules first: `-l` takes every word after it) (writes into each module's `i18n/`), `odoo-bin i18n import`, `odoo-bin i18n loadlang -l LANG` | `odoo/odoo/cli/i18n.py:36-103` |
+| `i18n loadlang -l`: the ISO code (`ar`) or the language code (`ar_001`); the second logs a warning "Ignoring not found languages" | `odoo/odoo/cli/i18n.py:129-135` |
+| `i18n export` over an existing `ar.po` loses the Arabic of the Python texts (the file is opened for writing before it is read): use `make i18n` | `odoo/odoo/cli/i18n.py:230-246`, `odoo/odoo/tools/translate.py:1861-1903` |
+| Arabic: record `base.lang_ar`, code `ar_001`, ISO code `ar`, Right-to-Left | `odoo/odoo/addons/base/data/res.lang.csv:4` |
+| A `readonly=True` route that writes is repeated with a read/write cursor only when `psycopg2.errors.ReadOnlySqlTransaction` (an `InternalError`) reaches Odoo: never swallow a database error | `odoo/odoo/http.py:2378-2385` |
+| Tests: inherited test methods (a mixin) run only with `allow_inherited_tests_method = True` on the class | `odoo/odoo/tests/loader.py:30` |
+| Tests: `cr.sql_log_count` counts the queries of a cursor | `odoo/odoo/sql_db.py:347`, `356`, `451` |
 | Server option `--load-language` still exists | `odoo/odoo/tools/config.py:412` |
 
 ## 2. Web client and frontend
@@ -114,6 +120,8 @@ and add it here.
 | `_get_page_view_values(document, access_token, values, session_history, no_breadcrumbs, **kwargs)` | `portal/controllers/portal.py:982` |
 | `_show_report(model, report_type, report_ref, download=False)` renders with `ir.actions.report` **sudo** | `portal/controllers/portal.py:1019-1033` |
 | `get_error(e, path='')` | `portal/controllers/portal.py:1045` |
+| Language list in the footer when two languages are active: `portal.footer_language_selector`, links `/<url_code>/...` | `portal/views/portal_templates.xml:67-95` |
+| The language of a portal page comes from the URL, then the cookie `frontend_lang`, then the user. A GET without the language in the URL is redirected to `/ar/...`, but not for a bot: `curl` counts as one, so send the user agent of a browser | `http_routing/models/ir_http.py:396-456`, `526-530` |
 | Template `portal.frontend_layout` | `portal/views/portal_templates.xml:3` |
 | Template `portal.portal_breadcrumbs` (hidden when `page_name == 'home'`) | `portal/views/portal_templates.xml:124-133` |
 | Template `portal.portal_layout` (calls `portal.frontend_layout`; renders breadcrumbs unless `no_breadcrumbs`, `my_details` or `breadcrumbs_searchbar`; body via `t-out="0"`) | `portal/views/portal_templates.xml:144-186` |
@@ -248,6 +256,7 @@ defined on `hr.version` and readable on the employee.
 | `get_allocation_data(employees, target_date=None)`, `get_allocation_data_request(target_date=None, hidden_allocations=True)` | `hr_holidays/models/hr_leave_type.py:497`, `481` |
 | `hr.leave.allocation.name`, `state` selection `confirm`, `refuse`, `validate1`, `validate` | `hr_holidays/models/hr_leave_allocation.py:50`, `58-63` |
 | `hr.leave.allocation.date_from`, `date_to`, `holiday_status_id`, `employee_id`, `number_of_days`, `allocation_type` (`regular`, `accrual`) | `hr_holidays/models/hr_leave_allocation.py:67`, `69`, `70`, `74`, `82`, `119-122` |
+| Accrual plan: `accrued_gain_time` (`end` by default, `start`); a milestone is 1 day, daily, until changed; `cap_accrued_time` and `maximum_leave` cap the balance. With `start` the cap is not kept once hours were taken (cap 4, 2 taken: 6, then 10; tried on 2026-12-25), with `end` it is | `hr_holidays/models/hr_leave_accrual_plan.py:34-38`; `hr_leave_accrual_plan_level.py:39-45`, `104-108`; `hr_leave_allocation.py:335-352` |
 | `hr.employee.leave_manager_id`, `allocation_remaining_display`, `_get_consumed_leaves(leave_types, target_date=False, ignore_future=False)` | `hr_holidays/models/hr_employee.py:19`, `44`, `415` |
 | Groups `group_hr_holidays_responsible` (implies `base.group_user`), `group_hr_holidays_user` (implies responsible and `hr.group_hr_user`), `group_hr_holidays_manager` | `hr_holidays/security/hr_holidays_security.xml:9-11`, `14-18`, `21-28` |
 | Rules for `base.group_user`: `hr_leave_rule_employee` (read own), `hr_leave_rule_employee_update`, `hr_leave_rule_employee_unlink` (own, `state in ('confirm','validate1')`) | `hr_holidays/security/hr_holidays_security.xml:34-70` |
@@ -355,7 +364,7 @@ defined on `hr.version` and readable on the employee.
 | `hr.attendance.in_mode` value `geolocation` or similar | Only `kiosk`, `systray`, `manual`, `technical` (out adds `auto_check_out`) | `hr_attendance/models/hr_attendance.py:65-83` |
 | Settings views with `<div class="app_settings_block">` | `<app>`, `<block>`, `<setting>` elements | `hr/views/res_config_settings_views.xml:10-12` |
 | `maintenance.equipment.location` | Does not exist; use the employee's work location or a spec-defined field | `maintenance/models/maintenance.py:130-145` |
-| `odoo-bin --i18n-export=file.po` | `odoo-bin i18n export -l ar MODULE` (writes into the module's `i18n/`) | `odoo/odoo/cli/i18n.py:42-98` |
+| `odoo-bin --i18n-export=file.po` | `odoo-bin i18n export MODULE -l ar` (writes into the module's `i18n/`) | `odoo/odoo/cli/i18n.py:42-98` |
 | Assuming `sudo()` switches the user to OdooBot | `sudo()` keeps `env.user`; only `env.su` changes | `odoo/odoo/orm/models.py:5973-5997` |
 
 ## 11. Consequences for this project (read before writing portal code)

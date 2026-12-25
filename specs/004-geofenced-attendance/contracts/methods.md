@@ -135,7 +135,8 @@ row = {"check_in": "08:57", "check_out": "17:03" | False, "hours": "8:06", "loca
 
 ### 3.4 `_hpe_attendance_status_card(self)`
 
-Returns the dashboard card dict (spec 006 contract), never raises, never contains money:
+Returns the dashboard card dict (spec 006 contract), never contains money. It may raise: the hook of
+§3.5 isolates it (spec 006).
 
 ```python
 {"key": "attendance_status", "sequence": 30, "title": <"Attendance">, "value": <str>, "subtitle": <str|"">,
@@ -144,7 +145,8 @@ Returns the dashboard card dict (spec 006 contract), never raises, never contain
 
 `value` = `"Checked in since %(time)s"` (time only when the check-in date is today in the employee's timezone, otherwise
 `"%(date)s %(time)s"`) with tone `success`; `"Not checked in"` with tone `neutral`. `subtitle` = the matched check-in
-location name or `""`. Reads the last open attendance under sudo, pinned to `self.id`.
+location name or `""`; not checked in, `"Tap to check in"` (spec 006, G-L1-083). Reads the last open
+attendance under sudo, pinned to `self.id`.
 
 ### 3.5 Hook overrides (called by the core; contract of brief §12)
 
@@ -157,7 +159,12 @@ def _hpe_service_tiles(self):
 
 def _hpe_dashboard_cards(self):
     cards = super()._hpe_dashboard_cards()
-    cards.append(self._hpe_attendance_status_card())
+    try:  # isolation added by spec 006 (contracts/methods.md §1 there)
+        cards.append(self._hpe_attendance_status_card())
+    except psycopg2.Error:
+        raise
+    except Exception:
+        _logger.exception("Attendance card failed for employee %s", self.id)
     return cards
 ```
 

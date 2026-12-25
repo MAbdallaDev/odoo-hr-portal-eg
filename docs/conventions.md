@@ -201,20 +201,25 @@ English. AI-assisted commits keep the co-author trailer the tool adds.
 ## 9. Translations
 
 1. Write every user-visible string in English in code and templates (translatable).
-2. Export the template with the Odoo 19 CLI (inside WSL, from the repository root):
+2. Export the template and the Arabic catalog (inside WSL, from the repository root):
 
    ```bash
-   venv/bin/python odoo-src/odoo/odoo-bin i18n export -c odoo.conf -d hrp_dev <addon>
-   venv/bin/python odoo-src/odoo/odoo-bin i18n export -c odoo.conf -d hrp_dev -l ar <addon>
+   make i18n ADDON=<addon>      # without ADDON: every addon
    ```
 
-   The first writes `addons/<addon>/i18n/<addon>.pot`, the second `ar.po` (Odoo 19 writes into
-   each module's `i18n/` folder and matches `-l` against the language `iso_code` or `code`,
-   `odoo/odoo/cli/i18n.py:129-151`). Arabic must be active in `hrp_dev` first:
-   `odoo-bin i18n loadlang -c odoo.conf -d hrp_dev -l ar_001`. Spec 001 or 006 may wrap these
-   commands in a `make` target.
+   It installs the addons without demo data in a throw-away database and runs these commands of Odoo 19:
+
+   ```bash
+   venv/bin/python odoo-src/odoo/odoo-bin i18n loadlang -c odoo.conf -d hrp_i18n -l ar
+   venv/bin/python odoo-src/odoo/odoo-bin i18n export -c odoo.conf -d hrp_i18n <addon> -l pot ar
+   ```
+
+   The module names stand before `-l`, which takes every word after it. The export writes `<addon>/i18n/<addon>.pot` and
+   `<addon>/i18n/ar.po`. `scripts/finish_po.py` then sets the headers `Language` and `Plural-Forms`, which Odoo leaves
+   out, and takes back the Arabic that Odoo exports empty: a text that is the same in Arabic ("GPS") and every text of
+   the Python code. So use `make i18n`, never the bare export, on a translated addon.
 3. Translate `ar.po` with [translation-glossary.md](translation-glossary.md): Modern Standard
    Arabic on screens, one Arabic term per English term, placeholders kept as they are.
-4. Load Arabic in a test database with `odoo-bin i18n loadlang -l ar_001` (or `make demo`, which
-   loads it) and check every page in Arabic, right to left.
+4. Load Arabic in a test database with `odoo-bin i18n loadlang -c odoo.conf -d <database> -l ar` (`-l ar_001` works too, but logs
+   "Ignoring not found languages"), or with `make demo`, which loads it, and check every page in Arabic, right to left.
 5. `oca-checks-po` must pass; untranslated strings at release time are a release blocker.

@@ -15,8 +15,7 @@ at `G-L1-101` so they never collide with `L1.md`.
   `_hpe_pending_leave_count()`; 006 writes `_hpe_dashboard_cards`, `_hpe_leave_balance_card`,
   `_hpe_pending_requests_card` in `models/hr_employee_dashboard.py`. Architecture §4.4 stays as an illustration.
 - Blocking: no
-- Resolve when: the author reviews the two specs; if option B is chosen, move 006 tasks T005 into 005 and delete the card
-  methods from 006.
+- Status: resolved (2026-12-25, spec 006 T005). Decision: A. The cards are in `hr_portal_eg_leave/models/hr_employee_dashboard.py`.
 
 ## G-L1-102: HR officers cannot edit "Available on Employee Portal"
 - Spec: 005
@@ -79,7 +78,7 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Options: A. add Hala from the demo file of 005. B. create a project-owned demo type and leave the native one alone.
 - Default chosen in the docs: A; the record is the annual leave type of both demo companies.
 - Blocking: no
-- Resolve when: resolved on 2026-12-24 (T028): the demo file does what option A says.
+- Status: resolved (2026-12-24, spec 005 T028). Decision: A, the demo file does it.
 
 ## G-L1-108: Demo dates age
 - Spec: 005, 006
@@ -89,6 +88,7 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Options: A. document it (done). B. add a `make demo-refresh` target that re-dates the records.
 - Default chosen in the docs: A.
 - Blocking: no
+- Reviewed 2026-12-25 (spec 006 T033): the quickstarts say to start from a fresh `make demo`; still open.
 - Resolve when: the demo is used for a presentation longer than a few days.
 
 ## G-L1-109: Password of the administrator in the demo database
@@ -98,7 +98,8 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Options: A. `admin` / `admin` set by `make demo`. B. a random password printed at the end of `make demo`.
 - Default chosen in the docs: the quickstarts say "login `admin`, password as set by `make demo`"; spec 001 decides.
 - Blocking: no
-- Resolve when: spec 001 implements `make demo`.
+- Status: resolved (2026-12-25, spec 006 T033). Decision: A. Odoo itself creates `admin` / `admin`
+  (`odoo/odoo/addons/base/data/res_users_data.xml:14-16`) and `make demo` does not change it. Only for a local demo database.
 
 ## G-L1-110: Arabic plural forms of "days" and "hours" on cards and balances
 - Spec: 005, 006
@@ -109,7 +110,10 @@ at `G-L1-101` so they never collide with `L1.md`.
   code. C. write the unit as a separate label next to the number.
 - Default chosen in the docs: A. The glossary (`docs/translation-glossary.md`) fixes the word; the native Arabic reviewer decides (G-L1-085).
 - Blocking: no
-- Resolve when: the Arabic review of release 1.0.
+- State (2026-12-25, spec 006 T015): A, "%(amount)s يوم" and "%(amount)s ساعة". The duration of a request comes from Odoo and
+  has the right plural ("2 أيام"), so a balance and a duration can show two forms on one page.
+- Reviewed 2026-12-25 (spec 006 T033): no change; still open.
+- Resolve when: the Arabic review of release 1.0 (spec 006 T035, MANUAL).
 
 ## G-L1-111: `_hpe_today` as written in the contract fails for portal users
 - Spec: 001
@@ -310,3 +314,43 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A (nothing is shown that Odoo's own rule hides).
 - Blocking: no.
 - Resolve when: a group with companies in two countries reports a missing type.
+
+## G-L1-127: The release script pushes for every value of `DRY_RUN` except `1`
+- Spec: 006 (script of spec 001)
+- Context: `scripts/release_apps.sh` compares `DRY_RUN` with `1` only. `DRY_RUN=true make release-apps` therefore takes the real path: it
+  fetches, builds from `origin/main` and pushes `19.0`. Seen on 2026-12-25 on a copy in a clone without a remote.
+- Options: A) keep the script and write only `DRY_RUN=1` in the documents; B) accept an empty value, `0` and `1`, and stop with an
+  error for anything else, before the first `git` command.
+- Default chosen in the docs: A until the maintainer decided.
+- Blocking: no; every real push needs its own approval (G-L1-088).
+- Status: resolved (2026-12-25). Decision of the maintainer: B. Another value ends with exit code 2 before the first `git` command
+  (`scripts/tests/test_release_apps.sh`, also run by CI).
+
+## G-L1-128: The link rule of cards and tiles accepts encoded and final `..`
+- Spec: 006 (rule of spec 002)
+- Context: `_hpe_is_own_url` (`hr_portal_eg/controllers/portal.py`) refuses `/../` only. It accepts `/my/ess/..`,
+  `/my/ess/%2e%2e/...` and forms with a backslash, which a browser may open outside `/my/ess`. The link stays on the same site, and
+  only the code of an addon sets it, never a user. Found on 2026-12-25 in the review of spec 006 (F4).
+- Options: A) keep the rule; B) refuse a backslash, `%2e` and a final `/..` too, with these links in `test_card_with_bad_url_dropped`
+  and `test_external_url_dropped`.
+- Default chosen in the docs: A for 1.0; B is recommended.
+- Blocking: no.
+- Resolve when: the next change of `controllers/portal.py` (spec 007), at the latest before a link holds a value that a user typed.
+
+## G-L1-129: A dashboard hook that does not return a list breaks the page
+- Spec: 006
+- Context: `_hpe_safe_hook` protects the call of the hook, but the cleaning runs after it. A hook that returns a number, or a generator
+  that fails later, still gives HTTP 500. No addon of level 1 does this. Found on 2026-12-25 by reading (review of spec 006, F5).
+- Options: A) keep it; B) treat a result that is not a list as a failed hook: log it and return `[]`, with a test.
+- Default chosen in the docs: A for 1.0; B is recommended.
+- Blocking: no.
+- Resolve when: the next change of `controllers/portal.py` (spec 007), before the addons of level 2 add their cards.
+
+## G-L1-130: The attendance card says "Tap to check in" without a work location
+- Spec: 006 (card of spec 004)
+- Context: an employee without an allowed work location sees "Tap to check in" on the dashboard. The attendance page then shows "No work
+  location is set for you. Please contact HR." and no button. Found on 2026-12-25 by reading (review of spec 006, F6).
+- Options: A) keep the text of the approved mockup (G-L1-083); B) an empty subtitle in that case; C) the subtitle "No work location".
+- Default chosen in the docs: A for 1.0; B is recommended. B and C read the allowed locations on the dashboard: measure the queries again.
+- Blocking: no.
+- Resolve when: the maintainer chooses.

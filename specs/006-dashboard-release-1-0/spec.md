@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-09
 
-**Status**: Draft
+**Status**: Implemented, manual checks pending (T034, T035)
 
 **Input**: User description: "Level 1 (release 1.0) of odoo-hr-portal-eg, last spec: summary cards on
 the Employee Self-Service dashboard (attendance today, annual leave balance, pending time off),
@@ -261,6 +261,8 @@ CHANGELOG and the tag.
   provides `_hpe_annual_leave_balance()` and `_hpe_annual_leave_remaining_days()` (gap G-L1-081).
 - The "Pending requests" card of level 1 counts only time off; from spec 007 on it counts all
   requests and is owned by the core (gap G-L1-084).
+- The attendance card and the persona tests of the core demo data were written by specs 004 and 001; this
+  spec completes them.
 - Release 1.0 is the first release, so the manifest version stays `19.0.1.0.0` and there is no
   migration script; "upgrade-safe" is checked by install / uninstall / reinstall and by stable XML
   ids (gap G-L1-087).
@@ -286,4 +288,5 @@ G-L1-083 (attendance card subtitle), G-L1-084 (pending card ownership after 007)
 review by a native speaker), G-L1-086 (screenshot and GIF tooling), G-L1-087 (version of the first
 release), G-L1-088 (Apps Store approval and listing), G-L1-089 (performance budget of the
 dashboard). See [docs/gaps/L1.md](../../docs/gaps/L1.md). Gaps found while completing the documents:
-G-L1-101, G-L1-107, G-L1-108, G-L1-109 and G-L1-110 in [docs/gaps/L1-part2.md](../../docs/gaps/L1-part2.md).
+G-L1-101, G-L1-107 to G-L1-110 and G-L1-127 (`DRY_RUN` of the release script) in [docs/gaps/L1-part2.md](../../docs/gaps/L1-part2.md).
+Found in the review, open for level 2: G-L1-128 (link rule), G-L1-129 (hook without a list) and G-L1-130 (card without a work location).

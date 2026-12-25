@@ -1,6 +1,7 @@
 from . import common
 from . import test_allowed_locations
 from . import test_attendance_controller
+from . import test_attendance_demo
 from . import test_attendance_security
 from . import test_check_decision
 from . import test_check_state
@@ -11,4 +12,6 @@ from . import test_page_values
 from . import test_punch_script
 from . import test_retention
 from . import test_status_card
+from . import test_translations
+from . import test_release_dashboard
 from . import test_work_location
