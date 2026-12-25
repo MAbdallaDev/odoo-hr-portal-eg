@@ -10,7 +10,8 @@ employees and these pages:
 
 * the dashboard ``/my/ess``: cards with today's values and one tile per service;
 * the profile, read-only: changes go through HR;
-* the contract, without the wage unless HR turns it on.
+* the contract, without the wage unless HR turns it on;
+* the department: its manager and the colleagues.
 
 ``hr_portal_eg_attendance`` adds check-in and check-out with a geofence, and
 ``hr_portal_eg_leave`` adds time off. The dashboard shows only the cards and
