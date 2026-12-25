@@ -83,3 +83,45 @@ class TestProfileHelpers(BaseCase):
         for name, initials in cases.items():
             with self.subTest(name=name):
                 self.assertEqual(profile.company_initials(name), initials)
+
+    def test_local_name(self):
+        cases = [
+            (("ar_001", "Mona Adel", " منى عادل "), "منى عادل"),
+            (("ar_001", "Mona Adel", "   "), "Mona Adel"),
+            (("ar_001", "Mona Adel", ""), "Mona Adel"),
+            (("en_US", "Mona Adel", "منى عادل"), "Mona Adel"),
+            (("ar_001", "", "منى عادل"), "منى عادل"),
+        ]
+        for empty in (None, False):
+            cases += [
+                ((empty, "Mona Adel", "منى عادل"), "Mona Adel"),
+                (("ar_001", "Mona Adel", empty), "Mona Adel"),
+                (("ar_001", empty, "منى عادل"), "منى عادل"),
+                (("en_US", empty, "منى عادل"), ""),
+                (("ar_001", empty, empty), ""),
+            ]
+        for args, expected in cases:
+            with self.subTest(args=args):
+                self.assertEqual(profile.local_name(*args), expected)
+
+    def test_job_title_text(self):
+        job = "Sales Representative"
+        cases = [
+            ((job, job, False), job),
+            ((job, "Key Account Lead", True), "Key Account Lead"),
+            ((job, "Key Account Lead", False), job),
+            ((job, "", True), job),
+            (("", "Consultant", False), "Consultant"),
+        ]
+        for empty in (None, False):
+            cases += [
+                ((job, empty, True), job),
+                ((job, empty, False), job),
+                ((empty, "Consultant", False), "Consultant"),
+                ((empty, "Consultant", True), "Consultant"),
+                ((job, "Key Account Lead", empty), job),
+                ((empty, empty, empty), ""),
+            ]
+        for args, expected in cases:
+            with self.subTest(args=args):
+                self.assertEqual(profile.job_title_text(*args), expected)

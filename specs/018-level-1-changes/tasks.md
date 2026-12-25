@@ -208,11 +208,12 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
 
 ## Phase 3: US3 - my data in Arabic (P2)
 
-- [ ] T011 [P] [US3] Add `local_name` and `job_title_text` to `hr_portal_eg/tools/profile.py`, tests in `hr_portal_eg/tests/test_profile_helpers.py`:
+- [X] T011 [P] [US3] Add `local_name` and `job_title_text` to `hr_portal_eg/tools/profile.py`, tests in `hr_portal_eg/tests/test_profile_helpers.py`:
   `test_local_name` and `test_job_title_text` with every row of contracts/methods.md §1, and `None`, `False` for each argument.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileHelpers`
   Covers: FR-013, FR-014.
-  Evidence: _(command, result, date)_
+  Evidence: the `Test:` command -> 0 failed of 13 tests, clean log; before the code 32 errors (the two functions did not exist). Whole addon,
+  all test classes in parallel runs with own databases -> 0 failed of 493 tests; `make lint` passed after the formatter. 2026-12-26
 - [ ] T012 [US3] [STRONG] Add `hpe_name_ar` to `hr.employee` in `hr_portal_eg/models/hr_employee.py` (data-model §1) and to the form in
   `hr_portal_eg/views/hr_employee_views.xml`. New file `hr_portal_eg/tests/test_arabic_names.py`, class `TestArabicNameAccess(HpeAccessHttpCommon)`
   (`hpe_security`): `test_officer_reads_and_writes`, `test_internal_user_refused` (read and write), `test_portal_user_refused` (own record, read

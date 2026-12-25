@@ -42,3 +42,18 @@ def company_initials(name: str | None) -> str:
         for word in (name or "").split()
     )
     return "".join([first for first in firsts if first][:2]).upper()
+
+
+def local_name(lang: str | None, name: str | None, name_ar: str | None) -> str:
+    """Return the Arabic name on an Arabic page, when there is one; else the name."""
+    arabic = (name_ar or "").strip()
+    if arabic and (lang or "").startswith("ar"):
+        return arabic
+    return name or ""
+
+
+def job_title_text(job_name: str | None, job_title: str | None, is_custom: bool) -> str:
+    """Return the job, which Odoo translates, unless HR wrote a custom title."""
+    if job_name and not (is_custom and job_title):
+        return job_name
+    return job_title or ""
