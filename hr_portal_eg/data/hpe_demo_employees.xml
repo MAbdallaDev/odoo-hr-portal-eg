@@ -4,6 +4,7 @@
          Karim comes first: Mona, Youssef and Mostafa name him as manager. -->
     <record id="hpe_employee_karim" model="hr.employee">
         <field name="name">Karim Fathy</field>
+        <field name="hpe_name_ar">كريم فتحي</field>
         <field name="user_id" ref="hpe_user_karim" />
         <field name="company_id" ref="hpe_company_nile_heights" />
         <field name="job_id" ref="hpe_job_sales_manager" />
@@ -17,6 +18,7 @@
     </record>
     <record id="hpe_employee_hala" model="hr.employee">
         <field name="name">Hala Samir</field>
+        <field name="hpe_name_ar">هالة سمير</field>
         <field name="user_id" ref="hpe_user_hala" />
         <field name="company_id" ref="hpe_company_nile_heights" />
         <field name="job_id" ref="hpe_job_hr_officer" />
@@ -30,6 +32,7 @@
     </record>
     <record id="hpe_employee_mona" model="hr.employee">
         <field name="name">Mona Adel</field>
+        <field name="hpe_name_ar">منى عادل</field>
         <field name="user_id" ref="hpe_user_mona" />
         <field name="company_id" ref="hpe_company_nile_heights" />
         <field name="job_id" ref="hpe_job_sales_rep" />
@@ -44,6 +47,7 @@
     </record>
     <record id="hpe_employee_youssef" model="hr.employee">
         <field name="name">Youssef Hassan</field>
+        <field name="hpe_name_ar">يوسف حسن</field>
         <field name="user_id" ref="hpe_user_youssef" />
         <field name="company_id" ref="hpe_company_nile_heights" />
         <field name="job_id" ref="hpe_job_sales_rep" />
@@ -58,6 +62,7 @@
     </record>
     <record id="hpe_employee_mostafa" model="hr.employee">
         <field name="name">Mostafa Abdalla</field>
+        <field name="hpe_name_ar">مصطفى عبد الله</field>
         <field name="user_id" ref="hpe_user_mostafa" />
         <field name="company_id" ref="hpe_company_nile_heights" />
         <field name="job_id" ref="hpe_job_sales_rep" />
@@ -72,6 +77,7 @@
     </record>
     <record id="hpe_employee_omar" model="hr.employee">
         <field name="name">Omar Nabil</field>
+        <field name="hpe_name_ar">عمر نبيل</field>
         <field name="user_id" ref="hpe_user_omar" />
         <field name="company_id" ref="hpe_company_nile_heights" />
         <field name="job_id" ref="hpe_job_it_support" />
@@ -85,6 +91,7 @@
     </record>
     <record id="hpe_employee_ahmed" model="hr.employee">
         <field name="name">Ahmed Saleh</field>
+        <field name="hpe_name_ar">أحمد صالح</field>
         <field name="user_id" ref="hpe_user_ahmed" />
         <field name="company_id" ref="hpe_company_nile_heights_ksa" />
         <field name="job_id" ref="hpe_job_sales_rep" />

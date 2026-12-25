@@ -1,7 +1,10 @@
 from unittest import SkipTest
 
+from lxml import etree
+
 from odoo.tests import TransactionCase, tagged
 from odoo.tests.common import loaded_demo_data
+from odoo.tools import file_open
 
 XML_IDS = [
     "hpe_company_nile_heights",
@@ -136,3 +139,18 @@ class TestDemoData(TransactionCase):
     def test_xml_ids_stable(self):
         for name in XML_IDS:
             self.assertTrue(self._ref(name).exists(), name)
+
+    def test_every_person_and_location_has_an_arabic_name(self):
+        found = {"hr.employee": 0, "hr.work.location": 0}
+        for name in ("hpe_demo_companies.xml", "hpe_demo_employees.xml"):
+            with file_open(f"hr_portal_eg/data/{name}", "rb") as data:
+                records = etree.parse(data).findall("record")
+            for node in records:
+                if node.get("model") in found:
+                    found[node.get("model")] += 1
+                    with self.subTest(record=node.get("id")):
+                        record = self._ref(node.get("id"))
+                        self.assertRegex(
+                            record.hpe_name_ar or "", "^[\u0621-\u064a ]+$"
+                        )
+        self.assertEqual(found, {"hr.employee": 7, "hr.work.location": 4})

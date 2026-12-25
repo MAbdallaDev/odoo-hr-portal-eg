@@ -274,12 +274,14 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   and `test_hostile_location_escaped` (page) failed; the company taken out of the search of colleagues -> `test_other_company_not_listed`
   failed; one more search for each colleague -> `test_queries_do_not_grow_with_colleagues` failed. The card stayed safe even with a trusted
   name, because the dashboard turns every value into plain text. 2026-12-26
-- [ ] T017 [P] [US3] Arabic texts of data-model §5 in `hr_portal_eg/data/hpe_demo_companies.xml` (`name@ar` for departments and jobs, `hpe_name_ar` for
+- [X] T017 [P] [US3] Arabic texts of data-model §5 in `hr_portal_eg/data/hpe_demo_companies.xml` (`name@ar` for departments and jobs, `hpe_name_ar` for
   work locations) and `hr_portal_eg/data/hpe_demo_employees.xml`. Tests in class `TestDemoData` (`tests/test_demo_data.py`):
   `test_every_person_and_location_has_an_arabic_name` (every record of the two files, found by its XML id).
   Test: `make demo-test`
   Covers: FR-017.
-  Evidence: _(command, result, date)_
+  Evidence: `make demo-test` -> 0 failed of 25 tests, clean log; before the texts 11 failures, one for each person and work location. 18 Arabic
+  texts in the two files. Whole core addon, all test classes in parallel runs with own databases -> 0 failed of 515 tests; `make lint` passed
+  after the formatter. 2026-12-26
 - [ ] T018 [US3] In the `demo` target of the `Makefile` replace `--load-language=ar_001` with `$(ODOO_BIN) i18n loadlang -c odoo.conf -d
   $(DEMO_DB) -l ar`, as the target `i18n` does; correct `docs/dev-environment.md`. New file `hr_portal_eg/tests/test_arabic_demo.py`, class
   `TestArabicDemo(TransactionCase)` (needs demo data; add it to `DEMO_TEST`), which activates Arabic and loads the translations of the addons:
