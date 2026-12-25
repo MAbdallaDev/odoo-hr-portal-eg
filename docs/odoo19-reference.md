@@ -70,6 +70,12 @@ and add it here.
 | `HttpCase.authenticate(user, password, ...)`, `logout()`, `make_jsonrpc_request(route, params=None, ...)`, `start_tour(url_path, tour_name, ...)` | `odoo/odoo/tests/common.py:2393`, `2389`, `2643`, `2590` |
 | `--test-tags` spec format `[-][tag][/module][:class][.method]` | `odoo/odoo/tests/tag_selector.py:11-20` |
 | i18n CLI: `odoo-bin i18n export MODULE ... [-l LANG ...]` (modules first: `-l` takes every word after it) (writes into each module's `i18n/`), `odoo-bin i18n import`, `odoo-bin i18n loadlang -l LANG` | `odoo/odoo/cli/i18n.py:36-103` |
+| `i18n loadlang -l`: the ISO code (`ar`) or the language code (`ar_001`); the second logs a warning "Ignoring not found languages" | `odoo/odoo/cli/i18n.py:129-135` |
+| `i18n export` over an existing `ar.po` loses the Arabic of the Python texts (the file is opened for writing before it is read): use `make i18n` | `odoo/odoo/cli/i18n.py:230-246`, `odoo/odoo/tools/translate.py:1861-1903` |
+| Arabic: record `base.lang_ar`, code `ar_001`, ISO code `ar`, Right-to-Left | `odoo/odoo/addons/base/data/res.lang.csv:4` |
+| A `readonly=True` route that writes is repeated with a read/write cursor only when `psycopg2.errors.ReadOnlySqlTransaction` (an `InternalError`) reaches Odoo: never swallow a database error | `odoo/odoo/http.py:2378-2385` |
+| Tests: inherited test methods (a mixin) run only with `allow_inherited_tests_method = True` on the class | `odoo/odoo/tests/loader.py:30` |
+| Tests: `cr.sql_log_count` counts the queries of a cursor | `odoo/odoo/sql_db.py:347`, `356`, `451` |
 | Server option `--load-language` still exists | `odoo/odoo/tools/config.py:412` |
 
 ## 2. Web client and frontend
@@ -114,6 +120,8 @@ and add it here.
 | `_get_page_view_values(document, access_token, values, session_history, no_breadcrumbs, **kwargs)` | `portal/controllers/portal.py:982` |
 | `_show_report(model, report_type, report_ref, download=False)` renders with `ir.actions.report` **sudo** | `portal/controllers/portal.py:1019-1033` |
 | `get_error(e, path='')` | `portal/controllers/portal.py:1045` |
+| Language list in the footer when two languages are active: `portal.footer_language_selector`, links `/<url_code>/...` | `portal/views/portal_templates.xml:67-95` |
+| The language of a portal page comes from the URL, then the cookie `frontend_lang`, then the user. A GET without the language in the URL is redirected to `/ar/...`, but not for a bot: `curl` counts as one, so send the user agent of a browser | `http_routing/models/ir_http.py:396-456`, `526-530` |
 | Template `portal.frontend_layout` | `portal/views/portal_templates.xml:3` |
 | Template `portal.portal_breadcrumbs` (hidden when `page_name == 'home'`) | `portal/views/portal_templates.xml:124-133` |
 | Template `portal.portal_layout` (calls `portal.frontend_layout`; renders breadcrumbs unless `no_breadcrumbs`, `my_details` or `breadcrumbs_searchbar`; body via `t-out="0"`) | `portal/views/portal_templates.xml:144-186` |

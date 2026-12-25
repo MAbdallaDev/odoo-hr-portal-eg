@@ -470,7 +470,7 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   `ADDON=hr_portal_eg_attendance` 227 tests, 100 % (322; the 8 release tests need the leave addon); `ADDON=hr_portal_eg_leave` 352 tests,
   100 % (635). The 4 lines are in `hr_portal_eg/models/hr_employee_access.py` (223, 224, 229, 248, spec 002); every line of spec 006 is
   covered, so no test was added. Each run had its own `TEST_DB`, `TEST_LOG`, port and `COVERAGE_FILE`.
-- [ ] T033 [US4] Close-out of the documents (no new code). (1) Sudo inventory: `grep -rn "sudo(" hr_portal_eg*/models hr_portal_eg*/controllers`
+- [X] T033 [US4] Close-out of the documents (no new code). (1) Sudo inventory: `grep -rn "sudo(" hr_portal_eg*/models hr_portal_eg*/controllers`
   against `plan.md`: spec 006 adds none. (2) Gaps: review G-L1-080 to G-L1-089, G-L1-101, G-L1-107 to G-L1-110 and G-L1-005, G-L1-020,
   one line each, with the index in `docs/gaps/README.md`. (3) `research.md`: every UNVERIFIED row is closed or has a gap; shared facts go to
   `docs/odoo19-reference.md`. (4) Every grep of the "Numbers register". (5) The "Requirement coverage" table against
@@ -479,7 +479,13 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   restore the files).
   Test: `git diff --stat` lists the documents that changed
   Covers: documents of the Definition of done.
-  Evidence: _(command, result, date)_
+  Evidence: 2026-12-25. (1) `git diff main...HEAD` over the code without tests: no added or removed line with `sudo(`, `ir.rule` or
+  `ir.model.access`. (2) Resolved: G-L1-080, G-L1-101, G-L1-107, G-L1-109 (005, 020, 083, 089 were already); open with a review
+  line: 081, 082, 084 to 088, 108, 110; all 17 are in the index. (3) The last UNVERIFIED row (language list in the footer) was run over HTTP on a
+  demo database and closed; 8 shared facts went to `docs/odoo19-reference.md`. (4) Every grep of the register: no wrong copy; the
+  row of the geofence defaults and the cover size in `data-model.md` were corrected. (5) A script compared every test name of the
+  coverage and design tables with the classes: none is missing. (6) Status set. (7) 7 terms added to the glossary; `docs/conventions.md` §9 names
+  `-l ar`. (8) `make i18n` in a separate clone: only the two date headers of the 6 files change. `git diff --stat`: 12 documents. No code.
 - [ ] T019 [US4] [MANUAL] Screenshots and the check-in GIF, by the maintainer (G-L1-086), on a fresh `make demo`, 360 x 800, in the folder
   `static/description/` of each addon. Core: `screenshot_dashboard.png`, `screenshot_profile.png`, `screenshot_contract.png`,
   `screenshot_grant_access.png`, `screenshot_dashboard_ar.png`, `screenshot_profile_ar.png`. Attendance: `screenshot_checkin.png`,
@@ -613,7 +619,7 @@ A number written in more than one place. Change it only after its grep; fix ever
 | 90 % | lowest coverage | `fail_under` in `.coveragerc` | `grep -rn "90 \?%"` in the places |
 | `19.0.1.0.0`, `1.0.0` | versions | the three manifests, `CHANGELOG.md` | `grep -rn "19\.0\.1\.0\.0\|1\.0\.0"` in the places |
 | 128 x 128, 1200 x 630 | icon and cover | `data-model.md` §5 | `grep -rn "128 x 128\|1200 x 630"` in the places |
-| 150 m, 50 m, 120 s | geofence defaults in the READMEs | spec 004 | `grep -rnwE "150\|120" hr_portal_eg_attendance/README.rst hr_portal_eg_attendance/static/description` |
+| 150 m, 50 m, 120 s | geofence defaults; the README names only the 120 s | spec 004, `models/hr_work_location.py` | `grep -rnwE "150\|120" hr_portal_eg_attendance/README.rst hr_portal_eg_attendance/static/description` |
 
 ## Measured numbers (fill from real output; the reviewer re-measures)
 

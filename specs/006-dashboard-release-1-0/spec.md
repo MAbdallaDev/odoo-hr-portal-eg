@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-09
 
-**Status**: Draft
+**Status**: Implemented, manual checks pending (T034, T035)
 
 **Input**: User description: "Level 1 (release 1.0) of odoo-hr-portal-eg, last spec: summary cards on
 the Employee Self-Service dashboard (attendance today, annual leave balance, pending time off),

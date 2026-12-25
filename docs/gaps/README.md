@@ -83,6 +83,8 @@ Add one row per gap here when the level files are written:
 
 | Id | File | Title | Spec | Blocking |
 |---|---|---|---|---|
+| G-L1-005 | [L1.md](L1.md) | Translation of lazy validation messages | 001 | no (resolved 2026-12-25) |
+| G-L1-020 | [L1.md](L1.md) | Repository paths and demo file names differ between specs | 002 (001, 004-006) | no (resolved 2026-12-24) |
 | G-L1-023 | [L1.md](L1.md) | Native "My account" page lets employees edit their work contact | 002 (decided in 003) | no (resolved 2026-12-12) |
 | G-L1-030 | [L1.md](L1.md) | `/my/deactivate_account` is blocked for linked employees | 003 | no |
 | G-L1-031 | [L1.md](L1.md) | Profile is read-only in level 1 | 003 | no |
@@ -94,9 +96,22 @@ Add one row per gap here when the level files are written:
 | G-L1-037 | [L1.md](L1.md) | Cross-spec inconsistencies found while writing 003 | 003 (001, 002) | no (resolved 2026-12-12) |
 | G-L1-038 | [L1.md](L1.md) | Schedule display and department list limit | 003 | no |
 | G-L1-039 | [L1.md](L1.md) | Native "Edit information" and address links stay visible | 003 | no |
+| G-L1-080 | [L1.md](L1.md) | Card failure isolation | 006 | no (resolved 2026-12-25) |
+| G-L1-081 | [L1.md](L1.md) | Which balance value the leave card shows | 006 | no |
+| G-L1-082 | [L1.md](L1.md) | Annual leave type counted in hours | 006 | no |
 | G-L1-083 | [L1.md](L1.md) | Attendance card subtitle | 006 | no (resolved 2026-12-24) |
+| G-L1-084 | [L1.md](L1.md) | Pending requests card ownership after 007 | 006 | no |
+| G-L1-085 | [L1.md](L1.md) | Arabic review and `i18n export` file names | 006 | no |
+| G-L1-086 | [L1.md](L1.md) | Screenshot and GIF tooling | 006 | no |
+| G-L1-087 | [L1.md](L1.md) | Version of the first release and upgrade safety | 006 | no |
+| G-L1-088 | [L1.md](L1.md) | Apps Store approval and listing | 006 | yes, for publication |
 | G-L1-089 | [L1.md](L1.md) | Performance budget of the dashboard | 006 | no (resolved 2026-12-24) |
 | G-L1-090 | [L1.md](L1.md) | `hr_homeworking` adds seven self-writable weekday location fields | 002 | no (resolved 2026-12-19) |
+| G-L1-101 | [L1-part2.md](L1-part2.md) | Which spec owns the dashboard card code of the leave addon | 005, 006 | no (resolved 2026-12-25) |
+| G-L1-107 | [L1-part2.md](L1-part2.md) | Demo approvers change a native demo record | 005, 006 | no (resolved 2026-12-24) |
+| G-L1-108 | [L1-part2.md](L1-part2.md) | Demo dates age | 005, 006 | no |
+| G-L1-109 | [L1-part2.md](L1-part2.md) | Password of the administrator in the demo database | 006 | no (resolved 2026-12-25) |
+| G-L1-110 | [L1-part2.md](L1-part2.md) | Arabic plural forms of "days" and "hours" on cards and balances | 005, 006 | no |
 | G-L1-114 | [L1-part2.md](L1-part2.md) | The second allowed time is information only | 003, 005 | no |
 | G-L1-115 | [L1-part2.md](L1-part2.md) | Native error text could pass through `_hpe_error_message` | 001-005 | no |
 | G-L1-116 | [L1-part2.md](L1-part2.md) | The PIN marker `MARK-PIN-29` is refused by Odoo's PIN constraint | 003 | no |

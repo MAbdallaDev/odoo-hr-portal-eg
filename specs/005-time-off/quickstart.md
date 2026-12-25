@@ -21,8 +21,8 @@ is at `http://localhost:8020/odoo`, the portal at `http://localhost:8020/my/ess`
 
 ## 1. Configure (administrator)
 
-1. Log in at `/web/login` as the Odoo administrator of the demo database (login `admin`; its password is the one `make demo`
-   sets, gap G-L1-109). Open Time Off > Configuration > Time Off Types (this menu needs the Time Off "Administrator" role).
+1. Log in at `/web/login` as the Odoo administrator of the demo database (`admin` / `admin`,
+   gap G-L1-109). Open Time Off > Configuration > Time Off Types (this menu needs the Time Off "Administrator" role).
 2. Open "Paid Time Off". The form has a group "Employee Portal" with the checkbox "Available on Employee Portal", ticked.
 3. Create a type "Compensatory Days" (Requires allocation off), untick "Available on Employee Portal", save. It stays hidden on
    the portal in step 3.2.

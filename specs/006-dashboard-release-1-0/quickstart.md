@@ -79,7 +79,7 @@ From Windows: `wsl -d Ubuntu-24.04 --cd ~/odoo_projects/odoo-hr-portal-eg -- mak
 
 ### 2.6 Hide the balance card and check the wage rule (administrator)
 
-1. Log in as the Odoo administrator (login `admin`; password as set by `make demo`, gap G-L1-109). Settings > Employee Portal >
+1. Log in as the Odoo administrator (`admin` / `admin`, gap G-L1-109). Settings > Employee Portal >
    Time Off: clear "Annual Leave Type" for Nile Heights Developments, save. Reload Mona's dashboard: the "Annual leave balance" card is gone, the
    other two cards are unchanged. Set the type back to "Paid Time Off".
 2. Settings > Employee Portal: switch on the wage setting (`hpe_show_wage`, label "Show wage" or as named by spec 002) for Nile Heights Developments and save. Open Mona's `/my/ess/contract` (the wage appears

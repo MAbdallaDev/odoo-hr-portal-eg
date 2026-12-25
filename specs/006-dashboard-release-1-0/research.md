@@ -162,7 +162,9 @@ Odoo source: Odoo 19.0 Community (`docs/odoo19-reference.md`, gap G-GEN-011). Pa
   needed (D6).
 - The portal footer has Odoo's language list when two languages are active
   (`addons/portal/views/portal_templates.xml:67-95`). It is the only way for an employee to change the
-  language: `/my/account` sends them to the profile (spec 003). UNVERIFIED in a browser until T034.
+  language: `/my/account` sends them to the profile (spec 003). Run over HTTP on 2026-12-25 (demo
+  database, Mona, user agent of a browser): the link `/ar/my/ess` opens the page with `dir="rtl"` and sets the cookie
+  `frontend_lang`; the next pages without `/ar` are sent to their `/ar/...` address. The look is MANUAL (T034, T035).
 - Spec 005's method names `_hpe_annual_leave_balance()` and `_hpe_pending_leave_count()` (005
   `contracts/methods.md` 1.15 and 1.17) are the only 005 names this spec relies on; the card
   methods are defined in `contracts/methods.md` of this spec. Architecture §4.4 shows the card in

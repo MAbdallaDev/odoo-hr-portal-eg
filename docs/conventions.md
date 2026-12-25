@@ -220,6 +220,6 @@ English. AI-assisted commits keep the co-author trailer the tool adds.
    the Python code. So use `make i18n`, never the bare export, on a translated addon.
 3. Translate `ar.po` with [translation-glossary.md](translation-glossary.md): Modern Standard
    Arabic on screens, one Arabic term per English term, placeholders kept as they are.
-4. Load Arabic in a test database with `odoo-bin i18n loadlang -l ar_001` (or `make demo`, which
-   loads it) and check every page in Arabic, right to left.
+4. Load Arabic in a test database with `odoo-bin i18n loadlang -c odoo.conf -d <database> -l ar` (`-l ar_001` works too, but logs
+   "Ignoring not found languages"), or with `make demo`, which loads it, and check every page in Arabic, right to left.
 5. `oca-checks-po` must pass; untranslated strings at release time are a release blocker.

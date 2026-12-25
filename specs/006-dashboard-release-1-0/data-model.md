@@ -102,7 +102,7 @@ ids. The demo files of the core are `hr_portal_eg/data/hpe_demo_*.xml` (G-L1-020
 | `README.rst` | OCA-style: summary, Installation, Configuration, Usage, Known issues (GPS can be faked, HTTPS), Credits, License; screenshots referenced from `static/description/` |
 | `static/description/index.html` | Apps Store page (self-contained HTML + inline CSS, images from the same folder) |
 | `static/description/icon.png` | 128 x 128 PNG |
-| `static/description/cover.png` | listing cover (manifest `images`) |
+| `static/description/cover.png` | 1200 x 630 PNG, listing cover (manifest `images`) |
 | `static/description/screenshot_*.png` | at least two per addon, English; Arabic variants named `*_ar.png` |
 | `static/description/checkin.gif` | attendance addon only (author records it, G-L1-086) |
 

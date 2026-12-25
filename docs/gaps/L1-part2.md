@@ -15,8 +15,7 @@ at `G-L1-101` so they never collide with `L1.md`.
   `_hpe_pending_leave_count()`; 006 writes `_hpe_dashboard_cards`, `_hpe_leave_balance_card`,
   `_hpe_pending_requests_card` in `models/hr_employee_dashboard.py`. Architecture §4.4 stays as an illustration.
 - Blocking: no
-- Resolve when: the author reviews the two specs; if option B is chosen, move 006 tasks T005 into 005 and delete the card
-  methods from 006.
+- Status: resolved (2026-12-25, spec 006 T005). Decision: A. The cards are in `hr_portal_eg_leave/models/hr_employee_dashboard.py`.
 
 ## G-L1-102: HR officers cannot edit "Available on Employee Portal"
 - Spec: 005
@@ -79,7 +78,7 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Options: A. add Hala from the demo file of 005. B. create a project-owned demo type and leave the native one alone.
 - Default chosen in the docs: A; the record is the annual leave type of both demo companies.
 - Blocking: no
-- Resolve when: resolved on 2026-12-24 (T028): the demo file does what option A says.
+- Status: resolved (2026-12-24, spec 005 T028). Decision: A, the demo file does it.
 
 ## G-L1-108: Demo dates age
 - Spec: 005, 006
@@ -89,6 +88,7 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Options: A. document it (done). B. add a `make demo-refresh` target that re-dates the records.
 - Default chosen in the docs: A.
 - Blocking: no
+- Reviewed 2026-12-25 (spec 006 T033): the quickstarts say to start from a fresh `make demo`; still open.
 - Resolve when: the demo is used for a presentation longer than a few days.
 
 ## G-L1-109: Password of the administrator in the demo database
@@ -98,7 +98,8 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Options: A. `admin` / `admin` set by `make demo`. B. a random password printed at the end of `make demo`.
 - Default chosen in the docs: the quickstarts say "login `admin`, password as set by `make demo`"; spec 001 decides.
 - Blocking: no
-- Resolve when: spec 001 implements `make demo`.
+- Status: resolved (2026-12-25, spec 006 T033). Decision: A. Odoo itself creates `admin` / `admin`
+  (`odoo/odoo/addons/base/data/res_users_data.xml:14-16`) and `make demo` does not change it. Only for a local demo database.
 
 ## G-L1-110: Arabic plural forms of "days" and "hours" on cards and balances
 - Spec: 005, 006
@@ -111,6 +112,7 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Blocking: no
 - State (2026-12-25, spec 006 T015): A, "%(amount)s يوم" and "%(amount)s ساعة". The duration of a request comes from Odoo and
   has the right plural ("2 أيام"), so a balance and a duration can show two forms on one page.
+- Reviewed 2026-12-25 (spec 006 T033): no change; still open.
 - Resolve when: the Arabic review of release 1.0 (spec 006 T035, MANUAL).
 
 ## G-L1-111: `_hpe_today` as written in the contract fails for portal users

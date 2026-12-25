@@ -53,6 +53,9 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Trial period end | نهاية فترة الاختبار | |
 | Active / Ended / Not started yet / Open-ended | ساري / منتهي / لم يبدأ بعد / غير محدد المدة | Status of the contract |
 | Not set | غير محدد | |
+| Not granted | غير ممنوح | State of the portal access |
+| Monthly gross wage | الأجر الشهري الإجمالي | Only on the contract page |
+| Hours per week | ساعة في الأسبوع | After the number |
 
 ## Attendance and location
 
@@ -85,6 +88,8 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Checked in since | حضور منذ | Card and page |
 | Not checked in / Tap to check in | لم يتم تسجيل الحضور / اضغط لتسجيل الحضور | Card |
 | Attendance records | سجلات الحضور | |
+| Today | اليوم | |
+| Allowed locations | المواقع المسموحة | |
 | Last week / 2 weeks ago / 3 weeks ago | الأسبوع الماضي / قبل أسبوعين / قبل 3 أسابيع | |
 
 ## Time off
@@ -108,6 +113,8 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Available balance | الرصيد المتاح | "Not needed": غير مطلوب |
 | Reason | السبب | |
 | Supporting document | مستند داعم | |
+| Documents | المستندات | |
+| Requested on | تاريخ الطلب | |
 | Cancel request | إلغاء الطلب | |
 | Withdraw (a pending request) | سحب الطلب | |
 | Waiting for approval | في انتظار الموافقة | Under the number of pending requests |
@@ -192,7 +199,7 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 |---|---|---|
 | Employee Portal settings | إعدادات بوابة الموظف | |
 | Show wage on the contract page | إظهار الأجر في صفحة العقد | |
-| Location data retention (days) | مدة الاحتفاظ ببيانات الموقع (أيام) | |
+| Location retention (days) | مدة الاحتفاظ ببيانات الموقع (أيام) | |
 | Maximum upload size | الحد الأقصى لحجم الملف | |
 | Eligibility | الفئات المسموح لها | Request type: all employees, departments, job positions |
 | All employees | كل الموظفين | |
