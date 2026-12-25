@@ -152,13 +152,17 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   Evidence: the `Test:` command -> 0 failed of 16 tests, clean log; before the code 9 failures and 3 errors (Odoo's placeholder logo in the
   header, no company name). Whole addon, all test classes in four parallel `make test` runs with own databases -> 0 failed of 468 tests;
   `make lint` passed. 2026-12-25
-- [ ] T007 [US2] Add `portal_hpe_user_menu` to `hr_portal_eg/views/portal_templates.xml`. Class `TestHeaderMenu(HpeAccessHttpCommon)` in
+- [X] T007 [US2] Add `portal_hpe_user_menu` to `hr_portal_eg/views/portal_templates.xml`. Class `TestHeaderMenu(HpeAccessHttpCommon)` in
   `tests/test_header.py`: `test_three_items_in_order` (texts and addresses, one menu only), `test_every_link_opens` (the first two answer 200 with
   the same header, "Log out" ends the session), `test_native_menu_without_access`, `test_native_menu_for_customer`,
   `test_native_menu_for_internal_user` (the way to the backend stays), `test_menu_gone_after_revoke`, `test_name_escaped`.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestHeaderMenu,/hr_portal_eg:TestLogicalProperties`
   Covers: FR-008, FR-009, US2 scenarios 3 and 4.
-  Evidence: _(command, result, date)_
+  Evidence: the `Test:` command -> 0 failed of 10 tests, clean log; before the code 13 failures and 1 error (Odoo's menu). `make i18n
+  ADDON=hr_portal_eg` -> two new texts, both translated; `TestTranslations` green. Whole addon, all test classes in parallel `make test`
+  runs with own databases -> 0 failed of 475 tests; `make lint` passed. Changed old test
+  `TestProfileTiles.test_dashboard_shows_tiles_in_order` (research §2; decided by the main session): with the order of the tiles reversed in
+  a copy of the addon it failed. 2026-12-25
 - [ ] T008 [US2] Set `hpe_own_menu` in `_prepare_home_portal_values` (`hr_portal_eg/controllers/portal.py`) and add `portal_hpe_my_home_cards` to
   `hr_portal_eg/views/portal_templates.xml`. Tests in class `TestMyHomeEntry` (`tests/test_portal_shell.py`): `test_account_cards_hidden_with_access`,
   `test_account_cards_for_customer`, `test_account_cards_without_access`, `test_account_cards_for_internal_user`,

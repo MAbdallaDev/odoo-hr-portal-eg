@@ -85,8 +85,10 @@ class TestProfileTiles(HpeProfileHttpCommon):
         titles = [tile.text_content().strip() for tile in tiles]
         positions = []
         for title in ("My Contract", "My Department", "My Profile"):
-            self.assertTrue(any(title in text for text in titles), title)
-            positions.append(response.text.index(title))
+            found = [index for index, text in enumerate(titles) if title in text]
+            self.assertTrue(found, title)
+            # Among the tiles only: the menu in the header holds "My Profile" too.
+            positions.append(found[0])
         self.assertEqual(positions, sorted(positions))
 
     def test_every_tile_url_returns_200(self):

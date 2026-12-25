@@ -29,6 +29,7 @@ BIDI_VALUES = {
         "card.get('subtitle')",
     ),
     "portal_hpe_header_brand": ("res_company.name",),
+    "portal_hpe_user_menu": ("hpe_header['name']",),
 }
 
 

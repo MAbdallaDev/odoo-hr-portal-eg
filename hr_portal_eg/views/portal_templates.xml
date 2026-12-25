@@ -201,6 +201,55 @@
         </xpath>
     </template>
 
+    <!-- One menu with three items for a portal employee with access; the native menu, which other
+         addons extend, for everyone else. This template can be drawn without hpe_header. -->
+    <template
+    id="portal_hpe_user_menu"
+    name="ESS User Menu"
+    inherit_id="portal.user_dropdown"
+    priority="40"
+  >
+        <xpath expr="//span[@t-if='_user_name']" position="before">
+            <span
+        t-if="_user_name and hpe_header and hpe_header['has_menu']"
+        t-attf-class="#{_user_name_class}"
+      >
+                <bdi t-out="hpe_header['name']" />
+            </span>
+        </xpath>
+        <xpath expr="//span[@t-if='_user_name']" position="attributes">
+            <attribute
+        name="t-if"
+      >_user_name and not (hpe_header and hpe_header['has_menu'])</attribute>
+        </xpath>
+        <xpath expr="//div[@role='menu']" position="after">
+            <div
+        t-if="hpe_header and hpe_header['has_menu']"
+        t-attf-class="dropdown-menu js_usermenu o_hpe_user_menu #{_dropdown_menu_class}"
+        role="menu"
+      >
+                <a class="dropdown-item" role="menuitem" href="/my/ess/profile">
+                    My Profile
+                </a>
+                <a class="dropdown-item" role="menuitem" href="/my/security">
+                    Password
+                </a>
+                <a
+          class="dropdown-item"
+          role="menuitem"
+          href="/web/session/logout?redirect=/"
+        >
+                    Log out
+                </a>
+            </div>
+        </xpath>
+        <xpath expr="//div[@role='menu'][1]" position="attributes">
+            <attribute
+        name="t-if"
+      >not (hpe_header and hpe_header['has_menu'])</attribute>
+        </xpath>
+    </template>
+
     <template
     id="portal_hpe_my_home_entry"
     name="ESS Portal Entry on /my"

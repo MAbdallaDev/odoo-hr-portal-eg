@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 22:18+0000\n"
-"PO-Revision-Date: 2026-12-24 22:18+0000\n"
+"POT-Creation-Date: 2026-12-25 17:13+0000\n"
+"PO-Revision-Date: 2026-12-25 17:13+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ar\n"
@@ -244,6 +244,11 @@ msgid "Last Updated on"
 msgstr "آخر تحديث في"
 
 #. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_user_menu
+msgid "Log out"
+msgstr "تسجيل الخروج"
+
+#. module: hr_portal_eg
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__login
 msgid "Login (Email)"
 msgstr "اسم الدخول (البريد الإلكتروني)"
@@ -291,6 +296,7 @@ msgstr "القسم"
 #: code:addons/hr_portal_eg/controllers/profile.py:0
 #: code:addons/hr_portal_eg/models/hr_employee_profile.py:0
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_profile
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_user_menu
 msgid "My Profile"
 msgstr "ملفي الشخصي"
 
@@ -372,6 +378,11 @@ msgid ""
 msgstr ""
 "جدول اختياري يحتوي فقط على الأيام التي لها موعد ثانٍ مسموح. يظهر في بوابة "
 "الموظف، بينما يستمر الحضور والإجازات في استخدام جدول العمل الأساسي."
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_user_menu
+msgid "Password"
+msgstr "كلمة المرور"
 
 #. module: hr_portal_eg
 #. odoo-python

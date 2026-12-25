@@ -262,3 +262,94 @@ class TestHeaderBrand(HpeHeaderPageMixin, HpeAccessHttpCommon):
         self.assertEqual(name.text_content().strip(), HOSTILE)
         self.assertFalse(name.xpath("./*"))
         self.assertNotIn(HOSTILE, self.url_open("/my/ess").text)
+
+
+@tagged("post_install", "-at_install")
+class TestHeaderMenu(HpeHeaderPageMixin, HpeAccessHttpCommon):
+    MENU = [
+        ("My Profile", "/my/ess/profile"),
+        ("Password", "/my/security"),
+        ("Log out", "/web/session/logout?redirect=/"),
+    ]
+
+    def _items(self, header):
+        """Return (text, address) of every item of the one menu under the user name."""
+        [menu] = header.xpath(".//div[@role='menu']")
+        return [
+            (" ".join(item.text_content().split()), item.get("href"))
+            for item in menu.xpath(".//a[@role='menuitem']")
+        ]
+
+    def assertNativeMenu(self, header, name, backend=False):
+        items = self._items(header)
+        self.assertIn(("Logout", "/web/session/logout?redirect=/"), items)
+        self.assertEqual(("Apps", "/odoo") in items, backend)
+        self.assertNotIn("/my/ess/profile", [address for _text, address in items])
+        [toggle] = header.xpath(".//a[@data-bs-toggle='dropdown']")
+        # Odoo cuts a long user name.
+        shown = f"{name[:23]}..." if len(name) > 25 else name
+        self.assertEqual(toggle.text_content().strip(), shown)
+
+    def test_three_items_in_order(self):
+        self._hpe_login("hpe_emp_a")
+
+        for url in self.PAGES:
+            with self.subTest(url=url):
+                header = self._header(url)
+
+                self.assertEqual(self._items(header), self.MENU)
+                [toggle] = header.xpath(".//a[@data-bs-toggle='dropdown']")
+                self.assertEqual(toggle.text_content().strip(), "HPE Employee A")
+
+    def test_every_link_opens(self):
+        self._hpe_login("hpe_emp_a")
+
+        for _text, url in self._items(self._header("/my/ess"))[:2]:
+            with self.subTest(url=url):
+                self.assertEqual(self._items(self._header(url)), self.MENU)
+
+        self.url_open(self.MENU[2][1])
+        response = self.url_open("/my/ess", allow_redirects=False)
+        self.assertTrue(response.is_redirect)
+        self.assertIn("/web/login", response.headers["Location"])
+
+    def test_native_menu_without_access(self):
+        self._hpe_login("hpe_no_access")
+
+        self.assertNativeMenu(self._header("/my"), self.user_no_access.name)
+
+    def test_native_menu_for_customer(self):
+        self._hpe_login("hpe_customer")
+
+        self.assertNativeMenu(self._header("/my"), self.user_customer.name)
+
+    def test_native_menu_for_internal_user(self):
+        user = self._hpe_new_user(
+            "hpe_int_flag", "base.group_user,hr_portal_eg.group_hpe_employee"
+        )
+        self._hpe_new_employee("HPE Internal Flag", user)
+
+        for login in ("hpe_int_flag", "hpe_officer"):
+            with self.subTest(login=login):
+                self._hpe_login(login)
+                name = self.env["res.users"].search([("login", "=", login)]).name
+
+                self.assertNativeMenu(self._header("/my"), name, backend=True)
+
+    def test_menu_gone_after_revoke(self):
+        self._hpe_login("hpe_emp_a")
+        self.assertEqual(self._items(self._header("/my")), self.MENU)
+
+        self.employee_a.with_user(self.user_officer)._hpe_revoke_portal_access()
+
+        self.assertNativeMenu(self._header("/my"), self.user_a.name)
+
+    def test_name_escaped(self):
+        self.employee_a.name = HOSTILE
+        self._hpe_login("hpe_emp_a")
+
+        [toggle] = self._header("/my").xpath(".//a[@data-bs-toggle='dropdown']")
+
+        self.assertEqual(toggle.text_content().strip(), HOSTILE)
+        self.assertFalse(toggle.xpath(".//script | .//bdi/*"))
+        self.assertNotIn(HOSTILE, self.url_open("/my").text)
