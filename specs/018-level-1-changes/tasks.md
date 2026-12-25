@@ -123,11 +123,12 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
 
 ## Phase 2: US2 - header and account menu (P1)
 
-- [ ] T004 [P] [US2] Add `company_initials` to `hr_portal_eg/tools/profile.py` with tests in `hr_portal_eg/tests/test_profile_helpers.py`:
+- [X] T004 [P] [US2] Add `company_initials` to `hr_portal_eg/tools/profile.py` with tests in `hr_portal_eg/tests/test_profile_helpers.py`:
   `test_company_initials` (the rows of contracts/methods.md §1, one word, `None`, `False`, `""`, `"---"`).
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileHelpers`
   Covers: FR-007.
-  Evidence: _(command, result, date)_
+  Evidence: the `Test:` command -> 0 failed of 11 tests, clean log; before the code 9 errors (`company_initials` missing). Whole addon, all
+  test classes in four parallel `make test` runs with own databases -> 0 failed of 452 tests; `make lint` passed. 2026-12-25
 - [ ] T005 [US2] [STRONG] Add `_hpe_account_header_values()` to `hr_portal_eg/models/hr_employee.py` (contracts/methods.md §2.2; the name is the
   normal one until T014). New file `hr_portal_eg/tests/test_header.py`, class `TestHeaderValues(HpeAccessCommon)` (`hpe_security`):
   `test_keys_and_plain_values`, `test_employee_with_access`, `test_employee_without_access`, `test_internal_employee` (with and without the

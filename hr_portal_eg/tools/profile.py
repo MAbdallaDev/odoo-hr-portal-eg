@@ -33,3 +33,12 @@ def format_hours(value: float) -> str:
     if not value or value <= 0:
         return ""
     return f"{value:.2f}".rstrip("0").rstrip(".")
+
+
+def company_initials(name: str | None) -> str:
+    """Return the first letter or digit of the first two words that have one."""
+    firsts = (
+        next((char for char in word if char.isalnum()), "")
+        for word in (name or "").split()
+    )
+    return "".join([first for first in firsts if first][:2]).upper()

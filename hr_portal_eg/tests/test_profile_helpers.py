@@ -67,3 +67,19 @@ class TestProfileHelpers(BaseCase):
 
     def test_limit_constant(self):
         self.assertEqual(profile.HPE_DEPARTMENT_MEMBERS_LIMIT, 100)
+
+    def test_company_initials(self):
+        cases = {
+            "Nile Heights Developments": "NH",
+            "(acme) - 7 sons": "A7",
+            "شركة النيل": "شا",
+            "Acme": "A",
+            "  nile   heights  ": "NH",
+            None: "",
+            False: "",
+            "": "",
+            "---": "",
+        }
+        for name, initials in cases.items():
+            with self.subTest(name=name):
+                self.assertEqual(profile.company_initials(name), initials)
