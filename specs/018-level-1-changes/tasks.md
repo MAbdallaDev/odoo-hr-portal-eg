@@ -304,13 +304,15 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   initials of the company in the header, now in the list. In a copy of the addons where the Arabic name is never chosen it failed on all five
   pages ("Mona Adel"). Whole attendance addon, all test classes in parallel runs with own databases -> 0 failed of 236 tests (the demo classes
   are skipped there); `make lint` passed after the formatter. 2026-12-26
-- [ ] T020 [P] [US3] `docs/translation-glossary.md`: replace "Names of people, departments, work locations and companies (they are data)" under "Not
+- [X] T020 [P] [US3] `docs/translation-glossary.md`: replace "Names of people, departments, work locations and companies (they are data)" under "Not
   translated" with a section "Translated data": who writes the Arabic of the person and the work location (HR, "Arabic Name"), of the job and the
   department (HR, Odoo's translation button), of a custom job title (nobody: it is shown as written), and that company names stay. Add the terms of
   contracts/methods.md §9.
   Test: `grep -n "Translated data" docs/translation-glossary.md`, and `grep -rn "are not translated" docs` finds no old rule.
   Covers: FR-018.
-  Evidence: _(command, result, date)_
+  Evidence: `grep -n "Translated data" docs/translation-glossary.md` -> one heading; `grep -rn "are not translated" docs` -> nothing (the
+  sentence in `docs/level-1-changes.md` was the last one and is corrected). The five texts of contracts/methods.md §9 are in the glossary, with
+  the same Arabic as `hr_portal_eg/i18n/ar.po`. `make lint` passed; no code changed. 2026-12-26
 
 **Checkpoint**: the five pages of Mona are Arabic; an empty Arabic name never leaves an empty place.
 

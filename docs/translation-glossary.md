@@ -29,7 +29,11 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 |---|---|---|
 | Employee Portal / ESS | بوابة الموظف | Menu and page title. "Self-service" alone: الخدمة الذاتية |
 | Employee | الموظف | Screens stay gender-neutral |
-| My Profile | ملفي الشخصي | |
+| My Profile | ملفي الشخصي | Page, tile and item of the account menu |
+| Password | كلمة المرور | Account menu |
+| Log out | تسجيل الخروج | Account menu |
+| Arabic Name | الاسم بالعربية | Field of an employee and of a work location, filled in by HR |
+| Shown on Arabic portal pages. Empty: the normal name is shown. | يظهر في صفحات البوابة العربية. إذا كان فارغًا، يظهر الاسم العادي. | Help text of that field |
 | Department | القسم | |
 | Job position | الوظيفة | Job title shown to colleagues: المسمى الوظيفي |
 | Manager / Direct manager | المدير / المدير المباشر | |
@@ -222,9 +226,21 @@ Error messages are full sentences that say what is wrong and what to do. Example
 A missing or foreign record always gives the same "not found" page (HTTP 404), never a message that
 reveals the record exists.
 
+## Translated data
+
+Some data has an Arabic text too. No machine translates it: a person writes it, and an empty one shows the normal text.
+
+| Data | Who writes the Arabic | Where |
+|---|---|---|
+| Name of a person | HR | Field "Arabic Name" of the employee |
+| Name of a work location | HR | Field "Arabic Name" of the work location |
+| Name of a job position | HR | Odoo's translation button on the name of the job |
+| Name of a department | HR | Odoo's translation button on the name of the department |
+| Custom job title | Nobody: it is shown as HR wrote it, in both languages | Field "Job Title" of the employee |
+
 ## Not translated
 
 - Codes and references (request numbers, serial numbers).
-- Names of people, departments, work locations and companies (they are data).
+- Names of companies: they stay as they are on Arabic pages.
 - Technical names: model and field names, route paths (`/my/ess/...`), error codes.
 - Brand names: Odoo.

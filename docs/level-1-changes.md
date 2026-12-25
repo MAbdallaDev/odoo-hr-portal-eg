@@ -18,8 +18,8 @@ Status: **open** (not in a spec yet), **in 018**, **later**, **done**.
 
 ## Translation of data
 
-`docs/translation-glossary.md` covers the texts of the screens. It says that names of people, departments, work locations and companies are data
-and are not translated. C-06 to C-09 change that rule.
+`docs/translation-glossary.md` covers the texts of the screens. Its section "Translated data", written for C-06 to C-09, says which names have an
+Arabic text and who writes it. Names of companies stay as they are.
 
 | # | Wanted in Arabic | Today | Notes | Status |
 |---|---|---|---|---|
