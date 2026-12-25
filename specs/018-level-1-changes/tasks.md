@@ -251,14 +251,15 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   `_hpe_local_name`). All test classes in parallel runs with own databases -> core 0 failed of 512 tests, attendance 0 failed of 228; `make
   lint` passed. First written on `hr.version`: `test_template_is_current` failed, so the method moved to `hr.employee` (G-L1-139);
   `TestTranslations` of the core addon is green alone and with the three addons installed. 2026-12-26
-- [ ] T015 [US3] Use `_hpe_local_name()` for every shown location in `hr_portal_eg_attendance/models/hr_employee.py` (contracts/methods.md §6). New
+- [X] T015 [US3] Use `_hpe_local_name()` for every shown location in `hr_portal_eg_attendance/models/hr_employee.py` (contracts/methods.md §6). New
   file `hr_portal_eg_attendance/tests/test_arabic_locations.py`, class `TestArabicLocations(HpeAttendanceCommon)`: `test_page_values`
   (`since_location`, `location_names`, rows), `test_card_subtitle`, `test_messages` (check in, check out, outside the area),
   `test_stored_location_keeps_normal_name`, `test_empty_arabic_name_shows_normal_name`, `test_english_page_shows_normal_name`; one page test
-  posts a check with an Arabic page and reads the message.
-  Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestArabicLocations,/hr_portal_eg_attendance:TestCheckDecision,/hr_portal_eg_attendance:TestPageValues,/hr_portal_eg_attendance:TestStatusCardAndTile`
+  posts a check with an Arabic page and reads the message (`TestArabicLocationPage.test_check_from_an_arabic_page`).
+  Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestArabicLocations,/hr_portal_eg_attendance:TestArabicLocationPage,/hr_portal_eg_attendance:TestCheckDecision,/hr_portal_eg_attendance:TestPageValues,/hr_portal_eg_attendance:TestStatusCardAndTile`
   Covers: FR-013, FR-016, US3 scenario 5.
-  Evidence: _(command, result, date)_
+  Evidence: the `Test:` command -> 0 failed of 63 tests, clean log; before the code 8 failures (normal names on the page, the card and in the
+  messages). Whole addon, all test classes in parallel runs with own databases -> 0 failed of 235 tests; `make lint` passed. 2026-12-26
 - [ ] T016 [US3] [STRONG] Tests only, unless one finds a defect. In `hr_portal_eg/tests/test_arabic_names.py`, class
   `TestArabicPagesSecurity(HpeProfileHttpCommon)` (`hpe_security`): `test_hostile_arabic_names_escaped` (person, manager, colleague and location on
   dashboard, header, profile, contract, department), `test_other_company_not_listed`, `test_queries_do_not_grow_with_colleagues` (department page in
@@ -404,7 +405,7 @@ Names without a class in a row belong to the class before them. "exists" = alrea
 | FR-010 two cards | T008 | `TestMyHomeEntry.test_account_cards_*` |
 | FR-011 guard of the contact data | T001, T010, T028 | `TestAccountGuard.*` (exist), `TestHeaderSecurity.test_account_page_still_guarded`, `test_own_address_still_refused` |
 | FR-012 HR types the names | T012, T013 | `TestArabicNameAccess.*`, `TestArabicLocationField.*`, `TestWorkLocationFields.test_officer_writes_arabic_name` |
-| FR-013 Arabic or normal name | T011, T014, T015 | `TestProfileHelpers.test_local_name`, `TestArabicValues.test_empty_arabic_name_shows_normal_name`, `TestArabicLocations.*` |
+| FR-013 Arabic or normal name | T011, T014, T015 | `TestProfileHelpers.test_local_name`, `TestArabicValues.test_empty_arabic_name_shows_normal_name`, `TestArabicLocations.*`, `TestArabicLocationPage.*` |
 | FR-014 job title | T011, T014 | `TestProfileHelpers.test_job_title_text`, `TestArabicValues.test_custom_job_title_in_both_languages` |
 | FR-015 Odoo's translation | T014, T018 | `TestArabicValues.test_job_and_department_translated_by_odoo`, `TestArabicDemo.test_departments_and_jobs_in_arabic` |
 | FR-016 the same everywhere | T014, T015, T016, T019 | `TestArabicValues.*`, `TestArabicLocations.*`, `TestArabicPersonaPages.test_no_english_left` |

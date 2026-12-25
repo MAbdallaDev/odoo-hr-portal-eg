@@ -1,4 +1,5 @@
 from . import common
+from . import test_arabic_locations
 from . import test_allowed_locations
 from . import test_attendance_controller
 from . import test_attendance_demo

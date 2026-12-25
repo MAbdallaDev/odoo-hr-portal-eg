@@ -201,7 +201,7 @@ class HrEmployee(models.Model):
             return open_locations[0], 0, False
         refusal = {
             "state": state,
-            "location_name": nearest.name,
+            "location_name": nearest._hpe_local_name(),
             "distance_m": distance,
         }
         if not accuracy_ok:
@@ -215,7 +215,7 @@ class HrEmployee(models.Model):
             )
         params = {
             "distance": distance,
-            "location": nearest.name,
+            "location": nearest._hpe_local_name(),
             "radius": nearest.hpe_radius_m,
         }
         return (
@@ -277,6 +277,7 @@ class HrEmployee(models.Model):
             return refusal
         # 8. Open or close the native attendance; a native refusal undoes the
         # savepoint and answers the fixed "error" text (S-12).
+        # HR reads the stored location in the backend: the normal name, no translation.
         geo_information = {
             "mode": "hpe_portal",
             "location": matched.name,
@@ -310,16 +311,16 @@ class HrEmployee(models.Model):
             return self._hpe_attendance_result(
                 "checked_in",
                 True,
-                params={"location": matched.name},
+                params={"location": matched._hpe_local_name()},
                 state=employee.attendance_state,
-                location_name=matched.name,
+                location_name=matched._hpe_local_name(),
                 distance_m=distance,
             )
         return self._hpe_attendance_result(
             "checked_out",
             True,
             state=employee.attendance_state,
-            location_name=matched.name,
+            location_name=matched._hpe_local_name(),
             distance_m=distance,
         )
 
@@ -341,7 +342,7 @@ class HrEmployee(models.Model):
             "check_out": attendance.check_out
             and format_time(self.env, attendance.check_out, tz=tz, time_format="short"),
             "hours": _hpe_hours_text(attendance.worked_hours),
-            "location": attendance.hpe_in_work_location_id.name or False,
+            "location": attendance.hpe_in_work_location_id._hpe_local_name() or False,
         }
 
     def _hpe_attendance_page_values(self):
@@ -411,9 +412,10 @@ class HrEmployee(models.Model):
             "state": employee.attendance_state or "checked_out",
             "since": bool(open_attendance)
             and self._hpe_attendance_since(open_attendance, today),
-            "since_location": open_attendance.hpe_in_work_location_id.name or False,
+            "since_location": open_attendance.hpe_in_work_location_id._hpe_local_name()
+            or False,
             "can_punch": bool(locations),
-            "location_names": locations.mapped("name"),
+            "location_names": [location._hpe_local_name() for location in locations],
             "today_rows": rows_by_day.get(today, []),
             "today_total": _hpe_hours_text(hours_by_day.get(today, 0.0)),
             "week_total": weeks[0]["total"],
@@ -439,7 +441,7 @@ class HrEmployee(models.Model):
             since = self._hpe_attendance_since(attendance, self._hpe_today())
             card.update(
                 value=self.env._("Checked in since %(time)s", time=since),
-                subtitle=attendance.hpe_in_work_location_id.name or "",
+                subtitle=attendance.hpe_in_work_location_id._hpe_local_name(),
                 tone="success",
             )
         return card
