@@ -509,7 +509,13 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   `git ls-remote origin refs/heads/19.0 'refs/tags/v*'` prints nothing. No new code.
   Test: the commands above
   Covers: FR-022, FR-023, SC-006, SC-007, the automated lines of the Definition of done.
-  Evidence: _(command and result of each, date)_
+  Evidence: NOT COMPLETE, waits for T037 (pictures of T019). First run on 2026-12-25, addon code of b1370ec, every log clean, 0 failed:
+  `make lint` 16 hooks passed; `make test` 1016 tests; `TEST_TAGS=hpe_security` 451; `TEST_TAGS=hpe_release` 8, none skipped; alone: core
+  429, attendance 227, leave 352; `make coverage` 99 % (T030); `make demo` clean (`DEMO_DB=hrp_demo006`); `make demo-test` 24;
+  `make reinstall-check` OK; `make test-ci` 1016; `make demo-ci` 24; `git ls-remote origin refs/heads/19.0 'refs/tags/v*'` prints nothing.
+  **Run again after T037**, on its commit: `make lint`, `make test` (1020 expected: T037 adds 4 tests), `make test ADDON=hr_portal_eg`
+  (433), `make coverage`, `make test-ci`, the `git ls-remote` line and `DRY_RUN=1 make release-apps` (T032). The other commands only
+  if T037 changes more than pictures, `README.rst`, `index.html`, `README.md` and `test_release_files.py`. CI of the pull request: NOT RUN.
 - [X] T032 [US4] [STRONG] Dry run of the store branch: read `scripts/release_apps.sh` line by line; `DRY_RUN=1 make release-apps` lists exactly the
   three addon folders, `LICENSE` and `README.md`, and prints "nothing pushed"; `git ls-remote origin` is the same before and after. Never run
   `make release-apps` without `DRY_RUN=1`, never push, create no tag: the script writes to the remote, and the tag belongs to T036.
@@ -631,7 +637,7 @@ A number written in more than one place. Change it only after its grep; fix ever
 | Number | Value | Command | Date |
 |---|---|---|---|
 | Before this spec: tests of all addons / `hpe_security` | 929 / 445 | `specs/005-time-off/tasks.md` | 2026-12-24 |
-| Tests of all addons / `hpe_security` / `hpe_release` | | T031 | |
+| Tests of all addons / `hpe_security` / `hpe_release` | 1016 / 451 / 8 (before T037) | T031 | 2026-12-25 |
 | Queries of `GET /my/ess`, 1 and 25 attendances and requests | 27 / 27 (warm request) | T007 | 2026-12-24 |
 | Entries of `ar.po`: core / attendance / leave | 118 / 78 / 106 | T013, T014, T015 (`make i18n`) | 2026-12-25 |
 | Coverage: core / attendance / leave / total | 99 % / 100 % / 100 % / 99 % | T030 | 2026-12-25 |
