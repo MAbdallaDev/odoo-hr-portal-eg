@@ -129,14 +129,19 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   Covers: FR-007.
   Evidence: the `Test:` command -> 0 failed of 11 tests, clean log; before the code 9 errors (`company_initials` missing). Whole addon, all
   test classes in four parallel `make test` runs with own databases -> 0 failed of 452 tests; `make lint` passed. 2026-12-25
-- [ ] T005 [US2] [STRONG] Add `_hpe_account_header_values()` to `hr_portal_eg/models/hr_employee.py` (contracts/methods.md §2.2; the name is the
+- [X] T005 [US2] [STRONG] Add `_hpe_account_header_values()` to `hr_portal_eg/models/hr_employee.py` (contracts/methods.md §2.2; the name is the
   normal one until T014). New file `hr_portal_eg/tests/test_header.py`, class `TestHeaderValues(HpeAccessCommon)` (`hpe_security`):
   `test_keys_and_plain_values`, `test_employee_with_access`, `test_employee_without_access`, `test_internal_employee` (with and without the
   flag: `is_employee`, no `has_menu`), `test_customer_and_public_user_empty`, `test_name_is_own_name_only` (two employees),
   `test_company_of_the_session`, `test_not_callable_by_rpc`, `test_query_count` (at most 2 for an employee, 0 for the public user).
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestHeaderValues,/hr_portal_eg:TestSudoInventory`
   Covers: FR-005, FR-006, FR-007, FR-008.
-  Evidence: _(command, result, date)_
+  Evidence: the `Test:` command -> 0 failed of 12 tests, clean log; before the code 1 failure and 17 errors (`_hpe_account_header_values`
+  missing). Queries: 2 for an employee with access, 1 without access, 1 for a customer, 0 for the public user. Whole addon, all test classes
+  in four parallel `make test` runs with own databases -> 0 failed of 461 tests; `make lint` passed. Guards broken once, in a copy of the
+  addon: `_is_internal` removed -> `test_internal_employee` failed; the name read from the calling record -> `test_name_is_own_name_only`
+  failed; the question "is this an employee" removed -> `test_customer_and_public_user_empty` failed; the company of the user instead of the
+  session -> `test_company_of_the_session` failed. 2026-12-25
 - [ ] T006 [US2] Add `portal_hpe_header_brand` (priority 5) to `hr_portal_eg/views/portal_templates.xml` (contracts/routes.md §3). Class
   `TestHeaderBrand(HpeAccessHttpCommon)` in `tests/test_header.py`: `test_company_with_logo`, `test_company_without_logo` (initials, name, no
   "Your logo", no `/logo.png`), `test_brand_on_every_page` (`/my`, `/my/security`, `/my/ess`, `/my/ess/profile`, a page that does not exist),

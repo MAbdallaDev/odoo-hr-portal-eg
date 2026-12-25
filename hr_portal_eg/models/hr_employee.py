@@ -1,5 +1,7 @@
 from odoo import api, fields, models
 
+from ..tools.profile import company_initials
+
 
 class HrEmployee(models.Model):
     _inherit = "hr.employee"
@@ -71,6 +73,28 @@ class HrEmployee(models.Model):
             "department": employee.department_id.name or "",
             "company": employee.company_id.name or "",
         }
+
+    @api.model
+    def _hpe_account_header_values(self):
+        """Return the plain values of the header, for every page of the portal.
+
+        It takes no argument on purpose: a page cannot ask for another person.
+        """
+        values = {"is_employee": False, "has_menu": False, "name": "", "initials": ""}
+        user = self.env.user
+        if user._is_public():
+            return values
+        employee = self._hpe_get_portal_employee()
+        if not employee and not self._hpe_user_is_employee():
+            return values
+        values["is_employee"] = True
+        values["initials"] = company_initials(self.env.company.name)
+        # Internal users keep the menu of Odoo: it holds the way to the backend.
+        if employee and not user._is_internal():
+            values["has_menu"] = True
+            # sudo: portal users have no read access on hr.employee; own name only
+            values["name"] = employee.sudo().name or ""
+        return values
 
     @api.model
     def _hpe_service_tiles(self):
