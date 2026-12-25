@@ -130,7 +130,7 @@ Imports: `import json`, `from odoo.http import request, route`, `from .portal im
 
 | Method | Signature | Behaviour |
 |---|---|---|
-| `_hpe_user_has_employee` | `(self) -> bool` | `bool(request.env["hr.employee"].sudo().search_count([("user_id", "=", request.env.user.id)]))`  # sudo: a bool only; active employees (default `active_test`) |
+| `_hpe_user_has_employee` | `(self) -> bool` | since spec 018: `request.env["hr.employee"]._hpe_user_is_employee()` (a bool only; active employees of any company); no `sudo()` of its own |
 | `_hpe_partner_is_employee_contact` | `(self, partner) -> bool` | `bool(partner) and bool(partner.sudo().employee_ids)`  # sudo: a bool only |
 | `_hpe_contact_managed_message` | `(self) -> str` | `request.env._("Your contact details are managed by HR. Please contact HR to change them.")` |
 | `_hpe_changes_contact_vat` | `(self, vat) -> bool` | true when `str(vat).strip()` is not empty (`None` counts as empty; a file part counts as a value, because Odoo stores `str(value)`), differs from the stripped `request.env.user.partner_id.commercial_partner_id.vat` and `_hpe_user_has_employee()`; no new `sudo()` |

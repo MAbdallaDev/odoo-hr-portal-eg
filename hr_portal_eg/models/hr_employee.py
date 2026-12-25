@@ -23,8 +23,8 @@ class HrEmployee(models.Model):
         user = self.env.user
         if user._is_public() or not user.has_group("hr_portal_eg.group_hpe_employee"):
             return self.browse()
-        # sudo: portal users have no read access on hr.employee
         employees = (
+            # sudo: portal users have no read access on hr.employee
             self.sudo()
             .with_context(active_test=True)
             .search(
@@ -39,6 +39,19 @@ class HrEmployee(models.Model):
         if len(employees) != 1:
             return self.browse()
         return employees.with_env(self.env)
+
+    @api.model
+    def _hpe_user_is_employee(self):
+        """Tell whether an active employee of any company is linked to the user.
+
+        A bool only, for the user of the session: it gives no access to anything.
+        """
+        user = self.env.user
+        if user._is_public():
+            return False
+        # sudo: portal users have no read access on hr.employee; a bool only
+        employees = self.sudo().with_context(active_test=True)
+        return bool(employees.search_count([("user_id", "=", user.id)], limit=1))
 
     def _hpe_today(self):
         """Return today's date in the employee's timezone."""

@@ -140,7 +140,7 @@ Five functions make six `.sudo()` calls in four files; `controllers/profile.py` 
 | `models/hr_employee_profile.py` `_hpe_contract_values` | one `self.sudo()` read of the current version and `employee.company_id.hpe_show_wage`; wage only when on | fields need the HR manager group; reduced to strings |
 | `models/hr_employee_profile.py` `_hpe_department_values` | two calls: `self.sudo()` for the department name and manager, then `self.env["hr.employee"].sudo()` for the member count and search in the employee's department and company | names and job titles only |
 | `controllers/account_guard.py` `_hpe_partner_is_employee_contact` | one `partner.sudo()` call for `employee_ids` truthiness (`portal_address_submit` checks existence with `browse(pid).exists()`, no sudo) | returns a bool only; the portal user cannot read `employee_ids` |
-| `controllers/account_guard.py` `_hpe_user_has_employee` | one `request.env["hr.employee"].sudo()` call for `search_count([("user_id", "=", uid)])` | returns a bool only |
+| `models/hr_employee.py` `_hpe_user_is_employee` (since spec 018; before it, the `sudo()` was in `controllers/account_guard.py` `_hpe_user_has_employee`, which now calls this method) | one `self.sudo()` call for `search_count([("user_id", "=", uid)], limit=1)` | returns a bool only |
 
 No `sudo()` in templates and none returns a recordset.
 

@@ -75,7 +75,7 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
 
 ## Phase 1: US1 - land on my page after login (P1)
 
-- [ ] T001 [US1] [STRONG] Add `_hpe_user_is_employee()` to `hr_portal_eg/models/hr_employee.py` (contracts/methods.md §2.1) and let
+- [X] T001 [US1] [STRONG] Add `_hpe_user_is_employee()` to `hr_portal_eg/models/hr_employee.py` (contracts/methods.md §2.1) and let
   `_hpe_user_has_employee` in `hr_portal_eg/controllers/account_guard.py` call it, without its own `sudo()`. Tests in
   `hr_portal_eg/tests/test_portal_employee.py`: `test_user_is_employee` (access, no flag, no group: `True`), `test_user_is_not_employee`
   (customer, public user, archived employee: `False`), `test_user_is_employee_of_another_company` (`True`: a bool only). Update
@@ -83,7 +83,10 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   `models/hr_employee.py` to `SOURCE_FILES` with its methods.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestPortalEmployee,/hr_portal_eg:TestAccountGuard,/hr_portal_eg:TestSudoInventory`
   Covers: FR-005, FR-011.
-  Evidence: _(command, result, date)_
+  Evidence: the `Test:` command -> 0 failed of 41 tests, clean log; before the code 10 failures (`_hpe_user_is_employee` missing, the
+  inventory of `models/hr_employee.py`). Whole addon, all test classes in three parallel `make test` runs with own databases -> 0 failed of
+  432 tests; `make lint` passed. Guards broken once, in a copy of the addon: no check of the public user, archived employees counted, no
+  `user_id` in the search -> `test_user_is_not_employee` failed each time. 2026-12-25
 - [ ] T002 [US1] [STRONG] New file `hr_portal_eg/controllers/web.py` with `HpeHome` (contracts/methods.md §4), imported in
   `controllers/__init__.py`. New file `hr_portal_eg/tests/test_login_landing.py`, class `TestLoginLanding(HpeAccessHttpCommon)`, which posts the
   real login form (rule 1): `test_employee_lands_on_dashboard` (from `/web/login`, `/` and `/odoo`), `test_target_is_kept` (`/my/ess/profile`
