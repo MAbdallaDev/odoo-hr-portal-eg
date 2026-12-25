@@ -163,13 +163,17 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   runs with own databases -> 0 failed of 475 tests; `make lint` passed. Changed old test
   `TestProfileTiles.test_dashboard_shows_tiles_in_order` (research §2; decided by the main session): with the order of the tiles reversed in
   a copy of the addon it failed. 2026-12-25
-- [ ] T008 [US2] Set `hpe_own_menu` in `_prepare_home_portal_values` (`hr_portal_eg/controllers/portal.py`) and add `portal_hpe_my_home_cards` to
+- [X] T008 [US2] Set `hpe_own_menu` in `_prepare_home_portal_values` (`hr_portal_eg/controllers/portal.py`) and add `portal_hpe_my_home_cards` to
   `hr_portal_eg/views/portal_templates.xml`. Tests in class `TestMyHomeEntry` (`tests/test_portal_shell.py`): `test_account_cards_hidden_with_access`,
   `test_account_cards_for_customer`, `test_account_cards_without_access`, `test_account_cards_for_internal_user`,
   `test_account_cards_back_after_revoke`.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestMyHomeEntry`
   Covers: FR-010, US2 scenarios 5 and 6.
-  Evidence: _(command, result, date)_
+  Evidence: the `Test:` command -> 0 failed of 12 tests, clean log; before the code 2 failures (both cards on `/my` of an employee with
+  access). Whole addon, all test classes in four parallel `make test` runs with own databases -> 0 failed of 480 tests; `make lint` passed.
+  Conditions broken once, in a copy of the addon: internal users not asked -> `test_account_cards_for_internal_user` failed; access not
+  asked -> `test_account_cards_for_customer`, `test_account_cards_without_access` and `test_account_cards_back_after_revoke` failed.
+  2026-12-25
 - [ ] T009 [US2] SCSS in `hr_portal_eg/static/src/scss/hpe_portal.scss`: the header rules apply to every page with `.o_hpe_brand_name`, not only
   to `.o_hpe_page`; the grey page background and the width of the content stay for `.o_hpe_page`; `.o_hpe_brand_mark` (32 px, colours from
   Bootstrap variables), `.o_hpe_brand_name` (cut with an ellipsis, `min-inline-size: 0`; Odoo gives `.navbar-brand` `flex: 0 0 auto`), menu

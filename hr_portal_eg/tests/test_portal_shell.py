@@ -882,3 +882,53 @@ class TestMyHomeEntry(HpeAccessHttpCommon):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn(self.NO_ACCESS, response.text)
+
+    def _account_cards(self):
+        """Return the addresses of the two native cards that are on /my."""
+        response = self._get("/my")
+        self.assertEqual(response.status_code, 200)
+        links = html.fromstring(response.text).xpath(
+            _has_class("div", "o_portal_index_card") + "//a/@href"
+        )
+        return [url for url in links if url in ("/my/addresses", "/my/security")]
+
+    ACCOUNT_CARDS = ["/my/addresses", "/my/security"]
+
+    def test_account_cards_hidden_with_access(self):
+        self._hpe_login("hpe_emp_a")
+
+        self.assertEqual(self._account_cards(), [])
+        # Only the cards are gone.
+        page = html.fromstring(self._get("/my").text)
+        self.assertEqual(len(self._card(page)), 1)
+        self.assertTrue(page.xpath("//*[@id='portal_common_category']"))
+
+    def test_account_cards_for_customer(self):
+        self._hpe_login("hpe_customer")
+
+        self.assertEqual(self._account_cards(), self.ACCOUNT_CARDS)
+
+    def test_account_cards_without_access(self):
+        self.employee_a.hpe_portal_enabled = False
+        self._hpe_login("hpe_emp_a")
+
+        self.assertEqual(self._account_cards(), self.ACCOUNT_CARDS)
+
+    def test_account_cards_for_internal_user(self):
+        user = self._hpe_new_user(
+            "hpe_home_int", "base.group_user,hr_portal_eg.group_hpe_employee"
+        )
+        self._hpe_new_employee("HPE Home Internal", user)
+        self._hpe_login("hpe_home_int")
+
+        self.assertEqual(self._account_cards(), self.ACCOUNT_CARDS)
+        # With access: it is the menu of Odoo that decides, not the access.
+        self.assertTrue(self._card(html.fromstring(self._get("/my").text)))
+
+    def test_account_cards_back_after_revoke(self):
+        self._hpe_login("hpe_emp_a")
+        self.assertEqual(self._account_cards(), [])
+
+        self.employee_a.with_user(self.user_officer)._hpe_revoke_portal_access()
+
+        self.assertEqual(self._account_cards(), self.ACCOUNT_CARDS)

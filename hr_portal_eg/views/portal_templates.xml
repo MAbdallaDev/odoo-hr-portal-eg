@@ -273,6 +273,27 @@
         </xpath>
     </template>
 
+    <!-- Whoever has our menu finds both pages there or does not need them (FR-010). -->
+    <template
+    id="portal_hpe_my_home_cards"
+    name="ESS Account Cards on /my"
+    inherit_id="portal.portal_my_home"
+    priority="40"
+  >
+        <xpath
+      expr="//t[@t-call='portal.portal_docs_entry'][t[@t-set='url'][contains(@t-value, '/my/addresses')]]"
+      position="attributes"
+    >
+            <attribute name="t-if">not hpe_own_menu</attribute>
+        </xpath>
+        <xpath
+      expr="//t[@t-call='portal.portal_docs_entry'][t[@t-set='url'][contains(@t-value, '/my/security')]]"
+      position="attributes"
+    >
+            <attribute name="t-if">not hpe_own_menu</attribute>
+        </xpath>
+    </template>
+
     <!-- Show the notice on /my (the target of the "no access" redirect). -->
     <template id="portal_my_home_hpe_notice" inherit_id="portal.portal_my_home">
         <xpath expr="//div[@id='oe_structure_portal_my_home_1']" position="before">
