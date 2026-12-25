@@ -152,6 +152,45 @@
         </xpath>
     </template>
 
+    <!-- Logo and name of the company, for every employee and on every page. Priority 5: the
+         website addon replaces the native logo, so this template has to come before it. -->
+    <template
+    id="portal_hpe_header_brand"
+    name="ESS Header Brand"
+    inherit_id="portal.frontend_layout"
+    priority="5"
+  >
+        <xpath expr="//div[@id='wrapwrap']/header" position="before">
+            <t
+        t-set="hpe_header"
+        t-value="request.env['hr.employee']._hpe_account_header_values()"
+      />
+        </xpath>
+        <xpath expr="//a[hasclass('navbar-brand')]/img" position="before">
+            <t t-if="hpe_header['is_employee']">
+                <img
+          t-if="not res_company.uses_default_logo"
+          class="o_hpe_brand_logo"
+          t-attf-src="/logo.png?company={{res_company.id}}"
+          alt=""
+        />
+                <span
+          t-else=""
+          class="o_hpe_brand_mark"
+          aria-hidden="true"
+          t-out="hpe_header['initials']"
+        />
+                <bdi class="o_hpe_brand_name" t-out="res_company.name" />
+            </t>
+        </xpath>
+        <xpath
+      expr="//a[hasclass('navbar-brand')]/img[not(@class)]"
+      position="attributes"
+    >
+            <attribute name="t-if">not hpe_header['is_employee']</attribute>
+        </xpath>
+    </template>
+
     <template
     id="portal_hpe_header_avatar"
     name="ESS Header Avatar"

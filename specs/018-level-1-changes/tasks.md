@@ -142,14 +142,16 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   addon: `_is_internal` removed -> `test_internal_employee` failed; the name read from the calling record -> `test_name_is_own_name_only`
   failed; the question "is this an employee" removed -> `test_customer_and_public_user_empty` failed; the company of the user instead of the
   session -> `test_company_of_the_session` failed. 2026-12-25
-- [ ] T006 [US2] Add `portal_hpe_header_brand` (priority 5) to `hr_portal_eg/views/portal_templates.xml` (contracts/routes.md §3). Class
+- [X] T006 [US2] Add `portal_hpe_header_brand` (priority 5) to `hr_portal_eg/views/portal_templates.xml` (contracts/routes.md §3). Class
   `TestHeaderBrand(HpeAccessHttpCommon)` in `tests/test_header.py`: `test_company_with_logo`, `test_company_without_logo` (initials, name, no
   "Your logo", no `/logo.png`), `test_brand_on_every_page` (`/my`, `/my/security`, `/my/ess`, `/my/ess/profile`, a page that does not exist),
   `test_brand_for_employee_without_access`, `test_brand_for_internal_employee`, `test_customer_header_native`, `test_company_name_escaped`
   (a hostile name). Add the name to `BIDI_VALUES` in `tests/test_logical_properties.py`.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestHeaderBrand,/hr_portal_eg:TestPortalNav,/hr_portal_eg:TestLogicalProperties`
   Covers: FR-006, FR-007, SC-002, US2 scenarios 1 and 2.
-  Evidence: _(command, result, date)_
+  Evidence: the `Test:` command -> 0 failed of 16 tests, clean log; before the code 9 failures and 3 errors (Odoo's placeholder logo in the
+  header, no company name). Whole addon, all test classes in four parallel `make test` runs with own databases -> 0 failed of 468 tests;
+  `make lint` passed. 2026-12-25
 - [ ] T007 [US2] Add `portal_hpe_user_menu` to `hr_portal_eg/views/portal_templates.xml`. Class `TestHeaderMenu(HpeAccessHttpCommon)` in
   `tests/test_header.py`: `test_three_items_in_order` (texts and addresses, one menu only), `test_every_link_opens` (the first two answer 200 with
   the same header, "Log out" ends the session), `test_native_menu_without_access`, `test_native_menu_for_customer`,

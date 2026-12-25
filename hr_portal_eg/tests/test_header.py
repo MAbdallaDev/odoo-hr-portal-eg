@@ -1,11 +1,18 @@
+import base64
+from io import BytesIO
+
+from lxml import html
+from PIL import Image
+
 from odoo import Command
 from odoo.exceptions import AccessError
 from odoo.service.model import get_public_method
 from odoo.tests import tagged
 
 from .common import PORTAL_EMPLOYEE_GROUPS
-from .common_access import HpeAccessCommon
+from .common_access import HpeAccessCommon, HpeAccessHttpCommon
 
+HOSTILE = '<script>alert(1)</script>"><img src=x onerror=alert(1)>'
 EMPTY_HEADER = {"is_employee": False, "has_menu": False, "name": "", "initials": ""}
 
 
@@ -137,3 +144,121 @@ class TestHeaderValues(HpeHeaderMixin, HpeAccessCommon):
                 self.assertTrue(env.user.name and env.company.name)
                 with self.assertQueryCount(limit):
                     env["hr.employee"]._hpe_account_header_values()
+
+
+class HpeHeaderPageMixin(HpeHeaderMixin):
+    """Open a page and look at its header."""
+
+    # The last page does not exist: its header must be the same.
+    PAGES = ("/my", "/my/security", "/my/ess", "/my/ess/profile", "/my/ess/nothing")
+
+    def _header(self, url):
+        response = self.url_open(url, allow_redirects=False)
+        self.assertEqual(response.status_code, 404 if "nothing" in url else 200, url)
+        [header] = html.fromstring(response.text).xpath("//header[@id='top']")
+        return header
+
+    def _by_class(self, node, name):
+        return node.xpath(
+            ".//*[contains(concat(' ', normalize-space(@class), ' '), $name)]",
+            name=f" {name} ",
+        )
+
+    def _set_logo(self, company):
+        stream = BytesIO()
+        Image.new("RGB", (64, 32), (113, 75, 103)).save(stream, "PNG")
+        company.logo = base64.b64encode(stream.getvalue())
+        self.assertFalse(company.uses_default_logo)
+
+
+@tagged("post_install", "-at_install")
+class TestHeaderBrand(HpeHeaderPageMixin, HpeAccessHttpCommon):
+    def assertBrandWithInitials(self, header, initials, name):
+        [brand] = self._by_class(header, "navbar-brand")
+        self.assertFalse(brand.xpath(".//img"))
+        [mark] = self._by_class(brand, "o_hpe_brand_mark")
+        self.assertEqual(mark.text_content().strip(), initials)
+        self.assertEqual(mark.get("aria-hidden"), "true")
+        [shown] = self._by_class(brand, "o_hpe_brand_name")
+        self.assertEqual((shown.tag, shown.text_content().strip()), ("bdi", name))
+
+    def assertNativeBrand(self, header, company):
+        [brand] = self._by_class(header, "navbar-brand")
+        self.assertEqual(
+            [image.get("src") for image in brand.xpath(".//img")],
+            [f"/logo.png?company={company.id}"],
+        )
+        self.assertEqual(brand.xpath(".//img")[0].get("alt"), f"Logo of {company.name}")
+        self.assertNotIn("o_hpe_brand", html.tostring(header).decode())
+        self.assertEqual(brand.text_content().strip(), "")
+
+    def test_company_with_logo(self):
+        self._set_logo(self.company_a)
+        self._hpe_login("hpe_emp_a")
+
+        [brand] = self._by_class(self._header("/my/ess"), "navbar-brand")
+
+        [image] = brand.xpath(".//img")
+        self.assertEqual(image.get("src"), f"/logo.png?company={self.company_a.id}")
+        self.assertIn("o_hpe_brand_logo", image.get("class"))
+        # The name stands beside it: a screen reader must not read it twice.
+        self.assertEqual(image.get("alt"), "")
+        [name] = self._by_class(brand, "o_hpe_brand_name")
+        self.assertEqual(name.text_content().strip(), "Nile Heights Developments")
+        self.assertFalse(self._by_class(brand, "o_hpe_brand_mark"))
+
+    def test_company_without_logo(self):
+        self.assertTrue(self.company_a.uses_default_logo)
+        self._hpe_login("hpe_emp_a")
+
+        header = self._header("/my/ess")
+
+        self.assertBrandWithInitials(header, "NH", "Nile Heights Developments")
+        page = self.url_open("/my/ess").text
+        self.assertNotIn("Your logo", page)
+        self.assertNotIn("/logo.png", page)
+
+    def test_brand_on_every_page(self):
+        self._hpe_login("hpe_emp_a")
+
+        for url in self.PAGES:
+            with self.subTest(url=url):
+                self.assertBrandWithInitials(
+                    self._header(url), "NH", "Nile Heights Developments"
+                )
+
+    def test_brand_for_employee_without_access(self):
+        self._hpe_login("hpe_no_access")
+
+        for url in ("/my", "/my/security"):
+            with self.subTest(url=url):
+                self.assertBrandWithInitials(
+                    self._header(url), "NH", "Nile Heights Developments"
+                )
+
+    def test_brand_for_internal_employee(self):
+        employee = self._hpe_new_employee("HPE Internal", self.user_internal_plain)
+        employee.hpe_portal_enabled = False
+        self._hpe_login("hpe_plain")
+
+        self.assertBrandWithInitials(
+            self._header("/my"), "NH", "Nile Heights Developments"
+        )
+
+    def test_customer_header_native(self):
+        for login in ("hpe_customer", "hpe_officer"):
+            self._hpe_login(login)
+            for url in ("/my", "/my/security"):
+                with self.subTest(login=login, url=url):
+                    self.assertNativeBrand(self._header(url), self.company_a)
+
+    def test_company_name_escaped(self):
+        self.company_a.name = HOSTILE
+        self._hpe_login("hpe_emp_a")
+
+        header = self._header("/my/ess")
+
+        [name] = self._by_class(header, "o_hpe_brand_name")
+        self.assertEqual(name.text_content().strip(), HOSTILE)
+        self.assertFalse(name.xpath("./*"))
+        self.assertNotIn(HOSTILE, self.url_open("/my/ess").text)
