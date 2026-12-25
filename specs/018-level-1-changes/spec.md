@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-25
 
-**Status**: Draft, three decisions to confirm (see "Decisions to confirm")
+**Status**: Decided, ready for the plan
 
 **Input**: The maintainer used level 1 by hand and wrote down what must change before the release 1.0 pictures and tag:
 `docs/level-1-changes.md`, rows C-01 and C-03 to C-13. Dark mode (C-02) is not part of this spec.
@@ -158,11 +158,11 @@ The three findings left open by the review of spec 006 are closed, and two docum
 - **SC-005**: No person sees data that they could not see before; every security test of level 1 stays green.
 - **SC-006**: Coverage of each addon stays at 90 % or more.
 
-## Decisions to confirm
+## Decisions
 
-The spec uses the first choice of each row. The maintainer confirms or changes them before the plan is written.
+Confirmed by the maintainer on 2026-12-25.
 
-| # | Question | Used here | Other choice |
+| # | Question | Decision | Not chosen |
 |---|---|---|---|
 | 1 | Who sees the "no access" message after login? | Only employees without access (Omar). Sara keeps the normal `/my`, where a customer finds invoices and quotations | Everyone without access, Sara too |
 | 2 | How do names become Arabic? | HR types an Arabic name; empty shows the normal name | Names stay as they are, or an automatic spelling, which makes mistakes in names |
