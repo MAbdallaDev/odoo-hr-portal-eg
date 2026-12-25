@@ -81,13 +81,14 @@ test: ## Fresh $(TEST_DB), install the addons, run their tests, check the log
 	grep -E 'odoo\.tests\.result|post-tests in' $(TEST_LOG) | tail -n 2 || true; \
 	scripts/check_odoo_log.sh $(TEST_LOG) $(CHECK_ARGS) && exit $$status
 
+# Not --load-language: it skips the names that Odoo translates (departments, jobs, contract types).
 demo: ## Fresh $(DEMO_DB) with demo data and Arabic loaded, then check the log
 	$(DROPDB) $(DEMO_DB)
 	@echo "Installing $(ALL_MODULES) with demo data in a fresh $(DEMO_DB) (full log: $(DEMO_LOG)) ..."
 	@status=0; $(ODOO) -d $(DEMO_DB) -i $(ALL_MODULES) --with-demo --stop-after-init $(ARGS) > $(DEMO_LOG) 2>&1 || status=$$?; \
 	if [ $$status -eq 0 ]; then \
 		echo "Loading Arabic ..."; \
-		$(ODOO) -d $(DEMO_DB) --load-language=ar_001 --stop-after-init $(ARGS) >> $(DEMO_LOG) 2>&1 || status=$$?; \
+		$(ODOO_BIN) i18n loadlang -c odoo.conf -d $(DEMO_DB) -l ar >> $(DEMO_LOG) 2>&1 || status=$$?; \
 	fi; \
 	scripts/check_odoo_log.sh $(DEMO_LOG) --no-tests && exit $$status
 
@@ -106,7 +107,7 @@ test-ci: ## Same test run as GitHub CI: Postgres + official Odoo 19 image in Doc
 	scripts/check_odoo_log.sh $(CI_LOG) $(CHECK_ARGS) && exit $$status
 
 # The demo data tests of the three addons: they are skipped where demo data is not loaded
-DEMO_TEST := /hr_portal_eg:TestDemoData,/hr_portal_eg:TestProfileDemo,/hr_portal_eg_attendance:TestAttendanceDemo,/hr_portal_eg_attendance:TestPersonaDashboards,/hr_portal_eg_leave:TestTimeOffDemo
+DEMO_TEST := /hr_portal_eg:TestDemoData,/hr_portal_eg:TestArabicDemo,/hr_portal_eg:TestProfileDemo,/hr_portal_eg_attendance:TestAttendanceDemo,/hr_portal_eg_attendance:TestPersonaDashboards,/hr_portal_eg_leave:TestTimeOffDemo
 
 demo-ci: ## Same as make demo, in the CI Docker image, plus the demo data tests
 	@echo "Installing with demo data in Docker (full log: $(CI_DEMO_LOG)) ..."

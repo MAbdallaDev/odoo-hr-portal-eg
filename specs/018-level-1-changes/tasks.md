@@ -282,14 +282,18 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   Evidence: `make demo-test` -> 0 failed of 25 tests, clean log; before the texts 11 failures, one for each person and work location. 18 Arabic
   texts in the two files. Whole core addon, all test classes in parallel runs with own databases -> 0 failed of 515 tests; `make lint` passed
   after the formatter. 2026-12-26
-- [ ] T018 [US3] In the `demo` target of the `Makefile` replace `--load-language=ar_001` with `$(ODOO_BIN) i18n loadlang -c odoo.conf -d
+- [X] T018 [US3] In the `demo` target of the `Makefile` replace `--load-language=ar_001` with `$(ODOO_BIN) i18n loadlang -c odoo.conf -d
   $(DEMO_DB) -l ar`, as the target `i18n` does; correct `docs/dev-environment.md`. New file `hr_portal_eg/tests/test_arabic_demo.py`, class
   `TestArabicDemo(TransactionCase)` (needs demo data; add it to `DEMO_TEST`), which activates Arabic and loads the translations of the addons:
   `test_departments_and_jobs_in_arabic`, `test_contract_type_in_arabic`, `test_english_unchanged`.
   Test: `make demo-test`, then `make demo DEMO_DB=hrp_demo018` and in that database
   `select name->>'ar_001' from hr_contract_type` and the same for `hr_department`: no value is empty for the records of the demo personas.
   Covers: FR-015, FR-017, US3 scenario 6.
-  Evidence: _(command, result, date)_
+  Evidence: `make demo-test` -> 0 failed of 28 tests, clean log. `make demo DEMO_DB=hrp_demo018`: before the change every `ar_001` name of
+  `hr_contract_type`, `hr_department` and `hr_job` was empty (seen in the database); after it none is empty ("دائم", "المبيعات", "مندوب
+  مبيعات"), clean log. `test_departments_and_jobs_in_arabic` failed in a copy of the addon without the `name@ar` texts. Whole core addon, all
+  test classes in parallel runs with own databases -> 0 failed of 515 tests (the demo classes are skipped there); `make lint` passed.
+  2026-12-26
 - [ ] T019 [US3] Class `TestArabicPersonaPages` in `hr_portal_eg_attendance/tests/test_attendance_demo.py` (needs demo data; add it to `DEMO_TEST`): open
   the dashboard, profile, contract, department and attendance pages as `mona` in Arabic, `test_no_english_left` (every word with Latin letters in the
   text of the page is in a short list in the test: the company name, "HTTPS", "GPS", codes, e-mail addresses, and the language list of the
