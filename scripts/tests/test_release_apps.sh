@@ -1,10 +1,11 @@
 #!/bin/bash
 # DRY_RUN guard of scripts/release_apps.sh (G-L1-127): any value other than empty,
 # 0 or 1 must stop the script before its first git command.
-# A fake "git" stands first in PATH, so no real git command, and no push, can run.
+# PATH holds only a fake "git": when the fake cannot run (a temp folder that forbids
+# execution), the script finds no git at all, so no real git command, and no push, can run.
 set -u
 script="${1:-$(dirname "$0")/../release_apps.sh}"
-fake=$(mktemp -d)
+fake=$(mktemp -d) || exit 1
 trap 'rm -rf "$fake"' EXIT
 printf '#!/bin/sh\necho called >> "%s/calls"\nexit 9\n' "$fake" > "$fake/git"
 chmod +x "$fake/git"
@@ -12,7 +13,7 @@ failed=0
 
 check() { # value, expected: git called (yes/no)
     : > "$fake/calls"
-    DRY_RUN="$1" PATH="$fake:$PATH" sh "$script" > "$fake/out" 2>&1
+    DRY_RUN="$1" PATH="$fake" /bin/sh "$script" > "$fake/out" 2>&1
     status=$?
     called=no
     [ -s "$fake/calls" ] && called=yes
