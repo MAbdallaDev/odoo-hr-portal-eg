@@ -1,5 +1,7 @@
 import base64
+import re
 from io import BytesIO
+from pathlib import Path
 
 from lxml import html
 from PIL import Image
@@ -227,6 +229,19 @@ class TestHeaderBrand(HpeHeaderPageMixin, HpeAccessHttpCommon):
                     self._header(url), "NH", "Nile Heights Developments"
                 )
 
+    def test_photo_on_every_page(self):
+        # On phones the user name is hidden: the photo is what a finger finds.
+        for login, urls in (
+            ("hpe_emp_a", self.PAGES),
+            ("hpe_no_access", ("/my",)),
+            ("hpe_customer", ()),
+        ):
+            self._hpe_login(login)
+            for url in urls or ("/my",):
+                with self.subTest(login=login, url=url):
+                    photos = self._by_class(self._header(url), "rounded-circle")
+                    self.assertEqual(len(photos), 1 if urls else 0)
+
     def test_brand_for_employee_without_access(self):
         self._hpe_login("hpe_no_access")
 
@@ -353,3 +368,94 @@ class TestHeaderMenu(HpeHeaderPageMixin, HpeAccessHttpCommon):
         self.assertEqual(toggle.text_content().strip(), HOSTILE)
         self.assertFalse(toggle.xpath(".//script | .//bdi/*"))
         self.assertNotIn(HOSTILE, self.url_open("/my").text)
+
+
+@tagged("post_install", "-at_install")
+class TestHeaderDesign(HpeAccessCommon):
+    # Every page with our brand, and every page of ours.
+    SCOPE = "body:has(.o_hpe_page, .o_hpe_brand_name)"
+    BRAND = f"{SCOPE} header .navbar .navbar-brand"
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        path = Path(__file__).parents[1] / "static/src/scss/hpe_portal.scss"
+        source = re.sub(r"//[^\n]*", "", path.read_text())
+        cls.phone = re.search(
+            r"@media \(max-width: 767\.98px\) \{(.*?)\n\}", source, re.S
+        ).group(1)
+        cls.rules = re.findall(r"([^{}]+)\{([^{}]*)\}", source)
+
+    def _declarations(self, selector, rules=None):
+        """All declarations of the rules that name this selector as a whole."""
+        return "".join(
+            body
+            for selectors, body in rules or self.rules
+            if selector
+            in [
+                " ".join(part.split()) for part in re.split(r",(?![^()]*\))", selectors)
+            ]
+        )
+
+    def assertDeclares(self, selector, *declarations, rules=None):
+        body = self._declarations(selector, rules)
+        for declaration in declarations:
+            with self.subTest(selector=selector, declaration=declaration):
+                self.assertIn(f"{declaration};", body)
+
+    def test_brand_styles_exist(self):
+        self.assertDeclares(
+            ".o_hpe_brand_mark", "inline-size: 2rem", "block-size: 2rem", "flex: none"
+        )
+        self.assertDeclares(".o_hpe_brand_logo", "flex: none", "object-fit: contain")
+        self.assertDeclares(
+            f"{self.SCOPE} header .navbar",
+            "border-block-end: 1px solid var(--border-color-translucent)",
+        )
+        self.assertDeclares(
+            f"{self.SCOPE} header .navbar .nav-link", "min-block-size: 2.75rem"
+        )
+        self.assertDeclares(
+            ".o_hpe_user_menu .dropdown-item", "min-block-size: 2.75rem"
+        )
+
+    def test_grey_page_and_width_stay_ours(self):
+        for selector in ("body:has(.o_hpe_page)", "body:has(.o_hpe_page) #wrapwrap"):
+            self.assertDeclares(selector, "background-color: var(--tertiary-bg)")
+        self.assertDeclares(
+            "body:has(.o_hpe_page) header .navbar > .container",
+            "max-inline-size: 57.5rem",
+        )
+        for selector, body in self.rules:
+            if "brand_name" in selector and "header" not in selector:
+                self.assertNotIn("background-color", body)
+
+    def test_long_name_is_cut(self):
+        cut = ("overflow: hidden", "text-overflow: ellipsis", "white-space: nowrap")
+        self.assertDeclares(".o_hpe_brand_name", "min-inline-size: 0", *cut)
+        # Odoo gives the brand "flex: 0 0 auto": it would push the menu off the page.
+        self.assertDeclares(self.BRAND, "flex: 0 1 auto", "min-inline-size: 0")
+        self.assertDeclares(f"{self.SCOPE} header .navbar .nav-link span", *cut)
+        # Phones: hidden for the eye, still there for a screen reader.
+        phone = re.findall(r"([^{}]+)\{([^{}]*)\}", self.phone)
+        self.assertDeclares(
+            f"{self.SCOPE} header .navbar .nav-link span",
+            "clip-path: inset(50%)",
+            "position: absolute",
+            rules=phone,
+        )
+        self.assertNotIn(
+            "display: none",
+            self._declarations(f"{self.SCOPE} header .navbar .nav-link span"),
+        )
+
+    def test_variables_defined_for_the_header(self):
+        defined = set(re.findall(r"(--o-hpe-[\w-]+):", self._declarations(self.SCOPE)))
+        used = {
+            name
+            for selector, body in self.rules
+            if "brand" in selector or "header" in selector or "user_menu" in selector
+            for name in re.findall(r"var\((--o-hpe-[\w-]+)\)", body)
+        }
+        self.assertTrue(used)
+        self.assertLessEqual(used, defined)

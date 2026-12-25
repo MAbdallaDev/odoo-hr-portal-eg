@@ -1,11 +1,15 @@
 // Employee Self-Service portal shell. Mobile first; logical properties only,
 // so RTL languages need no direction-specific rules.
 
-body:has(.o_hpe_page) {
+// The header is the same on every page with our brand; the grey page and the width of the
+// content belong to our own pages only.
+body:has(.o_hpe_page, .o_hpe_brand_name) {
   --o-hpe-surface: var(--body-bg);
   --o-hpe-icon-bg: var(--primary-bg-subtle);
   --o-hpe-icon: var(--primary);
+}
 
+body:has(.o_hpe_page) {
   background-color: var(--tertiary-bg);
 }
 
@@ -13,30 +17,57 @@ body:has(.o_hpe_page) #wrapwrap {
   background-color: var(--tertiary-bg);
 }
 
-body:has(.o_hpe_page) header .navbar {
-  border-block-end: 1px solid var(--border-color-translucent);
-  background-color: var(--o-hpe-surface) !important;
-}
-
 body:has(.o_hpe_page) header .navbar > .container {
   max-inline-size: 57.5rem;
 }
 
-body:has(.o_hpe_page) header .navbar .navbar-brand {
+body:has(.o_hpe_page, .o_hpe_brand_name) header .navbar {
+  border-block-end: 1px solid var(--border-color-translucent);
+  background-color: var(--o-hpe-surface) !important;
+}
+
+// Odoo gives the brand "flex: 0 0 auto": a long name would push the menu off the page.
+body:has(.o_hpe_page, .o_hpe_brand_name) header .navbar .navbar-brand {
   display: flex;
+  flex: 0 1 auto;
   align-items: center;
   gap: 0.625rem;
+  min-inline-size: 0;
   min-block-size: 2.75rem;
   font-size: 1rem;
   font-weight: 700;
 }
 
-body:has(.o_hpe_page) header .navbar .navbar-brand img {
+body:has(.o_hpe_page, .o_hpe_brand_name) header .navbar .navbar-brand img {
   max-inline-size: 10rem;
   block-size: 2rem;
 }
 
-body:has(.o_hpe_page) header .navbar .nav-link {
+.o_hpe_brand_logo {
+  flex: none;
+  object-fit: contain;
+}
+
+.o_hpe_brand_mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 0.5rem;
+  background-color: var(--o-hpe-icon-bg);
+  color: var(--primary-text-emphasis);
+  font-size: 0.8125rem;
+}
+
+.o_hpe_brand_name {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body:has(.o_hpe_page, .o_hpe_brand_name) header .navbar .nav-link {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -46,16 +77,29 @@ body:has(.o_hpe_page) header .navbar .nav-link {
   font-weight: 500;
 }
 
-body:has(.o_hpe_page) header .navbar .nav-link img {
+body:has(.o_hpe_page, .o_hpe_brand_name) header .navbar .nav-link span {
+  max-inline-size: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body:has(.o_hpe_page, .o_hpe_brand_name) header .navbar .nav-link img {
   inline-size: 2rem;
   block-size: 2rem;
   border-radius: 50% !important;
 }
 
-body:has(.o_hpe_page) header .navbar a:focus-visible {
+body:has(.o_hpe_page, .o_hpe_brand_name) header .navbar a:focus-visible {
   outline: 2px solid var(--o-hpe-icon);
   outline-offset: 2px;
   border-radius: 0.25rem;
+}
+
+.o_hpe_user_menu .dropdown-item {
+  display: flex;
+  align-items: center;
+  min-block-size: 2.75rem;
 }
 
 .o_hpe_page {
@@ -390,7 +434,7 @@ a.o_hpe_card:hover {
     font-size: 1rem;
   }
 
-  body:has(.o_hpe_page) header .navbar .nav-link span {
+  body:has(.o_hpe_page, .o_hpe_brand_name) header .navbar .nav-link span {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;

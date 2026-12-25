@@ -174,14 +174,20 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   Conditions broken once, in a copy of the addon: internal users not asked -> `test_account_cards_for_internal_user` failed; access not
   asked -> `test_account_cards_for_customer`, `test_account_cards_without_access` and `test_account_cards_back_after_revoke` failed.
   2026-12-25
-- [ ] T009 [US2] SCSS in `hr_portal_eg/static/src/scss/hpe_portal.scss`: the header rules apply to every page with `.o_hpe_brand_name`, not only
+- [X] T009 [US2] SCSS in `hr_portal_eg/static/src/scss/hpe_portal.scss`: the header rules apply to every page with `.o_hpe_brand_name`, not only
   to `.o_hpe_page`; the grey page background and the width of the content stay for `.o_hpe_page`; `.o_hpe_brand_mark` (32 px, colours from
   Bootstrap variables), `.o_hpe_brand_name` (cut with an ellipsis, `min-inline-size: 0`; Odoo gives `.navbar-brand` `flex: 0 0 auto`), menu
   items at least 44 px high; the user name stays hidden on phones for the eye, not for a screen reader. Class `TestHeaderDesign(HpeAccessCommon)`
-  in `tests/test_header.py`: `test_brand_styles_exist`, `test_long_name_is_cut`, `test_variables_defined_for_the_header`.
+  in `tests/test_header.py`: `test_brand_styles_exist`, `test_grey_page_and_width_stay_ours`, `test_long_name_is_cut`,
+  `test_variables_defined_for_the_header`. The photo of `portal_hpe_header_avatar` is on every page of an employee, because phones hide the name:
+  `TestHeaderBrand.test_photo_on_every_page`.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestHeaderDesign,/hr_portal_eg:TestPortalShell,/hr_portal_eg:TestProfileDesign,/hr_portal_eg:TestLogicalProperties`
   Covers: FR-006, US2 scenario 7 (the look is MANUAL T030).
-  Evidence: _(command, result, date)_
+  Evidence: the `Test:` command, with `TestHeaderBrand` and `TestPortalNav` -> 0 failed of 39 tests, clean log; before the code 24 failures
+  (no rule for the brand, no photo on `/my`). Whole addon, all test classes in four parallel `make test` runs with own databases -> 0 failed
+  of 485 tests; `make lint` passed after the formatter. Also looked at in Chrome from saved pages without scripts, at 360 px (English and
+  Arabic, long company name, open menu) and 1280 px: the name is cut and nothing scrolls sideways; this does not replace T030. `website`
+  installs over the addon: exit code 0, no `ERROR`. 2026-12-25
 - [ ] T010 [US2] [STRONG] Tests only, unless one finds a defect: class `TestHeaderSecurity(HpeAccessHttpCommon)` (`hpe_security`) in
   `tests/test_header.py`: `test_password_page_works` (page, wrong old password refused, new password logs in), `test_account_page_still_guarded`,
   `test_own_address_still_refused`, `test_addresses_page_still_opens`, `test_no_foreign_name_in_header` (two employees and two companies),
@@ -372,7 +378,7 @@ Names without a class in a row belong to the class before them. "exists" = alrea
 | FR-003 message without access | T002, T003 | `TestLoginLanding.test_employee_without_access_sees_message`, `TestLoginLandingSecurity.test_revoked_employee_sees_message` |
 | FR-004 others unchanged | T002 | `TestLoginLanding.test_customer_lands_on_my_without_message`, `test_internal_user_lands_in_backend` |
 | FR-005 same check, nothing from the request | T001, T002, T003, T005, T028 | `TestPortalEmployee.test_user_is_employee`, `test_user_is_not_employee`, `TestLoginLanding.test_path_below_odoo_has_no_effect`, `TestLoginLandingSecurity.test_request_values_do_not_choose`, `TestHeaderValues.test_name_is_own_name_only` |
-| FR-006 logo and name | T005, T006, T009 | `TestHeaderBrand.test_company_with_logo`, `test_brand_on_every_page`, `TestHeaderDesign.*` |
+| FR-006 logo and name | T005, T006, T009 | `TestHeaderBrand.test_company_with_logo`, `test_brand_on_every_page`, `test_photo_on_every_page`, `TestHeaderDesign.*` |
 | FR-007 initials without a logo | T004, T005, T006 | `TestProfileHelpers.test_company_initials`, `TestHeaderBrand.test_company_without_logo` |
 | FR-008 menu | T005, T007 | `TestHeaderMenu.test_three_items_in_order`, `test_native_menu_without_access` |
 | FR-009 password | T007, T010 | `TestHeaderMenu.test_every_link_opens`, `TestHeaderSecurity.test_password_page_works`, `TestAccountGuard.test_password_change_still_works` (exists) |
