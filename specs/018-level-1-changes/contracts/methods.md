@@ -54,9 +54,11 @@ def _hpe_local_name(self):
 
 At most one record. No `sudo()`: the caller holds the record. The language is `self.env.lang`.
 
-## 3. `hr.version._hpe_job_title_text()` in `hr_portal_eg/models/hr_version.py` (new file)
+## 3. `hr.employee._hpe_job_title_text()` in `hr_portal_eg/models/hr_employee.py`
 
-Applies `job_title_text` to `job_id.name`, `job_title`, `is_custom_job_title`. At most one record; an empty one gives `""`. No `sudo()`.
+Applies `job_title_text` to `job_id.name`, `job_title`, `is_custom_job_title` of `current_version_id`. At most one record; an empty one, or an
+employee without a version, gives `""`. No `sudo()`: the caller holds the record. It is not a method of `hr.version`, because the catalog would
+then hold the name of that model, which changes when Odoo's Time Off is installed (gap G-L1-139).
 
 `_hpe_portal_header_values` uses `current_version_id`, as the three methods of `hr_employee_profile.py` do.
 

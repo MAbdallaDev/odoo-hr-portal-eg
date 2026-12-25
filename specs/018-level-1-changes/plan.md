@@ -75,7 +75,7 @@ hr_portal_eg/
 ├── controllers/{__init__,account_guard,portal}.py   (C) import; guard calls the model; link rule, hook rule, hpe_own_menu
 ├── models/hr_employee.py                    (C) hpe_name_ar, _hpe_user_is_employee, _hpe_account_header_values, _hpe_local_name
 ├── models/hr_employee_profile.py            (C) names and job title through the helpers
-├── models/hr_version.py, models/hr_work_location.py   (N)
+├── models/hr_work_location.py               (N)
 ├── tools/profile.py                         (C) local_name, job_title_text, company_initials
 ├── views/portal_templates.xml               (C) three templates
 ├── views/hr_employee_views.xml              (C) Arabic name

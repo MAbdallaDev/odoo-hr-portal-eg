@@ -238,7 +238,7 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   model), translated. All test classes in parallel runs with own databases -> core 0 failed of 502 tests, attendance 0 failed of 228; `make
   lint` passed. Guard broken once, in a copy of the addon: an access row for `group_hpe_employee` -> `test_portal_user_refused` failed.
   2026-12-26
-- [ ] T014 [US3] Add `_hpe_local_name()` to both models and `_hpe_job_title_text()` in the new file `hr_portal_eg/models/hr_version.py`
+- [X] T014 [US3] Add `_hpe_local_name()` to both models and `_hpe_job_title_text()` to `hr.employee` (not to `hr.version`: G-L1-139)
   (contracts/methods.md §2.3, §3). Use them in `_hpe_account_header_values`, `_hpe_portal_header_values` (`models/hr_employee.py`) and in the
   three methods of `models/hr_employee_profile.py`, for the keys of data-model §3.2. Class `TestArabicValues(HpeProfileCommon)` in
   `tests/test_arabic_names.py`: `test_welcome_and_header`, `test_profile`, `test_contract` (manager, location, job), `test_department` (manager and
@@ -247,7 +247,10 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   `test_colleagues_sorted_by_normal_name`.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestArabicValues,/hr_portal_eg:TestProfileValues,/hr_portal_eg:TestContractValues,/hr_portal_eg:TestDepartmentValues,/hr_portal_eg:TestPortalEmployee`
   Covers: FR-013, FR-014, FR-015, FR-016, US3 scenarios 1 to 4.
-  Evidence: _(command, result, date)_
+  Evidence: the `Test:` command -> 0 failed of 68 tests, clean log; before the code 5 failures and 1 error (normal names on Arabic pages, no
+  `_hpe_local_name`). All test classes in parallel runs with own databases -> core 0 failed of 512 tests, attendance 0 failed of 228; `make
+  lint` passed. First written on `hr.version`: `test_template_is_current` failed, so the method moved to `hr.employee` (G-L1-139);
+  `TestTranslations` of the core addon is green alone and with the three addons installed. 2026-12-26
 - [ ] T015 [US3] Use `_hpe_local_name()` for every shown location in `hr_portal_eg_attendance/models/hr_employee.py` (contracts/methods.md §6). New
   file `hr_portal_eg_attendance/tests/test_arabic_locations.py`, class `TestArabicLocations(HpeAttendanceCommon)`: `test_page_values`
   (`since_location`, `location_names`, rows), `test_card_subtitle`, `test_messages` (check in, check out, outside the area),
@@ -342,13 +345,13 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   in" and on the links); `docs/security-model.md` §3.1 (the new field on both models); `docs/architecture.md` (login, header);
   `docs/design/design-guide.md` §4 (company logo **and** name, initials, menu; still no user name on phones); `docs/odoo19-reference.md` (research §1 to
   §3: login, `priority`, `name@ar`, `--load-language`); `docs/level-1-changes.md` (C-01, C-03 to C-13: done); `docs/gaps/L1-part2.md` and its index
-  (G-L1-128 to G-L1-130 resolved, G-L1-131 to G-L1-138 checked again); `docs/README.md`, `docs/roadmap.md`, `README.md` (row 018); sudo inventory of
+  (G-L1-128 to G-L1-130 resolved, G-L1-131 to G-L1-139 checked again); `docs/README.md`, `docs/roadmap.md`, `README.md` (row 018); sudo inventory of
   `plan.md` against the code; every other file of this folder against the code.
   Test: `make lint`, and `grep -rn "Tap to check in\|Your logo" docs CHANGELOG.md README.md` shows no wrong sentence.
   Covers: FR-018, FR-023.
   Evidence: _(command, result, date)_
 - [ ] T028 [STRONG] Security pass over the whole diff with `docs/implementation-guide.md` §4.2 and `docs/security-model.md` §7. Add to
-  `TestSudoInventory` (core) the files `controllers/web.py`, `controllers/portal.py`, `models/hr_version.py`, `models/hr_work_location.py`. Run every
+  `TestSudoInventory` (core) the files `controllers/web.py`, `controllers/portal.py`, `models/hr_work_location.py`. Run every
   `hpe_security` test. Break each of these guards once, see a red test, and restore it: `is_user_internal` in `_hpe_landing`; `active` and `user_id` in
   `_hpe_user_is_employee`; `groups` of `hpe_name_ar`; `has_menu` in the cards of `/my`.
   Test: `make test TEST_TAGS=hpe_security`
@@ -475,7 +478,7 @@ README.md` and the three addons.
 - [ ] "Your logo" is on no portal page of an employee; the menu has three items; both cards are gone for employees with access only.
 - [ ] The five pages of Mona are Arabic with the demo data; an empty Arabic name shows the normal name.
 - [ ] Only HR reads and writes the Arabic name of an employee; the stored location of an attendance is the normal name.
-- [ ] G-L1-128, G-L1-129 and G-L1-130 are resolved; G-L1-131 to G-L1-138 were reviewed; the index is current.
+- [ ] G-L1-128, G-L1-129 and G-L1-130 are resolved; G-L1-131 to G-L1-139 were reviewed; the index is current.
 - [ ] No old test was changed except those of `research.md` §2.
 - [ ] The sudo inventories match the code; no access row, no record rule, no version change.
 - [ ] The three catalogs are complete; `CHANGELOG.md` lists the changes under `[1.0.0]`.

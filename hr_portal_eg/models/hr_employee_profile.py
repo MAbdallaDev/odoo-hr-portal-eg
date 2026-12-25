@@ -52,11 +52,9 @@ class HrEmployee(models.Model):
         if raw:
             avatar = image_data_uri(raw if isinstance(raw, bytes) else raw.encode())
         return {
-            "name": employee.name or "",
+            "name": employee._hpe_local_name(),
             "avatar": avatar,
-            "job_title": (
-                version.job_title or version.job_id.name or "" if version else ""
-            ),
+            "job_title": employee._hpe_job_title_text(),
             "company": employee.company_id.name or "",
             "department": (version.department_id.name or "" if version else ""),
             "work_email": employee.work_email or "",
@@ -105,10 +103,10 @@ class HrEmployee(models.Model):
         }
         values = {
             "has_version": True,
-            "job_title": version.job_title or version.job_id.name or "",
+            "job_title": employee._hpe_job_title_text(),
             "department": version.department_id.name or "",
-            "manager": employee.parent_id.name or "",
-            "work_location": version.work_location_id.name or "",
+            "manager": employee.parent_id._hpe_local_name(),
+            "work_location": version.work_location_id._hpe_local_name(),
             "schedule_name": calendar.name or "",
             "schedule_hours_per_week": hpe_profile.format_hours(
                 calendar.hours_per_week
@@ -158,17 +156,16 @@ class HrEmployee(models.Model):
         )
         rows = []
         for member in members:
-            version = member.current_version_id
             rows.append(
                 {
-                    "name": member.name or "",
-                    "job_title": version.job_title or version.job_id.name or "",
+                    "name": member._hpe_local_name(),
+                    "job_title": member._hpe_job_title_text(),
                     "is_me": member == employee,
                 }
             )
         return {
             "department": department.name or "",
-            "manager": department.manager_id.name or "",
+            "manager": department.manager_id._hpe_local_name(),
             "members": rows,
             "total": total,
             "truncated": total > len(members),

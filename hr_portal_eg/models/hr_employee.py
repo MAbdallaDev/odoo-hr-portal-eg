@@ -1,6 +1,6 @@
 from odoo import api, fields, models
 
-from ..tools.profile import company_initials
+from ..tools.profile import company_initials, job_title_text, local_name
 
 
 class HrEmployee(models.Model):
@@ -69,14 +69,31 @@ class HrEmployee(models.Model):
         tz = self.sudo()._get_tz()
         return fields.Date.context_today(self.with_context(tz=tz))
 
+    def _hpe_local_name(self):
+        """Return the name in the language of the page; an empty record gives ""."""
+        if not self:
+            return ""
+        self.ensure_one()
+        return local_name(self.env.lang, self.name, self.hpe_name_ar)
+
+    def _hpe_job_title_text(self):
+        """Return the job title of the current version; an empty record gives ""."""
+        if not self:
+            return ""
+        self.ensure_one()
+        version = self.current_version_id
+        return job_title_text(
+            version.job_id.name, version.job_title, version.is_custom_job_title
+        )
+
     def _hpe_portal_header_values(self):
         """Return the plain strings shown in the portal page header."""
         self.ensure_one()
-        # sudo: portal users have no read access on hr.employee; four fields only
+        # sudo: portal users have no read access on hr.employee; four values only
         employee = self.sudo()
         return {
-            "name": employee.name or "",
-            "job_title": employee.job_title or "",
+            "name": employee._hpe_local_name(),
+            "job_title": employee._hpe_job_title_text(),
             "department": employee.department_id.name or "",
             "company": employee.company_id.name or "",
         }
@@ -100,7 +117,7 @@ class HrEmployee(models.Model):
         if employee and not user._is_internal():
             values["has_menu"] = True
             # sudo: portal users have no read access on hr.employee; own name only
-            values["name"] = employee.sudo().name or ""
+            values["name"] = employee.sudo()._hpe_local_name()
         return values
 
     @api.model

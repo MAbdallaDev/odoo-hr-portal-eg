@@ -6,6 +6,8 @@ from odoo.exceptions import AccessError
 from odoo.tests import tagged
 
 from .common_access import HpeAccessHttpCommon
+from .common_profile import HpeProfileCommon
+from .translation_helpers import HPE_ARABIC_LANG
 
 NAME_AR = "منى عادل"
 LOCATION_AR = "المقر الرئيسي بالقاهرة"
@@ -124,3 +126,137 @@ class TestArabicLocationField(HpeAccessHttpCommon):
                     self.assertCallKwDenied(login, "hr.work.location", method, args)
         self.location.invalidate_recordset()
         self.assertEqual(self.location.hpe_name_ar, LOCATION_AR)
+
+
+class HpeArabicNamesMixin:
+    """Arabic names for the fixtures of HpeProfileMixin, typed as HR does it."""
+
+    @classmethod
+    def _hpe_arabic_names(cls):
+        cls.env["res.lang"]._activate_lang(HPE_ARABIC_LANG)
+        cls.employee_a.hpe_name_ar = NAME_AR
+        cls.manager.hpe_name_ar = "ميا المديرة"
+        cls.colleague.hpe_name_ar = "آدم الزميل"
+        cls.location.hpe_name_ar = LOCATION_AR
+        cls.dept_sales.with_context(lang=HPE_ARABIC_LANG).name = "المبيعات"
+        cls.job_sales.with_context(lang=HPE_ARABIC_LANG).name = "مندوب مبيعات"
+
+
+@tagged("post_install", "-at_install")
+class TestArabicValues(HpeArabicNamesMixin, HpeProfileCommon):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._hpe_arabic_names()
+
+    def _as_a(self, lang=HPE_ARABIC_LANG):
+        """The employee as a page of the portal has it: no superuser, one language."""
+        return self.employee_a.with_user(self.user_a).with_context(lang=lang)
+
+    def test_welcome_and_header(self):
+        header = self._as_a()._hpe_portal_header_values()
+        self.assertEqual(header["name"], NAME_AR)
+        self.assertEqual(header["job_title"], "مندوب مبيعات")
+        self.assertEqual(self._as_a()._hpe_account_header_values()["name"], NAME_AR)
+
+    def test_profile(self):
+        values = self._as_a()._hpe_profile_values()
+        self.assertEqual(values["name"], NAME_AR)
+        self.assertEqual(values["job_title"], "مندوب مبيعات")
+
+    def test_contract(self):
+        values = self._as_a()._hpe_contract_values()
+        self.assertEqual(values["manager"], "ميا المديرة")
+        self.assertEqual(values["work_location"], LOCATION_AR)
+        self.assertEqual(values["job_title"], "مندوب مبيعات")
+
+    def test_department(self):
+        self.colleague.write(
+            {"job_id": self.job_sales.id, "job_title": "HPE Sales Rep"}
+        )
+        values = self._as_a()._hpe_department_values()
+        self.assertEqual(values["manager"], "ميا المديرة")
+        self.assertEqual(
+            [(row["name"], row["job_title"]) for row in values["members"]],
+            [("آدم الزميل", "مندوب مبيعات"), (NAME_AR, "مندوب مبيعات")],
+        )
+
+    def test_empty_arabic_name_shows_normal_name(self):
+        records = self.employee_a | self.manager | self.colleague
+        for empty in (False, "", "   "):
+            with self.subTest(empty=empty):
+                records.write({"hpe_name_ar": empty})
+                self.location.hpe_name_ar = empty
+                employee = self._as_a()
+                name = self.employee_a.name
+                self.assertEqual(employee._hpe_portal_header_values()["name"], name)
+                self.assertEqual(employee._hpe_account_header_values()["name"], name)
+                self.assertEqual(employee._hpe_profile_values()["name"], name)
+                contract = employee._hpe_contract_values()
+                self.assertEqual(contract["manager"], "HPE Manager Mia")
+                self.assertEqual(contract["work_location"], "HPE Cairo HQ")
+                department = employee._hpe_department_values()
+                self.assertEqual(department["manager"], "HPE Manager Mia")
+                self.assertEqual(
+                    [row["name"] for row in department["members"]],
+                    ["HPE Colleague Col", name],
+                )
+
+    def test_english_page_shows_normal_name(self):
+        for lang in ("en_US", None):
+            with self.subTest(lang=lang):
+                employee = self._as_a(lang)
+                values = [
+                    employee._hpe_portal_header_values(),
+                    employee._hpe_account_header_values(),
+                    employee._hpe_profile_values(),
+                    employee._hpe_contract_values(),
+                    employee._hpe_department_values(),
+                ]
+                self.assertNotRegex(repr(values), "[\u0600-\u06ff]")
+                self.assertEqual(values[0]["name"], self.employee_a.name)
+                self.assertEqual(values[0]["job_title"], "HPE Sales Rep")
+
+    def test_job_and_department_translated_by_odoo(self):
+        for lang, department, job in (
+            (HPE_ARABIC_LANG, "المبيعات", "مندوب مبيعات"),
+            ("en_US", "HPE Sales", "HPE Sales Rep"),
+        ):
+            with self.subTest(lang=lang):
+                employee = self._as_a(lang)
+                for values in (
+                    employee._hpe_portal_header_values(),
+                    employee._hpe_profile_values(),
+                    employee._hpe_contract_values(),
+                ):
+                    self.assertEqual(values["department"], department)
+                    self.assertEqual(values["job_title"], job)
+                self.assertEqual(
+                    employee._hpe_department_values()["department"], department
+                )
+
+    def test_custom_job_title_in_both_languages(self):
+        self.employee_a.job_title = "Key Account Lead"
+        for lang in (HPE_ARABIC_LANG, "en_US"):
+            with self.subTest(lang=lang):
+                employee = self._as_a(lang)
+                for values in (
+                    employee._hpe_portal_header_values(),
+                    employee._hpe_profile_values(),
+                    employee._hpe_contract_values(),
+                ):
+                    self.assertEqual(values["job_title"], "Key Account Lead")
+
+    def test_empty_records_give_empty_text(self):
+        for model in ("hr.employee", "hr.work.location"):
+            self.assertEqual(self.env[model]._hpe_local_name(), "", model)
+        self.assertEqual(self.env["hr.employee"]._hpe_job_title_text(), "")
+
+    def test_colleagues_sorted_by_normal_name(self):
+        # The Arabic names stand in the opposite order of the normal ones.
+        self.colleague.hpe_name_ar = "ياسر"
+        self.employee_a.hpe_name_ar = "أحمد"
+        for lang in (HPE_ARABIC_LANG, "en_US"):
+            with self.subTest(lang=lang):
+                rows = self._as_a(lang)._hpe_department_values()["members"]
+                self.assertEqual([row["is_me"] for row in rows], [False, True])

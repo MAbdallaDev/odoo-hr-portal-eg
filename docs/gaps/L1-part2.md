@@ -432,3 +432,13 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A: level 1 does not depend on `website`, and the other pages of the site stay open.
 - Blocking: no.
 - Resolve when: a company uses the portal and `website` in one database.
+
+## G-L1-139: The core addon does not extend `hr.version`
+- Spec: 018
+- Context: Odoo exports the name of every model that an addon extends. `hr.version` is called "Version" (`hr/models/hr_version.py:36`), but "Employee
+  Contract" when Time Off is installed (`hr_holidays/models/hr_version.py:20`). With a method of ours on that model, the catalog of the core addon
+  is wrong in one of the two setups and `TestTranslations.test_template_is_current` fails there (seen 2026-12-26).
+- Options: A) `_hpe_job_title_text` on `hr.employee`, which reads `current_version_id`; B) extend `hr.version` and make the test weaker.
+- Default chosen in the docs: A: every caller shows the current version of an employee, and no test changes.
+- Blocking: no.
+- Resolve when: a later spec needs its own field or method on `hr.version`.

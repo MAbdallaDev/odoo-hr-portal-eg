@@ -137,3 +137,4 @@ Add one row per gap here when the level files are written:
 | G-L1-136 | [L1-part2.md](L1-part2.md) | Internal users keep Odoo's account menu on portal pages | 018 | no |
 | G-L1-137 | [L1-part2.md](L1-part2.md) | The photo of the user is only on the pages of the portal suite | 018 | no |
 | G-L1-138 | [L1-part2.md](L1-part2.md) | With the `website` addon a logged-in employee cannot open the home page at `/` | 018 | no |
+| G-L1-139 | [L1-part2.md](L1-part2.md) | The core addon does not extend `hr.version` | 018 | no |
