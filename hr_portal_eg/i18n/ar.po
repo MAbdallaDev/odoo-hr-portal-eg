@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 22:24+0000\n"
-"PO-Revision-Date: 2026-12-25 22:24+0000\n"
+"POT-Creation-Date: 2026-12-25 22:30+0000\n"
+"PO-Revision-Date: 2026-12-25 22:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ar\n"
@@ -65,6 +65,7 @@ msgstr ""
 
 #. module: hr_portal_eg
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_employee__hpe_name_ar
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_work_location__hpe_name_ar
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.hr_employee_view_form_hpe
 msgid "Arabic Name"
 msgstr "الاسم بالعربية"
@@ -137,6 +138,7 @@ msgstr "القسم"
 #. module: hr_portal_eg
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__display_name
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_work_location__display_name
 #: model:ir.model.fields,field_description:hr_portal_eg.field_res_company__display_name
 #: model:ir.model.fields,field_description:hr_portal_eg.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:hr_portal_eg.field_res_users__display_name
@@ -215,6 +217,7 @@ msgstr "الصفحة الرئيسية"
 #. module: hr_portal_eg
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_employee__id
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__id
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_work_location__id
 #: model:ir.model.fields,field_description:hr_portal_eg.field_res_company__id
 #: model:ir.model.fields,field_description:hr_portal_eg.field_res_config_settings__id
 #: model:ir.model.fields,field_description:hr_portal_eg.field_res_users__id
@@ -557,6 +560,7 @@ msgstr "يظهر"
 
 #. module: hr_portal_eg
 #: model:ir.model.fields,help:hr_portal_eg.field_hr_employee__hpe_name_ar
+#: model:ir.model.fields,help:hr_portal_eg.field_hr_work_location__hpe_name_ar
 msgid "Shown on Arabic portal pages. Empty: the normal name is shown."
 msgstr "يظهر في صفحات البوابة العربية. إذا كان فارغًا، يظهر الاسم العادي."
 
@@ -674,6 +678,11 @@ msgstr "المستخدم"
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_dashboard
 msgid "Welcome,"
 msgstr "مرحبًا،"
+
+#. module: hr_portal_eg
+#: model:ir.model,name:hr_portal_eg.model_hr_work_location
+msgid "Work Location"
+msgstr "موقع العمل"
 
 #. module: hr_portal_eg
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_profile

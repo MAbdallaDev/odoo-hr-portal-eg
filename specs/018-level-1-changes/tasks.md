@@ -226,14 +226,18 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   parallel runs with own databases -> 0 failed of 499 tests; `make lint` passed. Guards broken once, in copies of the addon: `groups` of the
   field removed -> `test_internal_user_refused` failed; also an access row for `group_hpe_employee`, no `copy=False` and the field on
   `res.users` -> `test_portal_user_refused`, `test_not_copied` and `test_not_on_public_employee_nor_user` failed. 2026-12-26
-- [ ] T013 [P] [US3] Add `hpe_name_ar` to `hr.work.location` in the new file `hr_portal_eg/models/hr_work_location.py`, and the new file
+- [X] T013 [P] [US3] Add `hpe_name_ar` to `hr.work.location` in the new file `hr_portal_eg/models/hr_work_location.py`, and the new file
   `hr_portal_eg/views/hr_work_location_views.xml` (manifest). Class `TestArabicLocationField(HpeAccessHttpCommon)` in `tests/test_arabic_names.py`:
   `test_field_in_form`, `test_hr_manager_writes`, `test_portal_user_refused`. In `hr_portal_eg_attendance/tests/test_work_location.py`:
   `test_officer_writes_arabic_name`.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestArabicLocationField`, then
   `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestWorkLocationFields,/hr_portal_eg_attendance:TestWorkLocationViews`
   Covers: FR-012.
-  Evidence: _(command, result, date)_
+  Evidence: the `Test:` commands -> 0 failed of 3 and of 13 tests, clean logs; before the code `setUpClass` failed ("Invalid field
+  'hpe_name_ar'") and `test_officer_writes_arabic_name` gave a `KeyError`. `make i18n ADDON=hr_portal_eg` -> one new text (the name of the
+  model), translated. All test classes in parallel runs with own databases -> core 0 failed of 502 tests, attendance 0 failed of 228; `make
+  lint` passed. Guard broken once, in a copy of the addon: an access row for `group_hpe_employee` -> `test_portal_user_refused` failed.
+  2026-12-26
 - [ ] T014 [US3] Add `_hpe_local_name()` to both models and `_hpe_job_title_text()` in the new file `hr_portal_eg/models/hr_version.py`
   (contracts/methods.md §2.3, §3). Use them in `_hpe_account_header_values`, `_hpe_portal_header_values` (`models/hr_employee.py`) and in the
   three methods of `models/hr_employee_profile.py`, for the keys of data-model §3.2. Class `TestArabicValues(HpeProfileCommon)` in

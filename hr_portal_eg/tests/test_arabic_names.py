@@ -8,6 +8,7 @@ from odoo.tests import tagged
 from .common_access import HpeAccessHttpCommon
 
 NAME_AR = "منى عادل"
+LOCATION_AR = "المقر الرئيسي بالقاهرة"
 
 
 @tagged("post_install", "-at_install", "hpe_security")
@@ -78,3 +79,48 @@ class TestArabicNameAccess(HpeAccessHttpCommon):
             .get_view(self.env.ref("hr.view_employee_form").id, "form")
         )
         self.assertNotIn("hpe_name_ar", view["arch"])
+
+
+@tagged("post_install", "-at_install")
+class TestArabicLocationField(HpeAccessHttpCommon):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._hpe_setup_base()
+        cls.location = cls.env["hr.work.location"].create(
+            {
+                "name": "HPE Cairo HQ",
+                "company_id": cls.company_a.id,
+                "address_id": cls.company_a.partner_id.id,
+                "hpe_name_ar": LOCATION_AR,
+            }
+        )
+
+    def test_field_in_form(self):
+        view = self.env.ref("hr.hr_work_location_form_view")
+        arch = self.location.with_user(self.user_manager).get_view(view.id, "form")
+        fields = etree.fromstring(arch["arch"].encode()).xpath(
+            "//field[@name='name']/following-sibling::field[1]"
+        )
+        self.assertEqual(fields[0].get("name"), "hpe_name_ar")
+
+    def test_hr_manager_writes(self):
+        location = self.location.with_user(self.user_manager)
+        location.write({"hpe_name_ar": "القاهرة"})
+        self.assertEqual(location.hpe_name_ar, "القاهرة")
+        plain = self.location.with_user(self.user_internal_plain)
+        self.assertEqual(plain.hpe_name_ar, "القاهرة")
+        with self.assertRaises(AccessError):
+            plain.write({"hpe_name_ar": "x"})
+
+    def test_portal_user_refused(self):
+        ids = self.location.ids
+        for login in ("hpe_emp_a", "hpe_customer"):
+            for method, args in (
+                ("read", [ids, ["hpe_name_ar"]]),
+                ("write", [ids, {"hpe_name_ar": "x"}]),
+            ):
+                with self.subTest(login=login, method=method):
+                    self.assertCallKwDenied(login, "hr.work.location", method, args)
+        self.location.invalidate_recordset()
+        self.assertEqual(self.location.hpe_name_ar, LOCATION_AR)
