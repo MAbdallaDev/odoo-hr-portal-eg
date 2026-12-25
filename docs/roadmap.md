@@ -16,6 +16,7 @@ included; they are planning numbers, not commitments.
 | 004 | Work locations and geofenced attendance | `hr_portal_eg_attendance` | 1.5 days | 002 |
 | 005 | Time off | `hr_portal_eg_leave` | 1.5 days | 002 |
 | 006 | Dashboard, translations, demo data, release 1.0 | all L1 addons | 1 day | 003, 004, 005 |
+| 018 | Level 1 changes after the first use, before the tag of 1.0 | all L1 addons | to plan | 006 |
 
 Outcome: a portal employee checks in and out inside a geofence, requests and follows time off,
 sees profile and contract summary, on a mobile-first dashboard in English and Arabic.
