@@ -460,12 +460,16 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   line of `docs/README.md` and `AGENTS.md` §5, which still said that there was no code. `make lint` clean
   (2026-12-25). `make test ADDON=hr_portal_eg` -> 0 failed of 429 tests, `make test ADDON=hr_portal_eg_leave` -> 0 failed of 352, clean
   logs; the attendance addon was not run again (T030).
-- [ ] T030 [US4] Coverage. `make coverage` (all addons) and `make coverage ADDON=<addon>` for each of the three; list uncovered lines with
+- [X] T030 [US4] Coverage. `make coverage` (all addons) and `make coverage ADDON=<addon>` for each of the three; list uncovered lines with
   `venv/bin/coverage report -m --include='<addon>/*'` and add tests for lines of this spec. An addon below 90 % blocks the release. Write
   the four numbers in "Measured numbers".
   Test: the four coverage reports
   Covers: FR-022 (part), SC-006 (part).
-  Evidence: _(command, result, date)_
+  Evidence: 2026-12-25, on b1370ec. First `make test`: 0 failed, 0 errors of 1016 tests, clean log. Then, each "0 failed" with a clean log:
+  `make coverage` 1016 tests, 99 % (1601 lines, 4 not covered); `ADDON=hr_portal_eg` 429 tests, 99 % (644, 4);
+  `ADDON=hr_portal_eg_attendance` 227 tests, 100 % (322; the 8 release tests need the leave addon); `ADDON=hr_portal_eg_leave` 352 tests,
+  100 % (635). The 4 lines are in `hr_portal_eg/models/hr_employee_access.py` (223, 224, 229, 248, spec 002); every line of spec 006 is
+  covered, so no test was added. Each run had its own `TEST_DB`, `TEST_LOG`, port and `COVERAGE_FILE`.
 - [ ] T033 [US4] Close-out of the documents (no new code). (1) Sudo inventory: `grep -rn "sudo(" hr_portal_eg*/models hr_portal_eg*/controllers`
   against `plan.md`: spec 006 adds none. (2) Gaps: review G-L1-080 to G-L1-089, G-L1-101, G-L1-107 to G-L1-110 and G-L1-005, G-L1-020,
   one line each, with the index in `docs/gaps/README.md`. (3) `research.md`: every UNVERIFIED row is closed or has a gap; shared facts go to
@@ -619,7 +623,7 @@ A number written in more than one place. Change it only after its grep; fix ever
 | Tests of all addons / `hpe_security` / `hpe_release` | | T031 | |
 | Queries of `GET /my/ess`, 1 and 25 attendances and requests | 27 / 27 (warm request) | T007 | 2026-12-24 |
 | Entries of `ar.po`: core / attendance / leave | 118 / 78 / 106 | T013, T014, T015 (`make i18n`) | 2026-12-25 |
-| Coverage: core / attendance / leave / total | | T030 | |
+| Coverage: core / attendance / leave / total | 99 % / 100 % / 100 % / 99 % | T030 | 2026-12-25 |
 | Time to open the dashboard, demo database | | T034 (MANUAL) | |
 
 ## Definition of done (spec 006 / release 1.0)
