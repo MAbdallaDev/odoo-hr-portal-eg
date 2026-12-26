@@ -576,12 +576,15 @@ Decisions: research D12 to D17. The old tests that change are listed in research
   added). Red before the code. The real PDF was downloaded from an own demo database in Arabic and English and looked at: one page,
   `application/pdf`, 24 and 41 kB, about 1.2 s each. The guard was broken once in a copy (the text of the error in the log instead of its kind):
   `test_nothing_in_logs` failed.
-- [ ] T047 [US8] [STRONG] Who gets what. Class `TestContractPdfSecurity` (`hpe_security`): `test_other_people`, `test_values_of_the_request_ignored`,
+- [X] T047 [US8] [STRONG] Who gets what. Class `TestContractPdfSecurity` (`hpe_security`): `test_other_people`, `test_values_of_the_request_ignored`,
   `test_second_company`, `test_model_refuses_other_employees`, `test_generic_report_routes`, `test_no_report_record`, `test_hostile_values_escaped`,
   `test_nothing_in_logs`, `test_private_methods_not_callable`. Break the owner check once.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestContractPdfSecurity`
   Covers: FR-035, FR-036, SC-005.
-  Evidence: _(command, result, date)_
+  Evidence: 2026-12-26, `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestContractPdfSecurity`: 0 failed of 11
+  (`test_failure_is_our_own_error` and `test_old_and_future_versions_absent` were added). Guards broken in copies: without the owner check in the
+  model 11 failures (`test_model_refuses_other_employees`); with an employee id taken from the address `test_values_of_the_request_ignored`
+  failed, because the model refused the other employee (403).
 - [ ] T048 [US8] Documents: `CHANGELOG.md`, `docs/level-1-changes.md`, security model, glossary, README of the core addon, contracts and quickstart of spec 003, gaps;
   `make i18n`.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestTranslations`

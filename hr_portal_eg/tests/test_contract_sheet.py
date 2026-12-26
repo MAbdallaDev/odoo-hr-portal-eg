@@ -1,7 +1,10 @@
 """My Contract as one sheet, and the same sheet as a PDF (spec 018, C-16)."""
 
 import base64
+import json
+import logging
 import re
+from datetime import timedelta
 from io import BytesIO
 from unittest.mock import patch
 
@@ -9,12 +12,13 @@ from lxml import html
 from PIL import Image
 
 from odoo import Command
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 from odoo.tools.misc import format_date
 from odoo.tools.pdf import PdfFileReader
 
+from ..tools.validation import HpeUserError
 from .common_profile import HpeProfileHttpCommon
 from .translation_helpers import HpeArabicMixin
 
@@ -289,3 +293,166 @@ class TestContractPdf(HpeContractSheetMixin, HpeProfileHttpCommon):
                 sheet = self._sheet(self._pdf_html())
                 self.assertEqual(bool(sheet.xpath(".//img")), drawn)
                 self.assertEqual(bool(sheet.find_class("o_hpe_sheet_mark")), not drawn)
+
+
+@tagged("post_install", "-at_install", "hpe_security")
+class TestContractPdfSecurity(HpeContractSheetMixin, HpeProfileHttpCommon):
+    REPORT = "hr_portal_eg.report_hpe_contract"
+    # Values of the contract of employee A, in every form in which they could leak.
+    SECRETS = ("HPE Sales Rep", "HPE Manager Mia", "5,233", "5233", "%PDF")
+
+    def _assert_no_contract(self, response):
+        for secret in self.SECRETS:
+            self.assertNotIn(secret, response.text)
+        self.assertNotIn("pdf", response.headers.get("Content-Type", ""))
+
+    def test_other_people(self):
+        self.assertRedirectsToLogin(PDF)
+        no_access = self._hpe_new_user("hpe_no_access", "base.group_portal")
+        self._hpe_new_employee("HPE No Access", no_access).hpe_portal_enabled = False
+        with self._fake_engine():
+            for login in ("hpe_customer", "hpe_no_access"):
+                with self.subTest(login=login):
+                    response = self._hpe_get_page(PDF, login=login)
+                    self.assertEqual(response.status_code, 303)
+                    self.assertURLEqual(
+                        response.headers["Location"], "/my?hpe_notice=no_access"
+                    )
+        self.assertFalse(self.rendered)
+        # Access taken away while logged in.
+        self._hpe_login("hpe_emp_a")
+        self.employee_a.hpe_portal_enabled = False
+        with self._fake_engine():
+            response = self.url_open(PDF, allow_redirects=False)
+        self.assertEqual(response.status_code, 303)
+        self.assertFalse(self.rendered)
+
+    def test_values_of_the_request_ignored(self):
+        own = self._pdf_html()
+        context = json.dumps(
+            {"uid": 1, "lang": "ar_001", "active_ids": [self.employee_b.id]}
+        )
+        forged = self._pdf_html(
+            f"{PDF}?employee_id={self.employee_b.id}&docids={self.employee_b.id}"
+            f"&version_id={self.old_version.id}&report_type=html&context={context}"
+        )
+        self.assertEqual(words(self._sheet(forged)), words(self._sheet(own)))
+        self.assertHpeNotFound(f"{PDF}/{self.employee_b.id}")
+
+    def test_second_company(self):
+        self.employee_c.sudo().wage = 6611.0
+        self._hpe_set_show_wage(self.company_b, True)
+        document = words(self._sheet(self._pdf_html(login="hpe_emp_c")))
+        self.assertIn(self.company_b.name, document)
+        self.assertIn(self.employee_c.name, document)
+        self.assertIn("6,611.00", document)
+        for text in ("HPE Employee A", "HPE Sales Rep", self.company_a.name):
+            self.assertNotIn(text, document)
+        document = words(self._sheet(self._pdf_html()))
+        for text in (self.employee_c.name, "6,611", self.company_b.name):
+            self.assertNotIn(text, document)
+
+    def test_model_refuses_other_employees(self):
+        """The model checks the owner itself (project brief, rule 10)."""
+        for user, employee in (
+            (self.user_b, self.employee_a),
+            (self.user_c, self.employee_a),
+            (self.user_customer, self.employee_a),
+            (self.env.ref("base.public_user"), self.employee_a),
+            (self.user_a, self.employee_c),
+        ):
+            for method in ("_hpe_contract_document", "_hpe_contract_pdf"):
+                with (
+                    self.subTest(user=user.login, method=method),
+                    self._fake_engine(),
+                    self.assertRaises(AccessError),
+                ):
+                    getattr(employee.with_user(user), method)()
+        self.assertFalse(self.rendered)
+
+    def test_generic_report_routes(self):
+        self._hpe_set_show_wage(self.company_a, True)
+        ids = f"{self.employee_a.id},{self.employee_b.id}"
+        context = '{"uid":2,"force_report_rendering":true}'
+        paths = [
+            f"/report/{converter}/{name}{docids}{query}"
+            for converter in ("html", "pdf", "text")
+            for name in (self.REPORT, "hr_portal_eg.portal_hpe_contract_sheet")
+            for docids in ("", f"/{self.employee_a.id}", f"/{ids}")
+            for query in ("", f"?context={context}")
+        ]
+        paths.extend(
+            f'/report/download?data=["/report/pdf/{self.REPORT}{docids}","qweb-pdf"]'
+            for docids in ("", f"/{self.employee_a.id}")
+        )
+        loggers = ("odoo.http", "odoo.addons.web.controllers.report")
+        for login in ("hpe_emp_a", "hpe_emp_b", "hpe_emp_c", "hpe_customer"):
+            self._hpe_login(login)
+            for path in paths:
+                with self.subTest(login=login, path=path), mute_logger(*loggers):
+                    self._assert_no_contract(self.url_open(path))
+        self.logout()
+        for path in paths[:2]:
+            self.assertRedirectsToLogin(path)
+
+    def test_no_report_record(self):
+        """Without a record Odoo's report routes have nothing to print (D18)."""
+        reports = self.env["ir.actions.report"].search(
+            [("report_name", "=like", "hr_portal_eg%")]
+        )
+        self.assertFalse(reports)
+        self.assertNotIn(f"report.{self.REPORT}", self.env)
+
+    def test_hostile_values_escaped(self):
+        hostile = '<script>alert(1)</script>"><img src=x onerror=alert(1)>'
+        self.employee_a.sudo().name = hostile
+        self.manager.sudo().name = hostile
+        self.company_a.name = hostile
+        self.location.sudo().name = hostile
+        text = self._pdf_html()
+        document = html.fromstring(text)
+        self.assertFalse(document.xpath("//script | //img | //@onerror"))
+        self.assertEqual(text.count("&lt;script&gt;alert(1)"), 5)
+
+    def test_nothing_in_logs(self):
+        self._hpe_set_show_wage(self.company_a, True)
+        self.engine_result = UserError("HPE Sales Rep 5,233.00")
+        self._hpe_login("hpe_emp_a")
+        with self._fake_engine(), self.assertLogs(level=logging.DEBUG) as logs:
+            response = self.url_open(PDF, allow_redirects=False)
+        self.assertEqual(response.status_code, 303)
+        ours = [line for line in logs.output if MODEL_LOGGER in line]
+        self.assertEqual(len(ours), 1)
+        self.assertIn("UserError", ours[0])
+        for line in logs.output:
+            for secret in ("HPE Sales Rep", "5,233"):
+                self.assertNotIn(secret, line)
+
+    def test_failure_is_our_own_error(self):
+        self.engine_result = OSError("disk")
+        employee = self.employee_a.with_user(self.user_a)
+        with (
+            self._fake_engine(),
+            mute_logger(MODEL_LOGGER),
+            self.assertRaises(HpeUserError) as caught,
+        ):
+            employee._hpe_contract_pdf()
+        self.assertEqual(str(caught.exception), FAILED)
+
+    def test_private_methods_not_callable(self):
+        for method in (
+            "_hpe_contract_sheet_values",
+            "_hpe_contract_logo",
+            "_hpe_contract_document",
+            "_hpe_contract_pdf",
+        ):
+            with self.subTest(method=method):
+                self.assertCallKwDenied(
+                    "hpe_emp_a", "hr.employee", method, [[self.employee_a.id]]
+                )
+
+    def test_old_and_future_versions_absent(self):
+        text = self._pdf_html()
+        self.assertLess(self.old_version.date_version, self.today - timedelta(days=1))
+        for marker in ("old_job_title", "future_job_title", "manager_email"):
+            self.assertNotIn(self.HPE_MARKERS[marker], text)
