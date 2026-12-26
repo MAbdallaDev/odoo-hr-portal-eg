@@ -33,6 +33,10 @@ arrow of the select), `.form-check-input`, `.input-group-text`, `.table --table-
 `.btn-outline-danger`, `.btn-close`, `.text-primary`, `.text-danger`, `.text-muted` inside a dialog or a menu, `.bg-light` (from `--light-rgb`),
 `.o_portal_navbar_content`, `.o_portal_security_body section`, the grey Odoo logo of the footer.
 
+Found by the pictures, not by reading (T004): **every `.card .card-body` is painted white with black text**
+(`:where(.card:not([data-vxml])) .card-body`, specificity 0,4,0), `.bg-100` (the cards of `/my`), `.btn-light` and `.alert-secondary` (the
+password page). The language button of the footer is `btn-outline-secondary`, light orange: 2.2:1 on white, in light too.
+
 `.card` also sets `--body-color: var(--card-color)` with an empty `--card-color`: inside a card `var(--body-color)` is not valid and the
 text takes the colour of its parent.
 
@@ -55,6 +59,16 @@ Checked by `TestThemeContrast` in both modes on the compiled stylesheet. Text 4.
 | text of `.btn-primary`, `.btn-danger` | its background, and on hover | 4.5 |
 | background of `.btn-primary`, `.btn-danger` | `--body-bg` | 3 |
 | text of `.btn-outline-primary`, `.btn-outline-danger` | `--body-bg`, `--tertiary-bg` | 4.5 |
+| text of `.bg-100`, `.btn-light` (dark) | its background, and on hover | 4.5 |
+| language button of the footer | `--body-bg`, `--tertiary-bg` | 4.5 |
+
+The test calculates the pairs of the stylesheet. What a page really draws (which rule wins) is measured in a browser by T004 and T007.
+
+## R7. What the measurement in a browser saw (2026-12-27)
+
+Headless Chrome on the demo data, user Mona, English and Arabic, 1280 and 360 px, light and dark: 94 views, 3414 texts, field edges and
+icons. No pair below AA, lowest text contrast 4.53 in both modes, no view wider than the screen, no light surface left in dark. The login
+page had no marker.
 
 ## R5. No flash
 

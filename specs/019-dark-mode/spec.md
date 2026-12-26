@@ -101,6 +101,7 @@ half applied: a page either has the button and both modes, or it is as before.
 | 3 | The button | two states; a press stores the choice for good | a third "as the device" state: clear the browser data to get it back |
 | 4 | Where the choice is kept | the browser | a field of the user (a write route and a database change) |
 | 5 | Field edges in light mode | darker than Odoo's, on our pages only, to reach 3:1 | Odoo's light grey edge (1.3:1) |
+| 6 | Other changes of light mode, on the same pages | a 2 px focus outline on buttons and fields; the language button of the footer takes the text colour, not Odoo's light orange (2.2:1) | leaving them below AA |
 
 ## Out of scope
 

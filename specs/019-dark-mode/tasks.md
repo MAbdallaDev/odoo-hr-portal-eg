@@ -47,13 +47,18 @@ download is touched.
 
 ## Phase 3: look at it (US1, US3)
 
-- [ ] T004 [US3] Pictures of the pages in light and dark, English and Arabic, desktop and 360 px, in `.tools/dark-preview/` (not in git),
+- [X] T004 [US3] Pictures of the pages in light and dark, English and Arabic, desktop and 360 px, in `.tools/dark-preview/` (not in git),
   from a demo database `hrp_dark_demo`; a script measures the contrast of every visible text and field edge on those pages in dark and
   light. Fix what it finds.
-  Test: `node .tools/dark-preview/shoot.js` (not part of the repository)
+  Test: `sh .tools/dark-preview/run.sh` with the demo server on port 8160 (the script is not part of the repository)
   Covers: SC-003.
-  Evidence: (fill)
-- [ ] T005 [US1] `docs/design/design-guide.md` §1, §7 and §8 (the theme file; dark mode is built), `specs/019-dark-mode/quickstart.md`.
+  Evidence: the last run on `hrp_dark_demo` -> 94 views, 3414 texts, field edges and icons measured, 0 views below AA, lowest text contrast
+  4.53 in light and in dark, no view wider than the screen; keyboard reaches the button (2 px ring), Enter changes and stores the choice,
+  44 by 44 px; without JavaScript the device decides; print stays light; the login page has no marker. It found white card bodies, the
+  footer language button at 2.24:1, the button wrapping under the photo at 360 px and light surfaces on `/my` and the password page; the
+  new tests in `test_theme.py` failed first and pass after the fix. `make test ADDON=hr_portal_eg` afterwards -> 0 failed of 595 tests,
+  clean log. 2026-12-27
+- [ ] T005 [US1] `docs/design/design-guide.md` §1 and §7 (the theme file; dark mode is built), `specs/019-dark-mode/quickstart.md`.
   Covers: FR-007.
   Evidence: (fill)
 - [ ] T006 [MANUAL] [US1] [US2] The maintainer walks `quickstart.md` on a computer and a phone.
@@ -126,13 +131,13 @@ T001 → T002 → T003 → T004 → T005. T006 after T005. Phase 4 after the mer
 
 | Number | Value | Command, date |
 |---|---|---|
-| Tests of `hr_portal_eg` | 592, 0 failed | `make test ADDON=hr_portal_eg`, 2026-12-27 |
-| Tests of `hr_portal_eg_leave` | (fill) | |
-| Lowest measured contrast on the pages | (fill) | |
+| Tests of `hr_portal_eg` | 595, 0 failed | `make test ADDON=hr_portal_eg`, 2026-12-27 |
+| Tests of `hr_portal_eg_leave` | 367, 0 failed | `make test ADDON=hr_portal_eg_leave`, 2026-12-27 |
+| Lowest measured contrast on the pages | 4.53 in light and in dark | `sh .tools/dark-preview/run.sh`, 2026-12-27 |
 
 ## Definition of done
 
-- [X] T001 to T005 ticked with evidence.
+- [ ] T001 to T005 ticked with evidence.
 - [ ] Tests of the core and leave addons pass; `make lint` passes.
 - [ ] Pictures made; the databases `hrp_dark_*` dropped.
 - [ ] After 018: T007 to T010.

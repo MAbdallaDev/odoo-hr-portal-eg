@@ -14,6 +14,7 @@ from .test_contract_sheet import HpeContractSheetMixin
 from .theme_helpers import (
     DARK_AUTO,
     DARK_CHOSEN,
+    THEME_ROOT,
     Stylesheet,
     parse_css,
 )
@@ -29,7 +30,7 @@ NAMED_COLOUR = re.compile(
     r":[^;{}]*?(?<![\w$.-])"
     r"(white|black|red|green|blue|gray|grey|orange|yellow|purple|silver)(?![\w(-])"
 )
-TONES = ("primary", "success", "info", "warning", "danger")
+TONES = ("primary", "secondary", "success", "info", "warning", "danger")
 PAGES = ("--body-bg", "--tertiary-bg")
 
 
@@ -116,9 +117,7 @@ class TestThemeColours(TransactionCase):
         # @media and @supports.
         found = list(selectors(source))
         self.assertTrue(found)
-        self.assertEqual(
-            [s for s in found if not s.startswith("html:has(.o_hpe_theme)")], []
-        )
+        self.assertEqual([s for s in found if not s.startswith(THEME_ROOT)], [])
 
 
 @tagged("post_install", "-at_install")
@@ -165,6 +164,45 @@ class TestThemeContrast(TransactionCase):
             ],
             4.5,
         )
+
+    def test_card_body_and_footer(self):
+        """Odoo paints every card body white, and the language button light orange."""
+        dark = self.sheet.dark_block(DARK_CHOSEN)
+        body = dark.get(" .card .card-body", {})
+        self.assertEqual(body.get("background-color"), "transparent")
+        self.assertEqual(body.get("color"), "var(--o-hpe-text)")
+        muted = dark.get(" .card .card-body .text-muted", {})
+        self.assertEqual(muted.get("color"), "var(--secondary-color) !important")
+        language = [
+            declarations["--btn-color"]
+            for _media, selector, declarations in self.sheet.rules
+            if selector.startswith(THEME_ROOT + " .o_footer_copyright")
+            and "--btn-color" in declarations
+        ]
+        self.assertTrue(language)
+        self._check(
+            [(colour, f"var({name})") for colour in language for name in PAGES]
+            + [("var(--body-color)", "var(--body-bg)")],
+            4.5,
+        )
+
+    def test_light_surfaces_are_dark(self):
+        """/my and the password page: readable is not enough, they were still white."""
+        dark = self.sheet.dark_block(DARK_CHOSEN)
+        card = dark.get(" .bg-100", {})
+        button = dark.get(" .btn-light", {})
+        self.assertEqual(card.get("background-color"), "var(--secondary-bg) !important")
+        self.assertEqual(button.get("--btn-bg"), "var(--secondary-bg)")
+        for background in ("--secondary-bg-subtle", "--secondary-bg"):
+            colour = self.sheet.colour("dark", f"var({background})")
+            self.assertLess(colour[0], 90, background)
+        for text, back in (
+            (card.get("color"), card.get("background-color")),
+            (button.get("--btn-color"), button.get("--btn-bg")),
+            (button.get("--btn-hover-color"), button.get("--btn-hover-bg")),
+        ):
+            ratio = self.sheet.contrast("dark", text, back)
+            self.assertGreaterEqual(ratio, 4.5, (text, back))
 
     def test_welcome_band(self):
         self._check([("white", "rgb(var(--primary-rgb))")], 4.5)
@@ -342,6 +380,14 @@ class TestThemeButton(HpeThemeMixin, HpeProfileHttpCommon):
 
         self.assertLess(tags.index("hpe_theme_boot"), tags.index("top"))
         self.assertLess(tags.index("hpe_theme_boot"), tags.index("main"))
+
+    def test_header_stays_on_one_row(self):
+        """On a narrow phone the name of the company is cut, the button never wraps."""
+        source = (Path(__file__).parents[2] / THEME_FILE).read_text()
+        [rule] = re.findall(r"\.o_hpe_theme\) #top_menu \{([^}]*)\}", source)
+
+        self.assertIn("flex-wrap: nowrap;", rule)
+        self.assertIn("flex: none;", rule)
 
     def test_button_size(self):
         source = (Path(__file__).parents[2] / THEME_FILE).read_text()

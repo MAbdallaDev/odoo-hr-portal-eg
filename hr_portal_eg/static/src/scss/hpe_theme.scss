@@ -22,6 +22,18 @@ html:has(.o_hpe_theme)
   outline-offset: 2px;
 }
 
+// The language button of the footer is light orange in Odoo (2.2:1 on white).
+html:has(.o_hpe_theme) .o_footer_copyright .js_language_selector .btn {
+  --btn-color: var(--body-color);
+  --btn-border-color: transparent;
+  --btn-hover-color: var(--body-color);
+  --btn-hover-bg: var(--tertiary-bg);
+  --btn-hover-border-color: transparent;
+  --btn-active-color: var(--body-color);
+  --btn-active-bg: var(--tertiary-bg);
+  --btn-active-border-color: transparent;
+}
+
 // The dark values. Bootstrap's variables first, then the components whose colours Odoo
 // compiled as fixed values (research.md R3).
 @mixin hpe-dark {
@@ -52,6 +64,9 @@ html:has(.o_hpe_theme)
   --primary-text-emphasis: #e8d5e2;
   --primary-bg-subtle: #45303f;
   --primary-border-subtle: #6b4a62;
+  --secondary-text-emphasis: #f6e1cb;
+  --secondary-bg-subtle: #302922;
+  --secondary-border-subtle: #907b65;
   --success-text-emphasis: #8fd5a0;
   --success-bg-subtle: #0f2e18;
   --success-border-subtle: #2b6b3d;
@@ -93,6 +108,18 @@ html:has(.o_hpe_theme)
 
   .card {
     --card-bg: var(--body-bg);
+  }
+
+  // Odoo paints every card body white with black text.
+  .card .card-body {
+    --background-color: transparent;
+    --color: var(--o-hpe-text);
+    background-color: transparent;
+    color: var(--o-hpe-text);
+  }
+
+  .card .card-body .text-muted {
+    color: var(--secondary-color) !important;
   }
 
   .modal {
@@ -167,6 +194,27 @@ html:has(.o_hpe_theme)
     --btn-active-border-color: var(--o-hpe-button-hover-bg);
     --btn-disabled-bg: var(--o-hpe-button-bg);
     --btn-disabled-border-color: var(--o-hpe-button-bg);
+  }
+
+  // Odoo's light surfaces: the cards of /my, the buttons of the password page.
+  .bg-100 {
+    background-color: var(--secondary-bg) !important;
+    color: var(--o-hpe-text) !important;
+  }
+
+  .btn-light {
+    --btn-color: var(--o-hpe-text);
+    --btn-bg: var(--secondary-bg);
+    --btn-border-color: var(--secondary-bg);
+    --btn-hover-color: var(--emphasis-color);
+    --btn-hover-bg: var(--border-color);
+    --btn-hover-border-color: var(--border-color);
+    --btn-active-color: var(--emphasis-color);
+    --btn-active-bg: var(--border-color);
+    --btn-active-border-color: var(--border-color);
+    --btn-disabled-color: var(--secondary-color);
+    --btn-disabled-bg: var(--secondary-bg);
+    --btn-disabled-border-color: var(--secondary-bg);
   }
 
   .btn-outline-primary {
@@ -262,6 +310,8 @@ html:has(.o_hpe_theme)
 
 // The button of the header.
 html:has(.o_hpe_theme) #top_menu {
+  flex: none;
+  flex-wrap: nowrap;
   align-items: center;
 }
 

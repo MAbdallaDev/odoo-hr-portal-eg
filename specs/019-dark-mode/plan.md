@@ -49,6 +49,9 @@ them other values. Our own additions: `--o-hpe-control-border`, `--o-hpe-focus` 
 **Both modes, on themed pages only.** Edges of fields take `--o-hpe-control-border` and focus gets a 2 px `--o-hpe-focus` outline: Odoo's own
 edge (1.3:1) and focus shadow (25 % of the primary colour) do not reach 3:1.
 
+**Header.** The list of the header does not wrap: on a narrow phone the name of the company is cut further, the button stays beside the
+photo.
+
 **Who.** `not website and hpe_header['has_menu'] and (hpe_page_key or path in ('/my', '/my/home', '/my/security'))`, computed in the header of
 the layout.
 
