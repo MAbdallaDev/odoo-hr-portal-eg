@@ -157,7 +157,7 @@ class TestContractPage(HpeProfileHttpCommon):
         self.assertIn("HPE Flex", markup)
         self.assertIn("37.5", markup)
         self.assertNotIn("Monday", markup)
-        self.assertNotIn("<li", markup)
+        self.assertNotIn("<table", markup)
 
     def test_shows_second_time(self):
         response = self._hpe_get_page("/my/ess/contract")
@@ -402,6 +402,8 @@ class TestProfileTemplates(HpeProfileCommon):
     VIEW_XML_IDS = (
         "hr_portal_eg.portal_hpe_profile",
         "hr_portal_eg.portal_hpe_contract",
+        "hr_portal_eg.portal_hpe_contract_sheet",
+        "hr_portal_eg.report_hpe_contract",
         "hr_portal_eg.portal_hpe_department",
         "hr_portal_eg.portal_hpe_info_row",
     )
@@ -441,7 +443,9 @@ class TestProfileTemplates(HpeProfileCommon):
                 self.assertNotIn("t-esc", arch)
                 self.assertNotIn("|safe", arch)
                 self.assertNotIn("Markup", arch)
-                self.assertIn("t-out", arch)
+                # These two show their values through the template of the sheet.
+                if not xml_id.endswith(("portal_hpe_contract", "report_hpe_contract")):
+                    self.assertIn("t-out", arch)
 
     def test_no_form_in_arch(self):
         for xml_id, arch in self._archs():
@@ -633,8 +637,10 @@ class TestProfileDesign(HpeProfileHttpCommon):
         self._hpe_login("hpe_emp_a")
         for section_id, path in self.PAGES:
             with self.subTest(page=path, state="normal"):
-                markup = self._section_markup(self._document(path), section_id)
-                self.assertNotIn("<a ", markup)
+                section = self._document(path).get_element_by_id(section_id)
+                links = [link.get("href") for link in section.xpath(".//a")]
+                allowed = ["/my/ess/contract/pdf"] if path.endswith("contract") else []
+                self.assertEqual(links, allowed)
         empty_contract = self.employee_a._hpe_empty_contract_values()
         model = type(self.env["hr.employee"])
         with patch.object(model, "_hpe_contract_values", return_value=empty_contract):
@@ -719,7 +725,7 @@ class TestProfileDesign(HpeProfileHttpCommon):
             _class_xpath("o_hpe_week") + "[ancestor::*[@id='hpe_contract_schedule']]"
         )
         self.assertEqual(len(weeks), 1)
-        self.assertEqual(len(weeks[0].xpath("./li")), 5)
+        self.assertEqual(len(weeks[0].xpath("./tbody/tr")), 5)
         calendar = self.env["resource.calendar"].create(
             {
                 "name": "HPE Flex Design",
@@ -750,10 +756,6 @@ class TestProfileDesign(HpeProfileHttpCommon):
         self.assertNotIn("btn-secondary", rules)
         self.assertIsNone(re.search(r"--secondary(?![\w-])", rules), "secondary colour")
         self.assertIsNone(re.search(r"\b(?:left|right)\b", rules), "physical direction")
-        self.assertRegex(
-            rules,
-            r"#hpe_contract_wage\s*\{[^}]*display:\s*contents",
-        )
         # The links are 44 px high: center the separators and the page name on them.
         self.assertRegex(
             rules,

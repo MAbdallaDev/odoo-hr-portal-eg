@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 19:04+0000\n"
-"PO-Revision-Date: 2026-12-26 19:04+0000\n"
+"POT-Creation-Date: 2026-12-26 20:24+0000\n"
+"PO-Revision-Date: 2026-12-26 20:24+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ar\n"
@@ -17,13 +17,34 @@ msgstr ""
 "Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
 
 #. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
+msgid "1. Parties"
+msgstr "أولًا: طرفا العقد"
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
+msgid "2. Job"
+msgstr "ثانيًا: الوظيفة"
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
+msgid "3. Contract period"
+msgstr "ثالثًا: مدة العقد"
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
+msgid "4. Working hours"
+msgstr "رابعًا: مواعيد العمل"
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
+msgid "5. Wage"
+msgstr "خامسًا: الأجر"
+
+#. module: hr_portal_eg
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
-msgid ""
-"<br/>\n"
-"                                            <span class=\"fw-normal\">or</span>"
-msgstr ""
-"<br/>\n"
-"                                            <span class=\"fw-normal\">أو</span>"
+msgid "<i class=\"fa fa-download me-2\" aria-hidden=\"true\"/>Download PDF"
+msgstr "<i class=\"fa fa-download me-2\" aria-hidden=\"true\"/>تحميل PDF"
 
 #. module: hr_portal_eg
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_user_menu
@@ -47,6 +68,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.res_config_settings_view_form
 msgid "<span class=\"ms-2\">MB</span>"
 msgstr "<span class=\"ms-2\">ميجابايت</span>"
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
+msgid "<span>or</span>"
+msgstr "<span>أو</span>"
 
 #. module: hr_portal_eg
 #. odoo-python
@@ -126,13 +152,12 @@ msgid "Config Settings"
 msgstr "تهيئة الإعدادات"
 
 #. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.res_config_settings_view_form
 msgid "Contract"
 msgstr "العقد"
 
 #. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 msgid "Contract type"
 msgstr "نوع العقد"
 
@@ -147,7 +172,17 @@ msgid "Created on"
 msgstr "أنشئ في"
 
 #. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
+msgid "Date of issue"
+msgstr "تاريخ الإصدار"
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
+msgid "Day"
+msgstr "اليوم"
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_department
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_profile
 msgid "Department"
@@ -167,6 +202,7 @@ msgstr "اسم العرض"
 #. module: hr_portal_eg
 #: model:ir.model,name:hr_portal_eg.model_hr_employee
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__employee_id
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 msgid "Employee"
 msgstr "الموظف"
 
@@ -192,7 +228,17 @@ msgid "Employee Self-Service"
 msgstr "بوابة الموظف"
 
 #. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
+msgid "Employer"
+msgstr "جهة العمل"
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
+msgid "Employment contract details"
+msgstr "بيانات عقد العمل"
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 msgid "End date"
 msgstr "تاريخ نهاية العقد"
 
@@ -206,6 +252,15 @@ msgstr "منتهي"
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__user_id
 msgid "Existing User"
 msgstr "مستخدم موجود"
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
+msgid ""
+"For information only. Taken from HR data; it does not replace the signed "
+"contract."
+msgstr ""
+"هذا المستند للاطلاع فقط، مأخوذ من بيانات الموارد البشرية، ولا يغني عن نسخة "
+"العقد الموقّعة."
 
 #. module: hr_portal_eg
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.hr_portal_access_wizard_view_form
@@ -233,6 +288,11 @@ msgid "Home"
 msgstr "الصفحة الرئيسية"
 
 #. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
+msgid "Hours"
+msgstr "المواعيد"
+
+#. module: hr_portal_eg
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_employee__id
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__id
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_work_location__id
@@ -244,12 +304,7 @@ msgid "ID"
 msgstr "المُعرف"
 
 #. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
-msgid "Job"
-msgstr "الوظيفة"
-
-#. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_profile
 msgid "Job title"
 msgstr "المسمى الوظيفي"
@@ -281,7 +336,7 @@ msgid "Login (Email)"
 msgstr "اسم الدخول (البريد الإلكتروني)"
 
 #. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_department
 msgid "Manager"
 msgstr "المدير"
@@ -298,7 +353,7 @@ msgid "Maximum Upload Size (MB)"
 msgstr "الحد الأقصى لحجم الملف (ميجابايت)"
 
 #. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 msgid "Monthly gross wage"
 msgstr "الأجر الشهري الإجمالي"
 
@@ -369,7 +424,7 @@ msgid "Not Granted"
 msgstr "غير ممنوح"
 
 #. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_info_row
 msgid "Not set"
 msgstr "غير محدد"
@@ -392,7 +447,7 @@ msgid "Only HR officers can grant or revoke portal access."
 msgstr "منح الدخول إلى البوابة أو سحبه متاح لمسؤولي الموارد البشرية فقط."
 
 #. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 msgid "Open-ended"
 msgstr "غير محدد المدة"
 
@@ -589,14 +644,22 @@ msgid "Something went wrong. Please try again or contact HR."
 msgstr "حدث خطأ ما. حاول مرة أخرى أو تواصل مع الموارد البشرية."
 
 #. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 msgid "Start date"
 msgstr "تاريخ بداية العقد"
 
 #. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 msgid "Status"
 msgstr "الحالة"
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/controllers/profile.py:0
+#: code:addons/hr_portal_eg/models/hr_employee_profile.py:0
+msgid "The PDF could not be created. Please try again later or contact HR."
+msgstr ""
+"تعذّر إنشاء ملف PDF. يُرجى المحاولة لاحقًا أو التواصل مع الموارد البشرية."
 
 #. module: hr_portal_eg
 #. odoo-python
@@ -678,7 +741,7 @@ msgid "This file type is not allowed. Allowed types: PDF, JPEG, PNG, WEBP."
 msgstr "نوع الملف غير مسموح. الأنواع المسموحة: PDF وJPEG وPNG وWEBP."
 
 #. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 msgid "Trial period end"
 msgstr "نهاية فترة الاختبار"
 
@@ -708,7 +771,7 @@ msgid "Work email"
 msgstr "البريد الإلكتروني للعمل"
 
 #. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 msgid "Work location"
 msgstr "موقع العمل"
 
@@ -721,11 +784,6 @@ msgstr "محمول العمل"
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_profile
 msgid "Work phone"
 msgstr "هاتف العمل"
-
-#. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
-msgid "Working schedule"
-msgstr "جدول العمل"
 
 #. module: hr_portal_eg
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_department
@@ -743,6 +801,12 @@ msgstr "غير مسموح لك بتغيير هذه البيانات بنفسك. 
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_department
 msgid "You are not assigned to a department yet."
 msgstr "لم يتم تحديد قسم لك بعد."
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_employee_profile.py:0
+msgid "You can only open your own contract."
+msgstr "يمكنك فتح بيانات عقدك فقط."
 
 #. module: hr_portal_eg
 #. odoo-python
@@ -776,7 +840,7 @@ msgid "colleagues."
 msgstr "زميلًا."
 
 #. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 msgid "hours per week"
 msgstr "ساعة في الأسبوع"
 

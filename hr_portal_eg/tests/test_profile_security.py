@@ -819,6 +819,9 @@ class TestSudoInventory(HpeProfileHttpCommon):
         ("models/hr_employee.py", "_hpe_account_header_values"),
         ("models/hr_employee_profile.py", "_hpe_profile_values"),
         ("models/hr_employee_profile.py", "_hpe_contract_values"),
+        ("models/hr_employee_profile.py", "_hpe_contract_sheet_values"),
+        ("models/hr_employee_profile.py", "_hpe_contract_logo"),
+        ("models/hr_employee_profile.py", "_hpe_contract_pdf"),
         ("models/hr_employee_profile.py", "_hpe_department_values"),
         ("controllers/account_guard.py", "_hpe_partner_is_employee_contact"),
     }

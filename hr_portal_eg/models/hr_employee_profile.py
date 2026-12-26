@@ -1,9 +1,19 @@
 # pylint: disable=consider-merging-classes-inherited
+import logging
+from subprocess import SubprocessError
+
 from odoo import models
+from odoo.exceptions import AccessError, UserError
 from odoo.tools.image import image_data_uri
 from odoo.tools.misc import format_amount, format_date, get_lang
 
 from ..tools import profile as hpe_profile
+from ..tools.validation import HpeUserError
+
+_logger = logging.getLogger(__name__)
+
+# What wkhtmltopdf can draw: not SVG, whose content may load other files, and not WebP.
+HPE_PDF_LOGO_TYPES = ("data:image/png;", "data:image/jpg;", "data:image/gif;")
 
 
 class HrEmployee(models.Model):
@@ -127,6 +137,87 @@ class HrEmployee(models.Model):
             if wage > 0:
                 values["wage"] = format_amount(self.env, wage, version.currency_id)
         return values
+
+    def _hpe_contract_sheet_values(self):
+        """Return the plain values of the contract sheet, on the page and the PDF."""
+        self.ensure_one()
+        # sudo: portal users cannot read hr.employee; own name and own company only.
+        employee = self.sudo()
+        company = employee.company_id
+        return {
+            "contract": self._hpe_contract_values(),
+            "company": company.name or "",
+            "company_id": company.id,
+            "has_logo": not company.uses_default_logo,
+            "initials": hpe_profile.company_initials(company.name),
+            "employee": employee._hpe_local_name(),
+            "issue_date": format_date(self.env, self._hpe_today()),
+        }
+
+    def _hpe_contract_logo(self):
+        """Return the logo of the own company as a data address, "" for the initials."""
+        self.ensure_one()
+        # sudo: portal users cannot read hr.employee; the logo of the own company only.
+        company = self.sudo().company_id
+        logo = company.logo_web
+        if company.uses_default_logo or not logo:
+            return ""
+        source = image_data_uri(logo if isinstance(logo, bytes) else logo.encode())
+        return source if source.startswith(HPE_PDF_LOGO_TYPES) else ""
+
+    def _hpe_contract_document(self):
+        """Return the HTML of the contract PDF, "" when there is no contract version.
+
+        The owner is checked here too, not only in the route (project brief, rule 10).
+        """
+        self.ensure_one()
+        if self != self.env["hr.employee"]._hpe_get_portal_employee():
+            raise AccessError(self.env._("You can only open your own contract."))
+        sheet = self._hpe_contract_sheet_values()
+        if not sheet["contract"]["has_version"]:
+            return ""
+        lang = get_lang(self.env)
+        values = {
+            "sheet": sheet,
+            "logo_src": self._hpe_contract_logo(),
+            "html_lang": lang.code.replace("_", "-"),
+            "html_dir": lang.direction,
+        }
+        return self.env["ir.qweb"]._render("hr_portal_eg.report_hpe_contract", values)
+
+    def _hpe_contract_pdf(self):
+        """Return the contract of the session employee as a PDF, b"" without a version.
+
+        There is no ir.actions.report record on purpose: Odoo's /report/... routes would
+        print it for every login (research D18).
+        """
+        document = self._hpe_contract_document()
+        if not document:
+            return b""
+        # sudo: portal users cannot read the paper format; the document is ready before.
+        engine = self.env["ir.actions.report"].sudo()
+        try:
+            content = engine._run_wkhtmltopdf(
+                [document],
+                specific_paperformat_args={
+                    "data-report-margin-top": 12,
+                    "data-report-margin-bottom": 12,
+                    "data-report-header-spacing": 0,
+                },
+            )
+            problem = "" if content.startswith(b"%PDF-") else "no PDF came back"
+        except (UserError, OSError, SubprocessError) as error:
+            problem = type(error).__name__
+        if problem:
+            # Only the kind of the error: its text may hold values of the document.
+            _logger.warning("The contract PDF could not be created: %s", problem)
+            raise HpeUserError(
+                self.env._(
+                    "The PDF could not be created. "
+                    "Please try again later or contact HR."
+                )
+            )
+        return content
 
     def _hpe_department_values(self):
         """Return the plain strings and rows of the My Department page."""

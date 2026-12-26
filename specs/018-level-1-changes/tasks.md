@@ -558,18 +558,24 @@ Decisions: research D12 to D17. The old tests that change are listed in research
 
 ## Phase 7: third round of 2026-12-26 (C-16)
 
-- [ ] T045 [US8] The sheet: `_hpe_contract_sheet_values`, `portal_hpe_contract_sheet`, `portal_hpe_contract` and the styles. New file
+- [X] T045 [US8] The sheet: `_hpe_contract_sheet_values`, `portal_hpe_contract_sheet`, `portal_hpe_contract` and the styles. New file
   `hr_portal_eg/tests/test_contract_sheet.py`, class `TestContractSheet`: `test_parts_in_order`, `test_wage_part_only_when_shown`, `test_week_is_a_table`,
   `test_logo_or_initials`, `test_empty_state_has_no_button`, `test_arabic_page`.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestContractSheet`
   Covers: FR-033.
-  Evidence: _(command, result, date)_
-- [ ] T046 [US8] [STRONG] The PDF: `_hpe_contract_logo`, `_hpe_contract_document`, `_hpe_contract_pdf`, `report_hpe_contract`, the route and the notice. Class
+  Evidence: 2026-12-26, `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestContractSheet`: 0 failed of 7. Red before the code (all three
+  classes: 18 failed, 10 errors of 27). Old tests of the three cards changed as listed in `research.md` §2. Seen in headless pictures of the
+  Arabic page at desktop width and in a 360 px frame. One commit with T046: both share the template, the catalog and the test file, and the button
+  needs the route.
+- [X] T046 [US8] [STRONG] The PDF: `_hpe_contract_logo`, `_hpe_contract_document`, `_hpe_contract_pdf`, `report_hpe_contract`, the route and the notice. Class
   `TestContractPdf`: `test_same_values_as_the_page`, `test_wage_follows_the_setting`, `test_languages`, `test_headers_and_file_name`,
   `test_real_pdf`, `test_failure_shows_message`, `test_without_version`, `test_logo_formats`.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestContractPdf`
   Covers: FR-034, FR-036.
-  Evidence: _(command, result, date)_
+  Evidence: 2026-12-26, `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestContractPdf`: 0 failed of 9 (`test_document_loads_nothing` was
+  added). Red before the code. The real PDF was downloaded from an own demo database in Arabic and English and looked at: one page,
+  `application/pdf`, 24 and 41 kB, about 1.2 s each. The guard was broken once in a copy (the text of the error in the log instead of its kind):
+  `test_nothing_in_logs` failed.
 - [ ] T047 [US8] [STRONG] Who gets what. Class `TestContractPdfSecurity` (`hpe_security`): `test_other_people`, `test_values_of_the_request_ignored`,
   `test_second_company`, `test_model_refuses_other_employees`, `test_generic_report_routes`, `test_no_report_record`, `test_hostile_values_escaped`,
   `test_nothing_in_logs`, `test_private_methods_not_callable`. Break the owner check once.

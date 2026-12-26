@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 19:04+0000\n"
-"PO-Revision-Date: 2026-12-26 19:04+0000\n"
+"POT-Creation-Date: 2026-12-26 20:24+0000\n"
+"PO-Revision-Date: 2026-12-26 20:24+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -16,10 +16,33 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
+msgid "1. Parties"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
+msgid "2. Job"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
+msgid "3. Contract period"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
+msgid "4. Working hours"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
+msgid "5. Wage"
+msgstr ""
+
+#. module: hr_portal_eg
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
-msgid ""
-"<br/>\n"
-"                                            <span class=\"fw-normal\">or</span>"
+msgid "<i class=\"fa fa-download me-2\" aria-hidden=\"true\"/>Download PDF"
 msgstr ""
 
 #. module: hr_portal_eg
@@ -39,6 +62,11 @@ msgstr ""
 #. module: hr_portal_eg
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.res_config_settings_view_form
 msgid "<span class=\"ms-2\">MB</span>"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
+msgid "<span>or</span>"
 msgstr ""
 
 #. module: hr_portal_eg
@@ -115,13 +143,12 @@ msgid "Config Settings"
 msgstr ""
 
 #. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.res_config_settings_view_form
 msgid "Contract"
 msgstr ""
 
 #. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 msgid "Contract type"
 msgstr ""
 
@@ -136,7 +163,17 @@ msgid "Created on"
 msgstr ""
 
 #. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
+msgid "Date of issue"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
+msgid "Day"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_department
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_profile
 msgid "Department"
@@ -156,6 +193,7 @@ msgstr ""
 #. module: hr_portal_eg
 #: model:ir.model,name:hr_portal_eg.model_hr_employee
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__employee_id
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 msgid "Employee"
 msgstr ""
 
@@ -181,7 +219,17 @@ msgid "Employee Self-Service"
 msgstr ""
 
 #. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
+msgid "Employer"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
+msgid "Employment contract details"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 msgid "End date"
 msgstr ""
 
@@ -194,6 +242,13 @@ msgstr ""
 #. module: hr_portal_eg
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__user_id
 msgid "Existing User"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
+msgid ""
+"For information only. Taken from HR data; it does not replace the signed "
+"contract."
 msgstr ""
 
 #. module: hr_portal_eg
@@ -222,6 +277,11 @@ msgid "Home"
 msgstr ""
 
 #. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
+msgid "Hours"
+msgstr ""
+
+#. module: hr_portal_eg
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_employee__id
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__id
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_work_location__id
@@ -233,12 +293,7 @@ msgid "ID"
 msgstr ""
 
 #. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
-msgid "Job"
-msgstr ""
-
-#. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_profile
 msgid "Job title"
 msgstr ""
@@ -270,7 +325,7 @@ msgid "Login (Email)"
 msgstr ""
 
 #. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_department
 msgid "Manager"
 msgstr ""
@@ -287,7 +342,7 @@ msgid "Maximum Upload Size (MB)"
 msgstr ""
 
 #. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 msgid "Monthly gross wage"
 msgstr ""
 
@@ -358,7 +413,7 @@ msgid "Not Granted"
 msgstr ""
 
 #. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_info_row
 msgid "Not set"
 msgstr ""
@@ -381,7 +436,7 @@ msgid "Only HR officers can grant or revoke portal access."
 msgstr ""
 
 #. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 msgid "Open-ended"
 msgstr ""
 
@@ -568,13 +623,20 @@ msgid "Something went wrong. Please try again or contact HR."
 msgstr ""
 
 #. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 msgid "Start date"
 msgstr ""
 
 #. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 msgid "Status"
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/controllers/profile.py:0
+#: code:addons/hr_portal_eg/models/hr_employee_profile.py:0
+msgid "The PDF could not be created. Please try again later or contact HR."
 msgstr ""
 
 #. module: hr_portal_eg
@@ -653,7 +715,7 @@ msgid "This file type is not allowed. Allowed types: PDF, JPEG, PNG, WEBP."
 msgstr ""
 
 #. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 msgid "Trial period end"
 msgstr ""
 
@@ -683,7 +745,7 @@ msgid "Work email"
 msgstr ""
 
 #. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 msgid "Work location"
 msgstr ""
 
@@ -695,11 +757,6 @@ msgstr ""
 #. module: hr_portal_eg
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_profile
 msgid "Work phone"
-msgstr ""
-
-#. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
-msgid "Working schedule"
 msgstr ""
 
 #. module: hr_portal_eg
@@ -717,6 +774,12 @@ msgstr ""
 #. module: hr_portal_eg
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_department
 msgid "You are not assigned to a department yet."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_employee_profile.py:0
+msgid "You can only open your own contract."
 msgstr ""
 
 #. module: hr_portal_eg
@@ -748,7 +811,7 @@ msgid "colleagues."
 msgstr ""
 
 #. module: hr_portal_eg
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 msgid "hours per week"
 msgstr ""
 
