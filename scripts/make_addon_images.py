@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the store images of the addons: icon.png (128 x 128) and cover.png (1200 x 630).
+"""Draw the images of the addons: icon, cover and the logo of the demo companies.
 
 Usage, from the repository root after `make setup`:
     venv/bin/python scripts/make_addon_images.py
@@ -15,6 +15,7 @@ from PIL import Image, ImageDraw, ImageFont
 PURPLE = (113, 75, 103)  # the background of the core icon
 WHITE = (255, 255, 255)
 SOFT = (226, 214, 222)
+DEMO_LOGO = "hr_portal_eg/static/img/hpe_demo_logo.png"
 SCALE = 8  # draw large, then shrink: smooth edges
 FONTS = Path("odoo-src/odoo/addons/web/static/fonts/lato")
 
@@ -62,6 +63,45 @@ def make_icon(path, draw_symbol):
     image.resize((128, 128), Image.LANCZOS).save(path, optimize=True)
 
 
+def curve_points(start, *curves, steps=60):
+    """Return points on cubic curves, as in an SVG path with absolute numbers."""
+    points = [start]
+    for first, second, end in curves:
+        start = points[-1]
+        for step in range(1, steps + 1):
+            t = step / steps
+            weights = ((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t**2 * (1 - t), t**3)
+            corners = (start, first, second, end)
+            points.append(
+                tuple(
+                    sum(w * c[axis] for w, c in zip(weights, corners, strict=True))
+                    for axis in (0, 1)
+                )
+            )
+    return points
+
+
+def make_demo_logo(path):
+    """Two waves on a round square: `logo` in docs/design/portal-level-1.html."""
+    zoom = 16 * SCALE  # the drawing is 32 wide, the picture 512
+    side = 32 * zoom
+    image = Image.new("RGBA", (side, side), (*PURPLE, 0))
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle((0, 0, side - 1, side - 1), radius=7 * zoom, fill=PURPLE)
+    pen = 1.3 * zoom  # half of the line width
+    for y in (12, 20):
+        wave = curve_points(
+            (7, y),
+            ((10, y - 3), (13, y - 3), (16, y)),
+            ((19, y + 3), (22, y + 3), (25, y)),
+        )
+        for left, top in wave:  # a round pen gives round ends
+            left, top = left * zoom, top * zoom
+            draw.ellipse((left - pen, top - pen, left + pen, top + pen), fill=WHITE)
+    Path(path).parent.mkdir(exist_ok=True)
+    image.resize((512, 512), Image.LANCZOS).save(path, optimize=True)
+
+
 def make_cover(path, icon, titles, subtitle):
     image = Image.new("RGB", (1200, 630), PURPLE)
     draw = ImageDraw.Draw(image)
@@ -77,6 +117,7 @@ def make_cover(path, icon, titles, subtitle):
 
 
 def main():
+    make_demo_logo(DEMO_LOGO)
     folder = "{}/static/description/{}"
     make_icon(folder.format("hr_portal_eg_attendance", "icon.png"), draw_pin)
     make_icon(folder.format("hr_portal_eg_leave", "icon.png"), draw_calendar)

@@ -504,11 +504,13 @@ Decisions: research D12 to D17. The old tests that change are listed in research
   times in a copy: without the employee in the search `test_colleague_never_named` fails (it shows the type of the colleague), without the states
   `test_not_counted_by_odoo` fails, without Odoo's own warning as the gate both fail. No new `sudo()`. `make i18n`: 120 entries, none without
   Arabic. The refusal tests that held the general text now hold the exact one (research.md §2).
-- [ ] T039 [US7] The wave logo: `scripts/make_addon_images.py` writes `hr_portal_eg/static/img/hpe_demo_logo.png`; both demo companies use it. Test:
+- [X] T039 [US7] The wave logo: `scripts/make_addon_images.py` writes `hr_portal_eg/static/img/hpe_demo_logo.png`; both demo companies use it. Test:
   `TestDemoData.test_companies_have_the_demo_logo`; `TestHeaderBrand.test_company_without_logo` keeps the initials tested.
   Test: `make demo-test`
   Covers: FR-031, FR-007.
-  Evidence: _(command, result, date)_
+  Evidence: 2026-12-26. Red first in one run for T039 to T041 (`make demo-test` with own `TEST_DB`: 5 failed, 5 errors of 29): no picture. Then
+  `make demo-test TEST_DB=hrp_demo018a`: 0 failed of 35, clean log. The picture (512 px) was looked at: two white waves on the purple round square
+  of the mockup. `TestHeaderBrand.test_company_without_logo` was not changed (T032).
 - [ ] T040 [US7] "Minya Branch" in `hr_portal_eg/data/hpe_demo_companies.xml`, its geofence and the extra location of Mostafa in
   `hr_portal_eg_attendance/demo/hr_portal_eg_attendance_demo.xml`. Tests: `TestAttendanceDemo.test_geofences`, `test_allowed_locations`.
   Test: `make demo-test`
