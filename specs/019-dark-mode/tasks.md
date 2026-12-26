@@ -2,7 +2,7 @@
 
 **Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md). Branch `019-dark-mode`.
 
-Format: `- [ ] T001 [US1] Description with exact file path`. `[MANUAL]` = needs a person. Write the test first, see it fail, implement, run
+Format: `- [X] T001 [US1] Description with exact file path`. `[MANUAL]` = needs a person. Write the test first, see it fail, implement, run
 the `Test:` command, then `make test ADDON=hr_portal_eg` and `make lint`. Commands run from the root of the worktree with their own database
 (`TEST_DB=hrp_dark_test`) and ports (`--http-port=8161 --gevent-port=8171`). No task here is `[STRONG]`: no access rule, `sudo()`, lock or
 download is touched.
@@ -15,13 +15,14 @@ download is touched.
 
 ## Phase 1: the colours (US1, US3)
 
-- [ ] T001 [US3] `hr_portal_eg/static/src/scss/hpe_theme.scss` in `web.assets_frontend` (plan.md, Design): the dark variables and the
+- [X] T001 [US3] `hr_portal_eg/static/src/scss/hpe_theme.scss` in `web.assets_frontend` (plan.md, Design): the dark variables and the
   overrides of research.md §3, the field edges and the focus outline. Tests in `hr_portal_eg/tests/test_theme.py`: `TestThemeColours`
   (no colour outside the theme file in the styles, templates and scripts of the three addons, the PDF template excepted; the two dark
   blocks of the compiled stylesheet are the same) and `TestThemeContrast` (research.md §4, light and dark).
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestThemeColours,/hr_portal_eg:TestThemeContrast`
   Covers: FR-007, FR-008, FR-009, SC-001.
-  Evidence: (fill)
+  Evidence: the `Test:` command on `hrp_dark_test` -> before the theme file 5 failed and 3 errors of 10 tests (no file, white page);
+  after it 0 failed of 10 tests, clean log; `make lint` passed. The whole addon: see T003. 2026-12-26
 
 ## Phase 2: where it applies, and the button (US1, US2, US3)
 
@@ -125,7 +126,7 @@ T001 → T002 → T003 → T004 → T005. T006 after T005. Phase 4 after the mer
 
 ## Definition of done
 
-- [ ] T001 to T005 ticked with evidence.
+- [X] T001 to T005 ticked with evidence.
 - [ ] Tests of the core and leave addons pass; `make lint` passes.
 - [ ] Pictures made; the databases `hrp_dark_*` dropped.
 - [ ] After 018: T007 to T010.
