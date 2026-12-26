@@ -237,7 +237,7 @@ not shown because the methods read an explicit list; the test list is the docume
 
 | Field | Type | Attributes |
 |---|---|---|
-| `hpe_second_calendar_id` | Many2one `resource.calendar` | `string="Second Schedule"`, `ondelete="set null"`, `copy=False`, `help="Optional schedule that holds only the days with a second allowed time. Shown on the Employee Portal; attendance and time off keep using the main schedule."` |
+| `hpe_second_calendar_id` | Many2one `resource.calendar` | `string="Second Schedule"`, `ondelete="set null"`, `copy=False`, `help="Optional schedule that holds only the days with a second allowed time. Shown on the Employee Portal, and check-in there is possible in both. Time off and overtime keep using the main schedule."` |
 
 Constraint `_check_hpe_second_calendar` (`@api.constrains("hpe_second_calendar_id", "company_id")`): the second schedule is
 not the schedule itself ("A schedule cannot be its own second schedule.") and is shared or belongs to the same company

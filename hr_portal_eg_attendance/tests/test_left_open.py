@@ -2,10 +2,13 @@ from datetime import date, timedelta
 from unittest.mock import patch
 
 from freezegun import freeze_time
+from lxml import etree
 
 from odoo.exceptions import UserError
+from odoo.fields import Domain
 from odoo.tests import tagged
 from odoo.tools import mute_logger
+from odoo.tools.safe_eval import safe_eval
 
 from .common import NIGHT_LINES, HpeShiftCommon
 
@@ -266,3 +269,63 @@ class TestLeftOpen(HpeLeftOpenCase):
             }
         )
         self.assertEqual(self._status(f"{WEDNESDAY} 08:00")["missed"], [])
+
+
+@tagged("post_install", "-at_install")
+class TestLeftOpenBackend(HpeLeftOpenCase):
+    """HR finds the forgotten days with one filter (FR-047)."""
+
+    def _filter(self):
+        """What the filter of the search view finds on Wednesday."""
+        arch = self.env["hr.attendance"].get_view(
+            self.env.ref("hr_attendance.hr_attendance_view_filter").id, "search"
+        )["arch"]
+        [node] = etree.fromstring(arch).xpath("//filter[@name='hpe_missed_check_out']")
+        self.assertEqual(node.get("string"), "Missing check-out")
+        domain = Domain("employee_id", "=", self.employee_a.id) & Domain(
+            safe_eval(node.get("domain"))
+        )
+        with freeze_time(self._hpe_at(f"{WEDNESDAY} 12:00")):
+            return self.env["hr.attendance"].search(domain, order="check_in")
+
+    def test_filter_finds_old_open_and_marked(self):
+        old = self._forget(f"{TUESDAY} 08:00")
+        self.assertEqual(self._filter(), old)
+        self._hpe_check_at(f"{WEDNESDAY} 08:00")
+        # The open attendance of today is not forgotten
+        self.assertEqual(old.out_mode, "technical")
+        self.assertEqual(self._filter(), old)
+        old.check_out = self._hpe_at(f"{TUESDAY} 16:00")
+        self.assertFalse(self._filter())
+
+    def test_filter_leaves_absence_records_out(self):
+        moment = self._hpe_at(f"{TUESDAY} 12:00")
+        self.env["hr.attendance"].create(
+            {
+                "employee_id": self.employee_a.id,
+                "check_in": moment,
+                "check_out": moment + timedelta(seconds=1),
+                "in_mode": "technical",
+                "out_mode": "technical",
+            }
+        )
+        self.assertFalse(self._filter())
+
+    def test_form_warning(self):
+        arch = self.env["hr.attendance"].get_view(
+            self.env.ref("hr_attendance.hr_attendance_view_form").id, "form"
+        )["arch"]
+        [warning] = etree.fromstring(arch).xpath("//sheet/div[@name='hpe_missed']")
+        self.assertIn("alert-warning", warning.get("class"))
+        self.assertIn("This day counts no hours.", " ".join(warning.itertext()))
+        for in_mode, out_mode, shown in (
+            ("hpe_portal", "technical", True),
+            ("kiosk", "technical", True),
+            ("technical", "technical", False),
+            ("hpe_portal", "manual", False),
+        ):
+            with self.subTest(in_mode=in_mode, out_mode=out_mode):
+                hidden = safe_eval(
+                    warning.get("invisible"), {"in_mode": in_mode, "out_mode": out_mode}
+                )
+                self.assertEqual(not hidden, shown)

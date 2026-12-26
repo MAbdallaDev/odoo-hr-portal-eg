@@ -11,8 +11,8 @@ class ResourceCalendar(models.Model):
         ondelete="set null",
         copy=False,
         help="Optional schedule that holds only the days with a second allowed time. "
-        "Shown on the Employee Portal; attendance and time off keep using the main "
-        "schedule.",
+        "Shown on the Employee Portal, and check-in there is possible in both. Time "
+        "off and overtime keep using the main schedule.",
     )
 
     @api.constrains("hpe_second_calendar_id", "company_id")

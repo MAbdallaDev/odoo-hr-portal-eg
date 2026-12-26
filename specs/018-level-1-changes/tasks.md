@@ -695,11 +695,13 @@ UTC; `self._hpe_check` with a position of the frozen moment. Reference day: Wedn
   the same file, which holds `test_card_in_every_state`, `test_card_with_a_forgotten_day` and `test_card_and_server_agree` (30 moments of five days:
   card, page and server say the same): 0 failed of 22; `TestSudoInventory` 0 failed, one method less in the inventory, because the card has no
   `sudo()` of its own any more; `TestLeftOpen`, `TestCheckWindow`: 0 failed of 34; clean logs.
-- [ ] T058 [US11] Backend: filter, warning on the form (contracts §12.6), help of "Second Schedule". Class `TestLeftOpenBackend` in `tests/test_left_open.py`:
+- [X] T058 [US11] Backend: filter, warning on the form (contracts §12.6), help of "Second Schedule". Class `TestLeftOpenBackend` in `tests/test_left_open.py`:
   `test_filter_finds_old_open_and_marked`, `test_filter_leaves_absence_records_out`, `test_form_warning`.
   Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestLeftOpenBackend`
   Covers: FR-047.
-  Evidence: _(command, result, date)_
+  Evidence: 2026-12-27. Red first: 3 errors of 3 (no filter, no warning). `TestLeftOpenBackend`, `TestLeftOpen` and `/hr_portal_eg:TestSecondSchedule`
+  on a clone with both addons updated: 0 failed of 32, clean log. The help of "Second Schedule" names check-in; time off and overtime keep the main
+  schedule.
 - [ ] T059 [US9] [STRONG] Security. New file `tests/test_attendance_rules_security.py`, class `TestAttendanceRulesSecurity` (`hpe_security`): `test_data_of_a_colleague_has_no_effect`
   (attendance, time off, schedule), `test_settings_of_another_company_have_no_effect`, `test_values_of_the_request_ignored` (`employee_id`, `company_id`, `date`, `several`, `now`),
   `test_customer_visitor_and_revoked`, `test_private_methods_not_callable`, `test_settings_not_readable_or_writable_by_rpc`, `test_opening_the_page_writes_nothing`,
