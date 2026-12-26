@@ -126,3 +126,13 @@ class TestProfileHelpers(BaseCase):
         for args, expected in cases:
             with self.subTest(args=args):
                 self.assertEqual(profile.job_title_text(*args), expected)
+
+    def test_day_position(self):
+        # 0 is Monday in both; a week starts on 1 (Monday) to 7 (Sunday).
+        for week_start, first in (("1", "0"), ("6", "5"), ("7", "6")):
+            with self.subTest(week_start=week_start):
+                days = sorted(
+                    "0123456", key=lambda day: profile.day_position(day, week_start)
+                )
+                self.assertEqual(days[0], first)
+                self.assertIn("0123456", "".join(days * 2))

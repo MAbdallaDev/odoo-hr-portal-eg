@@ -1,7 +1,7 @@
 # pylint: disable=consider-merging-classes-inherited
 from odoo import models
 from odoo.tools.image import image_data_uri
-from odoo.tools.misc import format_amount, format_date
+from odoo.tools.misc import format_amount, format_date, get_lang
 
 from ..tools import profile as hpe_profile
 
@@ -223,8 +223,11 @@ class HrEmployee(models.Model):
             ._fields["dayofweek"]
             ._description_selection(self.env)
         )
+        week_start = get_lang(self.env).week_start
         rows = []
-        for dayofweek in sorted(main_hours, key=int):
+        for dayofweek in sorted(
+            main_hours, key=lambda day: hpe_profile.day_position(day, week_start)
+        ):
             rows.append(
                 {
                     "day": labels[dayofweek],

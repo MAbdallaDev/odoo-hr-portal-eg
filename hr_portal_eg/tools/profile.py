@@ -35,6 +35,14 @@ def format_hours(value: float) -> str:
     return f"{value:.2f}".rstrip("0").rstrip(".")
 
 
+def day_position(dayofweek: str, week_start: str) -> int:
+    """Return the place of a day in the week.
+
+    `dayofweek` is "0" (Monday) to "6", `week_start` is "1" (Monday) to "7", as in Odoo.
+    """
+    return (int(dayofweek) - int(week_start) + 1) % 7
+
+
 def company_initials(name: str | None) -> str:
     """Return the first letter or digit of the first two words that have one."""
     firsts = (

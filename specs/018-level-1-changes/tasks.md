@@ -476,11 +476,13 @@ Decisions: research D12 to D17. The old tests that change are listed in research
   Evidence: the `Test:` command -> green in the run below; before the code 4 failures (the company in the line of job and department). The whole
   addon in two parallel `make test` runs, with the code of T034 to T036 -> 0 failed of 535 tests (97 + 438), clean logs; `make lint` passed.
   2026-12-26
-- [ ] T036 [US6] `day_position` in `hr_portal_eg/tools/profile.py`, used by `_hpe_schedule_rows`. Tests: `TestProfileHelpers.test_day_position`,
+- [X] T036 [US6] `day_position` in `hr_portal_eg/tools/profile.py`, used by `_hpe_schedule_rows`. Tests: `TestProfileHelpers.test_day_position`,
   `TestContractValues.test_first_day_of_the_week` (Sunday to Thursday in English and Arabic, a week that starts on Monday, a Saturday row).
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileHelpers,/hr_portal_eg:TestContractValues,/hr_portal_eg:TestSecondSchedule`
   Covers: FR-027.
-  Evidence: _(command, result, date)_
+  Evidence: the `Test:` command -> green in the run below; before the code 2 failures and 3 errors (Monday first, `day_position` missing). The
+  whole addon in two parallel `make test` runs, with the code of T034 to T036 -> 0 failed of 535 tests (97 + 438), clean logs; `make lint` passed.
+  2026-12-26
 - [ ] T037 [US5] `amount_form` in the new file `hr_portal_eg_leave/tools/duration.py`; `_hpe_amount_text` and `_hpe_leave_duration_text` in
   `hr_portal_eg_leave/models/hr_employee.py`, used by the list, the detail page, the preview, the balances and the card. New file
   `hr_portal_eg_leave/tests/test_durations.py`, class `TestDurations`: `test_amount_form`, `test_english_texts`, `test_arabic_texts`,
