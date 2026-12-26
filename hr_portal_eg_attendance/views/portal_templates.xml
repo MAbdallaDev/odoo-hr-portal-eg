@@ -8,6 +8,12 @@
         t-att-data-hpe-state="hpe_att['state']"
       >
                 <h2 class="h4 mb-3">Attendance</h2>
+                <p
+          t-foreach="hpe_att['missed']"
+          t-as="hpe_missed"
+          class="alert alert-warning"
+          t-out="hpe_missed"
+        />
                 <div class="o_hpe_columns">
                     <div>
                         <div class="card mb-3">
@@ -27,7 +33,13 @@
                                     </p>
                                 </t>
                                 <p t-else="" class="o_hpe_status">Not checked in</p>
-                                <t t-if="not hpe_att['can_punch']">
+                                <!-- The same order as the server: the reason first, then the location. -->
+                                <p
+                  t-if="hpe_att['refusal']"
+                  class="mt-2 mb-0 o_hpe_refusal"
+                  t-out="hpe_att['refusal']"
+                />
+                                <t t-elif="not hpe_att['can_punch']">
                                     <t t-call="hr_portal_eg.portal_hpe_empty_state">
                                         <t t-set="empty_title">No work location</t>
                                         <t
@@ -114,8 +126,16 @@
                       t-as="row"
                     >
                                             <td t-out="row['check_in']" />
-                                            <td t-out="row['check_out'] or '-'" />
-                                            <td t-out="row['hours']" />
+                                            <td>
+                                                <t
+                          t-if="row['missed']"
+                        >Missing check-out</t>
+                                                <t
+                          t-else=""
+                          t-out="row['check_out'] or '-'"
+                        />
+                                            </td>
+                                            <td t-out="row['hours'] or '-'" />
                                             <td>
                                                 <bdi t-out="row['location'] or ''" />
                                             </td>
@@ -182,14 +202,17 @@
                                                             <span>
                                                                 <t
                                   t-out="row['check_in']"
-                                /> - <t t-out="row['check_out'] or '-'" />
+                                /> - <t t-if="row['missed']">Missing check-out</t><t
+                                  t-else=""
+                                  t-out="row['check_out'] or '-'"
+                                />
                                                                 <t
                                   t-if="row['location']"
                                 > · <bdi t-out="row['location']" /></t>
                                                             </span>
                                                             <span
                                 class="fw-bold"
-                                t-out="row['hours']"
+                                t-out="row['hours'] or '-'"
                               />
                                                         </li>
                                                     </t>
@@ -210,6 +233,30 @@
                         </div>
                     </div>
                 </div>
+                <!-- Escape and "Cancel" send nothing. The focus starts on "Cancel", so that
+                     pressing Enter twice does not check out (spec 018, D26). -->
+                <dialog
+          t-if="hpe_att['state'] == 'checked_in' and hpe_att['can_punch'] and hpe_att['confirm_check_out']"
+          class="o_hpe_confirm"
+          aria-labelledby="hpe_confirm_title"
+          aria-describedby="hpe_confirm_text"
+        >
+                    <form method="dialog">
+                        <h3 id="hpe_confirm_title" class="h5">Check out now?</h3>
+                        <p id="hpe_confirm_text">You cannot check in again today.</p>
+                        <div class="o_hpe_confirm_buttons">
+                            <button
+                class="btn btn-outline-primary"
+                value="cancel"
+                autofocus="autofocus"
+              >Cancel</button>
+                            <button
+                class="btn btn-primary"
+                value="check_out"
+              >Check out</button>
+                        </div>
+                    </form>
+                </dialog>
                 <div class="d-none">
                     <span
             class="o_hpe_msg"

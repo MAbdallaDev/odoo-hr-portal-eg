@@ -5,7 +5,7 @@ from freezegun import freeze_time
 from odoo.tests import tagged
 from odoo.tools.misc import format_date
 
-from .common import HpeAttendanceCommon
+from .common import HpeAttendanceCommon, HpeShiftCommon
 
 # Wednesday 16 December 2026, 12:00 in Cairo (UTC+2)
 NOW = "2026-12-16 10:00:00"
@@ -95,12 +95,14 @@ class TestPageValues(HpeAttendanceCommon):
                     "check_out": "11:00",
                     "hours": "1:00",
                     "location": False,
+                    "missed": False,
                 },
                 {
                     "check_in": "08:00",
                     "check_out": "09:30",
                     "hours": "1:30",
                     "location": "Cairo HQ Test",
+                    "missed": False,
                 },
             ],
         )
@@ -206,6 +208,7 @@ class TestPageValues(HpeAttendanceCommon):
                     "check_out": False,
                     "hours": "0:00",
                     "location": "Cairo HQ Test",
+                    "missed": False,
                 }
             ],
         )
@@ -213,15 +216,20 @@ class TestPageValues(HpeAttendanceCommon):
 
     @freeze_time(NOW)
     def test_open_attendance_of_yesterday_has_date(self):
+        # At work since 23:00 of the day before: without fixed hours the last 16
+        # hours count (D24)
+        self.employee_a.resource_calendar_id = self._hpe_schedule(
+            [], schedule_type="flexible"
+        )
         self._attend(
             self.employee_a,
-            "2026-12-15 06:00:00",
+            "2026-12-15 21:00:00",
             None,
             hpe_in_work_location_id=self.loc_cairo.id,
         )
         values = self._values()
         self.assertEqual(values["state"], "checked_in")
-        self.assertIn("08:00", values["since"])
+        self.assertIn("23:00", values["since"])
         self.assertIn(format_date(self.env, date(2026, 12, 15)), values["since"])
 
     @freeze_time(NOW)
@@ -277,6 +285,8 @@ class TestPageValues(HpeAttendanceCommon):
                 self._attend(self.employee_a, f"{day} {hour:02d}:00:00", 1)
 
         add(3, 0)
+        # Older than the days that the status reads (spec 018)
+        self._attend(self.employee_a, "2026-12-01 10:00:00", 1)
         employee = self.employee_a.with_user(self.user_a)
         employee._hpe_attendance_page_values()
         self.env.invalidate_all()
@@ -288,4 +298,89 @@ class TestPageValues(HpeAttendanceCommon):
         with self.assertQueryCount(queries):
             values = employee._hpe_attendance_page_values()
         rows = sum(len(day["rows"]) for week in values["weeks"] for day in week["days"])
-        self.assertEqual(rows, 30)
+        self.assertEqual(rows, 31)
+
+
+@tagged("post_install", "-at_install")
+class TestPageStates(HpeShiftCommon):
+    """What the page offers in every state (FR-040, FR-046, FR-049)."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env["res.lang"]._lang_get("en_US").time_format = "%H:%M:%S"
+        cls.employee = cls.employee_a.with_user(cls.user_a)
+
+    def _values_at(self, local_text, **kwargs):
+        with freeze_time(self._hpe_at(local_text)):
+            return self.employee._hpe_attendance_page_values(**kwargs)
+
+    def test_check_in_possible(self):
+        values = self._values_at("2026-12-16 08:00")
+        self.assertIs(values["can_check_in"], True)
+        self.assertIs(values["refusal"], False)
+        self.assertEqual(values["missed"], [])
+        self.assertIs(values["confirm_check_out"], True)
+
+    def test_refusal_is_the_text_of_the_server(self):
+        for local_text, start in (
+            ("2026-12-16 06:59", "Check-in opens at 07:00."),
+            ("2026-12-16 16:01", "Check-in closed at 16:00."),
+            ("2026-12-18 10:00", "Today is not a working day for you."),
+        ):
+            with self.subTest(at=local_text):
+                values = self._values_at(local_text)
+                self.assertIs(values["can_check_in"], False)
+                self.assertTrue(values["refusal"].startswith(start), values["refusal"])
+                self.assertEqual(
+                    self._hpe_check_at(local_text)["message"], values["refusal"]
+                )
+
+    def test_no_check_in_without_location(self):
+        self.employee_a.work_location_id = False
+        values = self._values_at("2026-12-16 08:00")
+        self.assertIs(values["can_check_in"], False)
+        self.assertIs(values["refusal"], False)
+
+    def test_checked_in_has_no_refusal(self):
+        self.assertTrue(self._hpe_check_at("2026-12-16 08:00")["ok"])
+        values = self._values_at("2026-12-16 21:00")
+        self.assertEqual(values["state"], "checked_in")
+        self.assertIs(values["can_check_in"], False)
+        self.assertIs(values["refusal"], False)
+        self.assertIs(values["can_punch"], True)
+
+    def test_no_question_with_several_a_day(self):
+        self.company_a.hpe_several_check_ins = True
+        self.assertIs(self._values_at("2026-12-16 08:00")["confirm_check_out"], False)
+
+    def test_forgotten_day(self):
+        self.assertTrue(self._hpe_check_at("2026-12-15 08:00")["ok"])
+        values = self._values_at("2026-12-16 08:00")
+        self.assertEqual(values["state"], "checked_out")
+        self.assertIs(values["since"], False)
+        self.assertIs(values["can_check_in"], True)
+        day = format_date(self.env, date(2026, 12, 15))
+        self.assertEqual(
+            values["missed"],
+            [f"You did not check out on {day}. Please contact HR."],
+        )
+
+    def test_missed_day_has_no_hours(self):
+        self.assertTrue(self._hpe_check_at("2026-12-15 08:00")["ok"])
+        # Before the next check-in the record is open, after it has one second
+        for step in ("open", "ended"):
+            with self.subTest(step=step):
+                values = self._values_at("2026-12-16 08:30")
+                [row] = [
+                    row
+                    for week in values["weeks"]
+                    for day in week["days"]
+                    for row in day["rows"]
+                    if row["missed"]
+                ]
+                self.assertEqual(row["check_in"], "08:00")
+                self.assertIs(row["check_out"], False)
+                self.assertIs(row["hours"], False)
+            if step == "open":
+                self.assertTrue(self._hpe_check_at("2026-12-16 08:30")["ok"])

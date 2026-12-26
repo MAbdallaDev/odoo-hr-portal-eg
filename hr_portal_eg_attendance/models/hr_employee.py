@@ -368,19 +368,23 @@ class HrEmployee(models.Model):
             )
         return format_datetime(self.env, attendance.check_in, tz=tz, dt_format="short")
 
-    def _hpe_attendance_row(self, attendance, tz):
+    def _hpe_attendance_row(self, attendance, tz, missed=False):
+        """One line of the page; a forgotten check-out has no time and no hours."""
         return {
             "check_in": format_time(
                 self.env, attendance.check_in, tz=tz, time_format="short"
             ),
-            "check_out": attendance.check_out
+            "check_out": not missed
+            and attendance.check_out
             and format_time(self.env, attendance.check_out, tz=tz, time_format="short"),
-            "hours": _hpe_hours_text(attendance.worked_hours),
+            "hours": not missed and _hpe_hours_text(attendance.worked_hours),
             "location": attendance.hpe_in_work_location_id._hpe_local_name() or False,
+            "missed": missed,
         }
 
     def _hpe_attendance_page_values(self):
-        """Plain values of the attendance page; contracts/methods.md §3.3."""
+        """Plain values of the attendance page; spec 004, contracts/methods.md §3.3,
+        and spec 018, contracts/methods.md §12.4."""
         self.ensure_one()
         env = self.env
         # sudo: no ACL for portal employees; domain pinned to self.id
@@ -389,6 +393,7 @@ class HrEmployee(models.Model):
         today = self._hpe_today()
         lang = env["res.lang"]._lang_get(env.lang or "en_US")
         week_start = int(lang.week_start or 7)
+        status = self._hpe_attendance_status()
         first_day = today - timedelta(days=(today.weekday() + 1 - week_start) % 7)
         attendances = employee.env["hr.attendance"].search(
             [
@@ -402,8 +407,9 @@ class HrEmployee(models.Model):
         hours_by_day = {}
         for attendance in attendances:
             day = attendance.date
+            missed = attendance == status["left_open"] or attendance._hpe_is_missed()
             rows_by_day.setdefault(day, []).append(
-                self._hpe_attendance_row(attendance, tz)
+                self._hpe_attendance_row(attendance, tz, missed)
             )
             hours_by_day[day] = hours_by_day.get(day, 0.0) + (
                 attendance.worked_hours or 0.0
@@ -436,19 +442,27 @@ class HrEmployee(models.Model):
                     ],
                 }
             )
-        open_attendance = (
-            employee.last_attendance_id
-            if employee.attendance_state == "checked_in"
-            else employee.env["hr.attendance"]
-        )
+        open_attendance = status["open"]
         locations = employee._hpe_allowed_work_locations()
+        messages = self._hpe_attendance_messages()
+        refusal = status["refusal"]
         return {
-            "state": employee.attendance_state or "checked_out",
+            "state": status["state"],
             "since": bool(open_attendance)
             and self._hpe_attendance_since(open_attendance, today),
             "since_location": open_attendance.hpe_in_work_location_id._hpe_local_name()
             or False,
             "can_punch": bool(locations),
+            "can_check_in": bool(locations)
+            and status["state"] == "checked_out"
+            and not refusal,
+            "refusal": refusal and messages[refusal[0]] % refusal[1],
+            "missed": [
+                messages["missed_check_out"] % {"date": format_date(env, day)}
+                for day in status["missed"]
+            ],
+            # With several a day a mistake is easy to repair: no question (FR-038)
+            "confirm_check_out": not employee.company_id.hpe_several_check_ins,
             "location_names": [location._hpe_local_name() for location in locations],
             "today_rows": rows_by_day.get(today, []),
             "today_total": _hpe_hours_text(hours_by_day.get(today, 0.0)),

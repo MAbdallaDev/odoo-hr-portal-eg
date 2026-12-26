@@ -25,6 +25,26 @@
     background-color: var(--success);
   }
 
+  .o_hpe_confirm {
+    inline-size: calc(100% - 2rem);
+    max-inline-size: 24rem;
+    padding: 1.25rem;
+    border: 1px solid var(--border-color-translucent);
+    border-radius: 0.75rem;
+    background-color: var(--o-hpe-surface);
+    color: var(--body-color);
+
+    button {
+      min-block-size: 2.75rem;
+    }
+  }
+
+  .o_hpe_confirm_buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
   .o_hpe_weeks {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));

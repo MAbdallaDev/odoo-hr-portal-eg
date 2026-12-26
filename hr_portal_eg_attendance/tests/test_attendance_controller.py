@@ -1,13 +1,20 @@
 import re
 import time
+from datetime import timedelta
 from unittest.mock import patch
 
 import psycopg2
+from lxml import html
 
+from odoo import fields
 from odoo.tests import tagged
 from odoo.tools import file_open, mute_logger
+from odoo.tools.misc import format_date
 
 from odoo.addons.hr_portal_eg_attendance.models.hr_employee import HrEmployee
+from odoo.addons.hr_portal_eg_attendance.models.hr_employee_shifts import (
+    HrEmployee as HrEmployeeShifts,
+)
 
 from .common import CAIRO, HpeAttendanceHttpCommon
 
@@ -46,20 +53,20 @@ class HpeAttendancePageMixin:
 class TestAttendanceController(HpeAttendancePageMixin, HpeAttendanceHttpCommon):
     def test_page_renders_for_employee(self):
         self._hpe_login("hpe_emp_a")
-        html = self._page()
-        self.assertIn("o_hpe_punch", html)
-        self.assertIn("Check in", html)
-        self.assertIn('data-action="check_in"', html)
-        self.assertIn("Cairo HQ Test", html)
+        page = self._page()
+        self.assertIn("o_hpe_punch", page)
+        self.assertIn("Check in", page)
+        self.assertIn('data-action="check_in"', page)
+        self.assertIn("Cairo HQ Test", page)
 
     def test_page_shows_check_out_when_checked_in(self):
         self.assertTrue(self._hpe_check(self.employee_a)["ok"])
         self._hpe_login("hpe_emp_a")
-        html = self._page()
-        self.assertIn('data-action="check_out"', html)
-        self.assertIn("Check out", html)
-        self.assertIn("Checked in since", html)
-        self.assertIn('data-hpe-state="checked_in"', html)
+        page = self._page()
+        self.assertIn('data-action="check_out"', page)
+        self.assertIn("Check out", page)
+        self.assertIn("Checked in since", page)
+        self.assertIn('data-hpe-state="checked_in"', page)
 
     def test_page_is_not_cached(self):
         self._hpe_login("hpe_emp_a")
@@ -256,9 +263,9 @@ class TestAttendanceTemplate(HpeAttendancePageMixin, HpeAttendanceHttpCommon):
     )
 
     def _section(self):
-        html = self._page()
-        start = html.index('<section class="o_hpe_page o_hpe_attendance"')
-        return html[start : html.index("</section>", start)]
+        page = self._page()
+        start = page.index('<section class="o_hpe_page o_hpe_attendance"')
+        return page[start : page.index("</section>", start)]
 
     def test_messages_present(self):
         self._hpe_login("hpe_emp_a")
@@ -326,6 +333,76 @@ class TestAttendanceTemplate(HpeAttendancePageMixin, HpeAttendanceHttpCommon):
             self.assertIn(label, section)
         self.assertIn('class="table table-sm mb-0"', section)
         self.assertNotIn("You have no attendance yet.", section)
+
+    def test_reason_instead_of_the_button(self):
+        reason = "Check-in opens at 07:00 <b>."
+        with patch.object(
+            HrEmployeeShifts,
+            "_hpe_check_in_refusal",
+            return_value=("too_early", {"time": "07:00 <b>"}),
+        ):
+            self._hpe_login("hpe_emp_a")
+            section = self._section()
+        self.assertIn(reason.replace("<b>", "&lt;b&gt;"), section)
+        self.assertNotIn("<b>", section)
+        self.assertNotIn("o_hpe_punch", section)
+        self.assertNotIn("Your location is read only", section)
+
+    def test_missed_day_is_shown(self):
+        attendance = self.env["hr.attendance"].create(
+            {
+                "employee_id": self.employee_a.id,
+                "check_in": fields.Datetime.now() - timedelta(hours=30),
+            }
+        )
+        day = format_date(self.env, attendance.date)
+        self._hpe_login("hpe_emp_a")
+        section = self._section()
+        self.assertIn(f"You did not check out on {day}. Please contact HR.", section)
+        self.assertIn("alert alert-warning", section)
+        self.assertIn('data-action="check_in"', section)
+        self.assertNotIn("Checked in since", section)
+
+    def test_dialog_only_with_one_a_day(self):
+        self._hpe_login("hpe_emp_a")
+        # Nothing to ask before a check-in
+        self.assertNotIn("<dialog", self._section())
+        self.assertTrue(self._hpe_check(self.employee_a)["ok"])
+        self.assertIn("<dialog", self._section())
+        self.company_a.hpe_several_check_ins = True
+        section = self._section()
+        self.assertNotIn("<dialog", section)
+        self.assertIn('data-action="check_out"', section)
+
+    def test_dialog_markup(self):
+        self.assertTrue(self._hpe_check(self.employee_a)["ok"])
+        self._hpe_login("hpe_emp_a")
+        page = html.fromstring(self._page())
+        [dialog] = page.xpath("//section//dialog")
+        self.assertIsNone(dialog.get("open"))
+        self.assertIn("o_hpe_confirm", dialog.get("class").split())
+        [title] = dialog.xpath(f".//*[@id='{dialog.get('aria-labelledby')}']")
+        self.assertEqual(title.text_content().strip(), "Check out now?")
+        [text] = dialog.xpath(f".//*[@id='{dialog.get('aria-describedby')}']")
+        self.assertEqual(
+            text.text_content().strip(), "You cannot check in again today."
+        )
+        # The browser closes the dialog itself: no address, nothing to send
+        [form] = dialog.xpath(".//form")
+        self.assertEqual(form.get("method"), "dialog")
+        self.assertFalse(dialog.xpath(".//input"))
+        cancel, confirm = dialog.xpath(".//button")
+        self.assertEqual(cancel.text_content().strip(), "Cancel")
+        self.assertEqual(cancel.get("value"), "cancel")
+        self.assertIsNotNone(cancel.get("autofocus"))
+        self.assertEqual(confirm.text_content().strip(), "Check out")
+        self.assertEqual(confirm.get("value"), "check_out")
+        self.assertIsNone(confirm.get("autofocus"))
+        with file_open(TestAttendanceAssets.SCSS) as source:
+            code = source.read()
+        self.assertRegex(
+            code, r"\.o_hpe_confirm \{[^}]*?button \{\s*min-block-size: 2\.75rem;"
+        )
 
     def test_location_names_are_escaped(self):
         self.loc_cairo.name = "<b>Cairo</b>"

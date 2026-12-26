@@ -669,12 +669,16 @@ UTC; `self._hpe_check` with a position of the frozen moment. Reference day: Wedn
   a start at midnight, Odoo's absence records). Whole addon in six parallel parts: 321 tests, red were only the catalogs (T061) and the place of two
   `# sudo:` comments, corrected and green after. The facts of D24 are right: Odoo accepts the second, sets the mode back to `manual`, and its own
   automatic check-out comes first without a mark.
-- [ ] T055 [US9] The page and the question (D26): `can_check_in`, `refusal`, `missed`, `confirm_check_out`; template, script, styles. `TestPageValues`, `TestAttendanceTemplate`:
+- [X] T055 [US9] The page and the question (D26): `can_check_in`, `refusal`, `missed`, `confirm_check_out`; template, script, styles. `TestPageValues`, `TestAttendanceTemplate`:
   `test_reason_instead_of_the_button`, `test_missed_day_is_shown`, `test_dialog_only_with_one_a_day`, `test_dialog_markup` (`<dialog>`, `aria-labelledby`, focus on Cancel, 44 px).
   `TestPunchScript`: `test_confirmed_check_out`, `test_cancel_and_escape_send_nothing`, `test_no_question_without_dialog`, `test_no_question_for_check_in`.
   Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestPageValues,/hr_portal_eg_attendance:TestAttendanceTemplate,/hr_portal_eg_attendance:TestPunchScript`
   Covers: FR-040, FR-046, FR-049.
-  Evidence: _(command, result, date)_
+  Evidence: 2026-12-27. Red first: 9 failed, 10 errors of 48. `TestPageValues`, the new `TestPageStates(HpeShiftCommon)` in the same file,
+  `TestAttendanceTemplate`, `TestAttendanceAssets` and `TestPunchScript` on a clone of an installed database, updated: 0 failed of 45, clean log;
+  `TestLeftOpen` 0 failed of 19. Six tests more than planned, for the values. The button is disabled while the script waits, so after "Cancel" the
+  script gives the focus back. `test_query_count_independent_of_rows` got one older row: the status reads the last days first, so the page needs one
+  more read as soon as an older row exists, and then no more. Not looked at in a browser: T030.
 - [ ] T056 [US10] The month (D27): `month` in the controller and in `_hpe_attendance_page_values`, weeks, total, buttons. `TestPageValues`: `test_weeks_of_the_month`,
   `test_first_day_of_a_month`, `test_month_of_six_weeks`, `test_previous_month_in_january`, `test_weeks_add_up_to_the_month`, `test_week_start_of_the_language`,
   `test_missed_day_has_no_hours`, `test_other_values_of_month` (list, date, "next", 5000 characters, HTML).
