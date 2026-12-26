@@ -133,6 +133,31 @@ class TestStatusCardAndTile(HpeAttendanceCommon):
         self.assertEqual(card["value"], "Not checked in")
         self.assertEqual(card["tone"], "neutral")
 
+    def test_card_without_allowed_location(self):
+        self.employee_a.work_location_id = False
+        card = self.employee._hpe_attendance_status_card()
+        self.assertEqual(card["value"], "Not checked in")
+        self.assertEqual(card["subtitle"], "")
+        self.assertEqual(card["url"], "/my/ess/attendance")
+
+    def test_card_with_extra_location_only(self):
+        self.employee_a.work_location_id = False
+        self.employee_a.sudo().hpe_extra_work_location_ids = self.loc_cairo
+        card = self.employee._hpe_attendance_status_card()
+        self.assertEqual(card["value"], "Not checked in")
+        self.assertEqual(card["subtitle"], "Tap to check in")
+
+    @freeze_time(NOW)
+    def test_checked_in_does_not_read_allowed_locations(self):
+        self._open("2026-12-16 06:00:00", hpe_in_work_location_id=self.loc_cairo.id)
+        with patch.object(
+            type(self.env["hr.employee"]), "_hpe_allowed_work_locations"
+        ) as allowed:
+            card = self.employee._hpe_attendance_status_card()
+        allowed.assert_not_called()
+        self.assertEqual(card["value"], "Checked in since 08:00")
+        self.assertEqual(card["subtitle"], "Cairo HQ Test")
+
     def _patch_since(self, error):
         return patch.object(
             type(self.env["hr.employee"]), "_hpe_attendance_since", side_effect=error

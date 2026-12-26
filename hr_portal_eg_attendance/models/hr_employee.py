@@ -444,6 +444,9 @@ class HrEmployee(models.Model):
                 subtitle=attendance.hpe_in_work_location_id._hpe_local_name(),
                 tone="success",
             )
+        elif not employee._hpe_allowed_work_locations():
+            # The page has no button then: do not invite to check in.
+            card["subtitle"] = ""
         return card
 
     def _hpe_service_tiles(self):

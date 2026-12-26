@@ -27,7 +27,7 @@ Level 1 cards:
 |---|---|---|---|---|---|---|---|
 | `leave_balance` | 10 | `hr_portal_eg_leave` | "Annual leave balance" | "19 days" (or "12 hours") | "Available" | `/my/ess/time-off` | `neutral` (> 0), `warning` (0), `danger` (< 0) |
 | `pending_requests` | 20 | `hr_portal_eg_leave` | "Pending requests" | "2" | "Waiting for approval" | `/my/ess/time-off` | `neutral` (0), `warning` (> 0) |
-| `attendance_status` | 30 | `hr_portal_eg_attendance` | "Attendance" | "Checked in since 08:57" (with date when not today) or "Not checked in" | location name when checked in and known, else `""`; "Tap to check in" when not checked in | `/my/ess/attendance` | `success` / `neutral` |
+| `attendance_status` | 30 | `hr_portal_eg_attendance` | "Attendance" | "Checked in since 08:57" (with date when not today) or "Not checked in" | location name when checked in and known, else `""`; "Tap to check in" when not checked in, `""` without an allowed work location (spec 018) | `/my/ess/attendance` | `success` / `neutral` |
 
 CSS: the template adds the class `o_hpe_card_<tone>`; the tone-to-colour mapping lives in
 `static/src/scss/hpe_portal.scss` (since spec 002). Allowed tones are asserted in the core test.

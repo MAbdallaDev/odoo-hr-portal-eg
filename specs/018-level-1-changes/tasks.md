@@ -338,12 +338,16 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   both hooks, and the log test failed: no `ERROR` line. That run was the guard `isinstance(result, list)` missing. Second guard broken once:
   without `except psycopg2.Error: raise`, `test_database_error_is_not_swallowed` failed for both hooks. `make test ADDON=hr_portal_eg` in three
   parallel parts -> 0 failed of 518 tests (175 + 158 + 185), clean logs; `make lint` clean, 2026-12-26.
-- [ ] T023 [P] [US4] `_hpe_attendance_status_card` in `hr_portal_eg_attendance/models/hr_employee.py`: empty second line without an allowed work location.
+- [X] T023 [P] [US4] `_hpe_attendance_status_card` in `hr_portal_eg_attendance/models/hr_employee.py`: empty second line without an allowed work location.
   Tests in `TestStatusCardAndTile`: `test_card_without_allowed_location`, `test_card_with_extra_location_only` ("Tap to check in"),
   `test_checked_in_does_not_read_allowed_locations`.
   Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestStatusCardAndTile`
   Covers: FR-021, US4 scenario 3.
-  Evidence: _(command, result, date)_
+  Evidence: the `Test:` command, with all addons and `CHECK_ARGS=hr_portal_eg_attendance` -> 0 failed of 18 tests, clean log; before the change
+  `test_card_without_allowed_location` failed ("Tap to check in"). The other two were green from the start, so each was seen red once: with only
+  `work_location_id` read, `test_card_with_extra_location_only` failed; with the locations read before the state,
+  `test_checked_in_does_not_read_allowed_locations` failed. `make test ADDON=hr_portal_eg_attendance` in two parallel parts -> 0 failed of 239
+  tests (112 + 127), clean logs; `make lint` clean, 2026-12-26.
 - [ ] T024 [P] [US4] `specs/004-geofenced-attendance/quickstart.md` (section 1, step 1) and `specs/006-dashboard-release-1-0/quickstart.md` (section 2.4,
   step 1) name the backend menu "Employees > Employee Portal > Work Locations". "Settings > Employee Portal" is the settings app and stays.
   Test: `grep -n "Employee Portal" specs/004-geofenced-attendance/quickstart.md specs/006-dashboard-release-1-0/quickstart.md`
