@@ -64,7 +64,7 @@ From Windows: `wsl -d Ubuntu-24.04 --cd ~/odoo_projects/odoo-hr-portal-eg -- mak
 
 ### 2.4 Hala Samir (internal, HR officer)
 
-1. Log in as `hala` / `demo`, open `/odoo`. The "Employee Portal" menu shows Work Locations. Open "Cairo HQ": geofence enabled,
+1. Log in as `hala` / `demo`, open `/odoo`. Open Employees > Employee Portal > Work Locations, then "Cairo HQ": geofence enabled,
    `30.0712`, `31.0175`, radius 150.
 2. Open the employee form of Mona: the grant/revoke portal access buttons exist (spec 002). Revoke access, reload Mona's
    dashboard in her window: it redirects to `/my` with the "no access" notice; grant access again and the dashboard returns.

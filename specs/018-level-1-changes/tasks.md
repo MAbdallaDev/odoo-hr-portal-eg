@@ -348,11 +348,12 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   `work_location_id` read, `test_card_with_extra_location_only` failed; with the locations read before the state,
   `test_checked_in_does_not_read_allowed_locations` failed. `make test ADDON=hr_portal_eg_attendance` in two parallel parts -> 0 failed of 239
   tests (112 + 127), clean logs; `make lint` clean, 2026-12-26.
-- [ ] T024 [P] [US4] `specs/004-geofenced-attendance/quickstart.md` (section 1, step 1) and `specs/006-dashboard-release-1-0/quickstart.md` (section 2.4,
+- [X] T024 [P] [US4] `specs/004-geofenced-attendance/quickstart.md` (section 1, step 1) and `specs/006-dashboard-release-1-0/quickstart.md` (section 2.4,
   step 1) name the backend menu "Employees > Employee Portal > Work Locations". "Settings > Employee Portal" is the settings app and stays.
   Test: `grep -n "Employee Portal" specs/004-geofenced-attendance/quickstart.md specs/006-dashboard-release-1-0/quickstart.md`
   Covers: FR-022.
-  Evidence: _(command, result, date)_
+  Evidence: the `Test:` command -> both steps name "Employees > Employee Portal > Work Locations" (`menu_hpe_root` has the parent
+  `hr.menu_hr_root`); the other hits are the settings app and the mode of an attendance, and stay, 2026-12-26.
 
 **Checkpoint**: G-L1-128, G-L1-129 and G-L1-130 can be resolved.
 

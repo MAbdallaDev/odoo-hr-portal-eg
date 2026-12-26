@@ -19,7 +19,7 @@ Demo note: the native hr demo data gives new internal demo users HR manager righ
 
 ## 1. HR configures (Hala)
 
-1. Log in at `/web/login` as `hala` / `demo`. Open Employee Portal > Work Locations.
+1. Log in at `/web/login` as `hala` / `demo`. Open Employees > Employee Portal > Work Locations.
 2. Open "Cairo HQ": the Geofence group shows enabled, latitude 30.0712, longitude 31.0175, radius 150, maximum accuracy 50.
    Click "Open in map": a new tab opens at that point.
 3. Open "Home": geofence is disabled and the coordinate fields are hidden.
