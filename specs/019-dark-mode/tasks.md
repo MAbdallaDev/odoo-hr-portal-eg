@@ -58,9 +58,10 @@ download is touched.
   footer language button at 2.24:1, the button wrapping under the photo at 360 px and light surfaces on `/my` and the password page; the
   new tests in `test_theme.py` failed first and pass after the fix. `make test ADDON=hr_portal_eg` afterwards -> 0 failed of 595 tests,
   clean log. 2026-12-27
-- [ ] T005 [US1] `docs/design/design-guide.md` §1 and §7 (the theme file; dark mode is built), `specs/019-dark-mode/quickstart.md`.
+- [X] T005 [US1] `docs/design/design-guide.md` §1 and §7 (the theme file; dark mode is built), `specs/019-dark-mode/quickstart.md`.
   Covers: FR-007.
-  Evidence: (fill)
+  Evidence: design guide §1 and §7 edited (§8 lists the maintainer's accepted conflicts, nothing to add); `quickstart.md` has 10 steps;
+  `make lint` passed. 2026-12-27
 - [ ] T006 [MANUAL] [US1] [US2] The maintainer walks `quickstart.md` on a computer and a phone.
   Covers: SC-003.
   Evidence: (fill)
@@ -137,8 +138,8 @@ T001 → T002 → T003 → T004 → T005. T006 after T005. Phase 4 after the mer
 
 ## Definition of done
 
-- [ ] T001 to T005 ticked with evidence.
-- [ ] Tests of the core and leave addons pass; `make lint` passes.
-- [ ] Pictures made; the databases `hrp_dark_*` dropped.
+- [X] T001 to T005 ticked with evidence.
+- [X] Tests of the core and leave addons pass; `make lint` passes.
+- [X] Pictures made; the databases `hrp_dark_*` dropped.
 - [ ] After 018: T007 to T010.
 - [ ] [MANUAL] The maintainer approves the look (T006) and the pull request.

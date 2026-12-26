@@ -7,7 +7,10 @@ hpe_portal.scss, compiled`; `o_hpe_` classes missing in the specs are safe to ad
 ## 1. Colours
 
 Use Odoo's Bootstrap variables only, never a hex value. **Odoo 19 has no `bs-` prefix**: write
-`var(--border-color)`, not `var(--bs-border-color)`. Do not use `--secondary` or `.btn-secondary`: in the
+`var(--border-color)`, not `var(--bs-border-color)`. The one place for colour values is
+`hr_portal_eg/static/src/scss/hpe_theme.scss` (dark mode, spec 019): a new colour gets a variable
+there with its dark value, and passes `TestThemeContrast`. Inside a `.card` `var(--body-color)` is
+empty (Odoo): a component takes its text colour from its parent. Do not use `--secondary` or `.btn-secondary`: in the
 Odoo portal it is a light orange.
 
 | Use | Variable |
@@ -79,7 +82,8 @@ attendance, `fa-calendar` time off, `fa-map-marker` check in/out. Decorative ico
 | 003 | Blocks in white `.card`s; label above value on phones, beside it from 576 px. Profile: photo beside name and job title, their labels only for screen readers. Contract from 992 px: Job beside Contract; working schedule below as five day boxes (`o_hpe_week`), rows on phones. Department beside colleagues. |
 | 004 | Order: status, button, result, information lines, totals, today, last 4 weeks; the weeks are four tabs (`o_hpe_weeks`, Bootstrap tabs) with dates and total, in a second column from 992 px |
 | 005 | List as cards below 768 px, table above; balances fill the row. Form: type with read-only balance, full or half day, dates (or date and half), duration, reason, document |
-| 006 | Card order of section 8 (decision 2); Arabic and 360 px check of every page. Dark mode is only a preview, not in 1.0 |
+| 006 | Card order of section 8 (decision 2); Arabic and 360 px check of every page. Its "no dark mode in 1.0" was changed by spec 019 |
+| 019 | Dark mode: follows the device, a button in the header changes it; text 4.5:1, field edges and focus 3:1 in both modes |
 
 ## 8. Decisions on the conflicts with the specs
 
