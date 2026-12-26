@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Dark mode (spec 019). The marker lets hpe_theme.scss reach the page. Only for an employee
+         with access, on our pages, /my and /my/security, and never on a page drawn by website.
+         It reads hpe_header, which portal_hpe_header_brand sets just before: no query of its own. -->
+    <template
+    id="portal_hpe_theme"
+    name="ESS Theme"
+    inherit_id="portal.frontend_layout"
+  >
+        <xpath expr="//div[@id='wrapwrap']/header" position="before">
+            <t
+        t-set="hpe_theme"
+        t-value="bool(not website and hpe_header and hpe_header['has_menu'] and (hpe_page_key or request.httprequest.path.rstrip('/') in ('/my', '/my/home', '/my/security')))"
+      />
+            <span t-if="hpe_theme" class="o_hpe_theme d-none" />
+        </xpath>
+    </template>
+</odoo>

@@ -17,6 +17,7 @@
         "views/res_config_settings_views.xml",
         "views/menus.xml",
         "views/portal_templates.xml",
+        "views/portal_theme_templates.xml",
         "views/portal_profile_templates.xml",
         "views/resource_calendar_views.xml",
     ],

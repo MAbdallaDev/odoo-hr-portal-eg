@@ -2,11 +2,15 @@
 
 import re
 from pathlib import Path
+from unittest.mock import patch
 
-from lxml import etree
+from lxml import etree, html
 
 from odoo.tests import TransactionCase, tagged
 
+from ..controllers.portal import HrPortal
+from .common_profile import HpeProfileHttpCommon
+from .test_contract_sheet import HpeContractSheetMixin
 from .theme_helpers import (
     DARK_AUTO,
     DARK_CHOSEN,
@@ -192,3 +196,104 @@ class TestThemeContrast(TransactionCase):
                             mode, get(selector, "--btn-color"), f"var({name})"
                         )
                         self.assertGreaterEqual(ratio, 4.5)
+
+
+class HpeThemeMixin(HpeContractSheetMixin):
+    def _theme_page(self, path, login="hpe_emp_a", status=200):
+        if login:
+            self._hpe_login(login)
+        else:
+            self.authenticate(None, None)
+        response = self.url_open(path)
+        self.assertEqual(response.status_code, status, path)
+        return html.fromstring(response.text)
+
+    def _markers(self, page):
+        return page.xpath(
+            "//*[contains(concat(' ', normalize-space(@class), ' '), ' o_hpe_theme ')]"
+        )
+
+
+@tagged("post_install", "-at_install")
+class TestThemeScope(HpeThemeMixin, HpeProfileHttpCommon):
+    """spec.md, "Scope": which pages take part, and for whom."""
+
+    EMPLOYEE_PAGES = (
+        "/my/ess",
+        "/my/ess/profile",
+        "/my/ess/contract",
+        "/my/ess/department",
+        "/my",
+        "/my/home",
+        "/my/security",
+    )
+
+    def test_pages_of_the_employee_are_marked(self):
+        for path in self.EMPLOYEE_PAGES:
+            with self.subTest(path=path):
+                page = self._theme_page(path)
+
+                [marker] = self._markers(page)
+                self.assertEqual(
+                    [node.get("id") for node in marker.iterancestors("div")][-1],
+                    "wrapwrap",
+                )
+
+    def test_other_persons_have_no_marker(self):
+        no_access = self._hpe_new_user("hpe_no_access", "base.group_portal")
+        self._hpe_new_employee("HPE No Access", no_access).hpe_portal_enabled = False
+        for login in ("hpe_customer", "hpe_no_access", "hpe_plain"):
+            for path in ("/my", "/my/security"):
+                with self.subTest(login=login, path=path):
+                    self.assertEqual(self._markers(self._theme_page(path, login)), [])
+
+    def test_marker_gone_after_revoke(self):
+        self.assertEqual(len(self._markers(self._theme_page("/my"))), 1)
+        self.employee_a.hpe_portal_enabled = False
+
+        self.assertEqual(self._markers(self._theme_page("/my")), [])
+
+    def test_other_pages_have_no_marker(self):
+        for path, login, status in (
+            ("/web/login", None, 200),
+            ("/my/addresses", "hpe_emp_a", 200),
+            ("/my/ess/no-such-page", "hpe_emp_a", 404),
+        ):
+            with self.subTest(path=path):
+                page = self._theme_page(path, login, status)
+
+                self.assertEqual(self._markers(page), [])
+
+    def test_page_of_website_has_no_marker(self):
+        """The theme of a website owns the colours of the pages it draws."""
+        native = HrPortal._prepare_portal_layout_values
+
+        def of_website(controller):
+            return {**native(controller), "website": True}
+
+        with patch.object(HrPortal, "_prepare_portal_layout_values", of_website):
+            for path in ("/my/ess", "/my"):
+                with self.subTest(path=path):
+                    self.assertEqual(self._markers(self._theme_page(path)), [])
+
+    def test_pdf_has_no_theme(self):
+        document = self._pdf_html()
+
+        self.assertNotIn("o_hpe_theme", document)
+        self.assertNotIn("data-hpe-theme", document)
+
+    def test_theme_adds_no_query(self):
+        self._hpe_login("hpe_emp_a")
+
+        def queries():
+            # The first request fills the caches of the worker.
+            self.url_open("/my/security")
+            before = self.cr.sql_log_count
+            self.assertEqual(self.url_open("/my/security").status_code, 200)
+            return self.cr.sql_log_count - before
+
+        with_theme = queries()
+        self.env.ref("hr_portal_eg.portal_hpe_theme").active = False
+        without_theme = queries()
+
+        self.assertLessEqual(with_theme, without_theme)

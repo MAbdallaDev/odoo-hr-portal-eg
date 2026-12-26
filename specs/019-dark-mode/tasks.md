@@ -26,12 +26,15 @@ download is touched.
 
 ## Phase 2: where it applies, and the button (US1, US2, US3)
 
-- [ ] T002 [US1] [US3] `hr_portal_eg/views/portal_theme_templates.xml`: the marker on the pages of the scope table and for those persons
+- [X] T002 [US1] [US3] `hr_portal_eg/views/portal_theme_templates.xml`: the marker on the pages of the scope table and for those persons
   only. Tests `TestThemeScope`: marker on `/my/ess`, its pages, `/my`, `/my/security` for an employee with access; none for a customer, an
   employee without access, an internal user, the login page, `/my/account`, a page drawn by `website`, the PDF; no added query.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestThemeScope`
   Covers: FR-001, FR-002, FR-003, FR-010, SC-002, SC-004.
-  Evidence: (fill)
+  Evidence: the `Test:` command on `hrp_dark_test` -> 0 failed of 7 tests, clean log. Template and tests were written together, so
+  the tests were shown to bite afterwards: with the condition forced to `False` the employee's pages failed (7 pages and the revoke test),
+  forced to `True` customer, no access, internal user, login, `/my/addresses`, 404 and `website` failed; then restored. `website` is
+  simulated (`website` in the rendering context); the app itself was not installed. `make lint` passed. 2026-12-26
 - [ ] T003 [US2] The button and the inline script in the same template, `static/src/interactions/theme_toggle.js`. Tests `TestThemeButton`
   (name in English and Arabic, `aria-pressed`, a real `<button>`, hidden without JavaScript, script before the content, 44 px in the
   stylesheet) and `tests/test_theme_script.py::TestThemeScript`, which runs both scripts in Node.
