@@ -52,6 +52,8 @@ Checked again after the design (contracts): no violation, so no "Complexity" tab
 | `hr_portal_eg/models/hr_employee.py` | `_hpe_get_portal_employee`, `_hpe_today`, `_hpe_portal_header_values` | unchanged (spec 002) | unchanged; the last one also reads `hpe_name_ar` and the job |
 | `hr_portal_eg/models/hr_employee_profile.py` | the three `_hpe_*_values` | unchanged (spec 003) | the same records; one more field, `hpe_name_ar` |
 | `hr_portal_eg_attendance/models/hr_employee.py` | the four methods of spec 004 | unchanged | the same records; one more field, `hpe_name_ar` of the location |
+| `hr_portal_eg_attendance/models/hr_employee_shifts.py` | `_hpe_attendance_shifts` (new, fourth round) | portal users cannot read schedules, companies and absences | the employee itself: its version of today, its company, the lines of its resource and the holidays of its company |
+| `hr_portal_eg_attendance/models/hr_employee_shifts.py` | `_hpe_attendance_status` (new, fourth round) | portal users cannot read `hr.attendance` | domain `employee_id = self.id`; reads only |
 
 `_hpe_local_name`, `_hpe_job_title_text` and `HpeHome` hold no `sudo()`.
 

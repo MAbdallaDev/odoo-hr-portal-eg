@@ -644,14 +644,18 @@ UTC; `self._hpe_check` with a position of the frozen moment. Reference day: Wedn
   18, clean log, with real requests of `hr_holidays` (approved, pending, refused, cancelled, half a day, authorization, flexible). `make test
   ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestShiftAbsences,/hr_portal_eg_attendance:TestShifts`: 0 failed of 29. One test
   more than planned: `test_cut_and_extend`.
-- [ ] T053 [US9] [STRONG] The check: `_hpe_attendance_status` (without `left_open` and `missed`) and step 5 of `_hpe_attendance_check`; the fixture of the old tests (research §2). New file
+- [X] T053 [US9] [STRONG] The check: `_hpe_attendance_status` (without `left_open` and `missed`) and step 5 of `_hpe_attendance_check`; the fixture of the old tests (research §2). New file
   `tests/test_check_window.py`, class `TestCheckWindow(HpeShiftCommon)`: `test_edges_to_the_second` (06:59:59, 07:00:00, 16:00:00, 16:00:01), `test_minutes_of_the_setting` (0, 60, 90),
   `test_late_check_in`, `test_reasons_and_messages`, `test_second_check_in_refused`, `test_check_in_of_hr_counts`, `test_several_a_day`, `test_several_keeps_the_window`,
   `test_day_in_the_timezone_of_the_employee`, `test_late_for_the_night_shift_then_next_evening`, `test_check_out_after_work`, `test_ten_requests_one_attendance`,
   `test_refusal_writes_nothing`. Break the once-a-day check and the window once.
   Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestCheckWindow`, then the whole addon
   Covers: FR-037 to FR-039, FR-041 to FR-045, SC-007.
-  Evidence: _(command, result, date)_
+  Evidence: 2026-12-26. Red with a guard broken, each restored: the once-a-day rule off: 6 failed of 15; the window off: 26 failures in the 15 tests.
+  `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestCheckWindow`: 0 failed of 15, clean log (two more than planned:
+  `test_absence_record_of_odoo_does_not_count`, `test_between_two_windows`). The whole addon in six parallel parts on clones of one installed
+  database: 302 tests, 1 failed, `TestTranslations.test_template_is_current`: the new texts enter the catalogs in T061. Only
+  `test_check_in_after_check_out_creates_second_attendance` and the inventory of `TestSudoInventory` had to change.
 - [ ] T054 [US11] [STRONG] The forgotten check-out (D24): `left_open`, `missed`, `_hpe_attendance_end_left_open`, step 8. New file `tests/test_left_open.py`, class
   `TestLeftOpen(HpeShiftCommon)`: `test_new_day_can_start`, `test_old_day_has_no_hours_and_a_mark`, `test_note_for_hr` (language of the company, no coordinates),
   `test_hr_enters_the_time` (mode back to manual, message gone), `test_not_touched_before_an_accepted_check_in` (page, refused position, day off), `test_check_out_refused`,

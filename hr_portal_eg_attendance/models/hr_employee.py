@@ -99,6 +99,24 @@ class HrEmployee(models.Model):
             "stale_position": self.env._("Your location is too old. Please try again."),
             "already_checked_in": self.env._("You are already checked in."),
             "not_checked_in": self.env._("You are not checked in."),
+            "already_today": self.env._(
+                "You already checked in and out today. If this is a mistake, please "
+                "contact HR."
+            ),
+            "too_early": self.env._("Check-in opens at %(time)s."),
+            "too_late": self.env._("Check-in closed at %(time)s. Please contact HR."),
+            "day_off": self.env._(
+                "Today is not a working day for you. If you are working today, please "
+                "contact HR."
+            ),
+            "public_holiday": self.env._(
+                "Today is a public holiday. If you are working today, please contact "
+                "HR."
+            ),
+            "time_off": self.env._(
+                "You have approved time off today. If you are working today, please "
+                "contact HR."
+            ),
             "no_location": self.env._(
                 "No work location is set for you. Please contact HR."
             ),
@@ -254,12 +272,19 @@ class HrEmployee(models.Model):
             SQL("SELECT id FROM hr_employee WHERE id = %s FOR UPDATE", employee.id)
         )
         employee.invalidate_recordset(["last_attendance_id", "attendance_state"])
-        # 5. State against the action
-        state = employee.attendance_state
-        if action == "check_in" and state == "checked_in":
-            return self._hpe_attendance_result("already_checked_in", False, state=state)
-        if action == "check_out" and state == "checked_out":
-            return self._hpe_attendance_result("not_checked_in", False, state=state)
+        # 5. State, working day and time against the action (spec 018, D21)
+        status = self._hpe_attendance_status()
+        state = status["state"]
+        refusal = False
+        if action == "check_in":
+            refusal = status["refusal"]
+            if state == "checked_in":
+                refusal = ("already_checked_in", {})
+        elif state == "checked_out":
+            refusal = ("not_checked_in", {})
+        if refusal:
+            code, params = refusal
+            return self._hpe_attendance_result(code, False, params=params, state=state)
         # 6. Allowed locations, then those ready for a punch
         locations = employee._hpe_allowed_work_locations()
         if not locations:

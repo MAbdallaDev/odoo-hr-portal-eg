@@ -5,8 +5,9 @@ from datetime import datetime, time, timedelta
 
 import pytz
 
-from odoo import models
+from odoo import fields, models
 from odoo.fields import Domain
+from odoo.tools.misc import format_time
 
 from ..tools.shifts import (
     DAY,
@@ -14,10 +15,14 @@ from ..tools.shifts import (
     cut,
     extend_absences,
     group_shifts,
+    holds,
     merge_periods,
+    work_days,
 )
 
 HPE_SHIFT_DAYS = 2
+# The first shift that is read may open up to two days before its own day
+HPE_READ_DAYS = timedelta(days=HPE_SHIFT_DAYS + 2)
 
 
 class HrEmployee(models.Model):
@@ -48,6 +53,67 @@ class HrEmployee(models.Model):
             else:
                 shifts.append({"day": day, "windows": windows})
         return shifts, reasons
+
+    def _hpe_attendance_status(self):
+        """State and reason for the page, the card and the check (FR-049).
+
+        Reads only; contracts/methods.md §12.2.
+        """
+        self.ensure_one()
+        # sudo: no ACL for portal employees; domain pinned to self.id
+        employee = self.sudo()
+        shifts = employee._hpe_attendance_shifts()
+        # Odoo's own records of an absence are not a check-in
+        attendances = employee.env["hr.attendance"].search(
+            Domain("employee_id", "=", employee.id)
+            & (
+                Domain("check_out", "=", False)
+                | (
+                    Domain("check_in", ">=", fields.Datetime.now() - HPE_READ_DAYS)
+                    & Domain("in_mode", "!=", "technical")
+                )
+            ),
+            order="check_in, id",
+        )
+        days = work_days(
+            [(attendance.check_in, attendance.date) for attendance in attendances],
+            shifts[0],
+        )
+        open_attendance = attendances.filtered(lambda record: not record.check_out)[:1]
+        return {
+            "state": "checked_in" if open_attendance else "checked_out",
+            "open": open_attendance,
+            "refusal": not open_attendance
+            and employee._hpe_check_in_refusal(*shifts, set(days)),
+        }
+
+    def _hpe_check_in_refusal(self, shifts, reasons, used):
+        """Why a check-in is not possible now: False or (code, params) (D22)."""
+        now = fields.Datetime.now()
+        today = self._hpe_today()
+        if self.company_id.hpe_several_check_ins:
+            used = set()
+        held = [shift["day"] for shift in shifts if holds(shift, now)]
+        if any(day not in used for day in held):
+            return False
+        if held or today in used:
+            return "already_today", {}
+        windows = next(
+            (shift["windows"] for shift in shifts if shift["day"] == today), False
+        )
+        if not windows:
+            return reasons[today], {}
+        later = [opens for opens, _closes in windows if opens > now]
+        # A shift until 24:00 ends one microsecond before
+        code, moment = (
+            ("too_early", later[0])
+            if later
+            else ("too_late", windows[-1][1] + timedelta(microseconds=1))
+        )
+        time_text = format_time(
+            self.env, moment, tz=self._get_tz(), time_format="short"
+        )
+        return code, {"time": time_text}
 
     def _hpe_absences(self, calendar, days, tz):
         """Approved time off and public holidays: [(start, stop, is_public)] (D23)."""

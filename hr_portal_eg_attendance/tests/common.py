@@ -7,6 +7,7 @@ import time
 from datetime import datetime
 
 import pytz
+from freezegun import freeze_time
 
 from odoo import Command
 
@@ -73,6 +74,15 @@ class HpeAttendanceMixin:
         cls.employee_a.work_location_id = cls.loc_cairo
         cls.employee_b.work_location_id = cls.loc_alex
         cls.employee_c.work_location_id = cls.loc_riyadh
+        # No time limit: these tests use the real clock, also at night and on Fridays
+        for employee in cls.employee_a | cls.employee_b | cls.employee_c:
+            employee.resource_calendar_id = cls._hpe_schedule(
+                [],
+                name="HPE Test Flexible",
+                schedule_type="flexible",
+                company_id=employee.company_id.id,
+                tz=employee.resource_calendar_id.tz,
+            )
 
     @classmethod
     def _hpe_schedule(cls, lines, **values):
@@ -161,4 +171,14 @@ class HpeShiftCommon(HpeAttendanceCommon):
         local = datetime.strptime(text, "%Y-%m-%d %H:%M:%S")
         return (
             pytz.timezone(tz).localize(local).astimezone(pytz.utc).replace(tzinfo=None)
+        )
+
+    def _hpe_check_at(self, local_text, action="check_in", employee=None, **values):
+        """The button at a local time, with a position of that moment."""
+        with freeze_time(self._hpe_at(local_text)):
+            return self._hpe_check(employee or self.employee_a, action, **values)
+
+    def _hpe_attendances(self, employee=None):
+        return self.env["hr.attendance"].search(
+            [("employee_id", "=", (employee or self.employee_a).id)], order="check_in"
         )
