@@ -40,7 +40,8 @@ A visitor without a login gets `False`, `False`, `""`, `""` without a query.
 
 ### 3.2 Changed values
 
-No key is added to or removed from the values of the pages, cards and messages. These keys change their text on an Arabic page:
+No key is added to or removed from the values of the pages, cards and messages; the values of the contract sheet are new
+(`contracts/methods.md` §11). These keys change their text on an Arabic page:
 
 | Method | Keys |
 |---|---|

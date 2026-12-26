@@ -131,6 +131,22 @@ Mostafa reads durations in correct Arabic, and a refused request tells him which
 3. **Then** both demo companies show the wave logo of the mockup; a company without a logo still shows its initials.
 4. **Then** Mostafa may check in at Cairo HQ and at the Minya Branch.
 
+### User Story 8 - My contract as one sheet and as a PDF (Priority: P2, third round)
+
+As an employee I want to read my contract details as one document and download it, to keep it or to show it to somebody.
+
+**Acceptance Scenarios**:
+
+1. **Given** Mona has a contract, **When** she opens My Contract, **Then** she sees one sheet: logo and name of the company, date of issue, the title, the
+   parties, the job, the contract period, the working hours as a table, and a note that this does not replace the signed contract.
+2. **Given** `hpe_show_wage` is on and a wage is recorded, **Then** the wage is part 5. **Given** it is off, **Then** the sheet ends with part 4: no
+   heading, no number and no word about a wage.
+3. **When** she presses "Download PDF", **Then** she gets the same sheet as a PDF, in the language of the page.
+4. **Given** the PDF cannot be made, **Then** she is back on the page with a clear message.
+5. **Given** an employee without a contract version, **Then** the page says so and has no button; the address of the PDF leads to the page.
+6. **Given** another employee, an employee without access, a customer or a visitor, **Then** no address gives them Mona's contract, and Odoo's own
+   report addresses give nobody one, not even the own.
+
 ### Edge Cases
 
 - A customer in a database with several companies sees the company of her session (Decisions, 4).
@@ -203,6 +219,14 @@ Mostafa reads durations in correct Arabic, and a refused request tells him which
   Arabic names. No native type is deleted or archived. Each demo employee with access MUST have a balance for annual and casual leave.
 - **FR-031**: Both demo companies MUST have the logo of the mockup, drawn by a script.
 - **FR-032**: The demo MUST have the work location "Minya Branch" with the largest allowed radius and accuracy, as extra location of Mostafa.
+- **FR-033**: My Contract MUST be one sheet: company, date of issue, title, five numbered parts (parties, job, contract period, working hours as a
+  table in the order of FR-027 with the second hours after "or", wage) and the note. The wage part MUST be absent, heading included, when
+  `hpe_show_wage` is off or no wage is recorded. It MUST fit a screen of 360 px.
+- **FR-034**: "Download PDF" MUST give the same values in the language of the page. The page and the PDF MUST use one method and one template of the sheet.
+- **FR-035**: The PDF address MUST take no id and nothing from the request: the employee of the session, with the access check of the page. The model
+  MUST check the owner again. Odoo's `/report/...` addresses MUST NOT give a contract to anybody through this feature. The answer MUST NOT be stored by a
+  cache, and the file name MUST hold no personal data.
+- **FR-036**: When the PDF cannot be made, the employee MUST come back to the page with a fixed message, and the log MUST hold no value of the contract.
 
 ### Key Entities
 
@@ -231,6 +255,8 @@ Confirmed by the maintainer on 2026-12-25.
 | 3 | Dark mode | Its own spec after this one: Odoo Community has no dark mode for portal pages, so it touches every page | Part of this spec |
 | 4 | Which company does a customer see? (2026-12-26, chosen by the implementer) | The company of the session: Odoo takes it from the companies that the login may use, and its own header shows the logo of the same company. Nothing from the request or from a document chooses it | The company of the last invoice, or of the customer's contact: both could name a company that the login has no right to |
 | 5 | Annual and casual leave in the demo | Two balances, 14 and 7 days: together the 21 days of the law, because casual leave counts as part of the annual leave (research D16) | 21 and 7, more than the law gives |
+| 6 | Shape of the contract page (2026-12-26, approved by the maintainer after a preview) | One sheet with five numbered parts and a PDF (C-16) | Three cards, no PDF |
+| 7 | How the PDF is made (chosen by the implementer) | Without a report record in Odoo (research D18) | A record `ir.actions.report` with the check in `_get_report_values` |
 
 ## Assumptions
 
@@ -245,7 +271,8 @@ Confirmed by the maintainer on 2026-12-25.
 ## Out of Scope
 
 - Dark mode (C-02).
-- The contract page in the shape of a contract and its PDF (C-16): the maintainer first looks at a preview.
+- A contract to sign, a letter for a bank, and a button for HR that prints the contract of an employee: C-16 is for the employee's own information.
+- The attendance rules C-24 to C-28: the next round.
 - Real time off types and numbers of days: HR decides them. The demo holds examples only.
 - Arabic names of companies, contract types and time off types beyond Odoo's own translations.
 - New content on the dashboard, and any page of level 2.

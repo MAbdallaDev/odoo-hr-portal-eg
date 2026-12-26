@@ -1,6 +1,6 @@
 # Contracts: routes of spec 018
 
-This spec adds **no new route**. It changes where three native routes send a portal employee, and what the header and `/my` show.
+This spec adds **one route**, the PDF of section 5 (third round). It changes where three native routes send a portal employee, and what the header and `/my` show.
 
 ## 1. `HpeHome` in `hr_portal_eg/controllers/web.py` (new file)
 
@@ -59,3 +59,18 @@ The page "not found" (HTTP 404) has the same header.
 | `/my/addresses` | opens as before; only the card is gone (FR-011) | T010 |
 | `/my/security` | Odoo's own checks of the password (FR-009) | `TestAccountGuard.test_password_change_still_works`, T010 |
 | `/my/ess/attendance/check` | same decision, same codes; only the shown name of the location follows the language | T015 |
+
+## 5. `GET /my/ess/contract/pdf` (third round, C-16)
+
+`HrPortalProfile.hpe_contract_pdf(self, **kw)`: `type="http", auth="user", website=True, readonly=True, methods=["GET"]`. It takes no id and reads no value of
+the request.
+
+| Case | Answer |
+|---|---|
+| Employee with access and a contract version | 200, `application/pdf`, `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `Content-Disposition: attachment; filename=contract-details-<YYYY-MM-DD>.pdf` |
+| Employee with access, no contract version | 303 to `/my/ess/contract` (empty state) |
+| wkhtmltopdf missing, failed, or no PDF came back | 303 to `/my/ess/contract?hpe_notice=contract_pdf_failed`; the page shows "The PDF could not be created. Please try again later or contact HR." |
+| Employee without access, customer, internal user without the portal | 303 to `/my?hpe_notice=no_access`, as the page |
+| Visitor | redirect to `/web/login` |
+| Any value in the address (`employee_id`, `docids`, `context`, `report_type`) | no effect |
+| `/report/html/...`, `/report/pdf/...`, `/report/text/...` and `/report/download` with a name of this feature, with or without ids | no contract for anybody: there is no such report (research D18) |

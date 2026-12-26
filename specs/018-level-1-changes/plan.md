@@ -59,6 +59,14 @@ Second round: `_hpe_account_header_values` no longer calls `_hpe_user_is_employe
 (`limit=1`) and reads the same two names. No other new `sudo()`: `_hpe_leave_conflicts` works on the record that `_hpe_leave_check` already holds under
 `sudo()`, with the employee in its domain.
 
+Third round, in `hr_portal_eg/models/hr_employee_profile.py`:
+
+| Method | Why sudo | Bound by |
+|---|---|---|
+| `_hpe_contract_sheet_values` | portal users cannot read `hr.employee` | `self`, the employee of the session: own name and own company |
+| `_hpe_contract_logo` | the same | logo of the company of `self` |
+| `_hpe_contract_pdf` | portal users cannot read the paper format (`base/security/ir.model.access.csv:121`) | an empty `ir.actions.report` record; the HTML is ready before, drawn without this `sudo()` |
+
 ## Project Structure
 
 ### Documentation (this feature)
@@ -115,6 +123,7 @@ Second round (T032 to T044): `views/portal_templates.xml`, `models/hr_employee.p
 7. Texts that Odoo stores keep the normal name; the language decides only what a page shows (D7).
 8. `make demo` loads Arabic with `i18n loadlang` (D9).
 9. Second round: research D12 to D17.
+10. Third round: research D18 to D20; the PDF has no report record, so no generic route can print it.
 
 ## Risks
 

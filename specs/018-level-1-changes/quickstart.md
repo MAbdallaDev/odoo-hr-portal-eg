@@ -57,7 +57,16 @@ make run DB=hrp_demo
 4. Ask for half a day of unpaid leave: the preview and the list say نصف يوم. Switch to English: "Half a day".
 5. Attendance: the allowed locations are Cairo HQ and Minya Branch. In Minya, or with the sensor on 28.1099, 30.7503, check-in works.
 
-## 6. Checklist
+## 6. The contract as a sheet and a PDF (US8)
+
+1. As `mona`, in Arabic: My Contract shows one sheet with four numbered parts, no wage, and the note at the bottom. At 360 px nothing scrolls sideways.
+2. Press تحميل PDF: the file `contract-details-<date>.pdf` opens with the same text; the hours read 08:00 - 16:00 from left to right, letters are joined.
+3. As administrator switch on "Show wage" for Nile Heights Developments: page and PDF get خامسًا: الأجر. Switch it off again: it is gone from both.
+4. Switch the page to English and download again: the PDF is English.
+5. As `youssef` open `/my/ess/contract/pdf`: his own. As `sara.customer` and `omar`: back to `/my`. Without a login: the login page.
+6. As `mona` open `/report/pdf/hr_portal_eg.report_hpe_contract/1`: an error page, no contract.
+
+## 7. Checklist
 
 - [ ] Section 1 in English; steps 1 and 4 also in Arabic.
 - [ ] Section 2 with and without a logo, at 360 px and at 1200 px, in both languages.

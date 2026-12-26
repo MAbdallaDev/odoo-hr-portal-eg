@@ -167,3 +167,28 @@ def amount_form(amount: float) -> str: ...   # rule R7: "half", "one", "two", "f
 | `_hpe_leave_conflicts(new_leave)` | own leaves that Odoo's check counts, by first day; empty when Odoo has no warning. The caller holds `new_leave` under `sudo()` |
 | `_hpe_leave_conflict_text(leave)` | one sentence about one own leave (section 9) |
 | `_hpe_leave_check_overlap(new_leave)` | raises `HpeUserError` with that sentence, and a second one when there are more |
+
+## 11. Third round (2026-12-26, C-16)
+
+`hr.employee` in `hr_portal_eg/models/hr_employee_profile.py`; `self` is the employee of the session, not under `sudo()`:
+
+| Method | Contract |
+|---|---|
+| `_hpe_contract_sheet_values()` (sudo) | `{"contract": _hpe_contract_values(), "company": str, "company_id": int, "initials": str, "has_logo": bool, "employee": shown name, "issue_date": text}`; the page and the PDF both call it |
+| `_hpe_contract_logo()` (sudo) | the logo of the own company as a `data:` address for the PDF; `""` without an own logo or in a format the engine cannot draw |
+| `_hpe_contract_document()` | the complete HTML of the PDF. `AccessError` when `self` is not `_hpe_get_portal_employee()`; `""` without a contract version |
+| `_hpe_contract_pdf()` (sudo for the paper format) | the PDF as `bytes`, `b""` without a contract version; `HpeUserError` when the engine fails; the log names the kind of error only |
+
+Templates in `views/portal_profile_templates.xml`: `portal_hpe_contract` (page and button), `portal_hpe_contract_sheet` (the sheet; `sheet`, `logo_src`),
+`report_hpe_contract` (HTML of the PDF, D19). `HrPortalProfile._hpe_notice_messages` and `_hpe_notice_tones` add `contract_pdf_failed` (danger).
+
+| English | Arabic |
+|---|---|
+| Download PDF | تحميل PDF |
+| Employment contract details | بيانات عقد العمل |
+| Date of issue | تاريخ الإصدار |
+| 1. Parties / 2. Job / 3. Contract period / 4. Working hours / 5. Wage | أولًا: طرفا العقد / ثانيًا: الوظيفة / ثالثًا: مدة العقد / رابعًا: مواعيد العمل / خامسًا: الأجر |
+| Employer / Employee | جهة العمل / الموظف |
+| Day / Hours | اليوم / المواعيد |
+| For information only. Taken from HR data; it does not replace the signed contract. | هذا المستند للاطلاع فقط، مأخوذ من بيانات الموارد البشرية، ولا يغني عن نسخة العقد الموقّعة. |
+| The PDF could not be created. Please try again later or contact HR. | تعذّر إنشاء ملف PDF. يُرجى المحاولة لاحقًا أو التواصل مع الموارد البشرية. |

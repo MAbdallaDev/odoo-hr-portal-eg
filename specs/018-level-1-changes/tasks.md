@@ -421,7 +421,7 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   `/my?hpe_notice=no_access`, Sara `/my`, Karim `/odoo`, 2026-12-26.
 - [ ] T030 [MANUAL] The quickstart of this folder on a fresh `make demo`, in English and Arabic, at 360 px and from 1200 px, with and without a company
   logo; a person who speaks Arabic reads the texts of data-model §5 and contracts/methods.md §9.
-  Test: `quickstart.md` §6
+  Test: `quickstart.md` §7
   Covers: SC-001, SC-002, SC-003, US2 scenario 7.
   Evidence: _(maintainer: date, result)_
 - [x] T031 [STRONG] Final independent review in a fresh session that wrote none of the code (`docs/implementation-guide.md` §7: a native login route, a
@@ -550,11 +550,41 @@ Decisions: research D12 to D17. The old tests that change are listed in research
   `sudo()` call, one moved inside `_hpe_account_header_values`. `website` installed over the demo database: exit code 0, no `WARNING` or `ERROR`;
   then the login from `/web/login` and `/odoo`: Mona `/my/ess`, Omar `/my?hpe_notice=no_access`, Sara `/my`, Karim `/odoo`; "Your logo" on none of
   their `/my`, the two cards only for Karim. The logo of `website` replaces ours there (G-L1-131). Not looked at in a browser: T030.
-- [ ] T044 [STRONG] Independent review of T032 to T043 in a fresh session (`docs/implementation-guide.md` §7: templates of the native menu, a controller and
+- [ ] T044 [STRONG] Independent review of T032 to T043 and T045 to T049 in a fresh session (`docs/implementation-guide.md` §7: templates of the native menu, a controller and
   `sudo()` changed). The session that implemented them does not tick it.
   Test: the report of the review; every finding is fixed or is a gap
   Covers: SC-005.
   Evidence: _(reviewer: date, result)_
+
+## Phase 7: third round of 2026-12-26 (C-16)
+
+- [ ] T045 [US8] The sheet: `_hpe_contract_sheet_values`, `portal_hpe_contract_sheet`, `portal_hpe_contract` and the styles. New file
+  `hr_portal_eg/tests/test_contract_sheet.py`, class `TestContractSheet`: `test_parts_in_order`, `test_wage_part_only_when_shown`, `test_week_is_a_table`,
+  `test_logo_or_initials`, `test_empty_state_has_no_button`, `test_arabic_page`.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestContractSheet`
+  Covers: FR-033.
+  Evidence: _(command, result, date)_
+- [ ] T046 [US8] [STRONG] The PDF: `_hpe_contract_logo`, `_hpe_contract_document`, `_hpe_contract_pdf`, `report_hpe_contract`, the route and the notice. Class
+  `TestContractPdf`: `test_same_values_as_the_page`, `test_wage_follows_the_setting`, `test_languages`, `test_headers_and_file_name`,
+  `test_real_pdf`, `test_failure_shows_message`, `test_without_version`, `test_logo_formats`.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestContractPdf`
+  Covers: FR-034, FR-036.
+  Evidence: _(command, result, date)_
+- [ ] T047 [US8] [STRONG] Who gets what. Class `TestContractPdfSecurity` (`hpe_security`): `test_other_people`, `test_values_of_the_request_ignored`,
+  `test_second_company`, `test_model_refuses_other_employees`, `test_generic_report_routes`, `test_no_report_record`, `test_hostile_values_escaped`,
+  `test_nothing_in_logs`, `test_private_methods_not_callable`. Break the owner check once.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestContractPdfSecurity`
+  Covers: FR-035, FR-036, SC-005.
+  Evidence: _(command, result, date)_
+- [ ] T048 [US8] Documents: `CHANGELOG.md`, `docs/level-1-changes.md`, security model, glossary, README of the core addon, contracts and quickstart of spec 003, gaps;
+  `make i18n`.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestTranslations`
+  Covers: FR-018, FR-023.
+  Evidence: _(command, result, date)_
+- [ ] T049 Final gate of the third round: the checks of T043 again. Fill "Measured numbers".
+  Test: `make coverage ADDON=<addon>` for each addon, and the commands of T043
+  Covers: SC-005, SC-006.
+  Evidence: _(command, result, date)_
 
 ## Dependencies and order
 
@@ -562,7 +592,8 @@ Decisions: research D12 to D17. The old tests that change are listed in research
 - T011 -> T014. T012 and T013 -> T014 (after T005) -> T015, T016. T013 -> T017 -> T018 -> T019 (after T014, T015). T020 any time.
 - T021 -> T022 (same file). T023 after T015 (same file). T024 any time.
 - T025 after every text is final -> T026 -> T027 -> T028 -> T029. T030 and T031 after T029, in any order.
-- Second round: T032 -> T033 -> T034 -> T035; T036; T037 -> T038; T039 -> T040 -> T041 (after T037); T042 -> T043 -> T044. T030 after T044.
+- Second round: T032 -> T033 -> T034 -> T035; T036; T037 -> T038; T039 -> T040 -> T041 (after T037); T042 -> T043.
+- Third round: T045 -> T046 -> T047 -> T048 -> T049 -> T044 (the review of both rounds). T030 after T044.
 - Then, in `specs/006-dashboard-release-1-0/tasks.md`: T019, T037, T031, T034, T035 and, last, T036.
 
 **Expected work sessions of the first round: 4.** (1) T001 to T010; (2) T011 to T020; (3) T021 to T029; (4) T031, a fresh session. A session that reaches its context
@@ -606,6 +637,10 @@ Names without a class in a row belong to the class before them. "exists" = alrea
 | FR-030 types of the demo | T041 | `TestTimeOffDemo.*` (need demo data) |
 | FR-031 demo logo | T039 | `TestDemoData.test_companies_have_the_demo_logo` (needs demo data) |
 | FR-032 Minya | T040 | `TestAttendanceDemo.test_geofences`, `test_allowed_locations` (need demo data) |
+| FR-033 one sheet | T045 | `TestContractSheet.*` |
+| FR-034 the same as PDF | T046 | `TestContractPdf.test_same_values_as_the_page`, `test_wage_follows_the_setting`, `test_languages`, `test_real_pdf` |
+| FR-035 own contract only | T046, T047 | `TestContractPdfSecurity.*`, `TestContractPdf.test_headers_and_file_name` |
+| FR-036 clear message | T046, T047 | `TestContractPdf.test_failure_shows_message`, `TestContractPdfSecurity.test_nothing_in_logs` |
 | SC-001 one step | T002, T030 | `TestLoginLanding.test_employee_lands_on_dashboard`; by hand T030 |
 | SC-002 no "Your logo" | T006, T030 | `TestHeaderBrand.test_company_without_logo`, `test_brand_on_every_page` |
 | SC-003 no English on five pages | T019, T030 | `TestArabicPersonaPages.test_no_english_left` (needs demo data) |
@@ -675,7 +710,7 @@ README.md` and the three addons.
 - [ ] Mona, Omar, Sara and Karim land where contracts/routes.md §1 says, from `/web/login`, `/` and `/odoo`; the second factor and the invitation too.
 - [ ] "Your logo" is on no portal page of a logged-in user; the menu of an employee with access has three items; both cards are gone for every portal user, and
   whoever has Odoo's menu finds both pages there.
-- [ ] Second round: T032 to T043 are ticked with evidence, and the independent review T044 is done.
+- [ ] Second round: T032 to T043, and third round: T045 to T049, are ticked with evidence, and the independent review T044 is done.
 - [ ] The five pages of Mona are Arabic with the demo data; an empty Arabic name shows the normal name.
 - [ ] Only HR reads and writes the Arabic name of an employee; the stored location of an attendance is the normal name.
 - [ ] G-L1-128, G-L1-129 and G-L1-130 are resolved; G-L1-131 to G-L1-139 were reviewed; G-L1-140 and G-L1-141 are new; the index is current.

@@ -196,6 +196,34 @@ has 6 (`odoo/addons/base/data/res.lang.csv`). `get_lang(env)` (`odoo/tools/misc.
 - Minya: latitude 28.1099, longitude 30.7503, the point of the city in the GeoNames list, not an address. Radius 5000 m and accuracy 500 m are the upper
   limits of `hr_portal_eg_attendance/models/hr_work_location.py:33,37`.
 
+### D18: The PDF has no report record (C-16)
+
+- **Finding 1**: `/report/<converter>/<reportname>/<docids>` is open to every login (`web/controllers/report.py:23-27`) and finds a report only through
+  `ir.actions.report` (`base/models/ir_actions_report.py:660-686`): a name without such a record is an error.
+- **Finding 2**: the same route copies `context` and every other value of the address into the rendering (`report.py:32-36`). So a mark such as
+  `context["from_portal"]`, by which `_get_report_values` could know our own route, can be forged with `?context={...}`.
+- **Finding 3**: `web.minimal_layout` makes wkhtmltopdf load the CSS of the backend over HTTP from `web.base.url`; a wrong address there gives a PDF
+  without style.
+- **Decision**: no `ir.actions.report` and no `report.*` model. `hr.employee._hpe_contract_document()` draws a complete HTML page with its own CSS and the logo
+  inside, and `_hpe_contract_pdf()` gives it to Odoo's `_run_wkhtmltopdf`. There is nothing that a generic route could print. Rule 10 of the project
+  brief ("in the model or report code itself") is met in the model: `_hpe_contract_document` refuses every record but the employee of the session.
+- **Not chosen**: a report record whose `_get_report_values` ignores the ids and takes the session employee. It would be safe for other people's
+  contracts, but `/report/pdf/...` would then give the own one, without `no-store` and without our message for an error.
+
+### D19: What the old engine of wkhtmltopdf does not know (C-16)
+
+- wkhtmltopdf 0.12.6.1 has no `var()`, no grid, no logical properties, and it does not isolate `<bdi>`: hours and amounts turn around in Arabic. So the
+  PDF has its own small CSS inside `report_hpe_contract`: `bdi` is `inline-block` with an explicit direction, `text-align: start`, equal
+  spaces on both sides, and fixed colours. That is the one place with hex colours; design rule D-01 is about the portal pages.
+- The sheet itself is one template, `portal_hpe_contract_sheet`, for the page and the PDF.
+- The logo goes into the HTML as data (PNG, JPEG or GIF). Another format, for example WebP, is not drawn by this engine: the PDF shows the initials then.
+- The Arabic letters need a font on the server (`fonts-noto-core`, in the CI image; `docs/architecture.md` §9).
+
+### D20: Name and headers of the file (C-16)
+
+`contract-details-<date of issue>.pdf`: the date is not personal, and there is no name, number or company in it, because file names end up in download
+lists and mails. `Cache-Control: no-store` as on every page of the portal, `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`.
+
 ## 2. Existing tests that change on purpose
 
 Every other test must stay green without a change (SC-005). A red test that is not in this table is a defect of the new code.
@@ -216,6 +244,8 @@ Every other test must stay green without a change (SC-005). A red test that is n
 | tests of the leave addon with "0.5 days", "10.50 days", "3:00 hours" or `duration_display` | second round: texts from the numbers (D14) | T037 |
 | tests of the leave addon with "You already have time off on some of these days." | second round: the request is named (D15) | T038 |
 | `TestTimeOffDemo`, `TestAttendanceDemo.test_allowed_locations`, `TestDemoData.test_every_person_and_location_has_an_arabic_name`, `TestPersonaDashboards` | second round: new demo data | T039 to T041 |
+| `TestContractPage.test_shows_schedule_name_without_rows`, `TestProfileDesign.test_week_boxes_markup`, `test_blocks_are_cards`, `test_no_links_in_page_sections`, `test_scss_rules` | third round: a sheet with a table instead of three cards; one link, "Download PDF"; no `display: contents` for the wage, which is a part of its own | T045 |
+| `TestSudoInventory` (core), `TestProfileAccess.test_private_methods_not_callable` | third round: three more methods, two with `sudo()` | T045, T046 |
 | `Makefile` `DEMO_TEST` | the two new classes of demo tests | T018, T019 |
 
 Tests that look as if they must change, but must **not**: `TestPortalNav.test_header_photo_on_our_pages`, `test_header_unchanged_elsewhere` (a
