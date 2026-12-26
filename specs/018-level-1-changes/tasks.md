@@ -359,11 +359,13 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
 
 ## Phase 5: close-out
 
-- [ ] T025 Run `make i18n` for `hr_portal_eg` and `hr_portal_eg_attendance` after the last text is final, and translate the new entries in
+- [X] T025 Run `make i18n` for `hr_portal_eg` and `hr_portal_eg_attendance` after the last text is final, and translate the new entries in
   `hr_portal_eg/i18n/ar.po` (contracts/methods.md §9, glossary first). No demo name may enter a catalog.
   Test: `make test TEST_TAGS=/hr_portal_eg:TestTranslations,/hr_portal_eg_attendance:TestTranslations,/hr_portal_eg_leave:TestTranslations`
   Covers: FR-023 (catalogs).
-  Evidence: _(command, result, date)_
+  Evidence: `make i18n` for the core and the attendance addon (`I18N_DB=hrp_i18n018a` and `b`) -> 123 and 78 entries, 0 without Arabic; only the
+  two date headers changed, so the files of the earlier tasks were already complete and stay as they are. No demo name in a catalog. The `Test:`
+  command -> 0 failed of 24 tests, clean log, 2026-12-26.
 - [ ] T026 In `TestReleaseDashboardQueries` (`hr_portal_eg_attendance/tests/test_release_dashboard.py`) add `test_query_count_does_not_grow_with_colleagues` (1
   and 25 colleagues in the department, page in Arabic). Measure the dashboard, profile, contract, department and attendance pages (warm request) and
   fill "Measured numbers".
@@ -497,7 +499,7 @@ README.md` and the three addons.
 | Profile / contract / department / attendance, warm | | T026 | |
 | Department page, 1 and 25 colleagues | 21 / 21 (Arabic, warm request) | T016 `test_queries_do_not_grow_with_colleagues` | 2026-12-26 |
 | Queries that the header adds to `/my/security` | 2 (14, Odoo's own header 12; warm request) | T010 `test_header_adds_few_queries` | 2026-12-25 |
-| Entries of `ar.po`: core / attendance / leave (before: 118 / 78 / 106) | | T025 | |
+| Entries of `ar.po`: core / attendance / leave (before: 118 / 78 / 106) | 123 / 78 / 106 | T025 `make i18n`, `TestTranslations` | 2026-12-26 |
 | Coverage: core / attendance / leave (before: 99 % / 100 % / 100 %) | | T029 | |
 
 ## Definition of done (spec 018)
