@@ -674,8 +674,11 @@ a.o_hpe_card:hover {
 }
 
 .o_hpe_week th {
-  inline-size: 30%;
   font-weight: 400;
+}
+
+.o_hpe_week th:first-child {
+  inline-size: 30%;
 }
 
 .o_hpe_week thead th {
