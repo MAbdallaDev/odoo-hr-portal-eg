@@ -318,13 +318,16 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
 
 ## Phase 4: US4 - findings of the review (P3)
 
-- [ ] T021 [P] [US4] [STRONG] Stricter `_hpe_is_own_url` in `hr_portal_eg/controllers/portal.py` (contracts/methods.md §5). Add these links to the lists
+- [X] T021 [P] [US4] [STRONG] Stricter `_hpe_is_own_url` in `hr_portal_eg/controllers/portal.py` (contracts/methods.md §5). Add these links to the lists
   of `TestDashboardItems.test_external_url_dropped` and `TestDashboardCards.test_card_with_bad_url_dropped`: `/my/ess/..`, `/my/ess/..?x=1`,
   `/my/ess/..#x`, `/my/ess/%2e%2e/web`, `/my/ess/%2E%2E`, `/my/ess/.%2e`, `/my/ess\\..`, `/my/ess/a\tb`, `/my/ess/x\n`. New
   `TestDashboardCards.test_good_links_kept`: `/my/ess`, `/my/ess/time-off/7`, `/my/ess/x?next=..`, `/my/ess/a..b`.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestDashboardItems,/hr_portal_eg:TestDashboardCards`
   Covers: FR-019, US4 scenario 1.
-  Evidence: _(command, result, date)_
+  Evidence: the `Test:` command -> 0 failed of 14 tests, clean log; before the rule both `*_dropped` tests failed with nine links that were kept.
+  One more link than the task names, `/my/ess/x\..\web`, because `/my/ess\..` was already refused by the prefix. Guards broken one by one, both
+  `*_dropped` tests red each time: `_LOCAL_PATH_RE.fullmatch`, the `%2e` test, and the search for a part `..` (put back to `"/../" not in url`).
+  `make test ADDON=hr_portal_eg` in three parallel parts -> 0 failed of 516 tests (159 + 180 + 177), clean logs; `make lint` clean, 2026-12-26.
 - [ ] T022 [US4] [STRONG] `_hpe_safe_hook` in `hr_portal_eg/controllers/portal.py` accepts only a list. Tests in `TestDashboardFailures`
   (`hr_portal_eg/tests/test_dashboard.py`): `test_result_that_is_not_a_list` (`None`, `5`, `"text"`, a dict, a tuple, a generator that would fail; for
   cards and tiles: 200, the rest of the page is there), `test_not_a_list_is_logged_without_content` (hook, type and id; not the content, not a name),

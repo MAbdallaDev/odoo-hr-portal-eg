@@ -87,6 +87,16 @@ class TestDashboardCards(HpeDashboardHooksMixin, HpeAccessCommon):
             "javascript:x",
             "/my/essfoo",
             "/my/ess/../web",
+            "/my/ess/..",
+            "/my/ess/..?x=1",
+            "/my/ess/..#x",
+            "/my/ess/%2e%2e/web",
+            "/my/ess/%2E%2E",
+            "/my/ess/.%2e",
+            "/my/ess\\..",
+            "/my/ess/x\\..\\web",
+            "/my/ess/a\tb",
+            "/my/ess/x\n",
             None,
         ]
         cards = [_card(key=f"bad-{i}", url=url) for i, url in enumerate(bad_urls)]
@@ -96,6 +106,17 @@ class TestDashboardCards(HpeDashboardHooksMixin, HpeAccessCommon):
         result = self._cards([*cards, no_url, _card(key="good")])
 
         self.assertEqual([card["key"] for card in result], ["good"])
+
+    def test_good_links_kept(self):
+        good_urls = [
+            "/my/ess",
+            "/my/ess/time-off/7",
+            "/my/ess/x?next=..",
+            "/my/ess/a..b",
+        ]
+        cards = [_card(key=f"good-{i}", url=url) for i, url in enumerate(good_urls)]
+
+        self.assertEqual([card["url"] for card in self._cards(cards)], good_urls)
 
     def test_card_values_are_text(self):
         for raw, text in ((None, ""), (0, "0"), (3, "3")):

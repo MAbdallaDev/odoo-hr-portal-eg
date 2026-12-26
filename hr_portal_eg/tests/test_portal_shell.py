@@ -119,6 +119,16 @@ class TestDashboardItems(HpeAccessCommon):
             "javascript:x",
             "/my/essfoo",
             "/my/ess/../web",
+            "/my/ess/..",
+            "/my/ess/..?x=1",
+            "/my/ess/..#x",
+            "/my/ess/%2e%2e/web",
+            "/my/ess/%2E%2E",
+            "/my/ess/.%2e",
+            "/my/ess\\..",
+            "/my/ess/x\\..\\web",
+            "/my/ess/a\tb",
+            "/my/ess/x\n",
             None,
         ]
         tiles = [

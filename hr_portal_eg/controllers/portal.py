@@ -133,11 +133,13 @@ class HrPortal(CustomerPortal):
             return []
 
     def _hpe_is_own_url(self, url):
-        """Tell whether the link stays under /my/ess."""
+        """Tell whether the link stays under /my/ess, as a browser reads it."""
         return (
             isinstance(url, str)
             and (url == HPE_URL_PREFIX or url.startswith(HPE_URL_PREFIX + "/"))
-            and "/../" not in url
+            and bool(_LOCAL_PATH_RE.fullmatch(url))
+            and "%2e" not in url.lower()
+            and ".." not in re.split(r"[?#]", url, maxsplit=1)[0].split("/")
         )
 
     def _hpe_clean_cards(self, cards):
