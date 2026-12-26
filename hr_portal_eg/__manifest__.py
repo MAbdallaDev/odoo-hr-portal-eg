@@ -31,7 +31,7 @@
         "web.assets_frontend": [
             "hr_portal_eg/static/src/scss/hpe_portal.scss",
             "hr_portal_eg/static/src/scss/hpe_theme.scss",
-            "hr_portal_eg/static/src/interactions/theme_toggle.js",
+            "hr_portal_eg/static/src/interactions/theme_choice.js",
         ],
     },
     "images": ["static/description/cover.png"],

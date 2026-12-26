@@ -11,6 +11,7 @@ from . import test_portal_employee
 from . import common_access
 from . import test_res_users_protection
 from . import test_access_matrix
+from . import test_account_menu
 from . import test_access_fixtures
 from . import test_validation
 from . import test_revoke

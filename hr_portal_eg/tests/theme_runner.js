@@ -1,8 +1,8 @@
 /**
- * Runs the inline script of the layout and static/src/interactions/theme_toggle.js
+ * Runs the inline script of the layout and static/src/interactions/theme_choice.js
  * in Node with a stubbed browser.
  *
- * usage: node theme_runner.js <path of theme_toggle.js>
+ * usage: node theme_runner.js <path of theme_choice.js>
  * stdin: one scenario as JSON; stdout: what the page showed after each step, as JSON.
  * Called by test_theme_script.py, which holds the scenarios and the assertions.
  */
@@ -23,25 +23,16 @@ const refuse = () => {
 
 const element = (classes) => {
   const names = new Set(classes);
-  return {
-    names,
-    classList: {
-      remove: (name) => names.delete(name),
-      toggle: (name, force) => (force ? names.add(name) : names.delete(name)),
-    },
-  };
+  return {names, classList: {remove: (name) => names.delete(name)}};
 };
 
-const icon = element(["fa", "fa-moon-o"]);
-const button = element(["o_hpe_theme_toggle", "d-none"]);
-button.attributes = {"aria-pressed": "false"};
-button.setAttribute = (name, value) => (button.attributes[name] = value);
-button.querySelector = () => icon;
-
-const device = {
-  matches: Boolean(scenario.device_dark),
-  addEventListener: (name, fn) => (listeners[`device:${name}`] = fn),
-};
+const buttons = ["light", "dark", "auto"].map((choice) => {
+  const button = {dataset: {hpeChoice: choice}, attributes: {}};
+  button.setAttribute = (name, value) => (button.attributes[name] = value);
+  return button;
+});
+const group = element(["o_hpe_appearance", "d-none"]);
+group.querySelectorAll = () => buttons;
 
 const window = {
   localStorage: {
@@ -53,8 +44,11 @@ const window = {
       refuse();
       storage[key] = String(value);
     },
+    removeItem: (key) => {
+      refuse();
+      delete storage[key];
+    },
   },
-  matchMedia: () => device,
   addEventListener: (name, fn) => (listeners[name] = fn),
 };
 
@@ -62,15 +56,13 @@ const document = {
   documentElement: {
     getAttribute: (name) => (name in attributes ? attributes[name] : null),
     setAttribute: (name, value) => (attributes[name] = String(value)),
+    removeAttribute: (name) => delete attributes[name],
   },
 };
 
 class Interaction {
   constructor(el) {
     this.el = el;
-  }
-  addListener(target, name, fn) {
-    target.addEventListener(name, fn.bind(this));
   }
 }
 
@@ -84,9 +76,10 @@ const registry = {
 const state = () => ({
   theme: document.documentElement.getAttribute("data-hpe-theme"),
   stored: storage.hpe_theme === undefined ? null : storage.hpe_theme,
-  pressed: button.attributes["aria-pressed"],
-  icons: [...icon.names].filter((name) => name.startsWith("fa-")),
-  hidden: button.names.has("d-none"),
+  checked: buttons
+    .filter((button) => button.attributes["aria-checked"] === "true")
+    .map((button) => button.dataset.hpeChoice),
+  hidden: group.names.has("d-none"),
 });
 
 // The inline script of the layout: it runs while the page is read, before any asset.
@@ -94,28 +87,31 @@ new Function("window", "document", scenario.boot)(window, document);
 const booted = document.documentElement.getAttribute("data-hpe-theme");
 
 const code = source.replace(/^import .*;$/gm, "").replace(/^export class/m, "class");
-const Toggle = new Function(
+const Choice = new Function(
   "Interaction",
   "registry",
   "window",
   "document",
-  `${code}\nreturn HpeThemeToggle;`
+  `${code}\nreturn HpeThemeChoice;`
 )(Interaction, registry, window, document);
 
-const toggle = new Toggle(button);
-toggle.setup();
-toggle.start();
+const choice = new Choice(group);
+choice.start();
 const states = [state()];
+const handler = choice.dynamicContent["[data-hpe-choice]"]["t-on-click"];
 for (const step of scenario.steps || []) {
-  if (step === "press") {
-    toggle.dynamicContent._root["t-on-click"].call(toggle);
+  if (step === "forgotten") {
+    delete storage.hpe_theme;
+  } else if (step === "pageshow") {
+    listeners.pageshow();
   } else {
-    device.matches = step === "device:dark";
-    listeners["device:change"]();
+    handler.call(choice, {
+      currentTarget: buttons.find((button) => button.dataset.hpeChoice === step),
+    });
   }
   states.push(state());
 }
 
 process.stdout.write(
-  JSON.stringify({selector: Toggle.selector, registered, booted, states})
+  JSON.stringify({selector: Choice.selector, registered, booted, states})
 );

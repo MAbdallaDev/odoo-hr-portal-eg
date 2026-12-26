@@ -104,7 +104,13 @@ class HrEmployee(models.Model):
 
         It takes no argument on purpose: a page cannot ask for another person.
         """
-        values = {"has_brand": False, "has_menu": False, "name": "", "initials": ""}
+        values = {
+            "has_brand": False,
+            "has_menu": False,
+            "name": "",
+            "initials": "",
+            "job_title": "",
+        }
         user = self.env.user
         if user._is_public():
             return values
@@ -121,6 +127,8 @@ class HrEmployee(models.Model):
                 [("user_id", "=", user.id), ("company_id", "=", company.id)], limit=1
             )
         values["name"] = employee._hpe_local_name()
+        if values["has_menu"]:
+            values["job_title"] = employee._hpe_job_title_text()
         return values
 
     @api.model

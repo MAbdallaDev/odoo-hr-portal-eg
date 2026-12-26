@@ -36,9 +36,12 @@ PAGES = ("--body-bg", "--tertiary-bg")
 
 def _theme_stylesheet(env):
     bundle = env["ir.qweb"]._get_asset_bundle("web.assets_frontend", js=False, css=True)
-    return Stylesheet(
-        parse_css("".join(attachment.raw.decode() for attachment in bundle.css()))
-    )
+    css = "".join(attachment.raw.decode() for attachment in bundle.css())
+    # A SCSS error does not raise: Odoo serves the old stylesheet with a message.
+    _old, failed, message = css.partition("css_error_message {")
+    if failed:
+        raise AssertionError(f"The stylesheet does not compile:{message[:500]}")
+    return Stylesheet(parse_css(css))
 
 
 @tagged("post_install", "-at_install")
@@ -338,40 +341,68 @@ class TestThemeScope(HpeThemeMixin, HpeProfileHttpCommon):
 
 
 @tagged("post_install", "-at_install")
-class TestThemeButton(HpeThemeMixin, HpeProfileHttpCommon):
-    def _button(self, path="/my/ess", login="hpe_emp_a"):
-        [button] = self._theme_page(path, login).xpath(
-            "//header//ul[@id='top_menu']"
-            "//button[contains(@class, 'o_hpe_theme_toggle')]"
+class TestThemeChoice(HpeThemeMixin, HpeProfileHttpCommon):
+    def _appearance(self, path="/my/ess", login="hpe_emp_a"):
+        [block] = self._theme_page(path, login).xpath(
+            "//header//div[@role='menu']"
+            "/div[contains(concat(' ', @class, ' '), ' o_hpe_appearance ')]"
         )
-        return button
+        return block
 
-    def test_button(self):
+    def _choices(self, block):
+        [group] = block.xpath(".//div[@role='group']")
+        return group.get("aria-label"), [
+            (
+                button.get("data-hpe-choice"),
+                " ".join(button.text_content().split()),
+                button.get("aria-checked"),
+            )
+            for button in group.xpath("./button[@type='button'][@role='menuitemradio']")
+        ]
+
+    def test_three_choices_auto_by_default(self):
         for path in ("/my/ess", "/my", "/my/security"):
             with self.subTest(path=path):
-                button = self._button(path)
+                block = self._appearance(path)
 
-                self.assertEqual(button.get("type"), "button")
-                self.assertEqual(button.get("aria-label"), "Dark mode")
-                self.assertEqual(button.get("title"), "Dark mode")
-                self.assertEqual(button.get("aria-pressed"), "false")
-                [icon] = button.xpath("./i")
-                self.assertEqual(icon.get("aria-hidden"), "true")
+                self.assertEqual(
+                    self._choices(block),
+                    (
+                        "Appearance",
+                        [
+                            ("light", "Light", "false"),
+                            ("dark", "Dark", "false"),
+                            ("auto", "Auto", "true"),
+                        ],
+                    ),
+                )
+                icons = block.xpath(".//button/i")
+                self.assertEqual(
+                    [icon.get("aria-hidden") for icon in icons], ["true"] * 3
+                )
 
-    def test_name_in_arabic(self):
+    def test_names_in_arabic(self):
         self._hpe_arabic_setup(["hr_portal_eg"], self.user_a)
         for path in ("/ar/my/ess", "/ar/my", "/ar/my/security"):
             with self.subTest(path=path):
-                self.assertEqual(self._button(path).get("aria-label"), "الوضع الداكن")
+                label, choices = self._choices(self._appearance(path))
+
+                self.assertEqual(label, "المظهر")
+                self.assertEqual(
+                    [text for _value, text, _checked in choices],
+                    ["فاتح", "داكن", "تلقائي"],
+                )
 
     def test_hidden_without_javascript(self):
-        self.assertIn("d-none", self._button().get("class").split())
+        self.assertIn("d-none", self._appearance().get("class").split())
 
-    def test_no_button_for_others(self):
-        page = self._theme_page("/my", "hpe_customer")
+    def test_no_choice_for_others(self):
+        for login in ("hpe_customer", "hpe_officer"):
+            with self.subTest(login=login):
+                page = self._theme_page("/my", login)
 
-        self.assertEqual(page.find_class("o_hpe_theme_toggle"), [])
-        self.assertEqual(page.xpath("//script[@id='hpe_theme_boot']"), [])
+                self.assertEqual(page.find_class("o_hpe_appearance"), [])
+                self.assertEqual(page.xpath("//script[@id='hpe_theme_boot']"), [])
 
     def test_script_comes_before_the_content(self):
         page = self._theme_page("/my/ess")
@@ -380,18 +411,3 @@ class TestThemeButton(HpeThemeMixin, HpeProfileHttpCommon):
 
         self.assertLess(tags.index("hpe_theme_boot"), tags.index("top"))
         self.assertLess(tags.index("hpe_theme_boot"), tags.index("main"))
-
-    def test_header_stays_on_one_row(self):
-        """On a narrow phone the name of the company is cut, the button never wraps."""
-        source = (Path(__file__).parents[2] / THEME_FILE).read_text()
-        [rule] = re.findall(r"\.o_hpe_theme\) #top_menu \{([^}]*)\}", source)
-
-        self.assertIn("flex-wrap: nowrap;", rule)
-        self.assertIn("flex: none;", rule)
-
-    def test_button_size(self):
-        source = (Path(__file__).parents[2] / THEME_FILE).read_text()
-        [rule] = re.findall(r"\.o_hpe_theme_toggle \{([^}]*)\}", source)
-
-        self.assertIn("inline-size: 2.75rem;", rule)
-        self.assertIn("block-size: 2.75rem;", rule)

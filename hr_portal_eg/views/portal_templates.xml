@@ -167,6 +167,13 @@
         t-set="hpe_header"
         t-value="request.env['hr.employee']._hpe_account_header_values()"
       />
+            <!-- One button, its menu and the one-line footer (spec 019): portal users, on the
+                 pages Odoo draws. The catalogs take the texts after spec 018 (tasks.md T008). -->
+            <t
+        t-set="hpe_account"
+        t-value="bool(not website and hpe_header['has_brand'] and request.env.user._is_portal())"
+      />
+            <t t-set="hpe_arabic" t-value="(request.env.lang or '').startswith('ar')" />
         </xpath>
         <xpath expr="//a[hasclass('navbar-brand')]/img" position="before">
             <t t-if="hpe_header['has_brand']">
@@ -206,6 +213,8 @@
         t-value="bool(not hpe_page_key and hpe_header and hpe_header['has_brand'])"
       />
             <t t-set="_icon_wrap_class" t-value="'o_hpe_user_icon'" />
+            <t t-set="_user_name" t-value="not hpe_account" />
+            <t t-set="_no_caret" t-value="hpe_account" />
         </xpath>
     </template>
 
@@ -218,6 +227,35 @@
     inherit_id="portal.user_dropdown"
     priority="40"
   >
+        <xpath expr="//a[@data-bs-toggle='dropdown']" position="before">
+            <t
+        t-set="hpe_account_name"
+        t-value="'حسابي' if hpe_arabic else 'My account'"
+      />
+            <t
+        t-set="hpe_languages"
+        t-value="bool(hpe_account and len(frontend_languages) &gt; 1)"
+      />
+        </xpath>
+        <xpath expr="//a[@data-bs-toggle='dropdown']" position="attributes">
+            <attribute
+        name="t-attf-class"
+        add="#{'o_hpe_account' if hpe_account else ''}"
+        separator=" "
+      />
+            <attribute
+        name="t-att-aria-label"
+      >hpe_account_name if hpe_account else None</attribute>
+            <attribute
+        name="t-att-title"
+      >hpe_account_name if hpe_account else None</attribute>
+            <attribute
+        name="t-att-aria-expanded"
+      >'false' if hpe_account else None</attribute>
+            <attribute
+        name="t-att-data-bs-auto-close"
+      >'outside' if hpe_account else None</attribute>
+        </xpath>
         <xpath expr="//span[@t-if='_user_name']" position="before">
             <span
         t-if="_user_name and hpe_header and hpe_header['name']"
@@ -256,24 +294,59 @@
         />
                 Connection &amp; Security
             </a>
+            <t t-if="hpe_languages">
+                <div class="dropdown-divider" />
+                <t t-call="hr_portal_eg.portal_hpe_menu_language" />
+            </t>
         </xpath>
         <xpath expr="//div[@role='menu']" position="after">
             <div
         t-if="hpe_header and hpe_header['has_menu']"
-        t-attf-class="dropdown-menu js_usermenu o_hpe_user_menu #{_dropdown_menu_class}"
+        t-attf-class="dropdown-menu js_usermenu o_hpe_user_menu #{'o_hpe_menu' if hpe_account else ''} #{_dropdown_menu_class}"
         role="menu"
       >
+                <!-- So that the person sees which account is open. -->
+                <div
+          t-if="hpe_account and hpe_header['name']"
+          class="o_hpe_menu_identity"
+          role="presentation"
+        >
+                    <bdi class="o_hpe_menu_name" t-out="hpe_header['name']" />
+                    <bdi
+            t-if="hpe_header['job_title']"
+            class="o_hpe_menu_job"
+            t-out="hpe_header['job_title']"
+          />
+                </div>
                 <a class="dropdown-item" role="menuitem" href="/my/ess/profile">
+                    <i t-if="hpe_account" class="fa fa-fw fa-user" aria-hidden="true" />
                     My Profile
                 </a>
                 <a class="dropdown-item" role="menuitem" href="/my/security">
+                    <i t-if="hpe_account" class="fa fa-fw fa-lock" aria-hidden="true" />
                     Password
                 </a>
+                <div
+          t-if="hpe_languages or (hpe_account and hpe_theme)"
+          class="dropdown-divider"
+        />
+                <t t-if="hpe_languages">
+                    <t t-call="hr_portal_eg.portal_hpe_menu_language" />
+                </t>
+                <t t-if="hpe_account and hpe_theme">
+                    <t t-call="hr_portal_eg.portal_hpe_menu_appearance" />
+                </t>
+                <div t-if="hpe_account" class="dropdown-divider" />
                 <a
           class="dropdown-item"
           role="menuitem"
           href="/web/session/logout?redirect=/"
         >
+                    <i
+            t-if="hpe_account"
+            class="fa fa-fw fa-sign-out"
+            aria-hidden="true"
+          />
                     Log out
                 </a>
             </div>
@@ -282,6 +355,70 @@
             <attribute
         name="t-if"
       >not (hpe_header and hpe_header['has_menu'])</attribute>
+            <attribute
+        name="t-attf-class"
+        add="#{'o_hpe_menu' if hpe_account else ''}"
+        separator=" "
+      />
+        </xpath>
+    </template>
+
+    <!-- Odoo's own list of languages and its own links: the same page in the other language. -->
+    <template id="portal_hpe_menu_language" name="ESS Menu Language">
+        <t t-set="hpe_language_title" t-value="'اللغة' if hpe_arabic else 'Language'" />
+        <div class="o_hpe_menu_choice o_hpe_language d-print-none" role="none">
+            <div
+        class="o_hpe_menu_label"
+        aria-hidden="true"
+        t-out="hpe_language_title"
+      />
+            <div
+        role="group"
+        t-att-aria-label="hpe_language_title"
+        t-attf-class="#{'o_hpe_segments' if len(frontend_languages) &lt; 4 else 'o_hpe_option_list'}"
+      >
+                <a
+          t-foreach="frontend_languages.values()"
+          t-as="lg"
+          role="menuitemradio"
+          t-att-aria-checked="'true' if lg.code == lang else 'false'"
+          class="dropdown-item o_hpe_option js_change_lang"
+          t-att-href="url_localized(lang_code=lg.code, prefetch_langs=True, force_default_lang=True)"
+          t-att-data-url_code="lg.url_code"
+          t-att-lang="lg.code.split('_')[0]"
+        >
+                    <i class="fa fa-check" aria-hidden="true" />
+                    <bdi t-out="lg.name.split('/').pop()" />
+                </a>
+            </div>
+        </div>
+    </template>
+
+    <!-- One centred line for a portal user; the language is in the menu. Priority 20: after
+         Odoo has put its language selector in the footer. -->
+    <template
+    id="portal_hpe_footer"
+    name="ESS Footer"
+    inherit_id="portal.frontend_layout"
+    priority="20"
+  >
+        <xpath expr="//div[hasclass('o_footer_copyright')]" position="before">
+            <div
+        t-if="hpe_account and not no_copyright"
+        class="o_footer_copyright o_hpe_footer"
+      >
+                <div class="container py-3 o_hpe_footer_line text-muted">
+                    <span>© <bdi t-out="res_company.name" /></span>
+                    <span aria-hidden="true" t-out="'·'" />
+                    <t t-call="web.brand_promotion" />
+                </div>
+            </div>
+        </xpath>
+        <xpath
+      expr="//div[hasclass('o_footer_copyright') and not(hasclass('o_hpe_footer'))]"
+      position="attributes"
+    >
+            <attribute name="t-if" add="not hpe_account" separator=" and " />
         </xpath>
     </template>
 

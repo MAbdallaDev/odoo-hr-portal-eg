@@ -309,26 +309,3 @@ html:has(.o_hpe_theme) .o_footer_copyright .js_language_selector .btn {
 }
 
 // The button of the header.
-html:has(.o_hpe_theme) #top_menu {
-  flex: none;
-  flex-wrap: nowrap;
-  align-items: center;
-}
-
-html:has(.o_hpe_theme) .o_hpe_theme_toggle {
-  display: inline-grid;
-  place-items: center;
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
-  margin-inline-end: 0.25rem;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background-color: transparent;
-  color: var(--body-color);
-  font-size: 1.25rem;
-}
-
-html:has(.o_hpe_theme) .o_hpe_theme_toggle:hover {
-  background-color: var(--tertiary-bg);
-}
