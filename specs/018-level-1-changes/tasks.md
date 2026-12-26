@@ -538,11 +538,18 @@ Decisions: research D12 to D17. The old tests that change are listed in research
   005, quickstart of spec 002 (those of 004, 005 and 006 in T040 and T041). Gaps: G-L1-110 resolved; G-L1-107, G-L1-113, G-L1-136 and G-L1-137
   updated; new G-L1-140 (no shared balance) and G-L1-141 (types that appear later). The greps of the register for 19 and 8, 14 and 7 (and 10, 17,
   21 days), Minya and "three items": no old number left outside the history of finished tasks and the example stories of specs 005 and 006.
-- [ ] T043 Final gate of the second round: `make test` with the three addons, coverage of each addon, `make demo-test`, `make lint`, the sudo inventories, and `website`
+- [X] T043 Final gate of the second round: `make test` with the three addons, coverage of each addon, `make demo-test`, `make lint`, the sudo inventories, and `website`
   installed over the addons. Fill "Measured numbers".
   Test: `make coverage ADDON=<addon>` for each addon, and the commands above
   Covers: SC-005, SC-006.
-  Evidence: _(command, result, date)_
+  Evidence: 2026-12-26, on the code of the T041 commit (T042 changed documents only). `make coverage ADDON=<addon>`, each on its own fresh
+  database: core 0 failed of 535 tests, 99 %; attendance 0 of 240, 100 %; leave 0 of 367, 100 %; clean logs. The three addons together: one fresh
+  installation (clean log), then all test classes in four parallel runs on clones of it, instead of one long `make test`: 0 failed of 1151 (311 +
+  287 + 289 + 264), no other warning or error. `hpe_security`: 0 failed of 513; `hpe_release`: 0 of 9. `make demo-test`: 0 of 35 (T041).
+  `scripts/check_reinstall.sh hrp_reinstall018`: OK, three clean logs. `make lint`: clean. The three `TestSudoInventory` pass; the round adds no
+  `sudo()` call, one moved inside `_hpe_account_header_values`. `website` installed over the demo database: exit code 0, no `WARNING` or `ERROR`;
+  then the login from `/web/login` and `/odoo`: Mona `/my/ess`, Omar `/my?hpe_notice=no_access`, Sara `/my`, Karim `/odoo`; "Your logo" on none of
+  their `/my`, the two cards only for Karim. The logo of `website` replaces ours there (G-L1-131). Not looked at in a browser: T030.
 - [ ] T044 [STRONG] Independent review of T032 to T043 in a fresh session (`docs/implementation-guide.md` §7: templates of the native menu, a controller and
   `sudo()` changed). The session that implemented them does not tick it.
   Test: the report of the review; every finding is fixed or is a gap
@@ -656,6 +663,11 @@ README.md` and the three addons.
 | Queries that the header adds to `/my/security` | 2 (14, Odoo's own header 12; warm request) | T010 `test_header_adds_few_queries` | 2026-12-25 |
 | Entries of `ar.po`: core / attendance / leave (before: 118 / 78 / 106) | 123 / 78 / 106 | T025 `make i18n`, `TestTranslations` | 2026-12-26 |
 | Coverage: core / attendance / leave (before: 99 % / 100 % / 100 %) | 99 % / 100 % / 100 % (521, 240 and 352 tests; 518, 239 and 352 before the fixes of the T031 review) | T029, then the T031 fixes | 2026-12-26 |
+| Second round: tests of all addons / `hpe_security` / `hpe_release` / `make demo-test` | 1151 / 513 / 9 / 35 | T043 (demo: T041) | 2026-12-26 |
+| Second round: dashboard, warm, 1 and 25 records / 1 and 25 colleagues; profile / contract / department / attendance | 32 / 32 and 31 / 31; 17 / 20 / 20 / 21: unchanged | T043, the same log lines | 2026-12-26 |
+| Second round: queries that the header adds to `/my/security` | 2 (14, Odoo's own header 12); a customer 1 (13) | T034 | 2026-12-26 |
+| Second round: entries of `ar.po`, core / attendance / leave | 125 / 78 / 120 | T043 | 2026-12-26 |
+| Second round: coverage, core / attendance / leave | 99 % / 100 % / 100 % (535, 240 and 367 tests) | T043 | 2026-12-26 |
 
 ## Definition of done (spec 018)
 
