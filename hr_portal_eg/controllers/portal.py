@@ -148,6 +148,7 @@ class HrPortal(CustomerPortal):
             isinstance(url, str)
             and (url == HPE_URL_PREFIX or url.startswith(HPE_URL_PREFIX + "/"))
             and bool(_LOCAL_PATH_RE.fullmatch(url))
+            and url == url.strip()
             and "%2e" not in url.lower()
             and ".." not in re.split(r"[?#]", url, maxsplit=1)[0].split("/")
         )

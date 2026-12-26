@@ -390,13 +390,23 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   `data-model.md`, `research.md` and `quickstart.md` read against the code: no difference. G-L1-131 to G-L1-139 read again: all still true. Not
   named in the task but wrong before: `hr_portal_eg/README.rst` (first page, Arabic names, menu path) and `hr_portal_eg_attendance/README.rst`
   (menu path), 2026-12-26.
-- [ ] T028 [STRONG] Security pass over the whole diff with `docs/implementation-guide.md` §4.2 and `docs/security-model.md` §7. Add to
+- [X] T028 [STRONG] Security pass over the whole diff with `docs/implementation-guide.md` §4.2 and `docs/security-model.md` §7. Add to
   `TestSudoInventory` (core) the files `controllers/web.py`, `controllers/portal.py`, `models/hr_work_location.py`. Run every
   `hpe_security` test. Break each of these guards once, see a red test, and restore it: `is_user_internal` in `_hpe_landing`; `active` and `user_id` in
   `_hpe_user_is_employee`; `groups` of `hpe_name_ar`; `has_menu` in the cards of `/my`.
   Test: `make test TEST_TAGS=hpe_security`
   Covers: SC-005, FR-005, FR-011.
-  Evidence: _(command, result, date)_
+  Evidence: `make test TEST_TAGS=hpe_security` in four parallel parts -> 0 failed of 495 tests (core 74 + 188, attendance 37, leave 196), clean
+  logs. The diff was read against implementation-guide §4.2 and security-model §7: no new `auth`, access row, record rule or form; the one new
+  `**kw` goes to `super()` only. One defect found and fixed: `_hpe_is_own_url` kept `/my/ess/.. ` with a space at the end, which browsers remove;
+  the link was added to both `*_dropped` tests, which failed before the rule `url == url.strip()`. Guards broken one by one: `is_user_internal` ->
+  `TestLoginLanding.test_internal_user_lands_in_backend`; `active` -> `TestLoginLandingSecurity.test_archived_employee_like_customer`,
+  `TestPortalEmployee.test_user_is_not_employee`; `user_id` -> 11 failures, also `test_request_values_do_not_choose` and two of `TestAccountGuard`;
+  `groups` of `hpe_name_ar` -> `TestArabicNameAccess.test_internal_user_refused`; the cards of `/my` without `hpe_has_access` ->
+  `TestMyHomeEntry.test_account_cards_for_customer`, `_without_access`, `_back_after_revoke`, and without the test of the internal user ->
+  `_for_internal_user`; a `sudo()` in `controllers/web.py` -> both tests of `TestSudoInventory`. Tried by hand in a shell: an internal user cannot
+  search `hpe_name_ar` through `res.users`, `hr.employee.public` or `hr.department`. `make coverage ADDON=hr_portal_eg` in three parts -> 0 failed
+  of 518 tests; `make lint` clean, 2026-12-26.
 - [ ] T029 Final gate on the last code: all tests of the three addons, coverage of each addon, `make demo-test`, `make reinstall-check`, `make lint`; and the
   installation of `website` over our addons on a throw-away database: exit code 0, no `ERROR` line, and the login of an employee still opens `/my/ess`.
   Fill "Measured numbers".

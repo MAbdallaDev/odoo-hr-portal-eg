@@ -337,7 +337,7 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Blocking: no.
 - Resolve when: the next change of `controllers/portal.py` (spec 007), at the latest before a link holds a value that a user typed.
 - Decided 2026-12-25: B.
-- Resolved (2026-12-26, spec 018 T021): B. `_hpe_is_own_url` refuses a backslash, control characters, `%2e` in any case and a part `..` in the path.
+- Resolved (2026-12-26, spec 018 T021): B. `_hpe_is_own_url` refuses a backslash, control characters, a space at an end, `%2e` in any case and a part `..` in the path.
 
 ## G-L1-129: A dashboard hook that does not return a list breaks the page
 - Spec: 006

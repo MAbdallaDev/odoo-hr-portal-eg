@@ -122,6 +122,7 @@ class TestDashboardItems(HpeAccessCommon):
             "/my/ess/..",
             "/my/ess/..?x=1",
             "/my/ess/..#x",
+            "/my/ess/.. ",
             "/my/ess/%2e%2e/web",
             "/my/ess/%2E%2E",
             "/my/ess/.%2e",

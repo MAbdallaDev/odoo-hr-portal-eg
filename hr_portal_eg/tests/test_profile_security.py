@@ -803,9 +803,12 @@ class TestSudoInventory(HpeProfileHttpCommon):
     SOURCE_FILES = (
         "models/hr_employee.py",
         "models/hr_employee_profile.py",
+        "models/hr_work_location.py",
         "models/resource_calendar.py",
+        "controllers/portal.py",
         "controllers/profile.py",
         "controllers/account_guard.py",
+        "controllers/web.py",
         "tools/profile.py",
     )
     EXPECTED = {

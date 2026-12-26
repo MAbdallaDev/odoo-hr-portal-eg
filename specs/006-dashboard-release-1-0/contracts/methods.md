@@ -94,7 +94,7 @@ Exists since spec 002; this spec adds the first three helpers and the constant. 
 | `HPE_CARD_TONES` | `("neutral", "success", "warning", "danger")` |
 | `_hpe_safe_hook(employee, name)` | calls the hook `name` on the employee; `psycopg2.Error` is raised again; any other exception is logged with the hook name and the employee id only, and gives `[]`. Since spec 018 a result that is not a `list` is logged with its type and gives `[]` too (G-L1-129). Used for the cards, the tiles **and** the navigation in `_hpe_render` |
 | `_hpe_clean_cards(cards)` | copies; drops what is not a dict and a card whose `url` is missing or is not an own URL; `title`, `value`, `subtitle` become text (`None` -> `""`); an unknown `tone` becomes `neutral` |
-| `_hpe_is_own_url(url)` | the rule of `_hpe_clean_tiles` (text, `/my/ess` or below, no `/../`), now shared by both cleaners. Since spec 018 also no backslash, control character, `%2e` or part `..` in the path (G-L1-128) |
+| `_hpe_is_own_url(url)` | the rule of `_hpe_clean_tiles` (text, `/my/ess` or below, no `/../`), now shared by both cleaners. Since spec 018 also no backslash, control character, space at an end, `%2e` or part `..` in the path (G-L1-128) |
 
 ## 7. Release helpers
 

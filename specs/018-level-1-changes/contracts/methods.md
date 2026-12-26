@@ -97,7 +97,7 @@ def _hpe_session_landing(self):
 | Method | Change |
 |---|---|
 | `_prepare_home_portal_values` | sets `hpe_own_menu = hpe_has_access and not request.env.user._is_internal()` beside `hpe_has_access` |
-| `_hpe_is_own_url(url)` | adds: `_LOCAL_PATH_RE.fullmatch(url)`, no `%2e` in any case, no part `..` in the path before `?` and `#` |
+| `_hpe_is_own_url(url)` | adds: `_LOCAL_PATH_RE.fullmatch(url)`, no space at an end (browsers remove it, T028), no `%2e` in any case, no part `..` in the path before `?` and `#` |
 | `_hpe_safe_hook(employee, name)` | a result that is not a `list`: one `_logger.error` (hook, type name, employee id), then `[]` |
 
 The log line holds no name of a person and no content of the result.

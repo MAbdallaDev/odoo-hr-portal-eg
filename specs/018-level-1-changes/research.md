@@ -122,7 +122,7 @@ card "Connection & Security" has "Password" in the menu. The row of the internal
 
 - **Links** (G-L1-128, option B): `_hpe_is_own_url` also uses the existing `_LOCAL_PATH_RE`, which refuses a backslash and control characters
   (browsers remove tabs and line breaks from a link), refuses `%2e` in any case, and refuses any part `..` in the path before `?` and `#`. That
-  covers a final `/..`, `/..?x` and `/..#x`.
+  covers a final `/..`, `/..?x` and `/..#x`. T028 added: no space at an end, because browsers remove it and `/my/ess/.. ` then ends with `..`.
 - **Hooks** (G-L1-129, option B): `_hpe_safe_hook` accepts only a `list`. Anything else is one `ERROR` line with the name of the hook, the type
   and the id of the employee, and gives `[]`. A generator is refused before it runs. `psycopg2.Error` is still raised.
 - **Card** (G-L1-130, option B): not checked in and no allowed work location gives an empty second line.
@@ -146,7 +146,7 @@ Every other test must stay green without a change (SC-005). A red test that is n
 
 | Test | Why it changes | Task |
 |---|---|---|
-| `hr_portal_eg` `TestSudoInventory` (`SOURCE_FILES`, `EXPECTED`) | the `sudo()` of `_hpe_user_has_employee` moves to the model; new files are scanned | T001, T005, T028 |
+| `hr_portal_eg` `TestSudoInventory` (`SOURCE_FILES`, `EXPECTED`) | the `sudo()` of `_hpe_user_has_employee` moves to the model; `controllers/web.py`, `controllers/portal.py` and `models/hr_work_location.py` are scanned too | T001, T005, T028 |
 | `TestDashboardItems.test_external_url_dropped`, `TestDashboardCards.test_card_with_bad_url_dropped` | more links that must be dropped; the old ones stay | T021 |
 | `TestLogicalProperties` (`BIDI_VALUES`) | the name of the company and of the employee in the header | T006, T007 |
 | `TestDemoData` and the file `test_attendance_demo.py` | new checks of the Arabic demo; the old ones stay | T017, T019 |
