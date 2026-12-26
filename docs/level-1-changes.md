@@ -57,7 +57,7 @@ Same branch, `018-level-1-changes`. "Today" is what the code and the demo databa
 
 ## Attendance rules, decided on 2026-12-26 after the first check-in
 
-The maintainer tried the check-in and agreed to these rules. Planned as the fourth round of spec 018 (US9 to US11, T050 to T062); not built yet.
+The maintainer tried the check-in and agreed to these rules. Built as the fourth round of spec 018 (US9 to US11, T050 to T060, 2026-12-27); T061 and T062 come after the fifth round.
 
 | # | Wanted | Status |
 |---|---|---|
@@ -66,6 +66,18 @@ The maintainer tried the check-in and agreed to these rules. Planned as the four
 | C-26 | The history shows the weeks of the current month that have started, not the last 4 weeks, with a total for the month, and a button for the previous month | in 018 |
 | C-27 | An attendance left open from an earlier day is not closed by the portal. The employee sees "You did not check out on (date). Please contact HR" and can still check in for the new day; HR completes the old one. Open technical question: Odoo allows one open attendance per employee, so the plan must find a safe way (Odoo's own automatic check-out is one candidate) and say what is stored for the old day. Answer: research D24 of spec 018, option F: when the next check-in is accepted, the old day ends with 0 hours and a mark until HR enters the real time (confirmed by the maintainer, 2026-12-26) | in 018 |
 | C-28 | Cases that the plan of these rules must settle and write down: an approved authorization during the day (no check-out needed), approved time off for a full or half day, flexible schedules and employees without a schedule, shifts over midnight, and what the dashboard card says in each state | in 018 |
+
+## Notes of 2026-12-26, after trying the demo
+
+Fifth round of spec 018 (US12, T063 to T068).
+
+| # | Wanted | Today | Decision | Status |
+|---|---|---|---|---|
+| C-29 | On `/my` portal users see no "Edit information" link; the name in that block is Arabic on Arabic pages | Omar and Sara see the link to `/my/account`; the block shows "Omar Nabil" | They reach the same data by "Addresses" in the menu under the name, which keeps working for Sara. The guard of the contact data stays | in 018 |
+| C-30 | After sending an authorization: "Your authorization request was submitted." / "تم إرسال طلب الإذن." | The text for time off (`time_off_submitted`) | Withdraw, cancel, errors and titles of the same flow are checked too. The Arabic word stays "إذن" | in 018 |
+| C-31 | "Refuse" on an approved request in the backend | Odoo shows it to HR | Nothing to build: it is Odoo's own way for HR to undo an approval | decided |
+| C-32 | Authorizations have a paid quota of their own: 8 hours a month, unused hours not carried over, at most 3 hours each. Not taken from annual leave. Used up: the portal refuses, says how much is left, and the employee can ask for normal leave | The demo type needs no allocation, so there is no limit | Odoo's allocation with an accrual plan; HR can change the numbers; no limit engine of our own (FR-024 of spec 005). Reason: Law 14/2025 as published on Arabic Wikisource has no rule on short permissions, so companies set it in their own rules; 8 hours a month are 12 days a year and would leave 2 of the 14 annual days of the demo | in 018 |
+| C-33 | The employee sees what is left this month: on the form, in the message after sending ("تم إرسال طلب الإذن. المتبقي لك هذا الشهر: 5 ساعات.") and on the page of the request | Only a balance on the form | Pending requests count as used. A later month is named, never called "this month". Without an allocation nothing is shown | in 018 |
 
 ## Order
 

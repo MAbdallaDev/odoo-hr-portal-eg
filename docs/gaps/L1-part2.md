@@ -508,3 +508,12 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A: too little and visible is safer than hours that nobody worked.
 - Blocking: no.
 - Resolve when: the maintainer has tried it, or spec 016 brings the correction request.
+
+## G-L1-146: The monthly quota of authorizations refills only approved time
+- Spec: 018 (005)
+- Context: An accrual plan of Odoo fills the quota up to its cap on the 1st, and counts only approved requests as used. A request that is still pending then reduces the new month too, and a request for
+  the 1st itself, approved before, is refilled at once (measured, research D28 of spec 018).
+- Options: A) keep Odoo's plan and tell HR to answer requests before the month ends; B) one allocation per month and employee; C) a limit engine of our own (against FR-024 of spec 005).
+- Default chosen in the docs: A.
+- Blocking: no.
+- Resolve when: HR reports a wrong balance, or Odoo changes the accrual of hours.

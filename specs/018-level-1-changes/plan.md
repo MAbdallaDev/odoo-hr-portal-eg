@@ -140,6 +140,7 @@ the demo file, `tests/test_shifts.py`, `test_check_window.py`, `test_left_open.p
 8. `make demo` loads Arabic with `i18n loadlang` (D9).
 9. Second round: research D12 to D17.
 10. Third round: research D18 to D20; the PDF has no report record, so no generic route can print it.
+12. Fifth round: research D28 to D30. The quota is Odoo's accrual plan; the portal shows and enforces Odoo's number of the last day of the month.
 11. Fourth round: research D21 to D27. One method decides for server, page and card; a forgotten check-out is stored in Odoo's own way, with no hours and no new field.
 
 ## Risks

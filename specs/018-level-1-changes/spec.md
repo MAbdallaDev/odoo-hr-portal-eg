@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-25
 
-**Status**: Rounds one to three implemented; fourth round (2026-12-26, US9 to US11, attendance rules) planned; review (T044) and manual checks (T030) pending
+**Status**: Rounds one to three implemented; fourth round (US9 to US11, attendance rules) built up to T060; fifth round (US12, C-29 to C-33) planned; review (T044) and manual checks (T030) pending
 
 **Input**: The maintainer used level 1 by hand and wrote down what must change before the release 1.0 pictures and tag:
 `docs/level-1-changes.md`, rows C-01 and C-03 to C-13. After trying the result on 2026-12-26 the maintainer added C-14, C-15 and C-17 to C-23: the
@@ -180,6 +180,17 @@ As an employee I want to read my contract details as one document and download i
 3. **When** HR types the real time, **Then** the mark and the message are gone.
 4. **When** an old page still sends "check out" on Monday morning, **Then** nothing is recorded and she reads the same message.
 
+### User Story 12 - Authorizations with a quota, and a clean account block (Priority: P2, fifth round, C-29, C-30, C-32, C-33)
+
+1. **Given** Omar (employee without access) or Sara (customer), **When** they open `/my`, **Then** the block with their data has no "Edit information" link, Omar's
+   name is Arabic on the Arabic page, and "Addresses" in the menu under the name still works for Sara.
+2. **Given** a quota of 8 hours a month, **When** Mona sends an authorization of 3 hours, **Then** she reads "Your authorization request was submitted. Left this month:
+   5 hours.", and the form and the page of the request say the same number.
+3. **Given** 1 hour is left, **When** she asks for 2 hours, **Then** nothing is created, she reads how much is left and that she can request time off instead.
+4. **Given** a request for a later month, **Then** the text names that month and its number.
+5. **Given** a new month, **Then** 8 hours are there again, never more, however many were unused.
+6. **Given** a company without a quota, **Then** no number is shown and nothing changes.
+
 ### Edge Cases
 
 - A customer in a database with several companies sees the company of her session (Decisions, 4).
@@ -286,6 +297,17 @@ As an employee I want to read my contract details as one document and download i
 - **FR-049**: The page, the card of the dashboard and the server MUST take the state and the reason from one method, so that they never disagree. Without a
   possible check-in there is no button, only the reason.
 - **FR-050**: The settings MUST be those of the company of the employee, never those of the session or of the request.
+
+**Fifth round (2026-12-26, C-29 to C-33)**
+
+- **FR-051**: Portal users MUST NOT see "Edit information" on `/my`; internal users keep it. The name in that block MUST be the one of the header. The guard of the
+  contact data and the address pages do not change.
+- **FR-052**: The messages of an authorization MUST say "authorization", not "time off", after sending, withdrawing, cancelling and a refused creation.
+- **FR-053**: The demo MUST give every employee with access 8 paid hours a month by an accrual plan of Odoo, apart from annual leave, without carrying unused hours over. The portal
+  MUST hold no number of its own; HR changes them in Odoo.
+- **FR-054**: An authorization longer than what is left in its month MUST be refused with the amount that is left. Every pending or approved request of that month counts, also a later one.
+- **FR-055**: What is left MUST be shown on the form, after sending and on the page of the request, calculated when the page is drawn and never taken from the request. Another month MUST be
+  named; a past month and a type without an allocation MUST show nothing.
 
 ### Key Entities
 

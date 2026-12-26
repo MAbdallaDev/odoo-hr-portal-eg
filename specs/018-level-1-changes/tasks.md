@@ -550,7 +550,7 @@ Decisions: research D12 to D17. The old tests that change are listed in research
   `sudo()` call, one moved inside `_hpe_account_header_values`. `website` installed over the demo database: exit code 0, no `WARNING` or `ERROR`;
   then the login from `/web/login` and `/odoo`: Mona `/my/ess`, Omar `/my?hpe_notice=no_access`, Sara `/my`, Karim `/odoo`; "Your logo" on none of
   their `/my`, the two cards only for Karim. The logo of `website` replaces ours there (G-L1-131). Not looked at in a browser: T030.
-- [ ] T044 [STRONG] Independent review of T032 to T043, T045 to T049 and T050 to T062 in a fresh session (`docs/implementation-guide.md` §7: templates of the native menu, a controller and
+- [ ] T044 [STRONG] Independent review of T032 to T043, T045 to T049 and T050 to T068 (fourth and fifth round) in a fresh session (`docs/implementation-guide.md` §7: templates of the native menu, a controller and
   `sudo()` changed). The session that implemented them does not tick it.
   Test: the report of the review; every finding is fixed or is a gap
   Covers: SC-005.
@@ -734,6 +734,43 @@ UTC; `self._hpe_check` with a position of the frozen moment. Reference day: Wedn
   Covers: SC-004, SC-005, SC-006.
   Evidence: _(command, result, date)_
 
+## Phase 9: fifth round of 2026-12-26 (C-29 to C-33)
+
+Read first: research D28 to D30. Tests freeze the clock where a month matters. T061 and T062 come after this phase and cover rounds four and five. What the tests of the fourth round
+showed: portal users may read their own `res.company` by RPC, so a new company field needs a group.
+
+- [X] T063 [US12] Write C-29 to C-33 into `docs/level-1-changes.md`, `spec.md` (US12, FR-051 to FR-055), `research.md` (D28 to D30, with the plan tried) and this file; G-L1-146.
+  Test: none (documents)
+  Covers: C-31, which needs no code.
+  Evidence: 2026-12-27. The five settings of D28 were tried in an Odoo shell on a database with demo data, everything rolled back; the results are the table of D28.
+- [ ] T064 [US12] The block on `/my` (D30): template on `portal.side_content`, `HrPortal.home`. `tests/test_header.py`: `test_no_edit_link_for_portal_users` (Omar's and Sara's case, both
+  copies of the block), `test_edit_link_for_internal_user`, `test_block_shows_the_arabic_name`, `test_hostile_name_in_the_block`, `test_customer_still_edits_an_address`.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:<class>`
+  Covers: FR-051.
+  Evidence: _(command, result, date)_
+- [ ] T065 [US12] The messages of an authorization (D30) in `hr_portal_eg_leave/controllers/portal.py` and the fixed text of a refused create. `TestAuthorizationMessages`: `test_submitted`, `test_withdrawn`,
+  `test_cancelled`, `test_refused_create`, `test_time_off_texts_unchanged`, in English and Arabic.
+  Test: `make test ADDON=hr_portal_eg_leave TEST_TAGS=/hr_portal_eg_leave:TestAuthorizationMessages`
+  Covers: FR-052.
+  Evidence: _(command, result, date)_
+- [ ] T066 [US12] [STRONG] What is left in a month (D29): one method in `models/hr_employee.py`, used by the check, the form, the preview, the balances, the page of the request and the message. New file
+  `tests/test_authorization_quota.py`, class `TestAuthorizationQuota`: `test_pending_counts`, `test_later_request_of_the_month_counts`, `test_refused_with_the_amount`, `test_used_up`, `test_exactly_the_rest`,
+  `test_later_month_is_named`, `test_past_month_shows_nothing`, `test_no_allocation_shows_nothing`, `test_allocation_without_a_plan`, `test_last_day_and_december`, `test_withdrawn_comes_back`; with HTTP
+  `test_message_after_sending`, `test_number_in_the_address_ignored`, `test_same_number_everywhere`, `test_colleague_has_no_effect`. Sudo inventory of spec 005. Break two guards.
+  Test: `make test ADDON=hr_portal_eg_leave TEST_TAGS=/hr_portal_eg_leave:TestAuthorizationQuota`, then the whole addon
+  Covers: FR-054, FR-055.
+  Evidence: _(command, result, date)_
+- [ ] T067 [US12] Demo data (D28): the type with an allocation, the plan, one allocation for Mona, Youssef, Mostafa and Ahmed. `TestTimeOffDemo.test_authorization_quota` (8 hours this month, 8 next month
+  after 5 used, at most 3 each, annual balances unchanged).
+  Test: `make demo-test TEST_DB=<own database>`
+  Covers: FR-053.
+  Evidence: _(command, result, date)_
+- [ ] T068 [US12] The setup for HR: quickstart part 8 and the README of the leave addon: type, plan, "at the end", the cap, the start one month earlier, Odoo's form for many employees, new employees, other
+  numbers, answer requests before the month ends. Every step tried in the backend form by a test or a shell, not from memory.
+  Test: `TestAuthorizationQuota.test_setup_of_the_quickstart` (with `Form`, as HR does it)
+  Covers: FR-053.
+  Evidence: _(command, result, date)_
+
 ## Dependencies and order
 
 - T001 -> T002 -> T003. T004 -> T005 (after T001) -> T006 -> T007 -> T008 -> T009 -> T010.
@@ -742,8 +779,8 @@ UTC; `self._hpe_check` with a position of the frozen moment. Reference day: Wedn
 - T025 after every text is final -> T026 -> T027 -> T028 -> T029. T030 and T031 after T029, in any order.
 - Second round: T032 -> T033 -> T034 -> T035; T036; T037 -> T038; T039 -> T040 -> T041 (after T037); T042 -> T043.
 - Third round: T045 -> T046 -> T047 -> T048 -> T049.
-- Fourth round: T050 -> T051 -> T052 -> T053 -> T054 -> T055 -> T056 (same files), T057 and T058 after T054, T059 after T058, then T060 -> T061 -> T062 -> T044
-  (the review of rounds two to four). T030 after T044.
+- Fourth round: T050 -> T051 -> T052 -> T053 -> T054 -> T055 -> T056 (same files), T057 and T058 after T054, T059 after T058, then T060.
+- Fifth round: T063 -> T064, T065 -> T066 -> T067 -> T068, then T061 -> T062 once for both rounds -> T044 (the review of rounds two to five). T030 after T044.
 - Then, in `specs/006-dashboard-release-1-0/tasks.md`: T019, T037, T031, T034, T035 and, last, T036.
 
 **Expected work sessions of the first round: 4.** (1) T001 to T010; (2) T011 to T020; (3) T021 to T029; (4) T031, a fresh session. A session that reaches its context
@@ -811,6 +848,10 @@ Names without a class in a row belong to the class before them. "exists" = alrea
 | SC-004 80 queries, no growth | T010, T016, T026 | `TestReleaseDashboardQueries.*`, `TestArabicPagesSecurity.test_queries_do_not_grow_with_colleagues`, `TestHeaderSecurity.test_header_adds_few_queries` |
 | SC-005 nobody sees more | T003, T010, T012, T016, T028, T029, T031 | every `hpe_security` test |
 | SC-006 coverage 90 % | T029 | the numbers in "Measured numbers" (not a test) |
+| FR-051 account block | T064 | `test_no_edit_link_for_portal_users`, `test_block_shows_the_arabic_name` |
+| FR-052 messages | T065 | `TestAuthorizationMessages.*` |
+| FR-053 quota of the demo | T067, T068 | `TestTimeOffDemo.test_authorization_quota`, `TestAuthorizationQuota.test_setup_of_the_quickstart` |
+| FR-054, FR-055 what is left | T066 | `TestAuthorizationQuota.*` |
 | SC-007 never two, never invented | T053, T054, T059 | `TestLeftOpen.test_never_two_open`, `TestCheckWindow.test_ten_requests_one_attendance`; the real race in T059 |
 
 ## Design rules checklist
@@ -882,7 +923,7 @@ README.md` and the three addons.
 - [ ] Mona, Omar, Sara and Karim land where contracts/routes.md §1 says, from `/web/login`, `/` and `/odoo`; the second factor and the invitation too.
 - [ ] "Your logo" is on no portal page of a logged-in user; the menu of an employee with access has three items; both cards are gone for every portal user, and
   whoever has Odoo's menu finds both pages there.
-- [ ] Second round: T032 to T043, third round: T045 to T049, and fourth round: T050 to T062, are ticked with evidence, and the independent review T044
+- [ ] Second round: T032 to T043, third round: T045 to T049, fourth round: T050 to T062, and fifth round: T063 to T068, are ticked with evidence, and the independent review T044
   is done.
 - [ ] The five pages of Mona are Arabic with the demo data; an empty Arabic name shows the normal name.
 - [ ] Only HR reads and writes the Arabic name of an employee; the stored location of an attendance is the normal name.
