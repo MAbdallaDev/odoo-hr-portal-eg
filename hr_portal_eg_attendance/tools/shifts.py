@@ -36,6 +36,41 @@ def group_shifts(periods):
     return shifts
 
 
+def cut(periods, absences):
+    """The periods without the absences; less than a minute left does not count."""
+    left = list(periods)
+    for start, stop in absences:
+        left = [
+            piece
+            for period in left
+            for piece in (
+                (period[0], min(period[1], start)),
+                (max(period[0], stop), period[1]),
+            )
+            if piece[1] - piece[0] >= TOUCH
+        ]
+    return left
+
+
+def extend_absences(absences, main, second):
+    """The absences for the hours of the second schedule on the same day.
+
+    A request holds the hours of the main schedule: one that covers their start
+    (their end) also covers the start (the end) of the second hours (D23).
+    """
+    extended = []
+    for start, stop in absences:
+        covers_start = start <= main[0][0] + TOUCH and stop > main[0][0]
+        covers_end = stop >= main[-1][1] - TOUCH and start < main[-1][1]
+        extended.append(
+            (
+                min(start, second[0][0]) if covers_start else start,
+                max(stop, second[-1][1]) if covers_end else stop,
+            )
+        )
+    return extended
+
+
 def work_days(check_ins, shifts):
     """The working day of each (check_in, date), given in order of time.
 

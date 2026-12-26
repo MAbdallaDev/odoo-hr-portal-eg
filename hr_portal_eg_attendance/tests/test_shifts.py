@@ -5,7 +5,7 @@ from freezegun import freeze_time
 from odoo import Command
 from odoo.tests import tagged
 
-from ..tools.shifts import group_shifts, work_days
+from ..tools.shifts import cut, extend_absences, group_shifts, work_days
 from .common import CAIRO_TZ, WORK_DAYS, HpeShiftCommon
 
 WEDNESDAY = date(2026, 12, 16)
@@ -303,3 +303,177 @@ class TestShifts(HpeShiftCase):
             group((13, 22, 24 - 1 / 60), (14, 0, 6)), {13: [(at(13, 22), at(14, 6))]}
         )
         self.assertEqual(len(group((13, 22, 24 - 2 / 60), (14, 0, 6))), 2)
+
+
+@tagged("post_install", "-at_install")
+class TestShiftAbsences(HpeShiftCase):
+    def _absence(self, start, stop, employee=None, company=None, **values):
+        """A line as hr_holidays writes it; without an employee a public holiday."""
+        line = self.env["resource.calendar.leaves"].create(
+            {
+                "name": "HPE absence",
+                "date_from": self._hpe_at(start),
+                "date_to": self._hpe_at(stop),
+                "resource_id": employee.resource_id.id if employee else False,
+                "calendar_id": self.schedule.id if employee else False,
+                **values,
+            }
+        )
+        if not line.calendar_id:
+            # Odoo takes the company of its environment, here not the one of the test
+            line.company_id = company or self.company_a
+        return line
+
+    def _wednesday(self, employee=None):
+        """The windows of Wednesday, or the reason why it has none."""
+        windows = self._shifts(employee).get(WEDNESDAY)
+        return windows or self.reasons[WEDNESDAY]
+
+    def _of(self, *hours):
+        """Windows of Wednesday from pairs of "HH:MM"."""
+        return [
+            self._window(f"2026-12-16 {opens}", f"2026-12-16 {closes}")
+            for opens, closes in hours
+        ]
+
+    @freeze_time(NOON)
+    def test_full_day(self):
+        self._absence("2026-12-16 08:00", "2026-12-16 16:00", self.employee_a)
+        self.assertEqual(self._wednesday(), "time_off")
+        # Only this day
+        self.assertIn(date(2026, 12, 15), self._shifts())
+
+    @freeze_time(NOON)
+    def test_full_day_with_second_schedule(self):
+        self._second([("2", 10, 18)])
+        self._absence("2026-12-16 08:00", "2026-12-16 16:00", self.employee_a)
+        self.assertEqual(self._wednesday(), "time_off")
+
+    @freeze_time(NOON)
+    def test_morning_off(self):
+        absence = self._absence("2026-12-16 08:00", "2026-12-16 12:00", self.employee_a)
+        self.assertEqual(self._wednesday(), self._of(("11:00", "16:00")))
+        # The second hours of the morning are off, too
+        self._second([("2", 7, 18)])
+        self.assertEqual(self._wednesday(), self._of(("11:00", "18:00")))
+        absence.unlink()
+        self.assertEqual(self._wednesday(), self._of(("06:00", "18:00")))
+
+    @freeze_time(NOON)
+    def test_afternoon_off_with_second_schedule(self):
+        self._absence("2026-12-16 12:00", "2026-12-16 16:00", self.employee_a)
+        self.assertEqual(self._wednesday(), self._of(("07:00", "12:00")))
+        self._second([("2", 10, 18)])
+        self.assertEqual(self._wednesday(), self._of(("07:00", "12:00")))
+
+    @freeze_time(NOON)
+    def test_authorization_inside_the_day_changes_nothing(self):
+        self._absence("2026-12-16 11:00", "2026-12-16 13:00", self.employee_a)
+        self.assertEqual(self._wednesday(), self._of(("07:00", "16:00")))
+
+    @freeze_time(NOON)
+    def test_authorization_at_the_start(self):
+        self._absence("2026-12-16 08:00", "2026-12-16 10:00", self.employee_a)
+        self.assertEqual(self._wednesday(), self._of(("09:00", "16:00")))
+
+    @freeze_time(NOON)
+    def test_public_holiday(self):
+        self._absence("2026-12-16 00:00", "2026-12-17 00:00")
+        self.assertEqual(self._wednesday(), "public_holiday")
+        # Also with time off on the same day
+        self._absence("2026-12-16 08:00", "2026-12-16 16:00", self.employee_a)
+        self.assertEqual(self._wednesday(), "public_holiday")
+
+    @freeze_time(NOON)
+    def test_holiday_until_23_59_59(self):
+        self.employee_a.resource_calendar_id = self._hpe_schedule(
+            [("2", 14, 19), ("2", 19, 24)]
+        )
+        self._absence("2026-12-16 00:00", "2026-12-16 23:59:59")
+        self.assertEqual(self._wednesday(), "public_holiday")
+
+    @freeze_time(NOON)
+    def test_holiday_of_another_schedule_or_company_ignored(self):
+        other = self._hpe_schedule([("2", 8, 16)])
+        day = ("2026-12-16 00:00", "2026-12-17 00:00")
+        self._absence(*day, calendar_id=other.id)
+        foreign = self._absence(*day, company=self.company_b)
+        self.assertEqual(foreign.company_id, self.company_b)
+        self.assertEqual(self._wednesday(), self._of(("07:00", "16:00")))
+        with self.subTest("own schedule"):
+            holiday = self._absence(*day, calendar_id=self.schedule.id)
+            self.assertEqual(self._wednesday(), "public_holiday")
+            holiday.unlink()
+        with self.subTest("no company"):
+            # Not possible on the form; older data may hold it
+            self.env.flush_all()
+            self.env.cr.execute(
+                "UPDATE resource_calendar_leaves SET company_id = NULL WHERE id = %s",
+                [foreign.id],
+            )
+            self.env.invalidate_all()
+            self.assertEqual(self._wednesday(), "public_holiday")
+
+    @freeze_time(NOON)
+    def test_time_off_of_a_colleague_ignored(self):
+        self._absence("2026-12-16 08:00", "2026-12-16 16:00", self.employee_b)
+        self.assertEqual(self._wednesday(), self._of(("07:00", "16:00")))
+        self.assertEqual(self._wednesday(self.employee_b), "time_off")
+
+    @freeze_time(NOON)
+    def test_training_is_work(self):
+        self._absence(
+            "2026-12-16 08:00", "2026-12-16 16:00", self.employee_a, time_type="other"
+        )
+        self.assertEqual(self._wednesday(), self._of(("07:00", "16:00")))
+
+    @freeze_time(NOON)
+    def test_flexible_full_day_and_two_hours(self):
+        flexible = self._hpe_schedule([], schedule_type="flexible", hours_per_day=8)
+        none = self.env["resource.calendar"]
+        for calendar in (flexible, none):
+            self.employee_a.write({"resource_calendar_id": calendar.id, "tz": CAIRO_TZ})
+            for hours, expected in (
+                (("08:00", "16:00"), "time_off"),
+                (("10:00", "12:00"), "open"),
+            ):
+                with self.subTest(calendar=bool(calendar), hours=hours):
+                    absence = self._absence(
+                        *(f"2026-12-16 {hour}" for hour in hours),
+                        self.employee_a,
+                        calendar_id=calendar.id,
+                    )
+                    found = self._wednesday()
+                    self.assertEqual(
+                        found if isinstance(found, str) else "open", expected
+                    )
+                    absence.unlink()
+            with self.subTest(calendar=bool(calendar), case="holiday"):
+                holiday = self._absence("2026-12-16 00:00", "2026-12-16 23:59:59")
+                self.assertEqual(self._wednesday(), "public_holiday")
+                holiday.unlink()
+
+    def test_cut_and_extend(self):
+        def at(hour):
+            return datetime(2026, 12, 16) + timedelta(hours=hour)
+
+        def pairs(*hours):
+            return [(at(start), at(stop)) for start, stop in hours]
+
+        main = pairs((8, 12), (12, 16))
+        self.assertEqual(cut(main, []), main)
+        self.assertEqual(cut(main, pairs((11, 13))), pairs((8, 11), (13, 16)))
+        # Less than a minute left is nothing
+        self.assertEqual(cut(main, pairs((0, 16 - 0.01))), [])
+        self.assertEqual(cut(main, pairs((0, 15))), pairs((15, 16)))
+        second = pairs((6, 18))
+        for absence, expected in (
+            ((8, 16), (6, 18)),
+            ((8, 10), (6, 10)),
+            ((14, 16), (14, 18)),
+            ((10, 12), (10, 12)),
+        ):
+            with self.subTest(absence=absence):
+                self.assertEqual(
+                    extend_absences(pairs(absence), main, second), pairs(expected)
+                )

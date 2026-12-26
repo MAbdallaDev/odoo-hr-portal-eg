@@ -268,6 +268,10 @@ lists and mails. `Cache-Control: no-store` as on every page of the portal, `Cont
 - **Flexible or none**: Odoo knows no hours, so the window is the whole day and no minutes are added. The day is off when the lines cover at least the hours per day of the
   schedule (without one: of the company's schedule, else 8). `_leave_intervals_batch` was not taken here: for flexible employees it makes a whole day of an authorization
   of two hours (`resource_calendar.py:488-493`).
+- **Tried (T052)**: a full day of a flexible employee is written as 08:00 to 16:00 (hours per day 8), of an employee without a schedule as 08:00 to 17:00, half a day and an
+  authorization as their own hours; pending, refused and cancelled requests leave no line. So the length is the right measure.
+- **Holiday and night shift**: a holiday of one date takes away only the hours of that date; the part of the shift after midnight stays a (shorter) working day.
+- **Company of a holiday**: Odoo sets it from the schedule, else from the company of the session (`resource_calendar_leaves.py`, `_compute_company_id`).
 - **Alternative**: time off never moves the window. Simpler, but a person with a free afternoon could check in at 15:00.
 - **Overtime**: if the company lets Odoo count extra hours, "Extra Hours Validation" must be "Approved by Manager" (`res_company.py:36-39`; Odoo's default approves by
   itself). This is a setting of HR; the quickstart names it, the portal does not change it (G-L1-144).
@@ -366,7 +370,7 @@ customer), `TestMyHomeEntry.*`, `TestPortalEmployee.test_header_values_plain`, `
 ## 4. Not verified
 
 - Fourth round: everything in D21 to D27 was read in Odoo's source on 2026-12-26, nothing was run yet. T054 must prove that Odoo sets `out_mode` back and that its constraint
-  accepts the second of D24; T052 must look at the lines that `hr_holidays` really writes for a flexible employee.
+  accepts the second of D24. D21 to D23 were tried in T051 and T052 and are right.
 - OAuth and passkeys were read, not tried.
 - With `website` installed, the login, the menu and the names were tried; the colours and the width of the header were not looked at.
 - The look in a browser at 360 px, in English and Arabic: T030 (MANUAL).

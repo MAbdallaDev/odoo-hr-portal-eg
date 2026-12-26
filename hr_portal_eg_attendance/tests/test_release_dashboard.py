@@ -5,11 +5,13 @@
 """
 
 import logging
-from datetime import timedelta
+from datetime import date, timedelta
 from unittest import SkipTest
 from unittest.mock import patch
 
+from freezegun import freeze_time
 from lxml import html
+from pytz import timezone, utc
 
 from odoo import fields
 from odoo.tests import tagged
@@ -276,3 +278,129 @@ class TestReleaseDashboardQueries(HpeArabicMixin, HpeReleaseCommon):
         self.assertEqual(many, few)
         self.assertGreater(min(few.values()), 0)
         self.assertLessEqual(many["/dashboard"], HPE_DASHBOARD_MAX_QUERIES)
+
+
+@tagged("post_install", "-at_install", "hpe_release")
+class TestTimeOffAndCheckIn(HpeReleaseCommon):
+    """Real requests of hr_holidays and the check-in (spec 018, D23)."""
+
+    DAY = date(2026, 12, 16)
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.schedule = cls._hpe_schedule(
+            [(str(day), *hours) for day in range(5) for hours in ((8, 12), (12, 16))]
+        )
+        cls.types = {
+            unit: cls.env["hr.leave.type"].create(
+                {
+                    "name": f"HPE {unit}",
+                    "company_id": cls.company_a.id,
+                    "requires_allocation": False,
+                    "request_unit": unit,
+                    "leave_validation_type": "hr",
+                }
+            )
+            for unit in ("day", "half_day", "hour")
+        }
+
+    def _request(self, unit="day", **values):
+        return self.env["hr.leave"].create(
+            {
+                "employee_id": self.employee_a.id,
+                "holiday_status_id": self.types[unit].id,
+                "request_date_from": self.DAY,
+                "request_date_to": self.DAY,
+                **values,
+            }
+        )
+
+    def _day(self):
+        """The local hours of the window, or the reason why there is none."""
+        shifts, reasons = self.employee_a._hpe_attendance_shifts()
+        tz = timezone(self.employee_a._get_tz())
+        for shift in shifts:
+            if shift["day"] == self.DAY:
+                return [
+                    tuple(
+                        utc.localize(moment).astimezone(tz).strftime("%H:%M")
+                        for moment in window
+                    )
+                    for window in shift["windows"]
+                ]
+        return reasons[self.DAY]
+
+    def _set_schedule(self, calendar):
+        self.employee_a.write(
+            {"resource_calendar_id": calendar.id, "tz": "Africa/Cairo"}
+        )
+
+    @freeze_time("2026-12-16 10:00:00")
+    def test_pending_approved_cancelled(self):
+        self._set_schedule(self.schedule)
+        leave = self._request()
+        self.assertEqual(leave.state, "confirm")
+        self.assertEqual(self._day(), [("07:00", "16:00")])
+        leave.action_approve()
+        self.assertEqual(leave.state, "validate")
+        self.assertEqual(self._day(), "time_off")
+        leave.action_refuse()
+        self.assertEqual(self._day(), [("07:00", "16:00")])
+
+    @freeze_time("2026-12-16 10:00:00")
+    def test_cancelled_by_the_employee(self):
+        self._set_schedule(self.schedule)
+        leave = self._request()
+        leave.action_approve()
+        leave.with_user(self.user_a).sudo()._action_user_cancel("HPE")
+        self.assertEqual(leave.state, "cancel")
+        self.assertEqual(self._day(), [("07:00", "16:00")])
+
+    @freeze_time("2026-12-16 10:00:00")
+    def test_half_a_day(self):
+        self._set_schedule(self.schedule)
+        for period, expected in (
+            ("am", ("11:00", "16:00")),
+            ("pm", ("07:00", "12:00")),
+        ):
+            with self.subTest(period):
+                leave = self._request(
+                    "half_day",
+                    request_date_from_period=period,
+                    request_date_to_period=period,
+                )
+                leave.action_approve()
+                self.assertEqual(self._day(), [expected])
+                leave.action_refuse()
+
+    @freeze_time("2026-12-16 10:00:00")
+    def test_authorization(self):
+        self._set_schedule(self.schedule)
+        for hours, expected in (
+            ((11, 13), ("07:00", "16:00")),
+            ((8, 10), ("09:00", "16:00")),
+        ):
+            with self.subTest(hours=hours):
+                leave = self._request(
+                    "hour", request_hour_from=hours[0], request_hour_to=hours[1]
+                )
+                leave.action_approve()
+                self.assertEqual(self._day(), [expected])
+                leave.action_refuse()
+
+    @freeze_time("2026-12-16 10:00:00")
+    def test_flexible_employee(self):
+        flexible = self._hpe_schedule([], schedule_type="flexible", hours_per_day=8)
+        for calendar in (flexible, self.env["resource.calendar"]):
+            self._set_schedule(calendar)
+            with self.subTest(calendar=bool(calendar), case="full day"):
+                leave = self._request()
+                leave.action_approve()
+                self.assertEqual(self._day(), "time_off")
+                leave.action_refuse()
+            with self.subTest(calendar=bool(calendar), case="authorization"):
+                leave = self._request("hour", request_hour_from=10, request_hour_to=12)
+                leave.action_approve()
+                self.assertEqual(self._day(), [("00:00", "23:59")])
+                leave.action_refuse()

@@ -632,14 +632,18 @@ UTC; `self._hpe_check` with a position of the frozen moment. Reference day: Wedn
   TEST_TAGS=/hr_portal_eg_attendance:TestShifts`: 0 failed of 16, clean log (one test more than planned, `test_group_shifts`). `make test
   ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestSecondSchedule,/hr_portal_eg:TestContractValues,/hr_portal_eg:TestContractSheet`: 0 failed of 37. D22
   made exact: "together" are the two pieces that touch, and a second record in the same shift stays on the day of the shift.
-- [ ] T052 [US9] [STRONG] Time off and holidays: `cut`, `extend_absences`, the reasons. Class `TestShiftAbsences(HpeShiftCommon)` in the same file: `test_full_day`,
+- [X] T052 [US9] [STRONG] Time off and holidays: `cut`, `extend_absences`, the reasons. Class `TestShiftAbsences(HpeShiftCommon)` in the same file: `test_full_day`,
   `test_full_day_with_second_schedule`, `test_morning_off`, `test_afternoon_off_with_second_schedule`, `test_authorization_inside_the_day_changes_nothing`,
   `test_authorization_at_the_start`, `test_public_holiday`, `test_holiday_until_23_59_59`, `test_holiday_of_another_schedule_or_company_ignored`,
   `test_time_off_of_a_colleague_ignored`, `test_training_is_work`, `test_flexible_full_day_and_two_hours`. With real requests of `hr_holidays`: class `TestTimeOffAndCheckIn` in
   `tests/test_release_dashboard.py` (skipped without the leave addon): approved, pending, cancelled, half a day, authorization, flexible employee.
   Test: `make test TEST_TAGS=/hr_portal_eg_attendance:TestShiftAbsences,/hr_portal_eg_attendance:TestTimeOffAndCheckIn`
   Covers: FR-041, FR-042, FR-043.
-  Evidence: _(command, result, date)_
+  Evidence: 2026-12-26. Red with the absences ignored (`absences = []`): 19 failed, 3 errors in the 18 tests; restored. `make test
+  CHECK_ARGS=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestShiftAbsences,/hr_portal_eg_attendance:TestTimeOffAndCheckIn`: 0 failed of
+  18, clean log, with real requests of `hr_holidays` (approved, pending, refused, cancelled, half a day, authorization, flexible). `make test
+  ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestShiftAbsences,/hr_portal_eg_attendance:TestShifts`: 0 failed of 29. One test
+  more than planned: `test_cut_and_extend`.
 - [ ] T053 [US9] [STRONG] The check: `_hpe_attendance_status` (without `left_open` and `missed`) and step 5 of `_hpe_attendance_check`; the fixture of the old tests (research §2). New file
   `tests/test_check_window.py`, class `TestCheckWindow(HpeShiftCommon)`: `test_edges_to_the_second` (06:59:59, 07:00:00, 16:00:00, 16:00:01), `test_minutes_of_the_setting` (0, 60, 90),
   `test_late_check_in`, `test_reasons_and_messages`, `test_second_check_in_refused`, `test_check_in_of_hr_counts`, `test_several_a_day`, `test_several_keeps_the_window`,
