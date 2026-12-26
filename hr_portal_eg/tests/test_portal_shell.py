@@ -441,6 +441,33 @@ class TestPortalShell(HpeAccessHttpCommon):
         self.assertIn("HPE Welcome Dept", text)
         self.assertIn(self.company_a.name, text)
 
+    def test_company_in_its_own_line(self):
+        """An English company name between Arabic words would look reversed."""
+        department = self.env["hr.department"].create({"name": "HPE Welcome Dept"})
+        cases = (
+            ("HPE Welcome Job", department, "HPE Welcome Job · HPE Welcome Dept"),
+            (False, department, "HPE Welcome Dept"),
+            ("HPE Welcome Job", self.env["hr.department"], "HPE Welcome Job"),
+            (False, self.env["hr.department"], None),
+        )
+        self._hpe_login("hpe_emp_a")
+        for job, own_department, expected in cases:
+            with self.subTest(expected=expected):
+                self.employee_a.write(
+                    {"job_title": job, "department_id": own_department.id}
+                )
+
+                page, _response = self._render()
+
+                lines = page.xpath(_has_class("p", "o_hpe_welcome_job"))
+                self.assertEqual(
+                    [" ".join(line.text_content().split()) for line in lines],
+                    [expected] if expected else [],
+                )
+                [company] = page.xpath(_has_class("p", "o_hpe_welcome_company"))
+                self.assertEqual(company.text_content().strip(), self.company_a.name)
+                self.assertEqual(len(company.xpath("./bdi")), 1)
+
     def test_tiles_order_and_links(self):
         self._hpe_login("hpe_emp_a")
         tiles = [

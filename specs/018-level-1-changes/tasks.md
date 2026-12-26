@@ -469,11 +469,13 @@ Decisions: research D12 to D17. The old tests that change are listed in research
   T034 to T036 -> 0 failed of 535 tests (97 + 438), clean logs; `make lint` passed. Guards broken once, in a copy of the addon: the contact guard
   of `account_guard.py` -> `test_edit_information_without_access`, `test_addresses_without_access` and the older guard tests failed; the message
   for everybody -> `test_no_access_message_only_for_employees` failed for the customer. 2026-12-26
-- [ ] T035 [US6] The company in a line of its own (`o_hpe_welcome_company`) in `portal_hpe_dashboard`. Test:
+- [X] T035 [US6] The company in a line of its own (`o_hpe_welcome_company`) in `portal_hpe_dashboard`. Test:
   `TestPortalShell.test_company_in_its_own_line` in `hr_portal_eg/tests/test_portal_shell.py`.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestPortalShell,/hr_portal_eg:TestLogicalProperties`
   Covers: FR-026.
-  Evidence: _(command, result, date)_
+  Evidence: the `Test:` command -> green in the run below; before the code 4 failures (the company in the line of job and department). The whole
+  addon in two parallel `make test` runs, with the code of T034 to T036 -> 0 failed of 535 tests (97 + 438), clean logs; `make lint` passed.
+  2026-12-26
 - [ ] T036 [US6] `day_position` in `hr_portal_eg/tools/profile.py`, used by `_hpe_schedule_rows`. Tests: `TestProfileHelpers.test_day_position`,
   `TestContractValues.test_first_day_of_the_week` (Sunday to Thursday in English and Arabic, a week that starts on Monday, a Saturday row).
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileHelpers,/hr_portal_eg:TestContractValues,/hr_portal_eg:TestSecondSchedule`
