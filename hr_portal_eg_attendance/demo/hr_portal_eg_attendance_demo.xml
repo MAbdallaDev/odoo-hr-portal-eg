@@ -34,6 +34,22 @@
     />
     </record>
 
+    <!-- Given to nobody. HR sets it for one person to try the page on a Friday or at
+         night (specs/018-level-1-changes/quickstart.md, part 7). -->
+    <record id="hpe_calendar_any_time" model="resource.calendar">
+        <field name="name">Demo: every day, any time</field>
+        <field name="company_id" ref="hr_portal_eg.hpe_company_nile_heights" />
+        <field name="tz">Africa/Cairo</field>
+        <field
+      name="attendance_ids"
+      eval="[(5, 0, 0)] + [
+                (0, 0, {'name': '%s %s' % (day, period[0]), 'dayofweek': str(index), 'hour_from': period[1], 'hour_to': period[2], 'day_period': period[0].lower()})
+                for index, day in enumerate(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'])
+                for period in [('Morning', 0.0, 12.0), ('Afternoon', 12.0, 24.0)]
+            ]"
+    />
+    </record>
+
     <!-- Hala (HR officer) manages all attendances in the backend. -->
     <record id="hr_attendance.group_hr_attendance_user" model="res.groups">
         <field

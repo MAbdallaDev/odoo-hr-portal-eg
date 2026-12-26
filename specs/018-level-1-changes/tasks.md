@@ -716,11 +716,13 @@ UTC; `self._hpe_check` with a position of the frozen moment. Reference day: Wedn
   `test_settings_of_another_company_have_no_effect`; the forgotten attendance ended by opening the page: `test_opening_the_page_writes_nothing`. Real
   race, own server on port 8046 and a database made for it, two check-ins at once, 20 times: 0 rounds without exactly one attendance; every time one
   `checked_in` and one `already_checked_in`, after Odoo repeated the request. The query bound is measured in T062.
-- [ ] T060 [US9] Demo data: `hpe_calendar_any_time` (data-model §6) and the demo tests with a frozen working hour. `TestAttendanceDemo.test_any_time_schedule` (a check-in on a Friday at 23:00 for
+- [X] T060 [US9] Demo data: `hpe_calendar_any_time` (data-model §6) and the demo tests with a frozen working hour. `TestAttendanceDemo.test_any_time_schedule` (a check-in on a Friday at 23:00 for
   Mostafa after HR sets it).
   Test: `make demo-test TEST_DB=<own database>`
   Covers: the quickstart §7.
-  Evidence: _(command, result, date)_
+  Evidence: 2026-12-27. Red first: `test_any_time_schedule` (no such record). `TestAttendanceDemo` and `TestPersonaDashboards` on a clone of a
+  database with demo data, updated: 0 failed of 8, clean log. The cards of the personas are read at 10:00 of the next working day, so the test passes
+  on Fridays and at night. `make demo-test` itself runs in the final gate (T062).
 - [ ] T061 [US9] Documents: `make i18n` with the Arabic of contracts §12, `CHANGELOG.md` under `[1.0.0]`, `docs/level-1-changes.md` (done), `docs/security-model.md`, `docs/architecture.md` if
   it lists the methods, `docs/translation-glossary.md`, `docs/design/design-guide.md` (row 004), README of the addon and `static/description/index.html`, G-L1-046, G-L1-114. Attendance is spec
   **004**: spec, contracts, data model, quickstart and numbers register there; spec 003 FR-024, D17 and data model: the second schedule is no longer information only.
