@@ -36,8 +36,8 @@ query. Callers: `HpeHome._hpe_landing`, `_hpe_account_header_values`, and `HrPor
 
 ### 2.2 `_hpe_account_header_values()` (`@api.model`, sudo)
 
-Returns the four keys of `data-model.md` §3.1. Order of work: public user → empty values; `_hpe_get_portal_employee()`; only when it is empty,
-`_hpe_user_is_employee()`. The name is read under `sudo()` from the employee that `_hpe_get_portal_employee()` gave. The company is
+Returns the four keys of `data-model.md` §3.1. Order of work: public user → empty values; `_hpe_get_portal_employee()`; only when it is empty, a
+search under `sudo()` for the active employee of the session's user in the session's company, for the name only. The company is
 `self.env.company`, read without `sudo()`.
 
 It never raises for a missing link, an archived employee or a user without a group. It takes no argument: the page cannot ask for the header
@@ -102,7 +102,6 @@ def _hpe_session_landing(self):
 
 | Method | Change |
 |---|---|
-| `_prepare_home_portal_values` | sets `hpe_own_menu = hpe_has_access and not request.env.user._is_internal()` beside `hpe_has_access` |
 | `_hpe_is_own_url(url)` | adds: `_LOCAL_PATH_RE.fullmatch(url)`, no space at an end (browsers remove it, T028), no `%2e` in any case, no part `..` in the path before `?` and `#` |
 | `_hpe_safe_hook(employee, name)` | a result that is not a `list`: one `_logger.error` (hook, type name, employee id), then `[]` |
 
@@ -119,12 +118,12 @@ allowed locations are not read.
 | Id | Inherits | Priority | Content |
 |---|---|---|---|
 | `portal_hpe_header_brand` | `portal.frontend_layout` | **5** (research D5) | sets `hpe_header`; logo or initials, and the name |
-| `portal_hpe_user_menu` | `portal.user_dropdown` | 40 | own name in `<bdi>`, own menu; the native menu only without `has_menu` |
-| `portal_hpe_my_home_cards` | `portal.portal_my_home` | 40 | the two cards only when not `hpe_own_menu` |
-| `portal_hpe_header_avatar` (spec 002) | `portal.frontend_layout` | as before | the photo of the user on our pages, as before; on every other page of an employee Odoo's user icon (`_icon`): phones hide the name, and the photo costs 5 queries (G-L1-137) |
+| `portal_hpe_user_menu` | `portal.user_dropdown` | 40 | own name in `<bdi>` when `name` is set, own menu; the native menu only without `has_menu`, with two more entries for users who are not internal |
+| `portal_hpe_my_home_cards` | `portal.portal_my_home` | 40 | the two cards only for `base.group_user` |
+| `portal_hpe_header_avatar` (spec 002) | `portal.frontend_layout` | as before | the photo of the user on our pages, as before; on every other page Odoo's user icon (`_icon`): phones hide the name, and the photo costs 5 queries (G-L1-137) |
 
 `portal.user_dropdown` can be called without our variable: always write `hpe_header and hpe_header['has_menu']`. The content of `/my` is drawn
-before the layout, so `hpe_header` does not exist there: `portal_hpe_my_home_cards` uses the value of the controller.
+before the layout, so `hpe_header` does not exist there: `portal_hpe_my_home_cards` asks for the group.
 
 ## 8. Backend views
 
@@ -137,3 +136,34 @@ before the layout, so `hpe_header` does not exist there: `portal_hpe_my_home_car
 
 "Arabic Name" (two fields), the help text "Shown on Arabic portal pages. Empty: the normal name is shown.", "My Profile", "Password",
 "Log out". Arabic: الاسم بالعربية، ملفي الشخصي، كلمة المرور، تسجيل الخروج. If the glossary has another word for one of them, the glossary wins.
+
+Second round. Core: "Addresses" العناوين, "Connection & Security" الاتصال والأمن. Time off:
+
+| English | Arabic |
+|---|---|
+| Half a day / 1 day / 2 days / `%(few)s days` / `%(many)s days` / `%(amount)s days` | نصف يوم / يوم واحد / يومان / `%(few)s أيام` / `%(many)s يومًا` / `%(amount)s يوم` |
+| Half an hour / 1 hour / 2 hours / `%(few)s hours` / `%(many)s hours` / `%(amount)s hours` | نصف ساعة / ساعة واحدة / ساعتان / `%(few)s ساعات` / `%(many)s ساعة` / `%(amount)s ساعة` |
+| You already have an authorization on %(date)s from %(start)s to %(end)s (%(status)s). | لديك بالفعل إذن يوم %(date)s من %(start)s إلى %(end)s (%(status)s). |
+| You already have time off on %(date)s: %(type)s (%(status)s). | لديك بالفعل إجازة يوم %(date)s: %(type)s (%(status)s). |
+| You already have time off from %(start)s to %(end)s: %(type)s (%(status)s). | لديك بالفعل إجازة من %(start)s إلى %(end)s: %(type)s (%(status)s). |
+| There are more requests in this period. | توجد طلبات أخرى في هذه الفترة. |
+
+## 10. Second round (2026-12-26)
+
+```python
+# hr_portal_eg/tools/profile.py
+def day_position(dayofweek: str, week_start: str) -> int: ...   # rule R6, 0 is the first row
+
+# hr_portal_eg_leave/tools/duration.py
+def amount_form(amount: float) -> str: ...   # rule R7: "half", "one", "two", "few", "many", "other"
+```
+
+`hr.employee` in `hr_portal_eg_leave/models/hr_employee.py`, none with a new `sudo()`:
+
+| Method | Contract |
+|---|---|
+| `_hpe_amount_text(amount, request_unit)` | text of an amount by its form; hours that are not whole as `1:30` |
+| `_hpe_leave_duration_text(leave)` | `_hpe_amount_text` of `number_of_hours` for an hour type, else of `number_of_days`; list, detail and preview |
+| `_hpe_leave_conflicts(new_leave)` | own leaves that Odoo's check counts, by first day; empty when Odoo has no warning. The caller holds `new_leave` under `sudo()` |
+| `_hpe_leave_conflict_text(leave)` | one sentence about one own leave (section 9) |
+| `_hpe_leave_check_overlap(new_leave)` | raises `HpeUserError` with that sentence, and a second one when there are more |

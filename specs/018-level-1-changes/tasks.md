@@ -2,6 +2,7 @@
 
 **Input**: `specs/018-level-1-changes/` (spec, plan, research, data-model, contracts, quickstart)
 **Addons**: `hr_portal_eg`, `hr_portal_eg_attendance` (all paths below are relative to the repository root); `hr_portal_eg_leave` only runs its tests
+in the first round and changes in the second (phase 6)
 **Prerequisites**: specs 001 to 006 are merged into `main` (`9a51caf`).
 
 Format: `- [ ] T001 [P] [US1] Description with exact file path`. `[P]` = can run in parallel with other `[P]` tasks (different
@@ -420,7 +421,7 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   `/my?hpe_notice=no_access`, Sara `/my`, Karim `/odoo`, 2026-12-26.
 - [ ] T030 [MANUAL] The quickstart of this folder on a fresh `make demo`, in English and Arabic, at 360 px and from 1200 px, with and without a company
   logo; a person who speaks Arabic reads the texts of data-model §5 and contracts/methods.md §9.
-  Test: `quickstart.md` §5
+  Test: `quickstart.md` §6
   Covers: SC-001, SC-002, SC-003, US2 scenario 7.
   Evidence: _(maintainer: date, result)_
 - [x] T031 [STRONG] Final independent review in a fresh session that wrote none of the code (`docs/implementation-guide.md` §7: a native login route, a
@@ -433,15 +434,95 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   wrote the fixes, so two other sessions read them, `web.py` included, and found nothing. On the fixed code, `make test` in four parallel
   parts with own databases -> 0 failed of 1122 tests (521 + 240 + 352 + 9 `hpe_release`), clean logs; `make lint` passed. 2026-12-26
 
+## Phase 6: second round of 2026-12-26 (C-14, C-15, C-17 to C-23)
+
+Decisions: research D12 to D17. The old tests that change are listed in research §2. Texts: run `make i18n ADDON=<addon>` in the task that adds them.
+
+- [ ] T032 [US2] [STRONG] `_hpe_account_header_values` (contracts/methods.md §2.2, data-model §3.1): `has_brand` for everyone who is logged in, the name of
+  the own employee record also without access. `portal_hpe_header_brand`, `portal_hpe_header_avatar` and `portal_hpe_user_menu` use them. Tests in
+  `hr_portal_eg/tests/test_header.py`: the classes of T005 and T006 changed to the new rule, `test_customer_and_public_user`,
+  `test_name_without_access_in_arabic`, `test_name_of_the_session_company_only`, `test_brand_for_customer`, `test_customer_of_two_companies`.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestHeaderValues,/hr_portal_eg:TestHeaderBrand,/hr_portal_eg:TestHeaderMenu,/hr_portal_eg:TestSudoInventory`
+  Covers: FR-006, FR-007, FR-025, SC-002.
+  Evidence: _(command, result, date)_
+- [ ] T033 [US2] "Addresses" and "Connection & Security" in Odoo's menu for portal users without our menu; both cards of `/my` for internal users only;
+  `hpe_own_menu` leaves the controller. Tests: `TestHeaderMenu.test_account_links_without_access`, `test_account_links_for_customer`,
+  `test_entry_of_another_addon_stays`, `TestMyHomeEntry.test_account_cards_*`.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestHeaderMenu,/hr_portal_eg:TestMyHomeEntry,/hr_portal_eg:TestHeaderDesign`
+  Covers: FR-009, FR-010, FR-024.
+  Evidence: _(command, result, date)_
+- [ ] T034 [US2] [STRONG] Tests only, unless one finds a defect: what a person without access reaches from the new menu. In `TestHeaderSecurity`:
+  `test_edit_information_without_access`, `test_addresses_without_access` (page, own contact refused, own extra address allowed, a colleague's contact
+  refused), `test_password_page_without_access`, `test_no_access_message_only_for_employees`, `test_header_adds_few_queries` for a customer too.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestHeaderSecurity,/hr_portal_eg:TestAccountGuard`
+  Covers: FR-009, FR-011, SC-004, SC-005.
+  Evidence: _(command, result, date)_
+- [ ] T035 [US6] The company in a line of its own (`o_hpe_welcome_company`) in `portal_hpe_dashboard`. Test:
+  `TestPortalShell.test_company_in_its_own_line` in `hr_portal_eg/tests/test_portal_shell.py`.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestPortalShell,/hr_portal_eg:TestLogicalProperties`
+  Covers: FR-026.
+  Evidence: _(command, result, date)_
+- [ ] T036 [US6] `day_position` in `hr_portal_eg/tools/profile.py`, used by `_hpe_schedule_rows`. Tests: `TestProfileHelpers.test_day_position`,
+  `TestContractValues.test_first_day_of_the_week` (Sunday to Thursday in English and Arabic, a week that starts on Monday, a Saturday row).
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfileHelpers,/hr_portal_eg:TestContractValues,/hr_portal_eg:TestSecondSchedule`
+  Covers: FR-027.
+  Evidence: _(command, result, date)_
+- [ ] T037 [US5] `amount_form` in the new file `hr_portal_eg_leave/tools/duration.py`; `_hpe_amount_text` and `_hpe_leave_duration_text` in
+  `hr_portal_eg_leave/models/hr_employee.py`, used by the list, the detail page, the preview, the balances and the card. New file
+  `hr_portal_eg_leave/tests/test_durations.py`, class `TestDurations`: `test_amount_form`, `test_english_texts`, `test_arabic_texts`,
+  `test_language_of_the_page_not_of_the_request`, `test_list_detail_and_preview_agree`.
+  Test: `make test ADDON=hr_portal_eg_leave TEST_TAGS=/hr_portal_eg_leave:TestDurations`
+  Covers: FR-028.
+  Evidence: _(command, result, date)_
+- [ ] T038 [US5] [STRONG] `_hpe_leave_conflicts`, `_hpe_leave_conflict_text`, `_hpe_leave_check_overlap` (contracts/methods.md §10). New file
+  `hr_portal_eg_leave/tests/test_overlap_message.py`, class `TestOverlapMessage` (`hpe_security`): `test_authorization_named`, `test_time_off_named`,
+  `test_status_named`, `test_first_of_several`, `test_colleague_never_named`, `test_not_counted_by_odoo`, `test_unknown_reason_keeps_general_text`,
+  `test_arabic_message`, `test_page_and_preview`.
+  Test: `make test ADDON=hr_portal_eg_leave TEST_TAGS=/hr_portal_eg_leave:TestOverlapMessage`
+  Covers: FR-029, SC-005.
+  Evidence: _(command, result, date)_
+- [ ] T039 [US7] The wave logo: `scripts/make_addon_images.py` writes `hr_portal_eg/static/img/hpe_demo_logo.png`; both demo companies use it. Test:
+  `TestDemoData.test_companies_have_the_demo_logo`; `TestHeaderBrand.test_company_without_logo` keeps the initials tested.
+  Test: `make demo-test`
+  Covers: FR-031, FR-007.
+  Evidence: _(command, result, date)_
+- [ ] T040 [US7] "Minya Branch" in `hr_portal_eg/data/hpe_demo_companies.xml`, its geofence and the extra location of Mostafa in
+  `hr_portal_eg_attendance/demo/hr_portal_eg_attendance_demo.xml`. Tests: `TestAttendanceDemo.test_geofences`, `test_allowed_locations`.
+  Test: `make demo-test`
+  Covers: FR-032, FR-017.
+  Evidence: _(command, result, date)_
+- [ ] T041 [US7] The eight types, the switch and the allocations in `hr_portal_eg_leave/demo/hr_portal_eg_leave_demo.xml` (data-model §5, research D16); the glossary
+  and the README of the leave addon; the quickstarts of specs 005 and 006. Tests in `TestTimeOffDemo`: `test_only_the_short_list_is_offered`,
+  `test_types_in_arabic`, `test_native_types_are_kept`, `test_demo_allocations_and_requests`.
+  Test: `make demo-test`
+  Covers: FR-030.
+  Evidence: _(command, result, date)_
+- [ ] T042 Documents: `CHANGELOG.md`, `docs/level-1-changes.md`, `docs/security-model.md`, gaps (G-L1-110, G-L1-113, G-L1-136, G-L1-137 and new ones), quickstarts of
+  specs 002 to 006, and a `grep` for every changed number and name.
+  Test: the `grep` commands of "Numbers register"
+  Covers: FR-018, FR-023.
+  Evidence: _(command, result, date)_
+- [ ] T043 Final gate of the second round: `make test` with the three addons, coverage of each addon, `make demo-test`, `make lint`, the sudo inventories, and `website`
+  installed over the addons. Fill "Measured numbers".
+  Test: `make coverage ADDON=<addon>` for each addon, and the commands above
+  Covers: SC-005, SC-006.
+  Evidence: _(command, result, date)_
+- [ ] T044 [STRONG] Independent review of T032 to T043 in a fresh session (`docs/implementation-guide.md` §7: templates of the native menu, a controller and
+  `sudo()` changed). The session that implemented them does not tick it.
+  Test: the report of the review; every finding is fixed or is a gap
+  Covers: SC-005.
+  Evidence: _(reviewer: date, result)_
+
 ## Dependencies and order
 
 - T001 -> T002 -> T003. T004 -> T005 (after T001) -> T006 -> T007 -> T008 -> T009 -> T010.
 - T011 -> T014. T012 and T013 -> T014 (after T005) -> T015, T016. T013 -> T017 -> T018 -> T019 (after T014, T015). T020 any time.
 - T021 -> T022 (same file). T023 after T015 (same file). T024 any time.
 - T025 after every text is final -> T026 -> T027 -> T028 -> T029. T030 and T031 after T029, in any order.
+- Second round: T032 -> T033 -> T034 -> T035; T036; T037 -> T038; T039 -> T040 -> T041 (after T037); T042 -> T043 -> T044. T030 after T044.
 - Then, in `specs/006-dashboard-release-1-0/tasks.md`: T019, T037, T031, T034, T035 and, last, T036.
 
-**Expected work sessions: 4.** (1) T001 to T010; (2) T011 to T020; (3) T021 to T029; (4) T031, a fresh session. A session that reaches its context
+**Expected work sessions of the first round: 4.** (1) T001 to T010; (2) T011 to T020; (3) T021 to T029; (4) T031, a fresh session. A session that reaches its context
 limit stops after a ticked task, never inside one.
 
 ## Requirement coverage (keep in step with the tests)
@@ -455,11 +536,11 @@ Names without a class in a row belong to the class before them. "exists" = alrea
 | FR-003 message without access | T002, T003 | `TestLoginLanding.test_employee_without_access_sees_message`, `TestLoginLandingSecurity.test_revoked_employee_sees_message` |
 | FR-004 others unchanged | T002 | `TestLoginLanding.test_customer_lands_on_my_without_message`, `test_internal_user_lands_in_backend` |
 | FR-005 same check, nothing from the request | T001, T002, T003, T005, T028 | `TestPortalEmployee.test_user_is_employee`, `test_user_is_not_employee`, `TestLoginLanding.test_path_below_odoo_has_no_effect`, `TestLoginLandingSecurity.test_request_values_do_not_choose`, `TestHeaderValues.test_name_is_own_name_only` |
-| FR-006 logo and name | T005, T006, T009 | `TestHeaderBrand.test_company_with_logo`, `test_brand_on_every_page`, `test_photo_or_icon_on_every_page`, `TestHeaderDesign.*` |
+| FR-006 logo and name | T005, T006, T009, T032 | `TestHeaderBrand.test_company_with_logo`, `test_brand_on_every_page`, `test_brand_for_customer`, `test_photo_or_icon_on_every_page`, `TestHeaderDesign.*` |
 | FR-007 initials without a logo | T004, T005, T006 | `TestProfileHelpers.test_company_initials`, `TestHeaderBrand.test_company_without_logo` |
-| FR-008 menu | T005, T007 | `TestHeaderMenu.test_three_items_in_order`, `test_native_menu_without_access` |
-| FR-009 password | T007, T010 | `TestHeaderMenu.test_every_link_opens`, `TestHeaderSecurity.test_password_page_works`, `TestAccountGuard.test_password_change_still_works` (exists) |
-| FR-010 two cards | T008 | `TestMyHomeEntry.test_account_cards_*` |
+| FR-008 menu | T005, T007 | `TestHeaderMenu.test_three_items_in_order`, `test_menu_gone_after_revoke` |
+| FR-009 password | T007, T010, T033, T034 | `TestHeaderMenu.test_every_link_opens`, `TestHeaderSecurity.test_password_page_works`, `TestAccountGuard.test_password_change_still_works` (exists) |
+| FR-010 two cards | T008, T033 | `TestMyHomeEntry.test_account_cards_*`, `TestHeaderMenu.test_account_links_*` |
 | FR-011 guard of the contact data | T001, T010, T028 | `TestAccountGuard.*` (exist), `TestHeaderSecurity.test_account_page_still_guarded`, `test_own_address_still_refused` |
 | FR-012 HR types the names | T012, T013 | `TestArabicNameAccess.*`, `TestArabicLocationField.*`, `TestWorkLocationFields.test_officer_writes_arabic_name` |
 | FR-013 Arabic or normal name | T011, T014, T015 | `TestProfileHelpers.test_local_name`, `TestArabicValues.test_empty_arabic_name_shows_normal_name`, `TestArabicLocations.*`, `TestArabicLocationPage.*` |
@@ -473,6 +554,15 @@ Names without a class in a row belong to the class before them. "exists" = alrea
 | FR-021 card without a location | T023 | `TestStatusCardAndTile.test_card_without_allowed_location`, `test_card_with_extra_location_only`, `test_checked_in_does_not_read_allowed_locations` |
 | FR-022 quickstarts | T024 | a document: `grep` in T024 |
 | FR-023 catalogs, changelog | T025, T027 | `TestTranslations.*` in the three addons, `TestReleaseFiles.test_changelog_has_1_0_0` (exist) |
+| FR-024 entries of other addons | T033 | `TestHeaderMenu.test_entry_of_another_addon_stays` |
+| FR-025 name without access | T032 | `TestHeaderValues.test_name_without_access_in_arabic`, `test_name_of_the_session_company_only` |
+| FR-026 company line | T035 | `TestPortalShell.test_company_in_its_own_line` |
+| FR-027 first day of the week | T036 | `TestProfileHelpers.test_day_position`, `TestContractValues.test_first_day_of_the_week` |
+| FR-028 durations | T037 | `TestDurations.*` |
+| FR-029 what is in the way | T038 | `TestOverlapMessage.*` |
+| FR-030 types of the demo | T041 | `TestTimeOffDemo.*` (need demo data) |
+| FR-031 demo logo | T039 | `TestDemoData.test_companies_have_the_demo_logo` (needs demo data) |
+| FR-032 Minya | T040 | `TestAttendanceDemo.test_geofences`, `test_allowed_locations` (need demo data) |
 | SC-001 one step | T002, T030 | `TestLoginLanding.test_employee_lands_on_dashboard`; by hand T030 |
 | SC-002 no "Your logo" | T006, T030 | `TestHeaderBrand.test_company_without_logo`, `test_brand_on_every_page` |
 | SC-003 no English on five pages | T019, T030 | `TestArabicPersonaPages.test_no_english_left` (needs demo data) |
@@ -488,7 +578,7 @@ Source: `docs/design/design-guide.md` (sections 1 to 8) and the approved mockup 
 |---|---|---|
 | D-01 | Bootstrap variables only: no hex colour, no `--bs-` prefix (section 1) | `TestProfileDesign.test_scss_rules` (exists), T009 |
 | D-02 | Header white with a bottom border; logo, initials and photo 32 px; no user name on phones (section 4) | T009; MANUAL T030 |
-| D-03 | Logo **and** company name on every page of an employee (mockup, C-01) | T006 `test_brand_on_every_page` |
+| D-03 | Logo **and** company name on every portal page (mockup, C-01, C-14) | T006 `test_brand_on_every_page`, T032 `test_brand_for_customer` |
 | D-04 | Every navigation link and menu item at least 44 px high (section 4) | T009; MANUAL T030 |
 | D-05 | Focus ring of 2 px on links (section 4) | MANUAL T030 |
 | D-06 | Logical classes and properties only (section 6) | `TestLogicalProperties.*` (exists) |
@@ -510,7 +600,9 @@ README.md` and the three addons.
 | 2 and 3 | queries of the header values, and what the header may add to a page | T005, T010 | `grep -rn "at most [23]"` in this folder |
 | 3 | items of the account menu | contracts/routes.md §3 | `grep -rniE "three items\|3 items"` in the places |
 | 5 and 40 | priorities of the new templates | contracts/methods.md §7 | `grep -rn "priority"` in this folder and `portal_templates.xml` |
-| 18 | Arabic texts of the demo: 7 people, 3 departments, 4 jobs, 4 locations | data-model §5 | `grep -rn "18 Arabic"` in this folder |
+| 19 and 8 | Arabic texts of the demo: 7 people, 3 departments, 4 jobs, 5 locations; and 8 time off types | data-model §5 | `grep -rnE "1[89] Arabic"` in this folder |
+| 14 and 7 | example days of annual and casual leave in the demo | data-model §5 | `grep -rnE "(14\|10\|17\|21) days"` in the places |
+| 5000 m and 500 m | largest radius and accuracy, used for Minya | `hr_work_location.py` of the attendance addon | `grep -rn "Minya"` in the places |
 | 32 px, 44 px, 360 px | logo, touch height, phone width | `docs/design/design-guide.md` | `grep -rnE "(32\|44\|360) px"` in the places |
 | 90 % | lowest coverage | `fail_under` in `.coveragerc` | `grep -rn "90 \?%"` in the places |
 | `19.0.1.0.0`, `1.0.0` | versions; not changed here | the three manifests, `CHANGELOG.md` | `grep -rn "19\.0\.1\.0\.0"` in the places |
@@ -533,7 +625,9 @@ README.md` and the three addons.
 
 - [ ] Every task above that is not `[MANUAL]` is ticked with evidence and its `Test:` command passed.
 - [ ] Mona, Omar, Sara and Karim land where contracts/routes.md §1 says, from `/web/login`, `/` and `/odoo`; the second factor and the invitation too.
-- [ ] "Your logo" is on no portal page of an employee; the menu has three items; both cards are gone for employees with access only.
+- [ ] "Your logo" is on no portal page of a logged-in user; the menu of an employee with access has three items; both cards are gone for every portal user, and
+  whoever has Odoo's menu finds both pages there.
+- [ ] Second round: T032 to T043 are ticked with evidence, and the independent review T044 is done.
 - [ ] The five pages of Mona are Arabic with the demo data; an empty Arabic name shows the normal name.
 - [ ] Only HR reads and writes the Arabic name of an employee; the stored location of an attendance is the normal name.
 - [ ] G-L1-128, G-L1-129 and G-L1-130 are resolved; G-L1-131 to G-L1-139 were reviewed; the index is current.

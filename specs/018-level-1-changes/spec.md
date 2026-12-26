@@ -4,10 +4,11 @@
 
 **Created**: 2026-12-25
 
-**Status**: Implemented, manual checks pending (T030)
+**Status**: First round implemented; second round (2026-12-26, US5 to US7) in work; manual checks pending (T030)
 
 **Input**: The maintainer used level 1 by hand and wrote down what must change before the release 1.0 pictures and tag:
-`docs/level-1-changes.md`, rows C-01 and C-03 to C-13. Dark mode (C-02) is not part of this spec.
+`docs/level-1-changes.md`, rows C-01 and C-03 to C-13. After trying the result on 2026-12-26 the maintainer added C-14, C-15 and C-17 to C-23: the
+second round. Dark mode (C-02) and the contract page (C-16) are not part of it.
 
 The number 018 only means "the next free number": 007 to 017 belong to levels 2 and 3. This spec is built before 007.
 
@@ -36,8 +37,8 @@ employee without portal access: he is told so at once, not only when he opens `/
 
 ### User Story 2 - A header with my company, and one account menu (Priority: P1)
 
-On every portal page Mona sees the logo and the name of her company, as in the approved mockup. "Addresses" and "Connection & Security" are
-no longer cards on a page: what she needs is in the menu under her name.
+On every portal page every portal user sees the logo and the name of the company, as in the approved mockup. "Addresses" and "Connection &
+Security" are no longer cards on a page: what a person needs is in the menu under the name.
 
 **Why this priority**: it is the first thing people notice, and "Your logo" looks unfinished.
 
@@ -51,8 +52,11 @@ no longer cards on a page: what she needs is in the menu under her name.
 3. **Given** Mona opens the menu under her name, **Then** it offers My Profile, Password and Log out, in this order.
 4. **Given** she presses Password, **Then** the page opens where she can change her password, with the same header.
 5. **Given** Mona opens `/my`, **Then** the cards "Addresses" and "Connection & Security" are not there.
-6. **Given** Sara opens `/my`, **Then** both cards are there as in standard Odoo.
-7. **Given** a 360 px wide phone and a long company name, **Then** the name is cut or wrapped and the page does not scroll sideways.
+6. **Given** Sara (customer) or Omar (employee without access) opens `/my`, **Then** neither card is there, and the menu under the name holds My
+   Account, Addresses, Connection & Security and Logout, next to every entry that another addon added to Odoo's menu.
+7. **Given** Sara opens a portal page, **Then** the header shows the logo or the initials and the name of the company, as for Mona.
+8. **Given** Omar has an Arabic name, **When** the page is Arabic, **Then** the name in the header is the Arabic one.
+9. **Given** a 360 px wide phone and a long company name, **Then** the name is cut or wrapped and the page does not scroll sideways.
 
 ---
 
@@ -90,7 +94,47 @@ The three findings left open by the review of spec 006 are closed, and two docum
 3. **Given** an employee without an allowed work location, **Then** the attendance card does not say "Tap to check in" and shows no
    second line (option B of G-L1-130).
 
+### User Story 5 - Clear words on time off (Priority: P1, second round)
+
+Mostafa reads durations in correct Arabic, and a refused request tells him which of his own requests is in the way.
+
+**Independent Test**: list, detail page, form and preview in both languages; a request on a day with an authorization and on a day with time off.
+
+**Acceptance Scenarios**:
+
+1. **Given** requests of half a day, 1, 2, 3 and 11 days, **When** the page is Arabic, **Then** it says نصف يوم, يوم واحد, يومان, 3 أيام, 11 يومًا,
+   whatever the language was when the request was made; the same rule holds for hours and for balances.
+2. **Given** a pending authorization on Sunday from 09:00 to 11:00, **When** he asks for that Sunday, **Then** the message says that an authorization
+   is in the way, with its date, its hours and "Pending".
+3. **Given** an approved annual leave from Sunday to Tuesday, **When** he asks for Monday, **Then** the message names the type, both dates and "Approved".
+4. **Given** several requests are in the way, **Then** the first by date is named, and the message says that there are more.
+5. **Given** a request of a colleague on the same days, **Then** it is never named and does not block.
+
+---
+
+### User Story 6 - Small corrections on two pages (Priority: P2, second round)
+
+**Acceptance Scenarios**:
+
+1. **Given** the dashboard, **Then** job and department stand in one line and the company in a line of its own.
+2. **Given** a schedule from Sunday to Thursday, **When** the contract page is English or Arabic, **Then** Sunday is the first row.
+
+---
+
+### User Story 7 - A demo that looks like an Egyptian company (Priority: P2, second round)
+
+**Acceptance Scenarios**:
+
+1. **Given** a fresh demo, **When** Mostafa opens the request form, **Then** it offers annual, casual, sick, unpaid, maternity, Hajj and bereavement
+   leave and nothing else; the authorization has its own form.
+2. **Then** Mona, Youssef, Mostafa and Ahmed have a balance for annual and for casual leave.
+3. **Then** both demo companies show the wave logo of the mockup; a company without a logo still shows its initials.
+4. **Then** Mostafa may check in at Cairo HQ and at the Minya Branch.
+
 ### Edge Cases
+
+- A customer in a database with several companies sees the company of her session (Decisions, 4).
+- A request that Odoo allows on top of others (`allow_request_on_top`), a refused and a cancelled one are not in the way and are not named.
 
 - A login link with a target outside the site keeps Odoo's own protection; this spec adds no new rule for targets.
 - An employee with access who also has invoices or quotations still opens `/my` by its address; only the two cards are gone.
@@ -114,12 +158,14 @@ The three findings left open by the review of spec 006 are closed, and two docum
 
 **Header and account menu**
 
-- **FR-006**: The header of every portal page of an employee MUST show the company logo and the company name.
+- **FR-006**: The header of every portal page of every logged-in user MUST show the company logo and the company name. (Changed 2026-12-26; before:
+  of an employee.)
 - **FR-007**: For a company without its own logo the header MUST show the initials and the name of the company, not Odoo's placeholder.
 - **FR-008**: The user menu of an employee with portal access MUST offer My Profile, Password and Log out.
-- **FR-009**: Changing the password MUST stay possible; the page of the password keeps Odoo's own checks.
-- **FR-010**: `/my` MUST NOT show the cards "Addresses" and "Connection & Security" to an employee with portal access. Customers and
-  employees without access keep them.
+- **FR-009**: Changing the password MUST stay possible for every portal user, from the menu under the name; the page of the password keeps Odoo's own
+  checks. (Changed 2026-12-26.)
+- **FR-010**: `/my` MUST NOT show the cards "Addresses" and "Connection & Security" to a portal user. Customers and employees without access MUST
+  find both pages in the menu under the name, with My Account and Logout. (Changed 2026-12-26; before: only employees with access lost the cards.)
 - **FR-011**: The protection of the contact data from spec 003 (`/my/account`, `/my/address/submit`) MUST stay as it is: hiding a card is not
   a protection.
 
@@ -142,6 +188,22 @@ The three findings left open by the review of spec 006 are closed, and two docum
 - **FR-023**: The three catalogs MUST stay complete, and the changes MUST be listed under `[1.0.0]` in `CHANGELOG.md`: the version is not
   tagged yet.
 
+**Second round (2026-12-26)**
+
+- **FR-024**: Entries that other addons add to Odoo's own account menu MUST stay for customers and employees without access.
+- **FR-025**: The name in the header MUST follow FR-013 for every employee, with or without access. A person without an employee record keeps the
+  name of the login.
+- **FR-026**: The dashboard MUST show the company in a line of its own, apart from job and department.
+- **FR-027**: The rows of the working schedule MUST begin with the first day of the week of the language (`res.lang.week_start`).
+- **FR-028**: Durations and balances of time off MUST be built from the numbers when the page is shown, in the language of the page, with the
+  correct Arabic form for half a unit, 1, 2, 3 to 10 and 11 or more.
+- **FR-029**: A request refused because of another request MUST name that request: an authorization with date and hours, time off with type and
+  dates, and whether it is approved or pending. Only a request of the same employee that Odoo's own check counts may be named.
+- **FR-030**: The demo MUST offer only annual, casual, sick, unpaid, maternity, Hajj and bereavement leave and the authorization on the portal, with
+  Arabic names. No native type is deleted or archived. Each demo employee with access MUST have a balance for annual and casual leave.
+- **FR-031**: Both demo companies MUST have the logo of the mockup, drawn by a script.
+- **FR-032**: The demo MUST have the work location "Minya Branch" with the largest allowed radius and accuracy, as extra location of Mostafa.
+
 ### Key Entities
 
 - **Employee**: gets an optional Arabic name, typed by HR.
@@ -151,7 +213,7 @@ The three findings left open by the review of spec 006 are closed, and two docum
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: An employee reaches the dashboard with one step, the login, instead of two.
-- **SC-002**: "Your logo" appears on no portal page of an employee.
+- **SC-002**: "Your logo" appears on no portal page of a logged-in user.
 - **SC-003**: With the demo data in Arabic, the five pages of an employee show no English word except brand names, codes and e-mail
   addresses.
 - **SC-004**: The dashboard stays within its limit of 80 queries, and the number does not grow with the number of colleagues or records.
@@ -167,6 +229,8 @@ Confirmed by the maintainer on 2026-12-25.
 | 1 | Who sees the "no access" message after login? | Only employees without access (Omar). Sara keeps the normal `/my`, where a customer finds invoices and quotations | Everyone without access, Sara too |
 | 2 | How do names become Arabic? | HR types an Arabic name; empty shows the normal name | Names stay as they are, or an automatic spelling, which makes mistakes in names |
 | 3 | Dark mode | Its own spec after this one: Odoo Community has no dark mode for portal pages, so it touches every page | Part of this spec |
+| 4 | Which company does a customer see? (2026-12-26, chosen by the implementer) | The company of the session: Odoo takes it from the companies that the login may use, and its own header shows the logo of the same company. Nothing from the request or from a document chooses it | The company of the last invoice, or of the customer's contact: both could name a company that the login has no right to |
+| 5 | Annual and casual leave in the demo | Two balances, 14 and 7 days: together the 21 days of the law, because casual leave counts as part of the annual leave (research D16) | 21 and 7, more than the law gives |
 
 ## Assumptions
 
@@ -181,6 +245,8 @@ Confirmed by the maintainer on 2026-12-25.
 ## Out of Scope
 
 - Dark mode (C-02).
+- The contract page in the shape of a contract and its PDF (C-16): the maintainer first looks at a preview.
+- Real time off types and numbers of days: HR decides them. The demo holds examples only.
 - Arabic names of companies, contract types and time off types beyond Odoo's own translations.
 - New content on the dashboard, and any page of level 2.
 - The pictures, the checks by hand and the tag of release 1.0: tasks T019, T031 and T034 to T037 of spec 006, after this spec.

@@ -21,7 +21,7 @@ model, no new access row.
 **Performance Goals**: `GET /my/ess` at most 80 queries, no growth with colleagues or records (SC-004)
 **Constraints**: no new `sudo()` in a controller; nothing from the request chooses the employee; no version change; the native protection of
 the contact data stays
-**Scale/Scope**: 1 new controller class, 3 templates, 2 fields, 3 pure helpers, 18 Arabic demo texts
+**Scale/Scope**: 1 new controller class, 3 templates, 2 fields, 3 pure helpers, 19 Arabic demo texts and 8 time off types
 
 ## Constitution Check (v1.0.1)
 
@@ -54,6 +54,10 @@ Checked again after the design (contracts): no violation, so no "Complexity" tab
 | `hr_portal_eg_attendance/models/hr_employee.py` | the four methods of spec 004 | unchanged | the same records; one more field, `hpe_name_ar` of the location |
 
 `_hpe_local_name`, `_hpe_job_title_text` and `HpeHome` hold no `sudo()`.
+
+Second round: `_hpe_account_header_values` no longer calls `_hpe_user_is_employee`; it searches the active employee of `env.user` in `env.company`
+(`limit=1`) and reads the same two names. No other new `sudo()`: `_hpe_leave_conflicts` works on the record that `_hpe_leave_check` already holds under
+`sudo()`, with the employee in its domain.
 
 ## Project Structure
 
@@ -96,6 +100,10 @@ CHANGELOG.md, docs/                          (C) T020, T024, T027
 
 (N) = new, (C) = changed.
 
+Second round (T032 to T044): `views/portal_templates.xml`, `models/hr_employee.py`, `models/hr_employee_profile.py`, `controllers/portal.py`,
+`tools/profile.py`, `static/img/hpe_demo_logo.png` (N) and the demo files of the core addon; the demo file of the attendance addon;
+`models/hr_employee.py`, `tools/duration.py` (N) and the demo file of the leave addon; `scripts/make_addon_images.py`.
+
 ## Design decisions
 
 1. The landing is decided in `_login_redirect`, `index` and `web_client` (research D1): the first alone misses the most common way.
@@ -106,6 +114,7 @@ CHANGELOG.md, docs/                          (C) T020, T024, T027
 6. A second field for Arabic names, not a translatable `name` (D7); the job title follows the job unless it is custom (D8).
 7. Texts that Odoo stores keep the normal name; the language decides only what a page shows (D7).
 8. `make demo` loads Arabic with `i18n loadlang` (D9).
+9. Second round: research D12 to D17.
 
 ## Risks
 

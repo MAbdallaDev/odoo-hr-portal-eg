@@ -38,6 +38,23 @@ Arabic text and who writes it. Names of companies stay as they are.
 
 C-10 and C-11 change a controller: `docs/implementation-guide.md` §7 then asks for a final independent review.
 
+## Notes of 2026-12-26, after the build of spec 018
+
+Same branch, `018-level-1-changes`. "Today" is what the code and the demo database show.
+
+| # | Wanted | Today | Notes | Status |
+|---|---|---|---|---|
+| C-14 | Every portal user sees the header with the company. Nobody sees the cards Addresses and Connection & Security on `/my`: Omar and Sara reach them from the menu under the name, as employees with access do | Only employees get the header; Sara, a customer, sees "Your logo" and Odoo's own header. Omar and Sara see both cards | Changes FR-006, FR-009 and SC-002 of spec 018. Decided 2026-12-26: the "no access" message stays for employees like Omar only; a customer keeps her addresses, because invoices use them | in 018 |
+| C-15 | The line under the name on the dashboard is in the right order in Arabic | Job, department and company stand in one line; an English company name between Arabic words looks reversed | `portal_hpe_dashboard`, `o_hpe_welcome_job`: for example the company on a line of its own | in 018 |
+| C-16 | My Contract is one page in the shape of a contract, with a button that downloads it as PDF | Three cards in two columns, no PDF | A QWeb report of the same values. It checks the owner in `_get_report_values` too (project brief, rule 10), shows the wage only under `hpe_show_wage`, and needs a test with Arabic text. Touches a controller and `sudo()`: `[STRONG]` | open: the maintainer looks at a preview first |
+| C-17 | The working week begins on Sunday | Monday first: `_hpe_schedule_rows` sorts by Odoo's number of the day, and 0 is Monday | Take the first day of the week from the language: Saturday in Arabic, Sunday in English. With Friday and Saturday off, Sunday is the first row in both | in 018 |
+| C-18 | A short list of time off types: annual (سنوية), casual (عارضة), sick (مرضية), unpaid (بدون أجر), maternity (وضع), Hajj (حج), bereavement (وفاة), and the authorization (إذن) | `hr_holidays` demo data brings about 75 types of many countries, all marked for the portal; there is no casual leave, and Mostafa has no annual balance | Demo data and documentation; HR decides the real types and days. Decided 2026-12-26: this list; annual and casual have separate balances, because Odoo has no shared one | in 018 |
+| C-19 | The type "Authorization" and the durations are Arabic on Arabic pages | "Authorization" has no Arabic name in the demo data. "0.5 days" and "1:30 hours" come from `hr.leave.duration_display`, a stored text in the language of the moment it was computed | Build the duration text from the numbers when the page is shown. Also check "0.5 أيام" in the form | in 018 |
+| C-20 | A refused overlap says what is in the way: an authorization or a time off, its date and, for an authorization, its hours | "You already have time off on some of these days", also for one morning blocked by an authorization | `_hpe_leave_check_overlap` uses only the truth of Odoo's warning. The new text names only requests of the employee | in 018 |
+| C-21 | The demo company has the wave logo of the mockup | "NH": no logo is set, so the header shows the initials | Demo data only (`docs/design/portal-level-1.html`). A company without a logo keeps its initials | in 018 |
+| C-22 | The name in the header is Arabic for an employee without access too | "Omar Nabil" on an Arabic page, although his employee record has عمر نبيل: `portal_hpe_user_menu` uses the Arabic name only for employees with access | A customer has no employee record, so her name stays as typed | in 018 |
+| C-23 | A demo work location in Minya, so that check-in can be tried from there | Cairo HQ, Alexandria Branch and Riyadh Office only | "Minya Branch" (فرع المنيا), a public point in the city centre, radius 5000 m and accuracy 500 m, the largest allowed values: a laptop has no GPS. Allowed for Mostafa next to Cairo HQ | in 018 |
+
 ## Order
 
 1. Spec 006 is merged without the pictures (2026-12-25); T019, T037, T031, T034 and T035 stay open.

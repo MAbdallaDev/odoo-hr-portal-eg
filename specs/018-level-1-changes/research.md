@@ -141,6 +141,61 @@ Whole pages were between 31 and 61 queries in the log of a running server; the l
 department page reads all colleagues in one search, and Odoo reads `name`, `hpe_name_ar` and the version of all of them together. T016 and
 T026 prove it with 1 and 25 colleagues or records.
 
+### D12: The header of every portal user (C-14, C-22)
+
+- **Decision**: `_hpe_account_header_values` gives the brand to everyone who is logged in. The key `is_employee` becomes `has_brand`. The name comes
+  from the employee record of the session's company, with or without access; without a record it is `""` and the template shows Odoo's user name.
+- **Company**: `self.env.company`, the same company whose logo Odoo's own header shows (`portal/views/portal_templates.xml`, `/logo.png?company=`).
+  Odoo takes it from the companies of the login (`odoo/orm/environments.py`, `company`) and raises for any other, so a customer learns nothing new.
+- **Menu**: customers and employees without access keep Odoo's own menu, because other addons extend it (`inherit_id="portal.user_dropdown"`). Two
+  entries are added before `o_logout_divider`, for users who are not internal (`groups="!base.group_user"`, as Odoo writes it in the same file).
+  My Account (`/my/home`, the same page as `/my`) and Logout are Odoo's.
+- **Cards**: gone for every portal user, by `groups="base.group_user"` on both cards. The value `hpe_own_menu` of the controller is no longer needed.
+  Internal users keep both cards and Odoo's menu (G-L1-136), and now see the brand on portal pages too.
+- **What Omar reaches** (read and tested): "Edit information" and the edit link of his own address open `/my/account`, which sends him to `/my` with
+  "Your contact details are managed by HR"; a direct post for his own contact is refused. "Addresses" opens, and he may add an invoice or
+  delivery address of his own, as before: it does not change his contact (`TestAccountGuard.test_new_address_unaffected`).
+
+### D13: First day of the week (C-17)
+
+`res.lang.week_start` is "1" (Monday) to "7" (Sunday) (`odoo/addons/base/models/res_lang.py:91`); `dayofweek` is "0" (Monday) to "6". `en_US` has 7, `ar_001`
+has 6 (`odoo/addons/base/data/res.lang.csv`). `get_lang(env)` (`odoo/tools/misc.py:1313`) gives the language of the page, or a safe one when there is none.
+
+### D14: Durations (C-19)
+
+- **Finding**: `hr.leave.duration_display` is stored and computed with the language of that moment (`hr_holidays/models/hr_leave.py:717`).
+- **Decision**: `_hpe_amount_text` builds every amount from the number: durations, balances, the card. A pure function gives the form (half, one,
+  two, few, many, other), and each form is a text of its own in the catalog, because `_()` knows no plural. English shows the same words for few
+  and many. Hours that are not whole are written as 1:30.
+- **Arabic**: 0.5 نصف يوم, 1 يوم واحد, 2 يومان, 3 to 10 (and 103 to 110) أيام, 11 to 99 يومًا, everything else (0, 100, 1.5, negative) يوم. This
+  closes option B of G-L1-110.
+
+### D15: The request that is in the way (C-20)
+
+- **Finding**: Odoo's check (`hr_leave.py:298-352`, raised in `_check_date`) counts leaves of the employee that touch the same time, are not refused or
+  cancelled, and whose type has no `allow_request_on_top`. Its text may name an employee and is never shown.
+- **Decision**: Odoo's warning stays the only question "is something in the way?". Only then the same search, pinned to the employee, finds what to
+  name. If it finds nothing (another addon changed the check), the old general text stays.
+
+### D16: Time off types of the demo (C-18)
+
+- **Finding**: `hr_holidays` brings 73 types in its data and 2 in its demo; the portal switch is on for all of them.
+- **Decision**: eight types of our own without company and country, so that both demo companies are offered them; every other type gets
+  `hpe_portal_available` off. Own types, not renamed native ones: a translation of a native record would depend on the order in which catalogs load.
+- **Days** (read on 2026-12-26; articles 124 to 129 of Egyptian Labour Law 14 of 2025; secondary sources, the official text was not read):
+  annual leave is 15 days in the first year, 21 from the second, 30 after ten years or above the age of 50; casual leave is at most 7 days a year and
+  2 days at a time, **counted as part of the annual leave**
+  ([WageIndicator](https://wageindicator.org/ar-eg/work-in-egypt/labour-law/annual-leave-and-holidays),
+  [Clyde & Co](https://www.clydeco.com/en/insights/2025/05/egypt-new-labour-law)). Odoo has no shared balance, so the demo gives 14 and 7.
+- For maternity (120 days, Clyde & Co) and Hajj (one month, once, after five years, WageIndicator) the demo sets no number, and for bereavement no
+  source was found: these types need no allocation, and HR checks the days when it approves.
+
+### D17: Demo logo and the location in Minya (C-21, C-23)
+
+- The logo is drawn by `scripts/make_addon_images.py` from the numbers of the mockup and stored as `hr_portal_eg/static/img/hpe_demo_logo.png`.
+- Minya: latitude 28.1099, longitude 30.7503, the point of the city in the GeoNames list, not an address. Radius 5000 m and accuracy 500 m are the upper
+  limits of `hr_portal_eg_attendance/models/hr_work_location.py:33,37`.
+
 ## 2. Existing tests that change on purpose
 
 Every other test must stay green without a change (SC-005). A red test that is not in this table is a defect of the new code.
@@ -155,6 +210,12 @@ Every other test must stay green without a change (SC-005). A red test that is n
 | `TestIsolation.test_employee_cannot_use_other_employee_ids` | `HpeHome.web_client` registers Odoo's own `/odoo/<path:subpath>` and `/scoped_app/<path:subpath>` again, so they count as routes of the addon; the test allows exactly these two rules on that endpoint, whose code never reads the path. Every other rule still may not take a parameter | T002 |
 | `TestProfileTiles.test_dashboard_shows_tiles_in_order` | it took the first place of each title in the whole page, and the new menu holds "My Profile" in the header; the same three titles, in the same order, are now looked for among the tiles only | T007 |
 | `TestReleaseDashboardQueries` | a new test with 1 and 25 colleagues, for which `setUpClass` gets a department, a job and the Arabic names; the old test stays | T026 |
+| `TestHeaderValues.*`, `TestHeaderBrand.test_customer_header_native`, `test_photo_or_icon_on_every_page` | second round: the key `has_brand`, the brand for everyone, the name without access (D12) | T032 |
+| `TestHeaderMenu.test_native_menu_*`, `TestMyHomeEntry.test_account_cards_*` | second round: two more entries in Odoo's menu; no cards for portal users | T033 |
+| `TestContractValues.test_schedule_rows` and page tests with rows in Monday order | second round: first day of the week (D13) | T036 |
+| tests of the leave addon with "0.5 days", "10.50 days", "3:00 hours" or `duration_display` | second round: texts from the numbers (D14) | T037 |
+| tests of the leave addon with "You already have time off on some of these days." | second round: the request is named (D15) | T038 |
+| `TestTimeOffDemo`, `TestAttendanceDemo.test_allowed_locations`, `TestDemoData.test_every_person_and_location_has_an_arabic_name`, `TestPersonaDashboards` | second round: new demo data | T039 to T041 |
 | `Makefile` `DEMO_TEST` | the two new classes of demo tests | T018, T019 |
 
 Tests that look as if they must change, but must **not**: `TestPortalNav.test_header_photo_on_our_pages`, `test_header_unchanged_elsewhere` (a

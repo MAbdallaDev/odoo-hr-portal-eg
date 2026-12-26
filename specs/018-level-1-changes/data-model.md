@@ -31,10 +31,10 @@ No new model, no new access row and no new record rule. Two new fields, both opt
 
 | Key | Type | Meaning |
 |---|---|---|
-| `is_employee` | bool | the user is linked to an active employee, or has portal access |
+| `has_brand` | bool | the user is logged in: logo or initials, and the name of the company |
 | `has_menu` | bool | portal user (not internal) with portal access: the menu with three items |
-| `name` | str | name in the language of the page when `has_menu`, else `""` (the template then shows Odoo's user name) |
-| `initials` | str | initials of the company of the session when `is_employee`, else `""` |
+| `name` | str | name of the employee record of the session's company in the language of the page, with or without access; without a record `""` (the template then shows Odoo's user name) |
+| `initials` | str | initials of the company of the session when `has_brand`, else `""` |
 
 A visitor without a login gets `False`, `False`, `""`, `""` without a query.
 
@@ -63,6 +63,8 @@ The stored text of the native attendance (`geo_information["location"]`) keeps t
 | R3 | Initials: the first letter or digit of the first two words that have one, in capitals; `""` for an empty name |
 | R4 | Colleagues are sorted by the normal name in both languages |
 | R5 | Landing: internal user → Odoo decides; access → `/my/ess`; linked active employee → `/my?hpe_notice=no_access`; else Odoo decides |
+| R6 | Order of the days: `(dayofweek - (week_start - 1)) mod 7` |
+| R7 | Form of an amount: 0.5 half; 1 one; 2 two; whole and last two digits 3 to 10 few; 11 to 99 many; everything else other |
 
 ## 5. Demo data (Arabic texts)
 
@@ -86,5 +88,21 @@ The stored text of the native attendance (`geo_information["location"]`) keeps t
 | `hpe_work_location_alexandria` | Alexandria Branch | فرع الإسكندرية |
 | `hpe_work_location_riyadh` | Riyadh Office | مكتب الرياض |
 | `hpe_work_location_home` | Home | المنزل |
+| `hpe_work_location_minya` | Minya Branch | فرع المنيا |
+
+Time off types, in `hr_portal_eg_leave/demo/` (no company, no country; "days" is the example allocation):
+
+| Record | English | Arabic | Unit | Days | Approval |
+|---|---|---|---|---|---|
+| `hpe_leave_type_annual` | Annual leave | إجازة سنوية | day | 14 | manager, then HR |
+| `hpe_leave_type_casual` | Casual leave | إجازة عارضة | day | 7 | manager |
+| `hpe_leave_type_sick` | Sick leave | إجازة مرضية | day, with a document | - | HR |
+| `hpe_leave_type_unpaid` | Unpaid leave | إجازة بدون أجر | half day | - | manager, then HR |
+| `hpe_leave_type_maternity` | Maternity leave | إجازة وضع | day | - | HR |
+| `hpe_leave_type_hajj` | Hajj leave | إجازة حج | day | - | HR |
+| `hpe_leave_type_bereavement` | Bereavement leave | إجازة وفاة | day | - | HR |
+| `hpe_leave_type_authorization` | Authorization | إذن | hour | - | manager |
+
+Mona, Youssef, Mostafa and Ahmed get both allocations. "Minya Branch" is in the extra locations of Mostafa.
 
 Sara is a customer and not an employee: her name stays as it is. A native speaker reads these texts in T030 (G-L1-085).

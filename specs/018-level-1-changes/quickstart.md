@@ -21,13 +21,15 @@ make run DB=hrp_demo
 
 ## 2. Header and menu (US2)
 
-1. As `mona` open `/my/ess`, `/my/ess/profile`, `/my/security` and a page that does not exist (`/my/ess/nothing`): each shows "NH" and
-   "Nile Heights Developments". "Your logo" is nowhere.
-2. As the administrator give the company a logo (Settings > Companies). Reload: the logo and the name.
+1. As `mona` open `/my/ess`, `/my/ess/profile`, `/my/security` and a page that does not exist (`/my/ess/nothing`): each shows the wave
+   logo and "Nile Heights Developments". "Your logo" is nowhere.
+2. As the administrator remove the logo of the company (Settings > Companies). Reload: "NH" and the name. Put the logo back.
 3. Open the menu under the name: My Profile, Password, Log out, in this order.
 4. Press Password, change the password and log in with the new one.
 5. Open `/my`: the card "Employee Self-Service" is there, "Addresses" and "Connection & Security" are not.
-6. As `omar` and as `sara` open `/my`: both cards are there. Sara sees Odoo's header, Omar sees the company.
+6. As `omar` and as `sara.customer` open `/my`: the logo and the name of the company, and no such cards. The menu under the name: My Account, Addresses,
+   Connection & Security, Logout; each one opens. In Arabic Omar's name is عمر نبيل, Sara's stays as typed. Omar presses "Edit information": "Your
+   contact details are managed by HR."
 7. At 360 px width, with a company name of 60 letters: the name is cut or wrapped, nothing scrolls sideways.
 
 ## 3. Arabic (US3)
@@ -46,10 +48,20 @@ make run DB=hrp_demo
 1. As `hala` remove the work location of Mona, and her extra locations. The attendance card on the dashboard says "Not checked in" and has no second line.
 2. The link rule and the hook rule have no visible effect: their tests are T021 and T022.
 
-## 5. Checklist
+## 5. Second round (US5 to US7)
+
+1. As `mostafa`, in Arabic: the dashboard shows job and department in one line, the company below them. My Contract: the first row is الأحد.
+2. Time Off: two balances, 14 يومًا and 7 أيام. The form offers seven types: سنوية, عارضة, مرضية, بدون أجر, وضع, حج, وفاة. The authorization is إذن.
+3. Request an authorization for next Sunday, 09:00 to 11:00: the list says ساعتان. Then ask for annual leave on that Sunday: the message names the
+   authorization with its date, hours and قيد الموافقة.
+4. Ask for half a day of unpaid leave: the preview and the list say نصف يوم. Switch to English: "Half a day".
+5. Attendance: the allowed locations are Cairo HQ and Minya Branch. In Minya, or with the sensor on 28.1099, 30.7503, check-in works.
+
+## 6. Checklist
 
 - [ ] Section 1 in English; steps 1 and 4 also in Arabic.
 - [ ] Section 2 with and without a logo, at 360 px and at 1200 px, in both languages.
 - [ ] Section 3, read by a person who speaks Arabic.
 - [ ] Section 4, step 1.
+- [ ] Section 5 in both languages.
 - [ ] `make demo` again at the end: the steps above changed the demo data.

@@ -34,18 +34,19 @@ class HpeHome(Home):  # odoo.addons.web.controllers.home.Home, see research.md D
 
 | Item | Value |
 |---|---|
-| Change | portal user with access: the cards that open `/my/addresses` and `/my/security` are not in the page |
-| Value | `hpe_own_menu` (bool), set beside `hpe_has_access` in `_prepare_home_portal_values`, page only and not for `/my/counters` |
-| Not changed | entry card "Employee Self-Service", notice, cards of other addons, everyone else |
+| Change | every portal user: the cards that open `/my/addresses` and `/my/security` are not in the page (`groups="base.group_user"`) |
+| Not changed | entry card "Employee Self-Service", notice (only for employees without access), cards of other addons, internal users |
 
 ## 3. Header of every page with `portal.frontend_layout`
 
 | Case | Response |
 |---|---|
-| Employee, company with its own logo | `<a class="navbar-brand">` with `img.o_hpe_brand_logo` (`/logo.png?company=<id>`, `alt=""`) and `bdi.o_hpe_brand_name` |
-| Employee, company without a logo | `span.o_hpe_brand_mark` with the initials (`aria-hidden="true"`) and `bdi.o_hpe_brand_name` |
+| Logged in, company with its own logo | `<a class="navbar-brand">` with `img.o_hpe_brand_logo` (`/logo.png?company=<id>`, `alt=""`) and `bdi.o_hpe_brand_name` |
+| Logged in, company without a logo | `span.o_hpe_brand_mark` with the initials (`aria-hidden="true"`) and `bdi.o_hpe_brand_name` |
 | Portal employee with access | one menu: "My Profile" `/my/ess/profile`, "Password" `/my/security`, "Log out" `/web/session/logout?redirect=/` |
-| Everyone else | Odoo's logo and Odoo's menu, unchanged |
+| Other portal users (Omar, Sara) | Odoo's menu with every entry of other addons, and before its divider "Addresses" `/my/addresses` and "Connection & Security" `/my/security`; My Account `/my/home` and Logout are Odoo's |
+| Internal user | Odoo's menu, unchanged |
+| Visitor without a login | Odoo's logo, unchanged |
 
 The page "not found" (HTTP 404) has the same header.
 
