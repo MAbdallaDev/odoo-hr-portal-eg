@@ -67,6 +67,14 @@ Third round, in `hr_portal_eg/models/hr_employee_profile.py`:
 | `_hpe_contract_logo` | the same | logo of the company of `self` |
 | `_hpe_contract_pdf` | portal users cannot read the paper format (`base/security/ir.model.access.csv:121`) | an empty `ir.actions.report` record; the HTML is ready before, drawn without this `sudo()` |
 
+Fourth round, in `hr_portal_eg_attendance/models/hr_employee_shifts.py` (new):
+
+| Method | Why sudo | Bound by |
+|---|---|---|
+| `_hpe_attendance_shifts` | portal users cannot read schedules, time off lines and settings of the company | `self`: own version, own resource, own company |
+| `_hpe_attendance_status` | the same, and `hr.attendance` | domain `employee_id = self.id` |
+| `_hpe_attendance_end_left_open` | the same | one open attendance of `self`, found by the method above; only inside an accepted check-in |
+
 ## Project Structure
 
 ### Documentation (this feature)
@@ -112,6 +120,11 @@ Second round (T032 to T044): `views/portal_templates.xml`, `models/hr_employee.p
 `tools/profile.py`, `static/img/hpe_demo_logo.png` (N) and the demo files of the core addon; the demo file of the attendance addon;
 `models/hr_employee.py`, `tools/duration.py` (N) and the demo file of the leave addon; `scripts/make_addon_images.py`.
 
+Fourth round (T050 to T062), `hr_portal_eg_attendance`: `tools/shifts.py` (N), `models/hr_employee_shifts.py` (N), `models/hr_employee.py`, `models/res_company.py`,
+`models/res_config_settings.py`, `controllers/portal.py`, `views/portal_templates.xml`, `views/hr_attendance_views.xml`, `views/res_config_settings_views.xml`, the script, the styles,
+the demo file, `tests/test_shifts.py`, `test_check_window.py`, `test_left_open.py`, `test_attendance_rules_security.py` (N) and the tests of research §2. Core addon:
+`models/resource_calendar.py`, `models/hr_employee_profile.py`.
+
 ## Design decisions
 
 1. The landing is decided in `_login_redirect`, `index` and `web_client` (research D1): the first alone misses the most common way.
@@ -124,6 +137,7 @@ Second round (T032 to T044): `views/portal_templates.xml`, `models/hr_employee.p
 8. `make demo` loads Arabic with `i18n loadlang` (D9).
 9. Second round: research D12 to D17.
 10. Third round: research D18 to D20; the PDF has no report record, so no generic route can print it.
+11. Fourth round: research D21 to D27. One method decides for server, page and card; a forgotten check-out is stored in Odoo's own way, with no hours and no new field.
 
 ## Risks
 
@@ -134,6 +148,8 @@ Second round (T032 to T044): `views/portal_templates.xml`, `models/hr_employee.p
 | The header reads the employee on every page | at most 2 queries (D11), bound in T010 and T026 |
 | A private name reaches a customer or a colleague page of another company | T012, T016 and the existing isolation tests |
 | `hpe_name_ar` holds HTML | shown with `t-out` only; T016 has a hostile name in each place |
+| A wrong limit keeps a person from recording work (pay) | T051 to T053: every edge to the second, two timezones, daylight saving; HR can always record in Odoo |
+| A forgotten day counts no hours | mark, filter, note and message until HR corrects it (D24) |
 | Many pages change shortly before the tag | the pictures and hand checks of spec 006 (T019, T031, T034 to T037 there) come after this spec |
 
 ## Dependencies on other specs

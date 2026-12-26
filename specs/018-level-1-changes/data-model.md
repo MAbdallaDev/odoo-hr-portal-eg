@@ -1,6 +1,7 @@
 # Data Model: Level 1 changes after the first use
 
-No new model, no new access row and no new record rule. Two new fields, both optional, both in `hr_portal_eg`.
+No new model, no new access row and no new record rule. Two new fields, both optional, both in `hr_portal_eg`; the fourth round adds two
+settings of the company (section 6).
 
 ## 1. New fields
 
@@ -107,3 +108,25 @@ Time off types, in `hr_portal_eg_leave/demo/` (no company, no country; "days" is
 Mona, Youssef, Mostafa and Ahmed get both allocations. "Minya Branch" is in the extra locations of Mostafa.
 
 Sara is a customer and not an employee: her name stays as it is. A native speaker reads these texts in T030 (G-L1-085).
+
+## 6. Fourth round: attendance rules
+
+New fields of `res.company` in `hr_portal_eg_attendance`, with a related field on `res.config.settings`:
+
+| Field | Type | Default | Rule |
+|---|---|---|---|
+| `hpe_check_in_early_minutes` | `Integer`, "Check-in before work (minutes)" | 60 | constraint `_hpe_check_in_early_range`: 0 to 720, "The minutes before work must be between 0 and 720." |
+| `hpe_several_check_ins` | `Boolean`, "Several check-ins a day" | off | - |
+
+No new field on `hr.attendance`. A forgotten check-out is `check_out = check_in + 1 second`, `out_mode = technical`, `in_mode != technical` (research D24).
+
+Native fields that are read: `resource.calendar.leaves` (`date_from`, `date_to`, `resource_id`, `company_id`, `calendar_id`, `time_type`), `hr.version.resource_calendar_id`,
+`resource.calendar` (`flexible_hours`, `hours_per_day`, `hpe_second_calendar_id`), `hr.attendance` (`check_in`, `check_out`, `date`, `in_mode`, `out_mode`).
+
+| Constant | Value | Where |
+|---|---|---|
+| `HPE_OPEN_HOURS` | 16 | `models/hr_employee_shifts.py` |
+| `HPE_MISSED_LIMIT` | 3 forgotten days shown, the newest first | the same |
+
+Demo: `hpe_calendar_any_time`, "Demo: every day, any time" (seven days, 00:00 to 24:00, Africa/Cairo, Nile Heights), given to nobody. HR sets it for Mona or Mostafa to try the page
+on a Friday or at night (quickstart §7).

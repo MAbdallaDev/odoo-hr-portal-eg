@@ -4,11 +4,11 @@
 
 **Created**: 2026-12-25
 
-**Status**: First round implemented; second round (2026-12-26, US5 to US7) in work; manual checks pending (T030)
+**Status**: Rounds one to three implemented; fourth round (2026-12-26, US9 to US11, attendance rules) planned; review (T044) and manual checks (T030) pending
 
 **Input**: The maintainer used level 1 by hand and wrote down what must change before the release 1.0 pictures and tag:
 `docs/level-1-changes.md`, rows C-01 and C-03 to C-13. After trying the result on 2026-12-26 the maintainer added C-14, C-15 and C-17 to C-23: the
-second round. Dark mode (C-02) and the contract page (C-16) are not part of it.
+second round. The contract page (C-16) is the third round, the attendance rules (C-24 to C-28) are the fourth. Dark mode (C-02) is not part of it.
 
 The number 018 only means "the next free number": 007 to 017 belong to levels 2 and 3. This spec is built before 007.
 
@@ -147,6 +147,39 @@ As an employee I want to read my contract details as one document and download i
 6. **Given** another employee, an employee without access, a customer or a visitor, **Then** no address gives them Mona's contract, and Odoo's own
    report addresses give nobody one, not even the own.
 
+### User Story 9 - One check-in a day, in working time (Priority: P1, fourth round, C-24, C-25, C-28)
+
+**Independent Test**: with a clock that is set by the test, press the button before, inside and after the working time, and a second time on the same day.
+
+1. **Given** work from 08:00 to 16:00 and 60 minutes before work, **When** the employee checks in at 06:59:59, **Then** the answer is "Check-in opens at
+   07:00." and nothing is recorded. At 07:00:00, at 11:30 (late) and at 16:00:00 it is recorded. At 16:00:01 the answer is "Check-in closed at 16:00.
+   Please contact HR."
+2. **Given** the day also has the second schedule 10:00 to 18:00, **Then** check-in is possible from 07:00 until 18:00.
+3. **Given** a day off, a public holiday or an approved time off for the whole day, **Then** the answer names which of the three it is.
+4. **Given** the employee checked in and out today, **When** they check in again, **Then** "You already checked in and out today. If this is a mistake, please
+   contact HR." With the company setting for several a day, it is recorded.
+5. **Given** the employee is checked in, **When** they press "Check out", **Then** a question comes first: "Check out now? You cannot check in again today."
+   "Cancel", Escape and closing send nothing and read no location. With several a day there is no question.
+6. **Given** overtime, **When** they check out at 21:00, **Then** it is recorded. Check-out has no limit on the same working day.
+7. **Given** an approved authorization from 11:00 to 13:00, **Then** nothing changes: no check-out is needed. **Given** time off in the morning, **Then**
+   check-in opens 60 minutes before the work that is left.
+8. **Given** two requests at the same moment, **Then** one attendance exists and the second answer is a normal refusal.
+
+### User Story 10 - The history of a month (Priority: P2, fourth round, C-26)
+
+1. **Given** it is Wednesday 16 December, **When** the employee opens the page, **Then** they see the three weeks of December that have started, each with
+   dates and total, and the total of December.
+2. **When** they press "Previous month", **Then** they see all weeks of November and its total, and a button "This month".
+3. **Given** any other value in the address, **Then** the current month is shown.
+
+### User Story 11 - A forgotten check-out (Priority: P1, fourth round, C-27)
+
+1. **Given** Mona did not check out on Sunday, **When** she opens the page on Monday, **Then** she reads "You did not check out on <date>. Please contact HR."
+   and the button says "Check in".
+2. **When** she checks in, **Then** Monday starts normally, and Sunday counts 0 hours, is marked in Odoo and can be found by HR with one filter.
+3. **When** HR types the real time, **Then** the mark and the message are gone.
+4. **When** an old page still sends "check out" on Monday morning, **Then** nothing is recorded and she reads the same message.
+
 ### Edge Cases
 
 - A customer in a database with several companies sees the company of her session (Decisions, 4).
@@ -228,6 +261,32 @@ As an employee I want to read my contract details as one document and download i
   cache, and the file name MUST hold no personal data.
 - **FR-036**: When the PDF cannot be made, the employee MUST come back to the page with a fixed message, and the log MUST hold no value of the contract.
 
+**Fourth round (2026-12-26, attendance rules C-24 to C-28)**
+
+- **FR-037**: The portal MUST accept one check-in per working day of the employee. The working day is the day, in the employee's timezone, on which the
+  shift starts; without a shift it is the date of the check-in. A second one MUST be refused on the server.
+- **FR-038**: The company setting "Several check-ins a day" (off by default) MUST lift FR-037 and the question of FR-040, and nothing else.
+- **FR-039**: Check-in MUST be possible only from the minutes of the company setting "Check-in before work" (default 60, 0 to 720) before the start of
+  work until the end of work, both ends included. The second schedule of the day (spec 003) counts in the same way.
+- **FR-040**: Before a check-out the page MUST ask "Check out now? You cannot check in again today." The question MUST work with the keyboard, in Arabic and
+  at 360 px. No location is read before the answer.
+- **FR-041**: On a day off, on a public holiday and on a day that is completely covered by approved time off, check-in MUST be refused with a message of its own.
+- **FR-042**: Approved time off for a part of the day and an authorization MUST count as follows: work starts with the first and ends with the last hour that
+  is left. An absence inside the day changes nothing, and nobody has to check out for it. A pending request changes nothing.
+- **FR-043**: An employee with a flexible schedule or without a schedule has no time limit and no day off. FR-037, public holidays and time off for the whole
+  day still count.
+- **FR-044**: A shift over midnight MUST be one shift and one working day. Daylight saving MUST NOT move a limit.
+- **FR-045**: Check-out MUST NOT have a limit on the working day of the check-in. After that day it MUST be possible until the next check-in opens, and
+  at most 16 hours after the check-in.
+- **FR-046**: After that the attendance counts as left open. The portal MUST say so with its date, MUST refuse a check-out, and MUST accept the check-in of the
+  new day. Only that accepted check-in may end the old attendance: with no worked hours, a mark and a note for HR. Odoo's rule of one open attendance stays.
+- **FR-047**: HR MUST find these attendances with one filter in Odoo. When HR types the check-out, mark and message MUST disappear.
+- **FR-048**: The history MUST show the weeks of the current month that have started, cut at the ends of the month, and the total of the month. `month=previous` is
+  the only value of the request that is read.
+- **FR-049**: The page, the card of the dashboard and the server MUST take the state and the reason from one method, so that they never disagree. Without a
+  possible check-in there is no button, only the reason.
+- **FR-050**: The settings MUST be those of the company of the employee, never those of the session or of the request.
+
 ### Key Entities
 
 - **Employee**: gets an optional Arabic name, typed by HR.
@@ -243,6 +302,7 @@ As an employee I want to read my contract details as one document and download i
 - **SC-004**: The dashboard stays within its limit of 80 queries, and the number does not grow with the number of colleagues or records.
 - **SC-005**: No person sees data that they could not see before; every security test of level 1 stays green.
 - **SC-006**: Coverage of each addon stays at 90 % or more.
+- **SC-007**: No sequence of requests gives an employee two open attendances, two check-ins on one working day, or worked hours that nobody recorded.
 
 ## Decisions
 
@@ -257,6 +317,8 @@ Confirmed by the maintainer on 2026-12-25.
 | 5 | Annual and casual leave in the demo | Two balances, 14 and 7 days: together the 21 days of the law, because casual leave counts as part of the annual leave (research D16) | 21 and 7, more than the law gives |
 | 6 | Shape of the contract page (2026-12-26, approved by the maintainer after a preview) | One sheet with five numbered parts and a PDF (C-16) | Three cards, no PDF |
 | 7 | How the PDF is made (chosen by the implementer) | Without a report record in Odoo (research D18) | A record `ir.actions.report` with the check in `_get_report_values` |
+| 8 | What is stored for a forgotten check-out (2026-12-26, chosen by the implementer; the maintainer may change it) | A check-out one second after the check-in, Odoo's own mode "Technical", a note: 0 hours until HR types the time (research D24) | Odoo's automatic check-out, which adds hours; a refused check-in; two open attendances; a second table |
+| 9 | Partial time off (chosen by the implementer) | The working time that is left decides (research D23) | Time off changes nothing |
 
 ## Assumptions
 
@@ -272,7 +334,8 @@ Confirmed by the maintainer on 2026-12-25.
 
 - Dark mode (C-02).
 - A contract to sign, a letter for a bank, and a button for HR that prints the contract of an employee: C-16 is for the employee's own information.
-- The attendance rules C-24 to C-28: the next round.
+- Overtime requests and correction requests: spec 016. Recorded time is never approved overtime.
+- Limits for the kiosk, the systray and HR in the backend: Odoo's own ways stay as they are.
 - Real time off types and numbers of days: HR decides them. The demo holds examples only.
 - Arabic names of companies, contract types and time off types beyond Odoo's own translations.
 - New content on the dashboard, and any page of level 2.

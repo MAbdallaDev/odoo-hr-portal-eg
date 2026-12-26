@@ -66,11 +66,28 @@ make run DB=hrp_demo
 5. As `youssef` open `/my/ess/contract/pdf`: his own. As `sara.customer` and `omar`: back to `/my`. Without a login: the login page.
 6. As `mona` open `/report/pdf/hr_portal_eg.report_hpe_contract/1`: an error page, no contract.
 
-## 7. Checklist
+## 7. Attendance rules (US9 to US11)
+
+Mona and Mostafa work Sunday to Thursday, 08:00 to 16:00, on Sunday and Thursday also 10:00 to 18:00: check-in is possible from 07:00 to 16:00, on Sunday and Thursday until 18:00.
+**To try it on a Friday or at night**: as administrator, Employees > the employee > Working Hours: "Demo: every day, any time". **To try it again on the same day**: delete the
+attendance in Attendances, or switch on Settings > Employee Portal > Several check-ins a day.
+
+1. As `mostafa` check in, then press Check out: the question appears. Press Escape: nothing happened. Press Check out with the Tab and Enter keys, then again and confirm: checked out. The
+   page has no button now and says why; so does the card of the dashboard.
+2. The same in Arabic and at 360 px: both buttons can be reached with the thumb.
+3. As administrator set the working hours to begin more than an hour from now: "Check-in opens at ...". Set them to end before now: "Check-in closed at ...".
+4. Create a public holiday for today (Time Off > Configuration > Public Holidays): "Today is a public holiday". Delete it.
+5. As administrator create an attendance of Mona for yesterday without a check-out. As `mona`: "You did not check out on ...", and the button says Check in. Check in.
+   In Attendances, filter "Missing check-out": yesterday, red, no hours. Type the real time: the filter is empty and Mona's message is gone.
+6. History: the weeks of this month and its total; Previous month; This month.
+7. In the company of real use: if Odoo counts extra hours, set "Extra Hours Validation" to "Approved by Manager".
+
+## 8. Checklist
 
 - [ ] Section 1 in English; steps 1 and 4 also in Arabic.
 - [ ] Section 2 with and without a logo, at 360 px and at 1200 px, in both languages.
 - [ ] Section 3, read by a person who speaks Arabic.
 - [ ] Section 4, step 1.
 - [ ] Section 5 in both languages.
+- [ ] Section 7 in both languages, and once with the keyboard only.
 - [ ] `make demo` again at the end: the steps above changed the demo data.

@@ -74,3 +74,12 @@ the request.
 | Visitor | redirect to `/web/login` |
 | Any value in the address (`employee_id`, `docids`, `context`, `report_type`) | no effect |
 | `/report/html/...`, `/report/pdf/...`, `/report/text/...` and `/report/download` with a name of this feature, with or without ids | no contract for anybody: there is no such report (research D18) |
+
+## 6. Attendance (fourth round, C-24 to C-28)
+
+| Route | Change |
+|---|---|
+| `GET /my/ess/attendance` | reads one value, `month`; only `previous` has an effect (FR-048). Everything else, also an employee, a date or a company, is ignored. Opening the page writes nothing |
+| `POST /my/ess/attendance/check` | the same five values. New codes: `already_today`, `too_early`, `too_late`, `day_off`, `public_holiday`, `time_off`, `missed_check_out` (contracts/methods.md §12.3), all with HTTP 200 and `ok: false` |
+
+The page: the dialog `.o_hpe_confirm` (title, "Check out", "Cancel") is there only when `confirm_check_out` is true; the script asks only when it is there.

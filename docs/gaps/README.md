@@ -142,3 +142,5 @@ Add one row per gap here when the level files are written:
 | G-L1-141 | [L1-part2.md](L1-part2.md) | Time off types that appear later are on the portal at once | 018 (005) | no |
 | G-L1-142 | [L1-part2.md](L1-part2.md) | Nothing limits how often an employee asks for the contract PDF | 018 | no |
 | G-L1-143 | [L1-part2.md](L1-part2.md) | An SVG or WebP logo is not in the contract PDF | 018 | no |
+| G-L1-144 | [L1-part2.md](L1-part2.md) | Odoo may approve extra hours by itself | 018 (016) | no |
+| G-L1-145 | [L1-part2.md](L1-part2.md) | A forgotten check-out counts no hours until HR corrects it | 018 (016) | no |

@@ -2,7 +2,7 @@
 
 **Input**: `specs/018-level-1-changes/` (spec, plan, research, data-model, contracts, quickstart)
 **Addons**: `hr_portal_eg`, `hr_portal_eg_attendance` (all paths below are relative to the repository root); `hr_portal_eg_leave` only runs its tests
-in the first round and changes in the second (phase 6)
+in the first round and changes in the second (phase 6). The fourth round (phase 8) changes the attendance addon and one model of the core
 **Prerequisites**: specs 001 to 006 are merged into `main` (`9a51caf`).
 
 Format: `- [ ] T001 [P] [US1] Description with exact file path`. `[P]` = can run in parallel with other `[P]` tasks (different
@@ -550,7 +550,7 @@ Decisions: research D12 to D17. The old tests that change are listed in research
   `sudo()` call, one moved inside `_hpe_account_header_values`. `website` installed over the demo database: exit code 0, no `WARNING` or `ERROR`;
   then the login from `/web/login` and `/odoo`: Mona `/my/ess`, Omar `/my?hpe_notice=no_access`, Sara `/my`, Karim `/odoo`; "Your logo" on none of
   their `/my`, the two cards only for Karim. The logo of `website` replaces ours there (G-L1-131). Not looked at in a browser: T030.
-- [ ] T044 [STRONG] Independent review of T032 to T043 and T045 to T049 in a fresh session (`docs/implementation-guide.md` §7: templates of the native menu, a controller and
+- [ ] T044 [STRONG] Independent review of T032 to T043, T045 to T049 and T050 to T062 in a fresh session (`docs/implementation-guide.md` §7: templates of the native menu, a controller and
   `sudo()` changed). The session that implemented them does not tick it.
   Test: the report of the review; every finding is fixed or is a gap
   Covers: SC-005.
@@ -607,6 +607,96 @@ Decisions: research D12 to D17. The old tests that change are listed in research
   clean log; Mona gets the page and the PDF, Omar, Sara and Karim `/my?hpe_notice=no_access`, a visitor the login page. Not checked by hand in a
   live browser: T030.
 
+## Phase 8: fourth round of 2026-12-26 (attendance rules, C-24 to C-28)
+
+Read first: research D21 to D27 and contracts/methods.md §12. Tests of this phase set the clock with `freeze_time` (as `test_page_values.py`) and never use demo data. Shared
+fixture `HpeShiftCommon(HpeAttendanceCommon)` in `tests/common.py`: schedule Sunday to Thursday 08:00-12:00, 12:00-16:00, Africa/Cairo; helper `_hpe_at(local_text)`, which gives
+UTC; `self._hpe_check` with a position of the frozen moment. Reference day: Wednesday 16 December 2026.
+
+- [ ] T050 [US9] The two settings: fields and constraint in `hr_portal_eg_attendance/models/res_company.py`, related fields, view (data-model §6, contracts §12.6). New file
+  `tests/test_attendance_settings.py`, class `TestAttendanceSettings`: `test_defaults`, `test_minutes_range` (-1 and 721 refused, 0 and 720 accepted),
+  `test_settings_write_own_company_only`, `test_view_shows_both`.
+  Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestAttendanceSettings`
+  Covers: FR-038, FR-039.
+  Evidence: _(command, result, date)_
+- [ ] T051 [US9] [STRONG] Shifts without time off: `tools/shifts.py` (`group_shifts`, `work_days`), `_hpe_valid_second_calendar` in the core with `_hpe_schedule_rows` on it, and
+  `_hpe_attendance_shifts` in the new `models/hr_employee_shifts.py`. New file `tests/test_shifts.py`, class `TestShifts(HpeShiftCommon)`: `test_window_of_a_normal_day`,
+  `test_gap_inside_a_schedule_stays_open`, `test_second_schedule_counts`, `test_second_schedule_apart`, `test_second_schedule_of_a_free_day_ignored`,
+  `test_second_schedule_not_valid`, `test_two_week_schedule`, `test_night_shift_is_one`, `test_round_the_clock_schedule`, `test_start_at_midnight_opens_the_day_before`,
+  `test_daylight_saving_start_and_end` (Cairo 2027), `test_timezone_of_the_schedule` (Riyadh, and a schedule and an employee with different timezones),
+  `test_version_of_today`, `test_flexible_and_none`, `test_work_days`.
+  Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestShifts`; then `/hr_portal_eg:TestSecondSchedule,/hr_portal_eg:TestContractValues`
+  Covers: FR-037, FR-039, FR-043, FR-044.
+  Evidence: _(command, result, date)_
+- [ ] T052 [US9] [STRONG] Time off and holidays: `cut`, `extend_absences`, the reasons. Class `TestShiftAbsences(HpeShiftCommon)` in the same file: `test_full_day`,
+  `test_full_day_with_second_schedule`, `test_morning_off`, `test_afternoon_off_with_second_schedule`, `test_authorization_inside_the_day_changes_nothing`,
+  `test_authorization_at_the_start`, `test_public_holiday`, `test_holiday_until_23_59_59`, `test_holiday_of_another_schedule_or_company_ignored`,
+  `test_time_off_of_a_colleague_ignored`, `test_training_is_work`, `test_flexible_full_day_and_two_hours`. With real requests of `hr_holidays`: class `TestTimeOffAndCheckIn` in
+  `tests/test_release_dashboard.py` (skipped without the leave addon): approved, pending, cancelled, half a day, authorization, flexible employee.
+  Test: `make test TEST_TAGS=/hr_portal_eg_attendance:TestShiftAbsences,/hr_portal_eg_attendance:TestTimeOffAndCheckIn`
+  Covers: FR-041, FR-042, FR-043.
+  Evidence: _(command, result, date)_
+- [ ] T053 [US9] [STRONG] The check: `_hpe_attendance_status` (without `left_open` and `missed`) and step 5 of `_hpe_attendance_check`; the fixture of the old tests (research §2). New file
+  `tests/test_check_window.py`, class `TestCheckWindow(HpeShiftCommon)`: `test_edges_to_the_second` (06:59:59, 07:00:00, 16:00:00, 16:00:01), `test_minutes_of_the_setting` (0, 60, 90),
+  `test_late_check_in`, `test_reasons_and_messages`, `test_second_check_in_refused`, `test_check_in_of_hr_counts`, `test_several_a_day`, `test_several_keeps_the_window`,
+  `test_day_in_the_timezone_of_the_employee`, `test_late_for_the_night_shift_then_next_evening`, `test_check_out_after_work`, `test_ten_requests_one_attendance`,
+  `test_refusal_writes_nothing`. Break the once-a-day check and the window once.
+  Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestCheckWindow`, then the whole addon
+  Covers: FR-037 to FR-039, FR-041 to FR-045, SC-007.
+  Evidence: _(command, result, date)_
+- [ ] T054 [US11] [STRONG] The forgotten check-out (D24): `left_open`, `missed`, `_hpe_attendance_end_left_open`, step 8. New file `tests/test_left_open.py`, class
+  `TestLeftOpen(HpeShiftCommon)`: `test_new_day_can_start`, `test_old_day_has_no_hours_and_a_mark`, `test_note_for_hr` (language of the company, no coordinates),
+  `test_hr_enters_the_time` (mode back to manual, message gone), `test_not_touched_before_an_accepted_check_in` (page, refused position, day off), `test_check_out_refused`,
+  `test_overtime_after_midnight`, `test_border_next_check_in`, `test_border_16_hours`, `test_night_shift_is_not_forgotten`, `test_later_record_of_hr`,
+  `test_automatic_check_out_of_odoo_first`, `test_failure_undoes_both`, `test_never_two_open`, `test_message_shows_three_days`. Break the savepoint once.
+  Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestLeftOpen`
+  Covers: FR-045, FR-046, SC-007.
+  Evidence: _(command, result, date)_
+- [ ] T055 [US9] The page and the question (D26): `can_check_in`, `refusal`, `missed`, `confirm_check_out`; template, script, styles. `TestPageValues`, `TestAttendanceTemplate`:
+  `test_reason_instead_of_the_button`, `test_missed_day_is_shown`, `test_dialog_only_with_one_a_day`, `test_dialog_markup` (`<dialog>`, `aria-labelledby`, focus on Cancel, 44 px).
+  `TestPunchScript`: `test_confirmed_check_out`, `test_cancel_and_escape_send_nothing`, `test_no_question_without_dialog`, `test_no_question_for_check_in`.
+  Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestPageValues,/hr_portal_eg_attendance:TestAttendanceTemplate,/hr_portal_eg_attendance:TestPunchScript`
+  Covers: FR-040, FR-046, FR-049.
+  Evidence: _(command, result, date)_
+- [ ] T056 [US10] The month (D27): `month` in the controller and in `_hpe_attendance_page_values`, weeks, total, buttons. `TestPageValues`: `test_weeks_of_the_month`,
+  `test_first_day_of_a_month`, `test_month_of_six_weeks`, `test_previous_month_in_january`, `test_weeks_add_up_to_the_month`, `test_week_start_of_the_language`,
+  `test_missed_day_has_no_hours`, `test_other_values_of_month` (list, date, "next", 5000 characters, HTML).
+  Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestPageValues`
+  Covers: FR-048.
+  Evidence: _(command, result, date)_
+- [ ] T057 [US9] The card in every state (contracts §12.5). `TestStatusCardAndTile`: `test_card_in_every_state` (one subtest per row), `test_card_and_server_agree`.
+  Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestStatusCardAndTile`
+  Covers: FR-049.
+  Evidence: _(command, result, date)_
+- [ ] T058 [US11] Backend: filter, warning on the form (contracts §12.6), help of "Second Schedule". Class `TestLeftOpenBackend` in `tests/test_left_open.py`:
+  `test_filter_finds_old_open_and_marked`, `test_filter_leaves_absence_records_out`, `test_form_warning`.
+  Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestLeftOpenBackend`
+  Covers: FR-047.
+  Evidence: _(command, result, date)_
+- [ ] T059 [US9] [STRONG] Security. New file `tests/test_attendance_rules_security.py`, class `TestAttendanceRulesSecurity` (`hpe_security`): `test_data_of_a_colleague_has_no_effect`
+  (attendance, time off, schedule), `test_settings_of_another_company_have_no_effect`, `test_values_of_the_request_ignored` (`employee_id`, `company_id`, `date`, `several`, `now`),
+  `test_customer_visitor_and_revoked`, `test_private_methods_not_callable`, `test_settings_not_readable_or_writable_by_rpc`, `test_opening_the_page_writes_nothing`,
+  `test_nothing_personal_in_logs`; `TestSudoInventory`; the query bound of the dashboard. Break three guards. Then the real race: a server of its own on a
+  free port with a throw-away database, two check-ins at once, 20 times, by a script in the scratch folder: always one attendance (G-L1-046).
+  Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=hpe_security`
+  Covers: FR-050, SC-004, SC-005, SC-007.
+  Evidence: _(command, result, date)_
+- [ ] T060 [US9] Demo data: `hpe_calendar_any_time` (data-model §6) and the demo tests with a frozen working hour. `TestAttendanceDemo.test_any_time_schedule` (a check-in on a Friday at 23:00 for
+  Mostafa after HR sets it).
+  Test: `make demo-test TEST_DB=<own database>`
+  Covers: the quickstart §7.
+  Evidence: _(command, result, date)_
+- [ ] T061 [US9] Documents: `make i18n` with the Arabic of contracts §12, `CHANGELOG.md` under `[1.0.0]`, `docs/level-1-changes.md` (done), `docs/security-model.md`, `docs/architecture.md` if
+  it lists the methods, `docs/translation-glossary.md`, `docs/design/design-guide.md` (row 004), README of the addon and `static/description/index.html`, G-L1-046, G-L1-114. Attendance is spec
+  **004**: spec, contracts, data model, quickstart and numbers register there; spec 003 FR-024, D17 and data model: the second schedule is no longer information only.
+  Test: `make test TEST_TAGS=/hr_portal_eg:TestTranslations,/hr_portal_eg_attendance:TestTranslations`
+  Covers: FR-018, FR-023.
+  Evidence: _(command, result, date)_
+- [ ] T062 Final gate of the fourth round: the checks of T049 again. Fill "Measured numbers"; drop every test database of this round.
+  Test: `make coverage ADDON=<addon>` for each addon, and the commands of T043
+  Covers: SC-004, SC-005, SC-006.
+  Evidence: _(command, result, date)_
+
 ## Dependencies and order
 
 - T001 -> T002 -> T003. T004 -> T005 (after T001) -> T006 -> T007 -> T008 -> T009 -> T010.
@@ -614,7 +704,9 @@ Decisions: research D12 to D17. The old tests that change are listed in research
 - T021 -> T022 (same file). T023 after T015 (same file). T024 any time.
 - T025 after every text is final -> T026 -> T027 -> T028 -> T029. T030 and T031 after T029, in any order.
 - Second round: T032 -> T033 -> T034 -> T035; T036; T037 -> T038; T039 -> T040 -> T041 (after T037); T042 -> T043.
-- Third round: T045 -> T046 -> T047 -> T048 -> T049 -> T044 (the review of both rounds). T030 after T044.
+- Third round: T045 -> T046 -> T047 -> T048 -> T049.
+- Fourth round: T050 -> T051 -> T052 -> T053 -> T054 -> T055 -> T056 (same files), T057 and T058 after T054, T059 after T058, then T060 -> T061 -> T062 -> T044
+  (the review of rounds two to four). T030 after T044.
 - Then, in `specs/006-dashboard-release-1-0/tasks.md`: T019, T037, T031, T034, T035 and, last, T036.
 
 **Expected work sessions of the first round: 4.** (1) T001 to T010; (2) T011 to T020; (3) T021 to T029; (4) T031, a fresh session. A session that reaches its context
@@ -662,12 +754,27 @@ Names without a class in a row belong to the class before them. "exists" = alrea
 | FR-034 the same as PDF | T046 | `TestContractPdf.test_same_values_as_the_page`, `test_wage_follows_the_setting`, `test_languages`, `test_real_pdf` |
 | FR-035 own contract only | T046, T047 | `TestContractPdfSecurity.*`, `TestContractPdf.test_headers_and_file_name` |
 | FR-036 clear message | T046, T047 | `TestContractPdf.test_failure_shows_message`, `TestContractPdfSecurity.test_nothing_in_logs` |
+| FR-037 one a day | T051, T053 | `TestShifts.test_work_days`, `TestCheckWindow.test_second_check_in_refused`, `test_day_in_the_timezone_of_the_employee`, `test_ten_requests_one_attendance` |
+| FR-038 several a day | T050, T053 | `TestAttendanceSettings.*`, `TestCheckWindow.test_several_a_day`, `test_several_keeps_the_window` |
+| FR-039 window | T050, T051, T053 | `TestShifts.test_window_of_a_normal_day`, `test_second_schedule_*`, `TestCheckWindow.test_edges_to_the_second`, `test_minutes_of_the_setting` |
+| FR-040 question | T055 | `TestPunchScript.test_confirmed_check_out`, `test_cancel_and_escape_send_nothing`; the look by hand T030 |
+| FR-041 day off, holiday, time off | T052, T053 | `TestShiftAbsences.test_full_day*`, `test_public_holiday`, `TestCheckWindow.test_reasons_and_messages` |
+| FR-042 part of a day | T052 | `TestShiftAbsences.test_morning_off`, `test_authorization_*`, `TestTimeOffAndCheckIn.*` |
+| FR-043 flexible or no schedule | T051, T052 | `TestShifts.test_flexible_and_none`, `TestShiftAbsences.test_flexible_full_day_and_two_hours` |
+| FR-044 midnight, daylight saving | T051, T053 | `TestShifts.test_night_shift_is_one`, `test_daylight_saving_start_and_end`, `TestCheckWindow.test_late_for_the_night_shift_then_next_evening` |
+| FR-045 check-out | T053, T054 | `TestCheckWindow.test_check_out_after_work`, `TestLeftOpen.test_overtime_after_midnight`, `test_border_*` |
+| FR-046 forgotten check-out | T054, T055 | `TestLeftOpen.*`, `TestAttendanceTemplate.test_missed_day_is_shown` |
+| FR-047 HR finds it | T054, T058 | `TestLeftOpen.test_hr_enters_the_time`, `TestLeftOpenBackend.*` |
+| FR-048 month | T056 | `TestPageValues.test_weeks_of_the_month`, `test_other_values_of_month` |
+| FR-049 one answer | T055, T057 | `TestStatusCardAndTile.test_card_and_server_agree`, `TestAttendanceTemplate.test_reason_instead_of_the_button` |
+| FR-050 own company | T050, T059 | `TestAttendanceRulesSecurity.test_settings_of_another_company_have_no_effect` |
 | SC-001 one step | T002, T030 | `TestLoginLanding.test_employee_lands_on_dashboard`; by hand T030 |
 | SC-002 no "Your logo" | T006, T030 | `TestHeaderBrand.test_company_without_logo`, `test_brand_on_every_page` |
 | SC-003 no English on five pages | T019, T030 | `TestArabicPersonaPages.test_no_english_left` (needs demo data) |
 | SC-004 80 queries, no growth | T010, T016, T026 | `TestReleaseDashboardQueries.*`, `TestArabicPagesSecurity.test_queries_do_not_grow_with_colleagues`, `TestHeaderSecurity.test_header_adds_few_queries` |
 | SC-005 nobody sees more | T003, T010, T012, T016, T028, T029, T031 | every `hpe_security` test |
 | SC-006 coverage 90 % | T029 | the numbers in "Measured numbers" (not a test) |
+| SC-007 never two, never invented | T053, T054, T059 | `TestLeftOpen.test_never_two_open`, `TestCheckWindow.test_ten_requests_one_attendance`; the real race in T059 |
 
 ## Design rules checklist
 
@@ -703,6 +810,8 @@ README.md` and the three addons.
 | 14 and 7 | example days of annual and casual leave in the demo | data-model §5 | `grep -rnE "(14\|10\|17\|21) days"` in the places |
 | 5000 m and 500 m | largest radius and accuracy, used for Minya | `hr_work_location.py` of the attendance addon | `grep -rn "Minya"` in the places |
 | 32 px, 44 px, 360 px | logo, touch height, phone width | `docs/design/design-guide.md` | `grep -rnE "(32\|44\|360) px"` in the places |
+| 60, 0 and 720 | minutes before work: default, lowest, highest | `res_company.py` of the attendance addon | `grep -rnE "(60\|720) minutes\|0 to 720"` in the places |
+| 16 hours, 3 days | border of a forgotten check-out; forgotten days shown | `HPE_OPEN_HOURS`, `HPE_MISSED_LIMIT` | `grep -rnE "16 hours\|MISSED_LIMIT"` in the places |
 | 90 % | lowest coverage | `fail_under` in `.coveragerc` | `grep -rn "90 \?%"` in the places |
 | `19.0.1.0.0`, `1.0.0` | versions; not changed here | the three manifests, `CHANGELOG.md` | `grep -rn "19\.0\.1\.0\.0"` in the places |
 
@@ -736,7 +845,8 @@ README.md` and the three addons.
 - [ ] Mona, Omar, Sara and Karim land where contracts/routes.md §1 says, from `/web/login`, `/` and `/odoo`; the second factor and the invitation too.
 - [ ] "Your logo" is on no portal page of a logged-in user; the menu of an employee with access has three items; both cards are gone for every portal user, and
   whoever has Odoo's menu finds both pages there.
-- [ ] Second round: T032 to T043, and third round: T045 to T049, are ticked with evidence, and the independent review T044 is done.
+- [ ] Second round: T032 to T043, third round: T045 to T049, and fourth round: T050 to T062, are ticked with evidence, and the independent review T044
+  is done.
 - [ ] The five pages of Mona are Arabic with the demo data; an empty Arabic name shows the normal name.
 - [ ] Only HR reads and writes the Arabic name of an employee; the stored location of an attendance is the normal name.
 - [ ] G-L1-128, G-L1-129 and G-L1-130 are resolved; G-L1-131 to G-L1-139 were reviewed; G-L1-140 and G-L1-141 are new; the index is current.

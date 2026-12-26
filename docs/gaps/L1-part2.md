@@ -491,3 +491,20 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A: PNG and JPEG are the usual formats, and nothing is converted.
 - Blocking: no.
 - Resolve when: a company has only such a logo.
+
+## G-L1-144: Odoo may approve extra hours by itself
+- Spec: 018 (C-25)
+- Context: check-out has no limit because of overtime. When a company lets Odoo count extra hours, the default of `attendance_overtime_validation` is "Automatically Approved".
+- Options: A) name the setting in the quickstart; B) change the setting when the addon is installed.
+- Default chosen in the docs: A: it is a setting of Odoo that HR owns. The portal never calls recorded time approved.
+- Blocking: no.
+- Resolve when: spec 016 (overtime requests) is planned.
+
+## G-L1-145: A forgotten check-out counts no hours until HR corrects it
+- Spec: 018 (C-27)
+- Context: Odoo allows one open attendance, so the next check-in ends the old one with 0 hours and a mark (research D24). With "Absence Management" on, that day may show
+  negative extra hours until HR types the real time.
+- Options: A) 0 hours and a mark; B) Odoo's automatic check-out, which adds the expected hours plus a tolerance.
+- Default chosen in the docs: A: too little and visible is safer than hours that nobody worked.
+- Blocking: no.
+- Resolve when: the maintainer has tried it, or spec 016 brings the correction request.

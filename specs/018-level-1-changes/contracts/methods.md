@@ -192,3 +192,75 @@ Templates in `views/portal_profile_templates.xml`: `portal_hpe_contract` (page a
 | Day / Hours | اليوم / المواعيد |
 | For information only. Taken from HR data; it does not replace the signed contract. | هذا المستند للاطلاع فقط، مأخوذ من بيانات الموارد البشرية، ولا يغني عن نسخة العقد الموقّعة. |
 | The PDF could not be created. Please try again later or contact HR. | تعذّر إنشاء ملف PDF. يُرجى المحاولة لاحقًا أو التواصل مع الموارد البشرية. |
+
+## 12. Fourth round (2026-12-26, C-24 to C-28)
+
+### 12.1 Pure functions: `hr_portal_eg_attendance/tools/shifts.py`
+
+All times are naive UTC. A period is `(start, stop)`.
+
+| Function | Contract |
+|---|---|
+| `group_shifts(periods)` | `periods` are `(day, start, stop)` in order of time; returns `{day: [(start, stop)]}`: a piece that touches (up to 60 seconds) the last piece of the day before goes to that day while the whole is shorter than 24 hours (D22) |
+| `cut(periods, absences)` | the periods without the absences; leftovers under 60 seconds are dropped |
+| `extend_absences(absences, main, second)` | absences for the second schedule: one that covers the start (end) of `main` also covers the start (end) of `second` (D23) |
+| `work_days(check_ins, shifts)` | the set of days that are used; `check_ins` are `(check_in, date)` in order of time (D22) |
+
+### 12.2 `hr.employee` in `hr_portal_eg_attendance/models/hr_employee_shifts.py` (new file)
+
+| Method | Contract |
+|---|---|
+| `_hpe_attendance_shifts()` (sudo) | `(shifts, reasons)`: shifts of the days around today, `[{"day": date, "windows": [(opens, closes)]}]`, and for a day without one `{date: "public_holiday" \| "time_off" \| "day_off"}` |
+| `_hpe_attendance_status()` (sudo) | `{"state": "checked_in" \| "checked_out", "open": current open attendance or empty, "left_open": open attendance of an earlier day or empty, "refusal": False or (code, params), "missed": [date]}`. `refusal` is the reason why a check-in is not possible now; it does not look at the work locations. Reads only |
+| `_hpe_attendance_end_left_open(attendance)` (sudo) | the two writes and the note of D24; called only by step 8 of the check, inside its savepoint |
+
+`resource.calendar._hpe_valid_second_calendar()` in `hr_portal_eg/models/resource_calendar.py`: the second schedule when it is active, fixed and not of two weeks, else empty.
+`_hpe_schedule_rows` uses it too.
+
+### 12.3 Changes of `_hpe_attendance_check` (spec 004, contracts/methods.md §3.2)
+
+- Step 5: after the lock, `status = _hpe_attendance_status()`. Check-in: `already_checked_in` when `state` is `checked_in`, else `refusal`. Check-out: with `left_open`
+  `missed_check_out`, else `not_checked_in` when nothing is open. The `state` of the answer is that of `status`.
+- Step 8, check-in: `_hpe_attendance_end_left_open` first, then Odoo's own method, in one savepoint.
+
+| Code | English | Arabic |
+|---|---|---|
+| `already_today` | You already checked in and out today. If this is a mistake, please contact HR. | لقد سجّلت الحضور والانصراف اليوم بالفعل. إذا كان هناك خطأ، يُرجى التواصل مع الموارد البشرية. |
+| `too_early` | Check-in opens at %(time)s. | يبدأ تسجيل الحضور الساعة %(time)s. |
+| `too_late` | Check-in closed at %(time)s. Please contact HR. | انتهى وقت تسجيل الحضور الساعة %(time)s. يُرجى التواصل مع الموارد البشرية. |
+| `day_off` | Today is not a working day for you. If you are working today, please contact HR. | اليوم ليس يوم عمل لك. إذا كنت تعمل اليوم، يُرجى التواصل مع الموارد البشرية. |
+| `public_holiday` | Today is a public holiday. If you are working today, please contact HR. | اليوم عطلة رسمية. إذا كنت تعمل اليوم، يُرجى التواصل مع الموارد البشرية. |
+| `time_off` | You have approved time off today. If you are working today, please contact HR. | لديك إجازة معتمدة اليوم. إذا كنت تعمل اليوم، يُرجى التواصل مع الموارد البشرية. |
+| `missed_check_out` | You did not check out on %(date)s. Please contact HR. | لم تسجّل الانصراف يوم %(date)s. يُرجى التواصل مع الموارد البشرية. |
+
+### 12.4 Changes of `_hpe_attendance_page_values(month=None)`
+
+- New keys: `can_check_in` (locations and no refusal), `refusal` (text or `False`), `missed` (list of texts), `confirm_check_out` (`False` with several a day), `is_previous`,
+  `month_label` ("December 2026" in the language), `month_total`. Gone: `week_total`. A row gets `missed`; its check-out and hours are then `False`.
+- `weeks`: the weeks of the month that have started, newest first, cut at the month; labels "This week" (هذا الأسبوع) or "Week %(number)s"
+  (الأسبوع %(number)s). Today's rows always come from today, also with the previous month.
+- `month` is compared with `"previous"`; every other value, of any type, is the current month.
+
+### 12.5 The card in every state
+
+`tone` is `success` when checked in, `warning` with a forgotten day (allowed by `HPE_CARD_TONES`), else `neutral`.
+
+| State | Value | Second line |
+|---|---|---|
+| Checked in | Checked in since %(time)s | location |
+| Check-in possible | Not checked in | Tap to check in |
+| Too early | Not checked in | Check-in opens at %(time)s. |
+| Too late | Not checked in | Check-in is closed for today (انتهى وقت تسجيل الحضور اليوم) |
+| Checked in and out today | Checked out at %(time)s (تم تسجيل الانصراف الساعة %(time)s) | - |
+| Day off / public holiday / time off | Day off (يوم راحة) / Public holiday (عطلة رسمية) / Time off (إجازة) | - |
+| No allowed work location, and a check-in would be possible | Not checked in | - |
+| A forgotten day, not checked in | as above | You did not check out on %(date)s. Please contact HR. |
+
+### 12.6 Backend
+
+- Search view `hr_attendance.hr_attendance_view_filter`: filter `hpe_missed_check_out`, "Missing check-out" (انصراف غير مسجّل): `out_mode = technical` and `in_mode != technical`, or no
+  check-out and `date` before today.
+- Form: a warning at the top for the same mark: "The employee did not check out. This day counts no hours. Please enter the real check-out time."
+- Note on the attendance, in the language of the company, written by the system user: "The employee did not check out and checked in again on %(date)s. This attendance counts no hours until HR
+  enters the real check-out time."
+- Settings, block "Attendance": the two fields of data-model §6. The help of "Second Schedule" says that check-in uses it, too.

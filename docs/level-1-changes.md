@@ -57,15 +57,15 @@ Same branch, `018-level-1-changes`. "Today" is what the code and the demo databa
 
 ## Attendance rules, decided on 2026-12-26 after the first check-in
 
-The maintainer tried the check-in and agreed to these rules. Not planned and not built yet: the next round, after C-16.
+The maintainer tried the check-in and agreed to these rules. Planned as the fourth round of spec 018 (US9 to US11, T050 to T062); not built yet.
 
 | # | Wanted | Status |
 |---|---|---|
-| C-24 | One check-in and one check-out per day, the employee's day in their timezone. Before the check-out the page asks: "Check out now? You cannot check in again today." A second check-in on the same day is refused with a clear message. A company setting allows several a day, off by default. HR corrects mistakes in Odoo; the correction request is spec 016 | decided: next round |
-| C-25 | Check-in only from 60 minutes before the start of work until the end of work, on a working day. The 60 minutes are a company setting. When the day has two allowed schedules, both count. A late employee can still check in. On days off, public holidays included, it is refused with a clear message, and HR records such work in Odoo. Check-out has no limit at the end of the day, because of overtime; recorded time is not approved overtime | decided: next round |
-| C-26 | The history shows the weeks of the current month that have started, not the last 4 weeks, with a total for the month, and a button for the previous month | decided: next round |
-| C-27 | An attendance left open from an earlier day is not closed by the portal. The employee sees "You did not check out on (date). Please contact HR" and can still check in for the new day; HR completes the old one. Open technical question: Odoo allows one open attendance per employee, so the plan must find a safe way (Odoo's own automatic check-out is one candidate) and say what is stored for the old day | decided: next round |
-| C-28 | Cases that the plan of these rules must settle and write down: an approved authorization during the day (no check-out needed), approved time off for a full or half day, flexible schedules and employees without a schedule, shifts over midnight, and what the dashboard card says in each state | decided: next round |
+| C-24 | One check-in and one check-out per day, the employee's day in their timezone. Before the check-out the page asks: "Check out now? You cannot check in again today." A second check-in on the same day is refused with a clear message. A company setting allows several a day, off by default. HR corrects mistakes in Odoo; the correction request is spec 016 | in 018 |
+| C-25 | Check-in only from 60 minutes before the start of work until the end of work, on a working day. The 60 minutes are a company setting. When the day has two allowed schedules, both count. A late employee can still check in. On days off, public holidays included, it is refused with a clear message, and HR records such work in Odoo. Check-out has no limit at the end of the day, because of overtime; recorded time is not approved overtime | in 018 |
+| C-26 | The history shows the weeks of the current month that have started, not the last 4 weeks, with a total for the month, and a button for the previous month | in 018 |
+| C-27 | An attendance left open from an earlier day is not closed by the portal. The employee sees "You did not check out on (date). Please contact HR" and can still check in for the new day; HR completes the old one. Open technical question: Odoo allows one open attendance per employee, so the plan must find a safe way (Odoo's own automatic check-out is one candidate) and say what is stored for the old day | in 018 |
+| C-28 | Cases that the plan of these rules must settle and write down: an approved authorization during the day (no check-out needed), approved time off for a full or half day, flexible schedules and employees without a schedule, shifts over midnight, and what the dashboard card says in each state | in 018 |
 
 ## Order
 
@@ -76,4 +76,4 @@ The maintainer tried the check-in and agreed to these rules. Not planned and not
    second round and the check by hand (T044, T030 of spec 018), then make the pictures (T019, T037), the checks by hand (T034, T035), the last
    gate (T031) and the tag `v1.0.0` (T036): almost every page changes, so doing these before would mean doing them twice.
 4. C-16, the contract page and its PDF, was the third round (T045 to T049), built on 2026-12-26. The review and the pictures come after it.
-5. Then the attendance rules C-24 to C-28. C-02 (dark mode) gets its own spec.
+5. The attendance rules C-24 to C-28 are the fourth round (T050 to T062), planned on 2026-12-26. C-02 (dark mode) gets its own spec.

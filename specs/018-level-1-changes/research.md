@@ -224,6 +224,97 @@ has 6 (`odoo/addons/base/data/res.lang.csv`). `get_lang(env)` (`odoo/tools/misc.
 `contract-details-<date of issue>.pdf`: the date is not personal, and there is no name, number or company in it, because file names end up in download
 lists and mails. `Cache-Control: no-store` as on every page of the portal, `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`.
 
+### D21: One place decides, in UTC (C-24, C-25)
+
+- **Decision**: `_hpe_attendance_status()` answers the state, the open attendance, the reason why a check-in is not possible, and the forgotten days. The check, the
+  page and the card call it (FR-049). Shifts are calculated in `tools/shifts.py`, pure functions on naive UTC times; the timezone is used only to find the days and
+  to show a time.
+- **Timezone**: `employee._get_tz()` (the schedule first, then the employee), because `hr.attendance.date` uses the same (`hr_attendance.py:89-95`), and so does
+  `_hpe_today`.
+- **Schedule**: `resource_calendar_id` of `employee._get_version(today)` (`hr/models/hr_employee.py:566`), read with
+  `calendar._work_intervals_batch(start, stop, tz=tz, compute_leaves=False)[False]` without a resource: two-week schedules, breaks and daylight saving
+  (`tz.localize`) are Odoo's work. `_get_expected_attendances` was not taken: it uses `employee.tz`, which may differ from the schedule, and it knows no second
+  schedule. The second schedule counts under the conditions of `_hpe_schedule_rows` (active, fixed, not two weeks), moved to one method of the calendar, and only
+  on a day that the main schedule has.
+- **Limits**: each schedule of a day gives one window, from the start of the first hour minus the minutes to the end of the last hour. A break or a gap inside
+  one schedule does not close it. Two windows that do not touch stay two; between them "Check-in opens at" names the second.
+- **Setting 0 to 720 minutes**: more than 12 hours would reach into the day before.
+
+### D22: The working day and shifts over midnight (C-24, C-28)
+
+- **Fact**: a line of a schedule cannot pass midnight (`resource_calendar_attendance.py:52-59`), so a night shift is 22:00-24:00 and 00:00-06:00 of the next day. 24:00 is
+  read as 23:59:59.999999: a gap of up to one minute counts as touching.
+- **Decision**: a piece that touches the last piece of the day before belongs to the shift of that day, when together they are shorter than 24 hours. The day
+  of a shift is the day on which it starts. An attendance belongs to the first shift whose window holds its check-in and that has no attendance yet, else to its
+  `date`. Read from two days before to two days after, so that the first shift is not cut.
+- **Why**: a person who comes late to the night shift of Sunday checks in on Monday at 00:30. By the date alone Monday evening would then be refused.
+- A shift that starts at 00:00 opens at 23:00 of the day before; it still counts as its own day.
+- **Order of the reasons**: already today; then the window: too early, too late; then no shift: public holiday, time off, day off.
+
+### D23: Time off, holidays, flexible schedules (C-28)
+
+- **Source**: `resource.calendar.leaves` of `resource`, which `hr_holidays` fills when a request is approved (`hr_leave.py:1056-1076`) and empties when it is cancelled.
+  So the attendance addon needs no dependency on time off. Only `time_type = 'leave'` counts; "other" (training) is work. Pending requests have no line.
+- **Which lines**: those of the employee's resource; and those without a resource of the same company or none, with the main schedule or none.
+- **Rule**: the lines are taken away from the hours of the shift; what is left gives start and end. Leftovers under one minute do not count (a holiday often ends at
+  23:59:59). Nothing left: public holiday when a line without a resource took any of it, else time off.
+- **Second schedule**: a request stores the hours of the main schedule. Taken away literally, a full day (08:00-16:00) would leave 16:00-18:00 of the second one. So
+  a line that covers the start (the end) of the main hours is extended to the start (the end) of the second ones. Nothing left of the main schedule: the day is off.
+- **Authorization**: 11:00-13:00 leaves start and end alone, so nobody checks out for it. 08:00-10:00: check-in opens at 09:00; the two hours before are already
+  covered by the authorization. The hours of an authorization inside the day are part of Odoo's worked hours; that was so before this round.
+- **Flexible or none**: Odoo knows no hours, so the window is the whole day and no minutes are added. The day is off when the lines cover at least the hours per day of the
+  schedule (without one: of the company's schedule, else 8). `_leave_intervals_batch` was not taken here: for flexible employees it makes a whole day of an authorization
+  of two hours (`resource_calendar.py:488-493`).
+- **Alternative**: time off never moves the window. Simpler, but a person with a free afternoon could check in at 15:00.
+- **Overtime**: if the company lets Odoo count extra hours, "Extra Hours Validation" must be "Approved by Manager" (`res_company.py:36-39`; Odoo's default approves by
+  itself). This is a setting of HR; the quickstart names it, the portal does not change it (G-L1-144).
+
+### D24: A forgotten check-out (C-27)
+
+Odoo allows one open attendance per employee (`_check_validity`, `hr_attendance.py:209-250`). So a new check-in needs an answer for the old one:
+
+| Option | What happens | Verdict |
+|---|---|---|
+| A. Odoo's automatic check-out: `auto_check_out`, `_cron_auto_check_out` (`hr_attendance.py:614-689`) | every 4 hours it closes attendances that are longer than expected hours plus tolerance (2), at exactly that many hours; off by default; skips flexible schedules | No: it invents a full day of work plus 2 hours, and it may come after the next check-in |
+| B. Refuse the check-in until HR has corrected | nothing is stored | No: against C-27; the new day would be lost |
+| C. Two open attendances, by going around the constraint | | No: forbidden, and kiosk, overtime and reports rely on it |
+| D. Keep the new check-in in a table of our own | | No: a second attendance engine (constitution III) |
+| E. Store the new day closed and leave the old one open | Odoo would call a person at work "checked out" | No: the wrong day looks wrong |
+| F. End the old one with no hours and mark it, only when a new check-in is accepted | see below | **Chosen** |
+
+- **F in detail**: `check_out` = `check_in` + 1 second, then `out_mode` = `technical`, then a note in the chatter. This is how Odoo itself marks a day without hours
+  (`_cron_absence_detection`, `:731-748`). No new field and no override:
+  - Odoo shows such a record in red in the list and the planning (`_compute_color`, `:102-108`);
+  - when anybody types a check-out, Odoo sets the mode back to `manual` (`write`, `:393-394`), so mark, filter and message disappear by themselves. For the same reason
+    the portal must write the mode **after** the check-out, in a second `write`;
+  - "forgotten" is `out_mode = technical` with another `in_mode`; Odoo's absence records have `technical` in both.
+- **What it means for pay**: the day counts 0 hours until HR corrects it. That is visible and too little, never invented and too much. With Odoo's "Absence Management"
+  on, the day may show negative extra hours until then; the correction calculates them again (G-L1-145).
+- **"Not closed by the portal"**: until the next accepted check-in the record is not touched, not even by opening the page. A refused check-in changes nothing: both writes
+  and the new record are in one savepoint.
+- **The old one is found by** `check_out = False`, not by `last_attendance_id`: HR may have added a later record.
+- **When is it "from an earlier day"?** Check-out has no limit because of overtime, so midnight alone cannot be the border. Current are: every attendance of the working day of
+  today; and after midnight those not older than 16 hours, until the next check-in opens. 16 hours is where Odoo itself suspects an error (`:105`, filter "Errors").
+- **If HR switches on Odoo's automatic check-out**: it closes first, with its own mode and note; then there is nothing for the portal to do.
+
+### D25: Two requests at the same moment (C-28)
+
+- The row lock of spec 004 (D7) stays, and both rules are checked after it. Whoever waits gets a serialization failure, because the first request changed the row of the
+  employee (`last_attendance_id`, `last_check_out`); Odoo repeats the request and it then sees the new state. An automated test runs in one transaction, so T059 also sends two
+  real requests at once to a server of its own (G-L1-046).
+
+### D26: The question before the check-out (C-24)
+
+- **Decision**: the `<dialog>` element with `showModal()`: focus stays inside, Escape closes, screen readers announce it, no library. The texts are in the template, so they are
+  translated; `window.confirm` would show its buttons in the language of the browser. The focus starts on "Cancel", so two quick Enter presses do not check out.
+- The server does not ask for the answer: the question protects against a mistake, not against an attack, and a check-out is the employee's right.
+
+### D27: The month (C-26)
+
+- **Decision**: `month=previous` or nothing. No date is parsed, so there is nothing to guess. Weeks follow the first day of the week of the language and are cut at the month, so that
+  the weeks add up to the month. Labels: "This week" and "Week 1" to "Week 6"; the newest first.
+- The second number box shows the month instead of the week: a week cut at the first of the month would be read as the whole week.
+
 ## 2. Existing tests that change on purpose
 
 Every other test must stay green without a change (SC-005). A red test that is not in this table is a defect of the new code.
@@ -246,6 +337,10 @@ Every other test must stay green without a change (SC-005). A red test that is n
 | `TestTimeOffDemo`, `TestAttendanceDemo.test_allowed_locations`, `TestDemoData.test_every_person_and_location_has_an_arabic_name`, `TestPersonaDashboards` | second round: new demo data | T039 to T041 |
 | `TestContractPage.test_shows_schedule_name_without_rows`, `TestProfileDesign.test_week_boxes_markup`, `test_blocks_are_cards`, `test_no_links_in_page_sections`, `test_scss_rules` | third round: a sheet with a table instead of three cards; one link, "Download PDF"; no `display: contents` for the wage, which is a part of its own | T045 |
 | `TestSudoInventory` (core), `TestProfileAccess.test_private_methods_not_callable` | third round: three more methods, two with `sudo()` | T045, T046 |
+| the fixture `_hpe_attendance_setup` of the attendance addon | fourth round: the employees get a flexible schedule, so that old tests with the real clock also pass at night and on Fridays | T053 |
+| `TestCheckState.test_check_in_after_check_out_creates_second_attendance` and other tests with two check-ins a day | fourth round: they switch on several a day; the default has tests of its own | T053 |
+| `TestPageValues.test_four_weeks_shape`, `test_week_boundary`, `test_first_week_total_equals_week_total`, `test_week_total_uses_language_week_start`, `test_open_attendance_of_yesterday_has_date`, and the page tests with the four labels | fourth round: weeks of the month (D27), the forgotten check-out (D24) | T054, T056 |
+| `TestStatusCardAndTile`, `TestPersonaDashboards`, `TestPunchScript.test_server_accepts_what_the_script_sends` | fourth round: a frozen working hour, the texts of the states, the question | T055, T057, T060 |
 | `Makefile` `DEMO_TEST` | the two new classes of demo tests | T018, T019 |
 
 Tests that look as if they must change, but must **not**: `TestPortalNav.test_header_photo_on_our_pages`, `test_header_unchanged_elsewhere` (a
@@ -267,6 +362,8 @@ customer), `TestMyHomeEntry.*`, `TestPortalEmployee.test_header_values_plain`, `
 
 ## 4. Not verified
 
+- Fourth round: everything in D21 to D27 was read in Odoo's source on 2026-12-26, nothing was run yet. T054 must prove that Odoo sets `out_mode` back and that its constraint
+  accepts the second of D24; T052 must look at the lines that `hr_holidays` really writes for a flexible employee.
 - OAuth and passkeys were read, not tried.
 - With `website` installed, the login, the menu and the names were tried; the colours and the width of the header were not looked at.
 - The look in a browser at 360 px, in English and Arabic: T030 (MANUAL).
