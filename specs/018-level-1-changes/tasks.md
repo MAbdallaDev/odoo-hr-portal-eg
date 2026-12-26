@@ -511,6 +511,7 @@ Decisions: research D12 to D17. The old tests that change are listed in research
   Evidence: 2026-12-26. Red first in one run for T039 to T041 (`make demo-test` with own `TEST_DB`: 5 failed, 5 errors of 29): no picture. Then
   `make demo-test TEST_DB=hrp_demo018a`: 0 failed of 35, clean log. The picture (512 px) was looked at: two white waves on the purple round square
   of the mockup. `TestHeaderBrand.test_company_without_logo` was not changed (T032).
+  The commit of this task holds the script and the picture; the two demo records that use it and its test went into the commit of T040 by mistake.
 - [X] T040 [US7] "Minya Branch" in `hr_portal_eg/data/hpe_demo_companies.xml`, its geofence and the extra location of Mostafa in
   `hr_portal_eg_attendance/demo/hr_portal_eg_attendance_demo.xml`. Tests: `TestAttendanceDemo.test_geofences`, `test_allowed_locations`.
   Test: `make demo-test`
@@ -528,11 +529,15 @@ Decisions: research D12 to D17. The old tests that change are listed in research
   access is offered exactly the seven types of the list, plus the authorization; Mona has 10 days left, the other three 14. The native types stay
   active and unchanged, only their portal switch is off. The other 367 tests of the leave addon: 0 failed after "الاعتيادية" became "السنوية" in
   its catalog. Corrected: glossary, README of the addon, quickstarts of specs 005 and 006, FR-021 of spec 005, data-model §4 of spec 006.
-- [ ] T042 Documents: `CHANGELOG.md`, `docs/level-1-changes.md`, `docs/security-model.md`, gaps (G-L1-110, G-L1-113, G-L1-136, G-L1-137 and new ones), quickstarts of
+- [X] T042 Documents: `CHANGELOG.md`, `docs/level-1-changes.md`, `docs/security-model.md`, gaps (G-L1-110, G-L1-113, G-L1-136, G-L1-137 and new ones), quickstarts of
   specs 002 to 006, and a `grep` for every changed number and name.
   Test: the `grep` commands of "Numbers register"
   Covers: FR-018, FR-023.
-  Evidence: _(command, result, date)_
+  Evidence: 2026-12-26. Changed: `CHANGELOG.md` (header, menu, week, durations, refusal text, demo), `docs/level-1-changes.md` (C-14, C-15, C-17
+  to C-23 done; C-16 open, C-02 later), `docs/security-model.md`, `docs/architecture.md` §3, `docs/translation-glossary.md`, contracts of spec
+  005, quickstart of spec 002 (those of 004, 005 and 006 in T040 and T041). Gaps: G-L1-110 resolved; G-L1-107, G-L1-113, G-L1-136 and G-L1-137
+  updated; new G-L1-140 (no shared balance) and G-L1-141 (types that appear later). The greps of the register for 19 and 8, 14 and 7 (and 10, 17,
+  21 days), Minya and "three items": no old number left outside the history of finished tasks and the example stories of specs 005 and 006.
 - [ ] T043 Final gate of the second round: `make test` with the three addons, coverage of each addon, `make demo-test`, `make lint`, the sudo inventories, and `website`
   installed over the addons. Fill "Measured numbers".
   Test: `make coverage ADDON=<addon>` for each addon, and the commands above
@@ -661,7 +666,7 @@ README.md` and the three addons.
 - [ ] Second round: T032 to T043 are ticked with evidence, and the independent review T044 is done.
 - [ ] The five pages of Mona are Arabic with the demo data; an empty Arabic name shows the normal name.
 - [ ] Only HR reads and writes the Arabic name of an employee; the stored location of an attendance is the normal name.
-- [ ] G-L1-128, G-L1-129 and G-L1-130 are resolved; G-L1-131 to G-L1-139 were reviewed; the index is current.
+- [ ] G-L1-128, G-L1-129 and G-L1-130 are resolved; G-L1-131 to G-L1-139 were reviewed; G-L1-140 and G-L1-141 are new; the index is current.
 - [ ] No old test was changed except those of `research.md` §2.
 - [ ] The sudo inventories match the code; no access row, no record rule, no version change.
 - [ ] The three catalogs are complete; `CHANGELOG.md` lists the changes under `[1.0.0]`.

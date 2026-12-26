@@ -108,7 +108,8 @@ Rules: native global multi-company rule `hr.hr_employee_comp_rule`. New fields c
 `groups="hr.group_hr_user"`. Portal read path: `_hpe_get_portal_employee()` (internal sudo search bound
 to `env.user`, returns a non-sudo record) then `_hpe_*` methods that use `sudo()` internally and
 return dicts. Two methods without an argument answer about the user of the session only: `_hpe_user_is_employee()` (a bool: linked to an
-active employee of any company) and `_hpe_account_header_values()` (own name, menu and company initials for the header). `hpe_name_ar` is
+active employee of any company) and `_hpe_account_header_values()` (for the header, on every portal page of every logged-in user: own name, menu, and the name and initials
+of the company of the session; a user without an employee record gets the own user name). `hpe_name_ar` is
 not on `hr.employee.public` or `res.users`, so an internal user without HR rights cannot read it (spec 018).
 
 **`hr.version`** (native, read only by this project for the contract page)

@@ -24,9 +24,11 @@ The first release: level 1, the three addons `hr_portal_eg`, `hr_portal_eg_atten
   with a notice.
 - `hr_portal_eg`: after the login, from the login form, `/` or `/odoo`, a portal employee opens `/my/ess`; an employee without access
   opens `/my` with the notice. An explicit target of the login link is kept; customers and internal users see no change.
-- `hr_portal_eg`: every portal page of an employee shows the logo and the name of the company (without a logo: its initials) and, for a
-  portal employee with access, one menu with My Profile, Password and Log out; the cards "Addresses" and "Connection & Security" are not on
-  their `/my`.
+- `hr_portal_eg`: every portal page of a logged-in user shows the logo and the name of the company (without a logo: its initials). A portal
+  employee with access has one menu with My Profile, Password and Log out. Every other portal user finds "Addresses" and "Connection &
+  Security" in Odoo's own menu under the name; the two cards are on no `/my` of a portal user.
+- `hr_portal_eg`: the company has its own line under the welcome of the dashboard, and the working week on the contract page begins with the
+  first day of the week of the language.
 - `hr_portal_eg`: the optional field "Arabic Name" on the employee (HR only) and on the work location, shown on Arabic pages in all three
   addons; an empty one shows the normal name. The job and the department use the translation of Odoo; a custom job title is shown as typed.
 - `hr_portal_eg`: the read-only pages `/my/ess/profile`, `/my/ess/contract` and `/my/ess/department`,
@@ -39,7 +41,8 @@ The first release: level 1, the three addons `hr_portal_eg`, `hr_portal_eg_atten
   becomes neutral.
 - `hr_portal_eg`: shared base for the next addons: employee resolution, portal controller, page
   layout, checks of form values and uploads, and test classes.
-- `hr_portal_eg`: demo data with two companies and eight people, with Arabic names of the employees, departments, jobs and work locations.
+- `hr_portal_eg`: demo data with two companies and eight people, with Arabic names of the employees, departments, jobs and work locations, and a
+  logo for both companies.
 - `hr_portal_eg_attendance`: geofence on the native work locations (centre, radius, maximum accuracy, "Open in
   map"; backend menu "Work Locations" for portal officers) and extra allowed locations on the employee.
 - `hr_portal_eg_attendance`: the page `/my/ess/attendance` with one Check in / Check out button; the browser reads
@@ -51,8 +54,8 @@ The first release: level 1, the three addons `hr_portal_eg`, `hr_portal_eg_atten
 - `hr_portal_eg_attendance`: company setting "Location retention" (0-3650 days, default 0 keeps) and a daily
   scheduled action that clears the coordinates, location text, IP address and accuracy of older attendances
   (times, browser, matched location and distance stay; G-L1-120).
-- `hr_portal_eg_attendance`: demo geofences of Cairo HQ, Alexandria Branch and Riyadh Office, the attendance
-  officer group for Hala, and closed portal attendances of Mona and Youssef on the three previous working days.
+- `hr_portal_eg_attendance`: demo geofences of Cairo HQ, Alexandria Branch, Riyadh Office and Minya Branch (an extra
+  location of Mostafa), the attendance officer group for Hala, and closed portal attendances of Mona and Youssef on the three previous working days.
 - `hr_portal_eg_leave`: the pages `/my/ess/time-off`: balances, own requests (20 per page) and their details; request
   full days or one half day with an optional or required document; a duration preview calculated by the server; withdraw a
   pending request; cancel an approved one up to its first day. Approval stays in Odoo's Time Off app.
@@ -61,8 +64,14 @@ The first release: level 1, the three addons `hr_portal_eg`, `hr_portal_eg_atten
   length (default 1 to 3 hours); the field "Available on Employee Portal" on the time off type.
 - `hr_portal_eg_leave`: the dashboard tile "Time Off" and two cards: the balance of the annual leave type (no card
   without one) and the number of requests that wait for approval.
-- `hr_portal_eg_leave`: demo allocations for Mona, Youssef and Ahmed, one approved and one pending request of Mona,
-  the type "Authorization", "Unpaid" counted in half days, and Hala as second approver of "Paid Time Off".
+- `hr_portal_eg_leave`: durations and balances are written as people say them, with the right Arabic form: "Half a day", "2 days", "1:30
+  hours" (يومان, 3 أيام, 11 يومًا).
+- `hr_portal_eg_leave`: a request on time that is taken is refused with the name of the own request in the way: its type or
+  "authorization", its dates or hours, and whether it is approved.
+- `hr_portal_eg_leave`: demo data with a short list of time off types, in English and Arabic: annual, casual, sick, unpaid, maternity, Hajj
+  and bereavement leave, and the authorization. Every other type is switched off on the demo portal and unchanged in Odoo. Annual (14 days)
+  and casual leave (7 days) for the four employees with access, one approved and one pending request of Mona, and Hala as second approver.
+  The days are examples (G-L1-140).
 - `hr_portal_eg_leave`: known limits: one request covers at most 1096 days and starts at most 366 days from today
   (G-L1-124); a portal employee cannot be the manager of another employee (G-L1-125); a shared type with the country
   of another company is not offered (G-L1-126).

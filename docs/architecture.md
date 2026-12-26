@@ -118,8 +118,9 @@ addons/hr_portal_eg_attendance/
   (`controllers/web.py`) decides this in `_login_redirect`, `/` and `/odoo`, because the login form often holds `redirect=/odoo?`. A
   target chosen by the person is kept, `/my` never redirects, and Odoo decides for customers and internal users (spec 018).
 - The header of every portal page comes from `portal.frontend_layout` and reads `hr.employee._hpe_account_header_values()` once: the logo
-  (or the initials) and the name of the company for every employee; one menu (My Profile, Password, Log out) for a portal employee with
-  access, who then does not see the cards "Addresses" and "Connection & Security" on `/my`.
+  (or the initials) and the name of the company for every logged-in user; one menu (My Profile, Password, Log out) for a portal employee
+  with access. Every other portal user finds "Addresses" and "Connection & Security" in Odoo's own account menu; no portal user has these two
+  cards on `/my`. Internal users keep the cards and Odoo's menu (G-L1-136).
 - `/my/ess` is the dashboard: header, welcome line, summary cards, grid of service tiles
   (section 7).
 - Every ESS page is rendered by `HrPortal._hpe_render()`, which calls a page template that

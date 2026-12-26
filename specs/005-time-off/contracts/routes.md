@@ -142,7 +142,7 @@ The preview never runs the overlap, balance, mandatory-day or document checks (`
 | hours | "Please choose a start and end time. The end must be after the start." |
 | description length | "The description is too long. The maximum is 1000 characters." |
 | no working time | "The selected dates contain no working time." |
-| overlap | "You already have time off on some of these days." |
+| overlap | the own request in the way, by name (spec 018, `contracts/methods.md` §9); if none is found: "You already have time off on some of these days." |
 | balance | "You do not have enough balance for this time off type." |
 | mandatory day | "These dates include a mandatory working day." |
 | document missing | "Please attach a supporting document for this time off type." |

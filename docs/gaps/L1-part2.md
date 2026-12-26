@@ -79,6 +79,7 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A; the record is the annual leave type of both demo companies.
 - Blocking: no
 - Status: resolved (2026-12-24, spec 005 T028). Decision: A, the demo file does it.
+- Update (2026-12-26, spec 018 T041): the demo uses its own type "Annual leave" with the same two steps (Karim, then Hala).
 
 ## G-L1-108: Demo dates age
 - Spec: 005, 006
@@ -114,6 +115,8 @@ at `G-L1-101` so they never collide with `L1.md`.
   has the right plural ("2 أيام"), so a balance and a duration can show two forms on one page.
 - Reviewed 2026-12-25 (spec 006 T033): no change; still open.
 - Resolve when: the Arabic review of release 1.0 (spec 006 T035, MANUAL).
+- Resolved (2026-12-26, spec 018 T037): B, decided by the maintainer (C-19). `amount_form` chooses one of six texts, for cards, balances, the
+  list, the detail page and the preview. A native speaker still reads the words in T030.
 
 ## G-L1-111: `_hpe_today` as written in the contract fails for portal users
 - Spec: 001
@@ -155,6 +158,7 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Status: resolved (2026-12-17).
 - Decision: option A, by the maintainer. On the portal, leave is taken in days or half days only; any absence in
   hours is an authorization, with its own type, and never reduces the balance of a leave type.
+- Update (2026-12-26, spec 018 T041): the demo has its own type "Unpaid leave" in half days; Odoo's "Unpaid" is unchanged and off the portal.
 
 ## G-L1-114: The second allowed time is information only
 - Spec: 003, 005
@@ -415,6 +419,8 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A: the spec speaks of portal employees, and nothing is taken away from internal users.
 - Blocking: no.
 - Resolve when: internal users use the portal pages every day.
+- Update (2026-12-26, spec 018 T032 and T033): the logo and the company name are for every logged-in user now; internal users keep Odoo's menu and
+  the two cards of `/my`.
 
 ## G-L1-137: The photo of the user is only on the pages of the portal suite
 - Spec: 018
@@ -425,6 +431,7 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A.
 - Blocking: no.
 - Resolve when: the maintainer looks at the header by hand (T030).
+- Update (2026-12-26, spec 018 T032): the icon is for customers and employees without access too, because they see the same header.
 
 ## G-L1-138: With the `website` addon a logged-in employee cannot open the home page at `/`
 - Spec: 018
@@ -445,3 +452,24 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A: every caller shows the current version of an employee, and no test changes.
 - Blocking: no.
 - Resolve when: a later spec needs its own field or method on `hr.version`.
+
+## G-L1-140: Annual and casual leave have no shared balance
+- Spec: 018
+- Context: Egyptian Labour Law 14 of 2025 counts casual leave (at most 7 days a year, 2 at a time) as part of the annual leave. This was read in
+  secondary sources, not in the official text. In Odoo every type has its own balance, and nothing limits one request to 2 days. The portal does not
+  know the law either: an employee may ask for 7 casual days at once.
+- Options: A) two balances that add up to the days of the law (demo: 14 and 7), and the manager refuses a casual request that is too long; B) a
+  link between two types and a longest length per type in our addon.
+- Default chosen in the docs: A, decided by the maintainer on 2026-12-26 (C-18). The README of the leave addon tells HR.
+- Blocking: no.
+- Resolve when: a company with real data asks for it; a lawyer or HR checks the days first.
+
+## G-L1-141: Time off types that appear later are on the portal at once
+- Spec: 018 (switch of spec 005)
+- Context: the demo data switches off every type that exists at its installation. `hpe_portal_available` is on by default, so a type that HR creates
+  or that another addon brings later is offered to employees. A company without demo data starts with all types of Odoo that have no country, and those
+  of its own country.
+- Options: A) keep the default and tell HR in the README; B) off by default: then a new installation offers nothing until HR ticks a type.
+- Default chosen in the docs: A, the default of spec 005.
+- Blocking: no.
+- Resolve when: the maintainer looks at the list of a database without demo data.

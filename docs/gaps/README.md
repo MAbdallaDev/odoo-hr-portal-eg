@@ -111,7 +111,7 @@ Add one row per gap here when the level files are written:
 | G-L1-107 | [L1-part2.md](L1-part2.md) | Demo approvers change a native demo record | 005, 006 | no (resolved 2026-12-24) |
 | G-L1-108 | [L1-part2.md](L1-part2.md) | Demo dates age | 005, 006 | no |
 | G-L1-109 | [L1-part2.md](L1-part2.md) | Password of the administrator in the demo database | 006 | no (resolved 2026-12-25) |
-| G-L1-110 | [L1-part2.md](L1-part2.md) | Arabic plural forms of "days" and "hours" on cards and balances | 005, 006 | no |
+| G-L1-110 | [L1-part2.md](L1-part2.md) | Arabic plural forms of "days" and "hours" on cards and balances | 005, 006 | no (resolved 2026-12-26) |
 | G-L1-114 | [L1-part2.md](L1-part2.md) | The second allowed time is information only | 003, 005 | no |
 | G-L1-115 | [L1-part2.md](L1-part2.md) | Native error text could pass through `_hpe_error_message` | 001-005 | no |
 | G-L1-116 | [L1-part2.md](L1-part2.md) | The PIN marker `MARK-PIN-29` is refused by Odoo's PIN constraint | 003 | no |
@@ -138,3 +138,5 @@ Add one row per gap here when the level files are written:
 | G-L1-137 | [L1-part2.md](L1-part2.md) | The photo of the user is only on the pages of the portal suite | 018 | no |
 | G-L1-138 | [L1-part2.md](L1-part2.md) | With the `website` addon a logged-in employee cannot open the home page at `/` | 018 | no |
 | G-L1-139 | [L1-part2.md](L1-part2.md) | The core addon does not extend `hr.version` | 018 | no |
+| G-L1-140 | [L1-part2.md](L1-part2.md) | Annual and casual leave have no shared balance | 018 | no |
+| G-L1-141 | [L1-part2.md](L1-part2.md) | Time off types that appear later are on the portal at once | 018 (005) | no |

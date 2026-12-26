@@ -31,8 +31,9 @@ Settings
 Which types to offer
 ====================
 
-HR decides the types and the days. Odoo brings about 75 types of many countries,
-and all of them are offered until you untick "Available on Employee Portal".
+HR decides the types and the days. Odoo brings about 75 types of many countries.
+Employees are offered those without a country and those of the country of their
+company, until you untick "Available on Employee Portal".
 Select them in Time Off > Configuration > Time Off Types, and keep the few that
 your company uses.
 

@@ -104,7 +104,7 @@ Not in this spec (007, 008).
 - Input: `page` int (>= 1, the controller already clamped it).
 - Returns `{"can_request_authorization": bool(self._hpe_authorization_type()), "balances": [...1.5...], "rows": [row, ...], "total": int, "page": int, "step": 20}`.
 - `row = {"id", "type_name", "date_from", "date_to", "duration", "portal_status", "status_label", "state_label", "url"}`:
-  `date_from`/`date_to` are `format_date(env, request_date_from/to)` strings, `duration` is the native `duration_display`
+  `date_from`/`date_to` are `format_date(env, request_date_from/to)` strings, `duration` is `_hpe_leave_duration_text(leave)` since spec 018 (before: the native `duration_display`)
   string, `portal_status` from `HPE_LEAVE_STATUS_MAP`, `status_label` translated (`Pending`, `Approved`, `Refused`,
   `Cancelled`), `state_label` the native selection label, `url = "/my/ess/time-off/%d" % id`.
 - Query: `search(domain=[("employee_id", "=", self.id)], order="request_date_from desc, id desc", limit=20, offset=(page-1)*20)`
@@ -151,7 +151,7 @@ Not in this spec (007, 008).
   4. description length <= 1000 else "The description is too long. The maximum is 1000 characters."
   5. build `new_leave = self.env["hr.leave"].sudo().new(vals_with_employee)`. Time off: if `new_leave.number_of_days <= 0` -> the overlap message when step 7 applies (Odoo counts days with an approved leave as free), else "The selected dates contain no working time." Authorization: if `float_compare(new_leave.number_of_hours, to - from, precision_digits=2) != 0` -> also the overlap message when step 7 applies, else "Please choose a working day and a time inside your working hours. For another time, please contact HR."
   6. if `not full`: return.
-  7. overlap: if the type's `allow_request_on_top` is false and `new_leave.dashboard_warning_message` -> "You already have time off on some of these days."
+  7. overlap: if the type's `allow_request_on_top` is false and `new_leave.dashboard_warning_message` -> the text of `_hpe_leave_conflict_text` (spec 018, D15), or "You already have time off on some of these days."
   8. balance: for `requires_allocation` types: `_hpe_leave_has_balance(new_leave)` is false (research D4: the same count as native `_check_validity`, each part of the request taken from the allocations valid on its days) -> "You do not have enough balance for this time off type."
   9. `new_leave.has_mandatory_day` -> "These dates include a mandatory working day."
   10. time off only: a `support_document` type with `upload` `None` -> "Please attach a supporting document for this time off type."; any `upload` that is not `None` -> `validate_upload(upload)` (its fixed messages), for every type. Authorization: no document is asked or read.
@@ -162,7 +162,7 @@ Not in this spec (007, 008).
 - Input as 1.10. Returns `{"ok": True, "display": str, "days": float, "hours": float}` or `{"ok": False, "message": str}`
   (the message of the `UserError` raised by `_hpe_leave_check(values, full=False, authorization=authorization)`). Never raises `UserError`. Creates nothing.
   `psycopg2.OperationalError` is raised again, so that Odoo can retry. Any other unexpected exception is logged (`_logger.exception`) and returned as `{"ok": False, "message": "The duration could not be calculated."}`.
-- `display` = native `duration_display` of the transient leave.
+- `display` = `_hpe_leave_duration_text` of the transient leave (spec 018; before: the native `duration_display`).
 - A type that needs an allocation adds `"balance": str`, for example "5 days": its balance on the first day of the request. The
   form shows today's balance until the dates are known.
 
