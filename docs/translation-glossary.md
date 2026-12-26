@@ -126,7 +126,10 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Leave length / Which half? | مدة الإجازة / أي نصف؟ | |
 | Morning / Afternoon | صباحًا / مساءً | |
 | Period | الفترة | |
-| `%(amount)s days` / `%(amount)s hours` | `%(amount)s يوم` / `%(amount)s ساعة` | One form for every number (G-L1-110) |
+| Half a day / 1 day / 2 days | نصف يوم / يوم واحد / يومان | Durations and balances |
+| `%(few)s days` / `%(many)s days` / `%(amount)s days` | `%(few)s أيام` / `%(many)s يومًا` / `%(amount)s يوم` | 3 to 10 / 11 to 99 / every other number (G-L1-110) |
+| Half an hour / 1 hour / 2 hours | نصف ساعة / ساعة واحدة / ساعتان | |
+| `%(few)s hours` / `%(many)s hours` / `%(amount)s hours` | `%(few)s ساعات` / `%(many)s ساعة` / `%(amount)s ساعة` | The same rule; part of an hour is written 1:30 |
 | Accrual plan | خطة استحقاق | |
 | Mandatory working day | يوم عمل إلزامي | |
 

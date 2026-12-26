@@ -483,13 +483,16 @@ Decisions: research D12 to D17. The old tests that change are listed in research
   Evidence: the `Test:` command -> green in the run below; before the code 2 failures and 3 errors (Monday first, `day_position` missing). The
   whole addon in two parallel `make test` runs, with the code of T034 to T036 -> 0 failed of 535 tests (97 + 438), clean logs; `make lint` passed.
   2026-12-26
-- [ ] T037 [US5] `amount_form` in the new file `hr_portal_eg_leave/tools/duration.py`; `_hpe_amount_text` and `_hpe_leave_duration_text` in
+- [X] T037 [US5] `amount_form` in the new file `hr_portal_eg_leave/tools/duration.py`; `_hpe_amount_text` and `_hpe_leave_duration_text` in
   `hr_portal_eg_leave/models/hr_employee.py`, used by the list, the detail page, the preview, the balances and the card. New file
   `hr_portal_eg_leave/tests/test_durations.py`, class `TestDurations`: `test_amount_form`, `test_english_texts`, `test_arabic_texts`,
   `test_language_of_the_page_not_of_the_request`, `test_list_detail_and_preview_agree`.
   Test: `make test ADDON=hr_portal_eg_leave TEST_TAGS=/hr_portal_eg_leave:TestDurations`
   Covers: FR-028.
-  Evidence: _(command, result, date)_
+  Evidence: 2026-12-26. Red first: 26 failures. Then the whole leave addon on clones of an installed test database, in four parallel runs: 367
+  tests, 0 errors, 3 failed, all three only because the Arabic of T038 was not written yet; after it `TestDurations`, `TestTranslations`,
+  `TestAuthorization` and `TestOverlapMessage` ran again: 0 failed of 48. `make i18n`: 116 entries, none without Arabic. Old tests that held the
+  old texts ("2.50 hours", "2.0 hours", "3.0 hours") were changed: listed in research.md §2. `make test` of everything: T043.
 - [ ] T038 [US5] [STRONG] `_hpe_leave_conflicts`, `_hpe_leave_conflict_text`, `_hpe_leave_check_overlap` (contracts/methods.md §10). New file
   `hr_portal_eg_leave/tests/test_overlap_message.py`, class `TestOverlapMessage` (`hpe_security`): `test_authorization_named`, `test_time_off_named`,
   `test_status_named`, `test_first_of_several`, `test_colleague_never_named`, `test_not_counted_by_odoo`, `test_unknown_reason_keeps_general_text`,

@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 22:18+0000\n"
-"PO-Revision-Date: 2026-12-24 22:18+0000\n"
+"POT-Creation-Date: 2026-12-26 19:31+0000\n"
+"PO-Revision-Date: 2026-12-26 19:31+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ar\n"
@@ -31,6 +31,30 @@ msgstr "%(amount)s ساعة"
 #. module: hr_portal_eg_leave
 #. odoo-python
 #: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid "%(few)s days"
+msgstr "%(few)s أيام"
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid "%(few)s hours"
+msgstr "%(few)s ساعات"
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid "%(many)s days"
+msgstr "%(many)s يومًا"
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid "%(many)s hours"
+msgstr "%(many)s ساعة"
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
 msgid "%(start)s to %(end)s"
 msgstr "من %(start)s إلى %(end)s"
 
@@ -38,6 +62,30 @@ msgstr "من %(start)s إلى %(end)s"
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_authorization
 msgid ". For another time, please contact HR."
 msgstr ". لوقت آخر، تواصل مع الموارد البشرية."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid "1 day"
+msgstr "يوم واحد"
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid "1 hour"
+msgstr "ساعة واحدة"
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid "2 days"
+msgstr "يومان"
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid "2 hours"
+msgstr "ساعتان"
 
 #. module: hr_portal_eg_leave
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_authorization
@@ -232,6 +280,18 @@ msgstr "من"
 #: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
 msgid "From %(min)s to %(max)s hours."
 msgstr "من %(min)s إلى %(max)s ساعة."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid "Half a day"
+msgstr "نصف يوم"
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid "Half an hour"
+msgstr "نصف ساعة"
 
 #. module: hr_portal_eg_leave
 #: model:ir.model.fields,field_description:hr_portal_eg_leave.field_hr_employee__id

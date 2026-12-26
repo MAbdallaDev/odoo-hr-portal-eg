@@ -19,6 +19,7 @@ from odoo.addons.hr_portal_eg.tools.validation import (
     validate_upload,
 )
 
+from ..tools.duration import amount_form
 from .hr_leave import (
     HPE_LEAVE_ACTIVE_STATES,
     HPE_LEAVE_DESCRIPTION_MAX,
@@ -136,16 +137,51 @@ class HrEmployee(models.Model):
         )
 
     def _hpe_number_text(self, number):
-        """Return "8" or "2.50": a whole number has no decimals."""
-        digits = 0 if float(number).is_integer() else 2
-        return formatLang(self.env, number, digits=digits)
+        """Return "8", "2.5" or "2.25": no zeros at the end."""
+        decimals = f"{number:.2f}".rstrip("0").partition(".")[2]
+        return formatLang(self.env, number, digits=len(decimals))
 
     def _hpe_amount_text(self, amount, request_unit):
-        """Return "8 days" or "2.50 hours"."""
-        text = self._hpe_number_text(amount)
+        """Return "Half a day", "8 days" or "1:30 hours" in the language of the page.
+
+        Each form is a text of its own: Arabic has more of them than English.
+        """
+        # "+ 0.0" turns -0.0 into 0.0: it would be shown as "-0".
         if request_unit == "hour":
-            return self.env._("%(amount)s hours", amount=text)
-        return self.env._("%(amount)s days", amount=text)
+            amount = round(amount * 60) / 60 + 0.0
+            number = self._hpe_number_text(amount)
+            if amount % 1:
+                hours, minutes = divmod(round(abs(amount) * 60), 60)
+                number = f"{'-' if amount < 0 else ''}{hours}:{minutes:02d}"
+            texts = {
+                "half": self.env._("Half an hour"),
+                "one": self.env._("1 hour"),
+                "two": self.env._("2 hours"),
+                "few": self.env._("%(few)s hours", few=number),
+                "many": self.env._("%(many)s hours", many=number),
+                "other": self.env._("%(amount)s hours", amount=number),
+            }
+        else:
+            amount = round(amount, 2) + 0.0
+            number = self._hpe_number_text(amount)
+            texts = {
+                "half": self.env._("Half a day"),
+                "one": self.env._("1 day"),
+                "two": self.env._("2 days"),
+                "few": self.env._("%(few)s days", few=number),
+                "many": self.env._("%(many)s days", many=number),
+                "other": self.env._("%(amount)s days", amount=number),
+            }
+        return texts[amount_form(amount)]
+
+    def _hpe_leave_duration_text(self, leave):
+        """Return the length of a request.
+
+        Not `duration_display`: Odoo stores it in the language of the last change.
+        """
+        unit = leave.holiday_status_id.request_unit
+        amount = leave.number_of_hours if unit == "hour" else leave.number_of_days
+        return self._hpe_amount_text(amount, unit)
 
     def _hpe_annual_leave_balance(self):
         """Return {"remaining", "unit"} of the company's annual leave type, or None."""
@@ -233,7 +269,7 @@ class HrEmployee(models.Model):
             "type_name": leave.holiday_status_id.name,
             "date_from": format_date(self.env, leave.request_date_from),
             "date_to": format_date(self.env, leave.request_date_to),
-            "duration": leave.duration_display,
+            "duration": self._hpe_leave_duration_text(leave),
             "portal_status": portal_status,
             "status_label": self._hpe_status_labels()[portal_status],
             "state_label": leave._hpe_time_off_state_labels()[leave.state],
@@ -840,7 +876,7 @@ class HrEmployee(models.Model):
             )[2]
             result = {
                 "ok": True,
-                "display": new_leave.duration_display,
+                "display": self._hpe_leave_duration_text(new_leave),
                 "days": new_leave.number_of_days,
                 "hours": new_leave.number_of_hours,
             }

@@ -129,7 +129,7 @@ class TestAuthorization(HpeLeaveCommon):
 
     def test_company_limits_used(self):
         self.company_a.hpe_authorization_max_hours = 2.5
-        self.assertRefused("An authorization must be from 1 to 2.50 hours.", 9, 12)
+        self.assertRefused("An authorization must be from 1 to 2.5 hours.", 9, 12)
         self.assertEqual(self._create(9, 11.5).number_of_hours, 2.5)
 
     def test_bad_hours(self):
@@ -297,7 +297,7 @@ class TestAuthorization(HpeLeaveCommon):
             preview,
             {
                 "ok": True,
-                "display": leave.duration_display,
+                "display": "2:30 hours",
                 "days": leave.number_of_days,
                 "hours": 2.5,
             },

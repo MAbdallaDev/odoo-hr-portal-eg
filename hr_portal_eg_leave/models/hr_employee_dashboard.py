@@ -35,8 +35,7 @@ class HrEmployee(models.Model):
         balance = self._hpe_annual_leave_balance()
         if balance is None:
             return None
-        # "+ 0.0" turns -0.0 into 0.0: it would be shown as "-0".
-        remaining = round(balance["remaining"], 2) + 0.0
+        remaining = round(balance["remaining"], 2)
         if remaining > 0:
             tone = "neutral"
         elif remaining == 0:

@@ -377,4 +377,4 @@ class TestPreviewScript(HpeLeaveHttpCommon):
             },
         )
         answer = self.url_open(sent["url"], data=sent["fields"], allow_redirects=False)
-        self.assertEqual(answer.json()["display"], "3:00 hours")
+        self.assertEqual(answer.json()["display"], "3 hours")

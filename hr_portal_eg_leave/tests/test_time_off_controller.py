@@ -640,7 +640,7 @@ class TestAuthorizationRoutes(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
         self.assertIn(
             "Working hours: 08:00 to 17:00. For another time, please contact HR.", text
         )
-        self.assertIn("From 1 to 2.50 hours.", text)
+        self.assertIn("From 1 to 2.5 hours.", text)
         self.assertNotIn("Available balance", text)
 
     def test_form_shows_the_balance_of_an_allocation(self):
@@ -668,7 +668,7 @@ class TestAuthorizationRoutes(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
             "request was submitted.",
             "Date",
             "09:00 to 11:00",
-            "2:00 hours",
+            "2 hours",
         ):
             self.assertIn(expected, text)
 
@@ -732,7 +732,7 @@ class TestAuthorizationRoutes(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
     def test_preview_authorization(self):
         self.assertEqual(
             self._preview(self._hours(form="authorization")),
-            {"ok": True, "display": "2:00 hours", "days": 0.25, "hours": 2.0},
+            {"ok": True, "display": "2 hours", "days": 0.25, "hours": 2.0},
         )
         self.assertEqual(
             self._preview(self._hours("9.0", "9.5", form="authorization")),

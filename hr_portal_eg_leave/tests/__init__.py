@@ -8,6 +8,7 @@ from . import test_dashboard_card
 from . import test_find_own_leave
 from . import test_detail_values
 from . import test_page_values
+from . import test_durations
 from . import test_form_values
 from . import test_time_off_controller
 from . import test_leave_check

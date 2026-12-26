@@ -56,7 +56,7 @@ class TestBalances(HpeLeaveCommon):
     def test_half_balance_text(self):
         self._hpe_allocate(self.employee_a, self.type_paid, 0.5)
         [balance] = self._balances(self.employee_a)
-        self.assertEqual(balance["remaining_text"], "10.50 days")
+        self.assertEqual(balance["remaining_text"], "10.5 days")
 
     def test_hour_type_balance_unit(self):
         hours = self._hpe_new_type(
