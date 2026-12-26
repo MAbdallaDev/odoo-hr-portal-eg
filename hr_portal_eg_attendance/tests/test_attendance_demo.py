@@ -157,9 +157,9 @@ class TestArabicPersonaPages(HpeHttpCommon):
     LATIN_WORD = re.compile(r"[A-Za-z][A-Za-z0-9.@_-]*")
     ARABIC_LETTER = re.compile("[\u0600-\u06ff]")
     # The company name and its initials in the header are not translated (glossary);
-    # the other two are the same words in Arabic. _text leaves out the language list
+    # the others are the same words in Arabic. _text leaves out the language list
     # of the footer (G-L1-133).
-    ALLOWED = {"Nile", "Heights", "Developments", "NH", "GPS", "HTTPS"}
+    ALLOWED = {"Nile", "Heights", "Developments", "NH", "GPS", "HTTPS", "PDF"}
 
     @classmethod
     def setUpClass(cls):

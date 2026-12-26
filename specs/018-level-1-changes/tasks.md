@@ -593,10 +593,19 @@ Decisions: research D12 to D17. The old tests that change are listed in research
   without Arabic; the catalog is in the commit of T046. Changed: `CHANGELOG.md`, `docs/level-1-changes.md` (C-16 done), `docs/security-model.md`
   (T5, T15, `hr.version`), `docs/translation-glossary.md`, `docs/design/design-guide.md`, README of the core addon, contracts and quickstart of
   spec 003. New gaps: G-L1-142 (no limit on downloads) and G-L1-143 (SVG and WebP logos).
-- [ ] T049 Final gate of the third round: the checks of T043 again. Fill "Measured numbers".
+- [X] T049 Final gate of the third round: the checks of T043 again. Fill "Measured numbers".
   Test: `make coverage ADDON=<addon>` for each addon, and the commands of T043
   Covers: SC-005, SC-006.
-  Evidence: _(command, result, date)_
+  Evidence: 2026-12-26. `make coverage ADDON=<addon>`, each on its own fresh database: core 0 failed of 562 tests, 99 %; attendance 0 of 240, 100
+  %; leave 0 of 367, 100 %; clean logs. The three addons together, installed once with a clean log, then all test classes in four parallel runs on
+  clones: 0 failed of 1178 (296 + 273 + 300 + 309). `hpe_security`: 0 of 524; `hpe_release`: 0 of 9. `make demo-test`: first 1 failed of 35,
+  `TestArabicPersonaPages.test_no_english_left`, because the approved label "تحميل PDF" holds a Latin word; "PDF" is now one of its allowed words,
+  then 0 failed of 35, clean log. `scripts/check_reinstall.sh hrp_reinstall018`: in the first run all three logs were clean but the last `dropdb`
+  was refused by PostgreSQL ("permission denied to terminate process"); the second run: OK. `make lint`: clean. The sudo inventory has three new
+  entries, all in `hr_employee_profile.py`. The style commit after T048 came while the coverage ran: `TestProfileDesign`, `TestLogicalProperties`,
+  `TestContractSheet`, `TestHeaderDesign` and `TestSudoInventory` ran again on it, 0 failed of 26. `website` installed over the demo database:
+  clean log; Mona gets the page and the PDF, Omar, Sara and Karim `/my?hpe_notice=no_access`, a visitor the login page. Not checked by hand in a
+  live browser: T030.
 
 ## Dependencies and order
 
@@ -715,6 +724,11 @@ README.md` and the three addons.
 | Second round: queries that the header adds to `/my/security` | 2 (14, Odoo's own header 12); a customer 1 (13) | T034 | 2026-12-26 |
 | Second round: entries of `ar.po`, core / attendance / leave | 125 / 78 / 120 | T043 | 2026-12-26 |
 | Second round: coverage, core / attendance / leave | 99 % / 100 % / 100 % (535, 240 and 367 tests) | T043 | 2026-12-26 |
+| Third round: tests of all addons / `hpe_security` / `hpe_release` / `make demo-test` | 1178 / 524 / 9 / 35 | T049 | 2026-12-26 |
+| Third round: dashboard; profile / contract / department / attendance, warm | 32 / 32 and 31 / 31; 17 / 20 / 20 / 21: unchanged | T049, the same log lines | 2026-12-26 |
+| Third round: entries of `ar.po`, core / attendance / leave | 137 / 78 / 120 | T048 | 2026-12-26 |
+| Third round: coverage, core / attendance / leave | 99 % / 100 % / 100 % (562, 240 and 367 tests) | T049 | 2026-12-26 |
+| Third round: the contract PDF of Mona, English / Arabic, without the wage | 24 / 41 kB, one page, about 1.2 s | download from an own demo database | 2026-12-26 |
 
 ## Definition of done (spec 018)
 
