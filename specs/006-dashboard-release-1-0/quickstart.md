@@ -38,9 +38,9 @@ From Windows: `wsl -d Ubuntu-24.04 --cd ~/odoo_projects/odoo-hr-portal-eg -- mak
 ### 2.1 Mona Adel (portal employee, Cairo HQ)
 
 1. Log in at `/web/login` as `mona` / `demo`, open `/my/ess` (the "Employee Self-Service" card on `/my`).
-2. Expected cards, in this order (two per row on a phone width, the last one on the full row): "Annual leave balance" = "17 days" with
+2. Expected cards, in this order (two per row on a phone width, the last one on the full row): "Annual leave balance" = "10 days" with
    subtitle "Available" (neutral tone), "Pending requests" = "1" with subtitle "Waiting for approval" (warning tone), "Attendance" =
-   "Not checked in" with subtitle "Tap to check in" (neutral tone). 17 = 21 allocated, 2 approved, 2 pending (spec 005 demo).
+   "Not checked in" with subtitle "Tap to check in" (neutral tone). 10 = 14 allocated, 2 approved, 2 pending (spec 005 demo).
 3. Expected tiles, three per row, in this order: My Contract, My Department, My Profile, Attendance, Time Off.
 4. Tap every card and every tile: each opens its page with no error (contract, department, profile, attendance, time off).
 5. Check in: in DevTools Sensors set latitude `30.0712`, longitude `31.0175`, accuracy `10` (Cairo HQ). On `/my/ess/attendance`
@@ -50,7 +50,7 @@ From Windows: `wsl -d Ubuntu-24.04 --cd ~/odoo_projects/odoo-hr-portal-eg -- mak
 
 ### 2.2 Youssef Hassan (portal employee, Alexandria branch)
 
-1. In a private window log in as `youssef` / `demo`, open `/my/ess`. The cards show his own values: balance "21 days" (no request
+1. In a private window log in as `youssef` / `demo`, open `/my/ess`. The cards show his own values: balance "14 days" (no request
    in the demo), "Not checked in", "Pending requests" = "0" in the neutral tone. None of Mona's numbers appears.
 2. Set the sensor to `31.2001`, `29.9187`, accuracy `10` and check in: the card shows "Checked in since ..." with subtitle
    "Alexandria Branch".
@@ -73,7 +73,7 @@ From Windows: `wsl -d Ubuntu-24.04 --cd ~/odoo_projects/odoo-hr-portal-eg -- mak
 
 ### 2.5 Ahmed Saleh (portal employee, second company)
 
-1. Log in as `ahmed` / `demo`, open `/my/ess`. Cards: balance "21 days", "Not checked in", "Pending requests" = "0".
+1. Log in as `ahmed` / `demo`, open `/my/ess`. Cards: balance "14 days", "Not checked in", "Pending requests" = "0".
 2. Open `/my/ess/attendance`: the allowed location is Riyadh Office only (`24.7136`, `46.6753`). With the sensor still on Cairo
    HQ the check-in is refused with the "outside" message; with Riyadh coordinates it is accepted.
 
@@ -81,7 +81,7 @@ From Windows: `wsl -d Ubuntu-24.04 --cd ~/odoo_projects/odoo-hr-portal-eg -- mak
 
 1. Log in as the Odoo administrator (`admin` / `admin`, gap G-L1-109). Settings > Employee Portal >
    Time Off: clear "Annual Leave Type" for Nile Heights Developments, save. Reload Mona's dashboard: the "Annual leave balance" card is gone, the
-   other two cards are unchanged. Set the type back to "Paid Time Off".
+   other two cards are unchanged. Set the type back to "Annual leave".
 2. Settings > Employee Portal: switch on the wage setting (`hpe_show_wage`, label "Show wage" or as named by spec 002) for Nile Heights Developments and save. Open Mona's `/my/ess/contract` (the wage appears
    there) and then `/my/ess`: no wage and no amount on the dashboard. Switch "Show wage" off again.
 

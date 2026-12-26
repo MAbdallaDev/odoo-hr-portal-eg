@@ -28,6 +28,24 @@ Settings
 - On a time off type, untick "Available on Employee Portal" to hide it from
   the request form.
 
+Which types to offer
+====================
+
+HR decides the types and the days. Odoo brings about 75 types of many countries,
+and all of them are offered until you untick "Available on Employee Portal".
+Select them in Time Off > Configuration > Time Off Types, and keep the few that
+your company uses.
+
+The demo data shows such a list for Egypt: annual, casual, sick, unpaid,
+maternity, Hajj and bereavement leave, and the authorization. Its 14 days of
+annual and 7 days of casual leave are examples, not advice. Egyptian Labour Law
+14 of 2025 counts casual leave (at most 7 days a year, 2 at a time) as part of the
+annual leave (15 days in the first year, 21 from the second, 30 after ten years or
+above the age of 50). Odoo has no shared balance for two types, so the demo splits
+21 days into 14 and 7. The limit of 2 days at a time is not checked. Read the law,
+or ask a lawyer, before you set your own numbers. Source read on 2026-12-26:
+https://wageindicator.org/ar-eg/work-in-egypt/labour-law/annual-leave-and-holidays
+
 Monthly authorization balance
 =============================
 

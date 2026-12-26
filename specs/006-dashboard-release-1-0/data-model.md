@@ -90,7 +90,7 @@ checks what no test checked before (T017); `TestDemoData`, `TestProfileDemo` and
 | Users | `hpe_user_mona`, `hpe_user_youssef`, `hpe_user_mostafa`, `hpe_user_karim`, `hpe_user_hala`, `hpe_user_omar`, `hpe_user_ahmed`, `hpe_user_sara_customer` | 001/002 |
 | Employees | `hpe_employee_mona`, `hpe_employee_youssef`, `hpe_employee_mostafa`, `hpe_employee_karim`, `hpe_employee_hala`, `hpe_employee_omar`, `hpe_employee_ahmed` | 001/002 |
 | Attendance history | 3 closed attendances each for Mona and Youssef, on the three previous working days; none for Ahmed; no open attendance (card "Not checked in") | 004 (`hr_portal_eg_attendance/demo/hr_portal_eg_attendance_demo.xml`) |
-| Time off | allocation 21 days "Paid Time Off" for Mona, Youssef, Ahmed; Mona: 1 approved (2 days, past or future) + 1 pending (future); annual type and `hr_portal_eg_leave.hpe_leave_type_authorization` set on both companies | 005 (`hr_portal_eg_leave/demo/hr_portal_eg_leave_demo.xml`) |
+| Time off | allocations of 14 days "Annual leave" and 7 days "Casual leave" for Mona, Youssef, Mostafa and Ahmed (spec 018); Mona: 1 approved (2 days, past or future) + 1 pending (future); annual type and `hr_portal_eg_leave.hpe_leave_type_authorization` set on both companies | 005 (`hr_portal_eg_leave/demo/hr_portal_eg_leave_demo.xml`) |
 
 Stability rule (FR-018): ids are never renamed after release 1.0; later levels add records with new
 ids. The demo files of the core are `hr_portal_eg/data/hpe_demo_*.xml` (G-L1-020). Demo files are `noupdate="1"` and listed under `demo` in the manifests, never under `data`.

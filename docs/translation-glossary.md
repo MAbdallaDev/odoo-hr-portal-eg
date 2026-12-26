@@ -104,10 +104,13 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Time Off | الإجازات | Native Arabic term |
 | Time off type | نوع الإجازة | |
 | Time off request | طلب إجازة | |
-| Annual leave | إجازة اعتيادية | Egyptian labour usage |
+| Annual leave | إجازة سنوية | Chosen over اعتيادية by the maintainer (spec 018, C-18) |
 | Casual leave | إجازة عارضة | |
 | Sick leave | إجازة مرضية | |
 | Unpaid leave | إجازة بدون أجر | |
+| Maternity leave | إجازة وضع | |
+| Hajj leave | إجازة حج | |
+| Bereavement leave | إجازة وفاة | |
 | Allocation | رصيد الإجازات | Chosen over التخصيص: what employees say. "Allocation request": طلب رصيد |
 | Balance / Remaining | الرصيد / المتبقي | |
 | Taken | المستخدم | |

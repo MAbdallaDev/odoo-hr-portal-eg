@@ -140,13 +140,13 @@ msgstr "يجب أن تكون مدة الإذن من %(min)s إلى %(max)s سا�
 #: model:ir.model.fields,field_description:hr_portal_eg_leave.field_res_config_settings__hpe_annual_leave_type_id
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.res_config_settings_view_form_hpe_leave
 msgid "Annual Leave Type"
-msgstr "نوع الإجازة الاعتيادية"
+msgstr "نوع الإجازة السنوية"
 
 #. module: hr_portal_eg_leave
 #. odoo-python
 #: code:addons/hr_portal_eg_leave/models/hr_employee_dashboard.py:0
 msgid "Annual leave balance"
-msgstr "رصيد الإجازة الاعتيادية"
+msgstr "رصيد الإجازة السنوية"
 
 #. module: hr_portal_eg_leave
 #. odoo-python
@@ -465,7 +465,7 @@ msgstr "مستند داعم"
 #. odoo-python
 #: code:addons/hr_portal_eg_leave/models/res_company.py:0
 msgid "The annual leave type must be shared or belong to this company."
-msgstr "يجب أن يكون نوع الإجازة الاعتيادية مشتركًا أو تابعًا لهذه الشركة."
+msgstr "يجب أن يكون نوع الإجازة السنوية مشتركًا أو تابعًا لهذه الشركة."
 
 #. module: hr_portal_eg_leave
 #: model:ir.model.constraint,message:hr_portal_eg_leave.constraint_res_company_hpe_authorization_hours_check

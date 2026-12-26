@@ -296,11 +296,11 @@ disappears from the form and that the balance method returns the chosen type's b
   `hr.leave.allocation` through JSON-RPC.
 - **FR-020**: All user-facing texts of this addon MUST be translatable; messages MUST be the fixed
   texts of `contracts/routes.md`.
-- **FR-021**: Demo data MUST give Mona, Youssef and Ahmed an approved 21-day "Paid Time Off"
-  allocation for the current year, give Mona one approved and one pending request, give Hala the
-  Time Off officer role and the second approval of "Paid Time Off", and set "Paid Time Off" as annual leave type of both demo companies. It MUST also create an
-  "Authorization" type counted in hours without allocation, set it as authorization type of both companies, and
-  set "Unpaid" to half days.
+- **FR-021** (types and days changed by spec 018, FR-030): Demo data MUST give Mona, Youssef, Mostafa and
+  Ahmed approved allocations of "Annual leave" (14 days) and "Casual leave" (7 days) for the current year,
+  give Mona one approved and one pending request, give Hala the Time Off officer role and the second approval
+  of "Annual leave", and set "Annual leave" as annual leave type of both demo companies. It MUST also create an
+  "Authorization" type counted in hours without allocation and set it as authorization type of both companies.
 
 ### Key Entities
 

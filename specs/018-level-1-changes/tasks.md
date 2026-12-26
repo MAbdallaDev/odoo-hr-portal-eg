@@ -518,12 +518,16 @@ Decisions: research D12 to D17. The old tests that change are listed in research
   Evidence: 2026-12-26. Red first in one run for T039 to T041 (`make demo-test` with own `TEST_DB`: 5 failed, 5 errors of 29): no Minya Branch.
   Then `make demo-test TEST_DB=hrp_demo018a`: 0 failed of 35, clean log. Mostafa is allowed Cairo HQ and Minya Branch, Mona, Youssef and Ahmed
   only their own location. `docs/dev-environment.md` §6, `docs/project-brief.md` §13 and the quickstart of spec 004 name the location.
-- [ ] T041 [US7] The eight types, the switch and the allocations in `hr_portal_eg_leave/demo/hr_portal_eg_leave_demo.xml` (data-model §5, research D16); the glossary
+- [X] T041 [US7] The eight types, the switch and the allocations in `hr_portal_eg_leave/demo/hr_portal_eg_leave_demo.xml` (data-model §5, research D16); the glossary
   and the README of the leave addon; the quickstarts of specs 005 and 006. Tests in `TestTimeOffDemo`: `test_only_the_short_list_is_offered`,
   `test_types_in_arabic`, `test_native_types_are_kept`, `test_demo_allocations_and_requests`.
   Test: `make demo-test`
   Covers: FR-030.
-  Evidence: _(command, result, date)_
+  Evidence: 2026-12-26. Red first in one run for T039 to T041 (`make demo-test` with own `TEST_DB`: 5 failed, 5 errors of 29): the types did not
+  exist, the cards showed 17 and 21 days. Then `make demo-test TEST_DB=hrp_demo018a`: 0 failed of 35, clean log. Each of the four employees with
+  access is offered exactly the seven types of the list, plus the authorization; Mona has 10 days left, the other three 14. The native types stay
+  active and unchanged, only their portal switch is off. The other 367 tests of the leave addon: 0 failed after "الاعتيادية" became "السنوية" in
+  its catalog. Corrected: glossary, README of the addon, quickstarts of specs 005 and 006, FR-021 of spec 005, data-model §4 of spec 006.
 - [ ] T042 Documents: `CHANGELOG.md`, `docs/level-1-changes.md`, `docs/security-model.md`, gaps (G-L1-110, G-L1-113, G-L1-136, G-L1-137 and new ones), quickstarts of
   specs 002 to 006, and a `grep` for every changed number and name.
   Test: the `grep` commands of "Numbers register"
