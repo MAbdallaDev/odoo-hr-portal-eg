@@ -32,3 +32,12 @@ class ResourceCalendar(models.Model):
                         "company."
                     )
                 )
+
+    def _hpe_valid_second_calendar(self):
+        """The second schedule when it is active, fixed and weekly, else empty."""
+        self.ensure_one()
+        return self.hpe_second_calendar_id.filtered(
+            lambda second: second.active
+            and not second.flexible_hours
+            and not second.two_weeks_calendar
+        )

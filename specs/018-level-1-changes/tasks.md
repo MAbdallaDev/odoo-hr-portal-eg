@@ -620,7 +620,7 @@ UTC; `self._hpe_check` with a position of the frozen moment. Reference day: Wedn
   Covers: FR-038, FR-039.
   Evidence: 2026-12-26. Red first: 1 failed, 3 errors of 4 (the fields did not exist). `make test ADDON=hr_portal_eg_attendance
   TEST_TAGS=/hr_portal_eg_attendance:TestAttendanceSettings`: 0 failed of 4, clean log.
-- [ ] T051 [US9] [STRONG] Shifts without time off: `tools/shifts.py` (`group_shifts`, `work_days`), `_hpe_valid_second_calendar` in the core with `_hpe_schedule_rows` on it, and
+- [X] T051 [US9] [STRONG] Shifts without time off: `tools/shifts.py` (`group_shifts`, `work_days`), `_hpe_valid_second_calendar` in the core with `_hpe_schedule_rows` on it, and
   `_hpe_attendance_shifts` in the new `models/hr_employee_shifts.py`. New file `tests/test_shifts.py`, class `TestShifts(HpeShiftCommon)`: `test_window_of_a_normal_day`,
   `test_gap_inside_a_schedule_stays_open`, `test_second_schedule_counts`, `test_second_schedule_apart`, `test_second_schedule_of_a_free_day_ignored`,
   `test_second_schedule_not_valid`, `test_two_week_schedule`, `test_night_shift_is_one`, `test_round_the_clock_schedule`, `test_start_at_midnight_opens_the_day_before`,
@@ -628,7 +628,10 @@ UTC; `self._hpe_check` with a position of the frozen moment. Reference day: Wedn
   `test_version_of_today`, `test_flexible_and_none`, `test_work_days`.
   Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestShifts`; then `/hr_portal_eg:TestSecondSchedule,/hr_portal_eg:TestContractValues`
   Covers: FR-037, FR-039, FR-043, FR-044.
-  Evidence: _(command, result, date)_
+  Evidence: 2026-12-26. Red first: 21 errors in 16 tests (no `_hpe_attendance_shifts`). `make test ADDON=hr_portal_eg_attendance
+  TEST_TAGS=/hr_portal_eg_attendance:TestShifts`: 0 failed of 16, clean log (one test more than planned, `test_group_shifts`). `make test
+  ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestSecondSchedule,/hr_portal_eg:TestContractValues,/hr_portal_eg:TestContractSheet`: 0 failed of 37. D22
+  made exact: "together" are the two pieces that touch, and a second record in the same shift stays on the day of the shift.
 - [ ] T052 [US9] [STRONG] Time off and holidays: `cut`, `extend_absences`, the reasons. Class `TestShiftAbsences(HpeShiftCommon)` in the same file: `test_full_day`,
   `test_full_day_with_second_schedule`, `test_morning_off`, `test_afternoon_off_with_second_schedule`, `test_authorization_inside_the_day_changes_nothing`,
   `test_authorization_at_the_start`, `test_public_holiday`, `test_holiday_until_23_59_59`, `test_holiday_of_another_schedule_or_company_ignored`,

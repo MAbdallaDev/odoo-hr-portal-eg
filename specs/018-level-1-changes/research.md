@@ -245,8 +245,11 @@ lists and mails. `Cache-Control: no-store` as on every page of the portal, `Cont
 - **Fact**: a line of a schedule cannot pass midnight (`resource_calendar_attendance.py:52-59`), so a night shift is 22:00-24:00 and 00:00-06:00 of the next day. 24:00 is
   read as 23:59:59.999999: a gap of up to one minute counts as touching.
 - **Decision**: a piece that touches the last piece of the day before belongs to the shift of that day, when together they are shorter than 24 hours. The day
-  of a shift is the day on which it starts. An attendance belongs to the first shift whose window holds its check-in and that has no attendance yet, else to its
-  `date`. Read from two days before to two days after, so that the first shift is not cut.
+  of a shift is the day on which it starts. An attendance belongs to the first shift whose window holds its check-in and that has no attendance yet, else
+  to the first one that holds it (a second record of HR in the same shift, FR-037), else to its `date`. Read from two days before to two days after, and one more day on
+  both sides for the grouping, so that no shift is cut.
+- **"Together shorter than 24 hours"** means the two pieces that touch, not the whole day: a night shift every day of the week stays one shift a day.
+- **Duration-based schedules** (`duration_based`): Odoo stores their hours around 12:00; the portal shows those hours on the contract page and uses the same here.
 - **Why**: a person who comes late to the night shift of Sunday checks in on Monday at 00:30. By the date alone Monday evening would then be refused.
 - A shift that starts at 00:00 opens at 23:00 of the day before; it still counts as its own day.
 - **Order of the reasons**: already today; then the window: too early, too late; then no shift: public holiday, time off, day off.

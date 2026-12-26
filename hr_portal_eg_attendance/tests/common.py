@@ -4,12 +4,19 @@ Tests never use demo data and never rely on the real clock except through ``age_
 """
 
 import time
+from datetime import datetime
+
+import pytz
+
+from odoo import Command
 
 from odoo.addons.hr_portal_eg.tests.common import HpeHttpCommon, HpeTestCommon
 
 CAIRO = (30.0712, 31.0175)
 ALEXANDRIA = (31.2001, 29.9187)
 RIYADH = (24.7136, 46.6753)
+CAIRO_TZ = "Africa/Cairo"
+WORK_DAYS = ("6", "0", "1", "2", "3")
 
 
 class HpeAttendanceMixin:
@@ -67,6 +74,30 @@ class HpeAttendanceMixin:
         cls.employee_b.work_location_id = cls.loc_alex
         cls.employee_c.work_location_id = cls.loc_riyadh
 
+    @classmethod
+    def _hpe_schedule(cls, lines, **values):
+        """A fixed schedule from lines of (dayofweek, hour from, hour to)."""
+        return cls.env["resource.calendar"].create(
+            {
+                "name": "HPE Test Schedule",
+                "company_id": cls.company_a.id,
+                "tz": CAIRO_TZ,
+                "attendance_ids": [
+                    Command.create(
+                        {
+                            "name": f"{day} {hour_from:g}-{hour_to:g}",
+                            "dayofweek": day,
+                            "hour_from": hour_from,
+                            "hour_to": hour_to,
+                            "day_period": "morning" if hour_from < 12 else "afternoon",
+                        }
+                    )
+                    for day, hour_from, hour_to in lines
+                ],
+                **values,
+            }
+        )
+
     @staticmethod
     def _hpe_offset_lat(lat, metres):
         """Latitude ``metres`` north of ``lat`` (one degree is about 111194.9 m)."""
@@ -108,3 +139,26 @@ class HpeAttendanceHttpCommon(HpeAttendanceMixin, HpeHttpCommon):
     def setUpClass(cls):
         super().setUpClass()
         cls._hpe_attendance_setup()
+
+
+class HpeShiftCommon(HpeAttendanceCommon):
+    """Work from Sunday to Thursday, 08:00 to 16:00 in Cairo, for the employees of
+    company A. The tests freeze the clock; the reference day is Wednesday
+    16 December 2026."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.schedule = cls._hpe_schedule(
+            [(day, *hours) for day in WORK_DAYS for hours in ((8, 12), (12, 16))]
+        )
+        (cls.employee_a | cls.employee_b).resource_calendar_id = cls.schedule
+
+    @staticmethod
+    def _hpe_at(local_text, tz=CAIRO_TZ):
+        """The naive UTC time of a local time such as "2026-12-16 08:00"."""
+        text = local_text if local_text.count(":") == 2 else f"{local_text}:00"
+        local = datetime.strptime(text, "%Y-%m-%d %H:%M:%S")
+        return (
+            pytz.timezone(tz).localize(local).astimezone(pytz.utc).replace(tzinfo=None)
+        )

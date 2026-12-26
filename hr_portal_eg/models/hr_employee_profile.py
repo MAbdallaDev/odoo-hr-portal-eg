@@ -297,17 +297,7 @@ class HrEmployee(models.Model):
                 )
             return result
 
-        second = calendar.hpe_second_calendar_id
-        if (
-            not second
-            or not second.active
-            or second.flexible_hours
-            or second.schedule_type == "flexible"
-            or second.two_weeks_calendar
-        ):
-            second_hours = {}
-        else:
-            second_hours = hours_by_day(second)
+        second_hours = hours_by_day(calendar._hpe_valid_second_calendar())
         main_hours = hours_by_day(calendar)
         labels = dict(
             self.env["resource.calendar.attendance"]

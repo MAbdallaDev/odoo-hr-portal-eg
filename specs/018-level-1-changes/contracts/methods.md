@@ -201,10 +201,11 @@ All times are naive UTC. A period is `(start, stop)`.
 
 | Function | Contract |
 |---|---|
-| `group_shifts(periods)` | `periods` are `(day, start, stop)` in order of time; returns `{day: [(start, stop)]}`: a piece that touches (up to 60 seconds) the last piece of the day before goes to that day while the whole is shorter than 24 hours (D22) |
+| `group_shifts(periods)` | `periods` are `(day, start, stop)` in order of time; returns `{day: [(start, stop)]}`: a piece that touches (up to 60 seconds) the last piece of the day before goes to that day while both together are shorter than 24 hours (D22). Pieces of one shift that touch are joined |
 | `cut(periods, absences)` | the periods without the absences; leftovers under 60 seconds are dropped |
 | `extend_absences(absences, main, second)` | absences for the second schedule: one that covers the start (end) of `main` also covers the start (end) of `second` (D23) |
-| `work_days(check_ins, shifts)` | the set of days that are used; `check_ins` are `(check_in, date)` in order of time (D22) |
+| `work_days(check_ins, shifts)` | the list of the working days, one for each of `check_ins`, which are `(check_in, date)` in order of time (D22) |
+| `holds(shift, moment)`, `merge_periods(periods)` | small helpers: a window holds the moment, both ends included; periods that touch or overlap are joined |
 
 ### 12.2 `hr.employee` in `hr_portal_eg_attendance/models/hr_employee_shifts.py` (new file)
 
