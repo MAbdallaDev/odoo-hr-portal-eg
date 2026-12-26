@@ -17,12 +17,17 @@ from odoo.tests import tagged
 from odoo.addons.hr_portal_eg.controllers.portal import HrPortal
 from odoo.addons.hr_portal_eg.tests.common import HpeHttpCommon
 from odoo.addons.hr_portal_eg.tests.test_dashboard import HPE_DASHBOARD_MAX_QUERIES
+from odoo.addons.hr_portal_eg.tests.translation_helpers import HpeArabicMixin
 
 from .common import HpeAttendanceMixin
 
 _logger = logging.getLogger(__name__)
 
+CORE_ADDON = "hr_portal_eg"
+ATTENDANCE_ADDON = "hr_portal_eg_attendance"
 LEAVE_ADDON = "hr_portal_eg_leave"
+# The five pages of level 1 that show the employee or colleagues (spec 018, SC-004)
+PAGES = ("", "/profile", "/contract", "/department", "/attendance")
 
 
 class HpeReleaseCommon(HpeAttendanceMixin, HpeHttpCommon):
@@ -149,7 +154,7 @@ class TestReleaseDashboardWage(HpeReleaseCommon):
 
 
 @tagged("post_install", "-at_install", "hpe_release")
-class TestReleaseDashboardQueries(HpeReleaseCommon):
+class TestReleaseDashboardQueries(HpeArabicMixin, HpeReleaseCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -160,6 +165,16 @@ class TestReleaseDashboardQueries(HpeReleaseCommon):
                 "requires_allocation": False,
                 "request_unit": "day",
                 "leave_validation_type": "hr",
+            }
+        )
+        cls.employee_a.write(
+            {
+                "department_id": cls.env["hr.department"]
+                .create({"name": "HPE Sales", "company_id": cls.company_a.id})
+                .id,
+                "job_id": cls.env["hr.job"]
+                .create({"name": "HPE Sales Rep", "company_id": cls.company_a.id})
+                .id,
             }
         )
 
@@ -217,3 +232,47 @@ class TestReleaseDashboardQueries(HpeReleaseCommon):
         self._make_rows(range(25))
         count = self._page_queries(25)
         self.assertLessEqual(count, HPE_DASHBOARD_MAX_QUERIES)
+
+    def _add_colleagues(self, numbers):
+        self.env["hr.employee"].create(
+            [
+                {
+                    "name": f"HPE Colleague {number}",
+                    "hpe_name_ar": f"زميل رقم {number}",
+                    "company_id": self.company_a.id,
+                    "department_id": self.employee_a.department_id.id,
+                    "job_id": self.employee_a.job_id.id,
+                    "work_location_id": self.loc_cairo.id,
+                }
+                for number in numbers
+            ]
+        )
+
+    def _arabic_queries(self, colleagues):
+        """Count the queries of the five pages in Arabic, each one warm."""
+        counts = {}
+        for page in PAGES:
+            url = f"/ar/my/ess{page}"
+            self.url_open(url, allow_redirects=False)  # fills the caches of the worker
+            self.env.flush_all()
+            self.env.invalidate_all()
+            before = self.cr.sql_log_count
+            response = self.url_open(url, allow_redirects=False)
+            counts[page or "/dashboard"] = self.cr.sql_log_count - before
+            self.assertEqual(response.status_code, 200, url)
+            self.assertIn('dir="rtl"', response.text, url)
+            if page == "/department":
+                self.assertEqual(response.text.count("زميل رقم"), colleagues)
+        return counts
+
+    def test_query_count_does_not_grow_with_colleagues(self):
+        self._hpe_arabic_setup([CORE_ADDON, ATTENDANCE_ADDON, LEAVE_ADDON], self.user_a)
+        self._hpe_login("hpe_emp_a")
+        self._add_colleagues(range(1))
+        few = self._arabic_queries(1)
+        self._add_colleagues(range(1, 25))
+        many = self._arabic_queries(25)
+        _logger.info("HPE_PAGE_QUERY_COUNT 1 colleague: %s, 25: %s", few, many)
+        self.assertEqual(many, few)
+        self.assertGreater(min(few.values()), 0)
+        self.assertLessEqual(many["/dashboard"], HPE_DASHBOARD_MAX_QUERIES)

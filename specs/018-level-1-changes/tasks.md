@@ -366,12 +366,16 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   Evidence: `make i18n` for the core and the attendance addon (`I18N_DB=hrp_i18n018a` and `b`) -> 123 and 78 entries, 0 without Arabic; only the
   two date headers changed, so the files of the earlier tasks were already complete and stay as they are. No demo name in a catalog. The `Test:`
   command -> 0 failed of 24 tests, clean log, 2026-12-26.
-- [ ] T026 In `TestReleaseDashboardQueries` (`hr_portal_eg_attendance/tests/test_release_dashboard.py`) add `test_query_count_does_not_grow_with_colleagues` (1
+- [X] T026 In `TestReleaseDashboardQueries` (`hr_portal_eg_attendance/tests/test_release_dashboard.py`) add `test_query_count_does_not_grow_with_colleagues` (1
   and 25 colleagues in the department, page in Arabic). Measure the dashboard, profile, contract, department and attendance pages (warm request) and
   fill "Measured numbers".
   Test: `make test TEST_TAGS=hpe_release CHECK_ARGS=hr_portal_eg_attendance`
   Covers: SC-004.
-  Evidence: _(command, result, date)_
+  Evidence: the `Test:` command -> 0 failed of 9 tests, clean log. Five pages in Arabic, warm, 1 and 25 colleagues: dashboard 31 / 31, profile 17 /
+  17, contract 20 / 20, department 20 / 20, attendance 21 / 21; dashboard in English with 1 and 25 records 32 / 32 (27 before this spec: 2 for the
+  header, the rest for the allowed work locations of the card). The test was green from the start, so it was seen red twice: one query per
+  colleague on the department page gave 22 / 46, on the attendance card 35 / 59. `make test ADDON=hr_portal_eg_attendance` in two parallel parts ->
+  0 failed of 239 tests (133 + 106), clean logs; `make lint` clean, 2026-12-26.
 - [ ] T027 Documents: `CHANGELOG.md` under `[1.0.0]` (login, header and menu, Arabic names, the three rules, `make demo`; correct the lines on "Tap to check
   in" and on the links); `docs/security-model.md` §3.1 (the new field on both models); `docs/architecture.md` (login, header);
   `docs/design/design-guide.md` §4 (company logo **and** name, initials, menu; still no user name on phones); `docs/odoo19-reference.md` (research §1 to
@@ -495,8 +499,8 @@ README.md` and the three addons.
 | Before this spec: tests of all addons / `hpe_security` / `hpe_release` / `make demo-test` | 1016 / 451 / 8 / 24 | `specs/006-dashboard-release-1-0/tasks.md` | 2026-12-25 |
 | Before this spec: dashboard, 1 and 25 records | 27 / 27 (warm request) | the same | 2026-12-24 |
 | Tests of all addons / `hpe_security` / `hpe_release` / `make demo-test` | | T029 | |
-| Dashboard, warm, 1 and 25 records / 1 and 25 colleagues | | T026 | |
-| Profile / contract / department / attendance, warm | | T026 | |
+| Dashboard, warm, 1 and 25 records / 1 and 25 colleagues | 32 / 32 (English) and 31 / 31 (Arabic) | T026, log lines `HPE_DASHBOARD_QUERY_COUNT`, `HPE_PAGE_QUERY_COUNT` | 2026-12-26 |
+| Profile / contract / department / attendance, warm | 17 / 20 / 20 / 21 (Arabic; the same with 1 and 25 colleagues) | T026, `HPE_PAGE_QUERY_COUNT` | 2026-12-26 |
 | Department page, 1 and 25 colleagues | 21 / 21 (Arabic, warm request) | T016 `test_queries_do_not_grow_with_colleagues` | 2026-12-26 |
 | Queries that the header adds to `/my/security` | 2 (14, Odoo's own header 12; warm request) | T010 `test_header_adds_few_queries` | 2026-12-25 |
 | Entries of `ar.po`: core / attendance / leave (before: 118 / 78 / 106) | 123 / 78 / 106 | T025 `make i18n`, `TestTranslations` | 2026-12-26 |
