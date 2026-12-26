@@ -330,8 +330,6 @@ class TestTimeOffTemplates(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
 
 @tagged("post_install", "-at_install")
 class TestTimeOffRoutes(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
-    OVERLAP = "You already have time off on some of these days."
-
     def setUp(self):
         super().setUp()
         self._hpe_login("hpe_emp_a")
@@ -380,7 +378,9 @@ class TestTimeOffRoutes(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
     def test_post_overlap_shows_fixed_message_and_refills_form(self):
         self._own_leave()
         values = self._days(name='A "quoted" <b>reason</b>')
-        tree = self._assert_refused(self.OVERLAP, values)
+        tree = self._assert_refused(
+            self._hpe_overlap_text(0, 0, self.type_free), values
+        )
         for name in ("request_date_from", "request_date_to"):
             self.assertEqual(
                 tree.xpath(f"//input[@name='{name}']/@value"), [values[name]]
@@ -394,7 +394,7 @@ class TestTimeOffRoutes(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
     def test_refused_half_day_refills_form(self):
         self._own_leave()
         tree = self._assert_refused(
-            self.OVERLAP,
+            self._hpe_overlap_text(0, 0, self.type_free),
             {
                 "holiday_status_id": str(self.type_half.id),
                 "leave_length": "half",

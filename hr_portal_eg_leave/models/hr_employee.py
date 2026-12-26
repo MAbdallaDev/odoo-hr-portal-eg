@@ -617,12 +617,68 @@ class HrEmployee(models.Model):
             document = self._hpe_leave_check_document(leave_type, upload)
         return leave_type.id, vals, new_leave, document
 
+    def _hpe_leave_conflicts(self, new_leave):
+        """Return the own requests that Odoo's check counts, the first day first.
+
+        Internal: sudo records, because the caller holds `new_leave` under sudo.
+        """
+        # The conditions of hr.leave._compute_dashboard_warning_message.
+        return new_leave.search(
+            [
+                ("employee_id", "=", self.id),
+                ("date_from", "<", new_leave.date_to),
+                ("date_to", ">", new_leave.date_from),
+                ("holiday_status_id.allow_request_on_top", "=", False),
+                ("state", "in", HPE_LEAVE_ACTIVE_STATES),
+            ],
+            order="date_from, id",
+        )
+
+    def _hpe_leave_conflict_text(self, leave):
+        """Return the sentence that names one own request that is in the way."""
+        status = self._hpe_status_labels()[leave._hpe_portal_status()]
+        first_day = format_date(self.env, leave.request_date_from)
+        if leave.request_unit_hours:
+            return self.env._(
+                "You already have an authorization on %(date)s from %(start)s to "
+                "%(end)s (%(status)s).",
+                date=first_day,
+                start=self._hpe_hour_text(leave.request_hour_from),
+                end=self._hpe_hour_text(leave.request_hour_to),
+                status=status,
+            )
+        type_name = leave.holiday_status_id.name
+        if leave.request_date_from == leave.request_date_to:
+            return self.env._(
+                "You already have time off on %(date)s: %(type)s (%(status)s).",
+                date=first_day,
+                type=type_name,
+                status=status,
+            )
+        return self.env._(
+            "You already have time off from %(start)s to %(end)s: %(type)s "
+            "(%(status)s).",
+            start=first_day,
+            end=format_date(self.env, leave.request_date_to),
+            type=type_name,
+            status=status,
+        )
+
     def _hpe_leave_check_overlap(self, new_leave):
-        # Only its truth is used: the native text lists the other leaves.
-        if new_leave.dashboard_warning_message:
+        """Refuse a request on time that is taken, and name what is in the way."""
+        # Only its truth is used: the native text may name another employee.
+        if not new_leave.dashboard_warning_message:
+            return
+        conflicts = self._hpe_leave_conflicts(new_leave)
+        if not conflicts:
             raise HpeUserError(
                 self.env._("You already have time off on some of these days.")
             )
+        message = self._hpe_leave_conflict_text(conflicts[0])
+        if len(conflicts) > 1:
+            more = self.env._("There are more requests in this period.")
+            message = f"{message} {more}"
+        raise HpeUserError(message)
 
     def _hpe_leave_has_balance(self, new_leave):
         """Tell if the allocations cover this request, counted as Odoo does at create.

@@ -4,6 +4,7 @@ from datetime import timedelta
 from werkzeug.datastructures import FileStorage
 
 from odoo.tests import tagged
+from odoo.tools.misc import format_date
 
 from odoo.addons.hr_portal_eg.tools.validation import HpeUserError
 
@@ -17,7 +18,6 @@ SCHEDULE = (
     "Please choose a working day and a time inside your working hours. "
     "For another time, please contact HR."
 )
-OVERLAP = "You already have time off on some of these days."
 BALANCE = "You do not have enough balance for this time off type."
 
 
@@ -222,13 +222,18 @@ class TestAuthorization(HpeLeaveCommon):
         self.assertFalse(leave.attachment_ids)
         self.assertTrue(self._create(14, 16))
 
+    def _overlap(self, status):
+        day = format_date(self.env, self._hpe_day(0))
+        hours = "from 09:00 to 11:00"
+        return f"You already have an authorization on {day} {hours} ({status})."
+
     def test_overlap_refused(self):
         leave = self._create(9, 11)
-        self.assertRefused(OVERLAP, 10, 12)
+        self.assertRefused(self._overlap("Pending"), 10, 12)
         self.assertTrue(self._create(14, 16))
         # Odoo counts approved hours as free, so the length would not fit either.
         leave.sudo()._action_validate(check_state=False)
-        self.assertRefused(OVERLAP, 9, 11)
+        self.assertRefused(self._overlap("Approved"), 9, 11)
 
     def test_no_allocation_no_limit(self):
         for offset in range(4):

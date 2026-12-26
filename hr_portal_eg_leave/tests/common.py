@@ -6,6 +6,7 @@ Tests never use demo data. Every date comes from the date helpers, so tests do n
 from datetime import timedelta
 
 from odoo import Command, fields
+from odoo.tools.misc import format_date
 
 from odoo.addons.hr_portal_eg.tests.common import HpeHttpCommon, HpeTestCommon
 
@@ -144,6 +145,14 @@ class HpeLeaveMixin:
         elif state == "cancel":
             leave._force_cancel()
         return leave
+
+    def _hpe_overlap_text(self, start, end, leave_type, status="Pending"):
+        """The refusal that names time off on these days (offsets of _hpe_day)."""
+        first, last = (
+            format_date(self.env, self._hpe_day(day)) for day in (start, end)
+        )
+        days = f"on {first}" if start == end else f"from {first} to {last}"
+        return f"You already have time off {days}: {leave_type.name} ({status})."
 
 
 class HpeLeaveCommon(HpeLeaveMixin, HpeTestCommon):

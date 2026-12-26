@@ -493,13 +493,17 @@ Decisions: research D12 to D17. The old tests that change are listed in research
   tests, 0 errors, 3 failed, all three only because the Arabic of T038 was not written yet; after it `TestDurations`, `TestTranslations`,
   `TestAuthorization` and `TestOverlapMessage` ran again: 0 failed of 48. `make i18n`: 116 entries, none without Arabic. Old tests that held the
   old texts ("2.50 hours", "2.0 hours", "3.0 hours") were changed: listed in research.md §2. `make test` of everything: T043.
-- [ ] T038 [US5] [STRONG] `_hpe_leave_conflicts`, `_hpe_leave_conflict_text`, `_hpe_leave_check_overlap` (contracts/methods.md §10). New file
+- [X] T038 [US5] [STRONG] `_hpe_leave_conflicts`, `_hpe_leave_conflict_text`, `_hpe_leave_check_overlap` (contracts/methods.md §10). New file
   `hr_portal_eg_leave/tests/test_overlap_message.py`, class `TestOverlapMessage` (`hpe_security`): `test_authorization_named`, `test_time_off_named`,
   `test_status_named`, `test_first_of_several`, `test_colleague_never_named`, `test_not_counted_by_odoo`, `test_unknown_reason_keeps_general_text`,
   `test_arabic_message`, `test_page_and_preview`.
   Test: `make test ADDON=hr_portal_eg_leave TEST_TAGS=/hr_portal_eg_leave:TestOverlapMessage`
   Covers: FR-029, SC-005.
-  Evidence: _(command, result, date)_
+  Evidence: 2026-12-26. Red first: 9 failures and 1 error of the fixture. Then 0 failed of 48 with `TestDurations`, `TestTranslations` and
+  `TestAuthorization` (quick run on a clone); the other tests of the leave addon passed in the run of T037. `[STRONG]`, the guard broken three
+  times in a copy: without the employee in the search `test_colleague_never_named` fails (it shows the type of the colleague), without the states
+  `test_not_counted_by_odoo` fails, without Odoo's own warning as the gate both fail. No new `sudo()`. `make i18n`: 120 entries, none without
+  Arabic. The refusal tests that held the general text now hold the exact one (research.md §2).
 - [ ] T039 [US7] The wave logo: `scripts/make_addon_images.py` writes `hr_portal_eg/static/img/hpe_demo_logo.png`; both demo companies use it. Test:
   `TestDemoData.test_companies_have_the_demo_logo`; `TestHeaderBrand.test_company_without_logo` keeps the initials tested.
   Test: `make demo-test`

@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 19:31+0000\n"
-"PO-Revision-Date: 2026-12-26 19:31+0000\n"
+"POT-Creation-Date: 2026-12-26 19:43+0000\n"
+"PO-Revision-Date: 2026-12-26 19:43+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ar\n"
@@ -535,6 +535,12 @@ msgstr "الفترة المختارة غير صحيحة."
 #. module: hr_portal_eg_leave
 #. odoo-python
 #: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid "There are more requests in this period."
+msgstr "توجد طلبات أخرى في هذه الفترة."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
 msgid "These dates include a mandatory working day."
 msgstr "تتضمن هذه التواريخ يوم عمل إلزاميًا."
 
@@ -666,6 +672,27 @@ msgstr "ساعات العمل: من"
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_detail
 msgid "Yes, withdraw"
 msgstr "نعم، اسحب الطلب"
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid ""
+"You already have an authorization on %(date)s from %(start)s to %(end)s "
+"(%(status)s)."
+msgstr "لديك بالفعل إذن يوم %(date)s من %(start)s إلى %(end)s (%(status)s)."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid ""
+"You already have time off from %(start)s to %(end)s: %(type)s (%(status)s)."
+msgstr "لديك بالفعل إجازة من %(start)s إلى %(end)s: %(type)s (%(status)s)."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid "You already have time off on %(date)s: %(type)s (%(status)s)."
+msgstr "لديك بالفعل إجازة يوم %(date)s: %(type)s (%(status)s)."
 
 #. module: hr_portal_eg_leave
 #. odoo-python
