@@ -1,3 +1,4 @@
+import base64
 from unittest import SkipTest
 
 from lxml import etree
@@ -22,6 +23,7 @@ XML_IDS = [
     "hpe_work_location_alexandria",
     "hpe_work_location_riyadh",
     "hpe_work_location_home",
+    "hpe_work_location_minya",
     "hpe_user_mona",
     "hpe_user_youssef",
     "hpe_user_mostafa",
@@ -58,6 +60,15 @@ class TestDemoData(TransactionCase):
         self.assertEqual(
             self._ref("hpe_company_nile_heights_ksa").name, "Nile Heights KSA"
         )
+
+    def test_companies_have_the_demo_logo(self):
+        with file_open("hr_portal_eg/static/img/hpe_demo_logo.png", "rb") as image:
+            logo = image.read()
+        for name in ("hpe_company_nile_heights", "hpe_company_nile_heights_ksa"):
+            with self.subTest(company=name):
+                company = self._ref(name)
+                self.assertFalse(company.uses_default_logo)
+                self.assertEqual(base64.b64decode(company.logo), logo)
 
     def test_companies_and_currencies(self):
         self.assertEqual(self._ref("hpe_company_nile_heights").currency_id.name, "EGP")
@@ -153,4 +164,4 @@ class TestDemoData(TransactionCase):
                         self.assertRegex(
                             record.hpe_name_ar or "", "^[\u0621-\u064a ]+$"
                         )
-        self.assertEqual(found, {"hr.employee": 7, "hr.work.location": 4})
+        self.assertEqual(found, {"hr.employee": 7, "hr.work.location": 5})

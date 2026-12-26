@@ -43,10 +43,11 @@ class TestAttendanceDemo(TransactionCase):
         return self.env.ref(f"hr_portal_eg.hpe_employee_{name}")
 
     def test_geofences(self):
-        for name, latitude, longitude, radius in (
-            ("cairo_hq", 30.0712, 31.0175, 150),
-            ("alexandria", 31.2001, 29.9187, 200),
-            ("riyadh", 24.7136, 46.6753, 150),
+        for name, latitude, longitude, radius, accuracy in (
+            ("cairo_hq", 30.0712, 31.0175, 150, 50),
+            ("alexandria", 31.2001, 29.9187, 200, 50),
+            ("riyadh", 24.7136, 46.6753, 150, 50),
+            ("minya", 28.1099, 30.7503, 5000, 500),
         ):
             with self.subTest(location=name):
                 location = self._location(name)
@@ -54,6 +55,7 @@ class TestAttendanceDemo(TransactionCase):
                 self.assertAlmostEqual(location.hpe_latitude, latitude, places=4)
                 self.assertAlmostEqual(location.hpe_longitude, longitude, places=4)
                 self.assertEqual(location.hpe_radius_m, radius)
+                self.assertEqual(location.hpe_max_accuracy_m, accuracy)
         self.assertFalse(self._location("home").hpe_geofence_enabled)
 
     def test_closed_attendances(self):
@@ -70,11 +72,16 @@ class TestAttendanceDemo(TransactionCase):
                     self.assertEqual(attendance.in_mode, "hpe_portal")
 
     def test_allowed_locations(self):
-        for name, location in (("mona", "cairo_hq"), ("ahmed", "riyadh")):
+        for name, *locations in (
+            ("mona", "cairo_hq"),
+            ("youssef", "alexandria"),
+            ("mostafa", "cairo_hq", "minya"),
+            ("ahmed", "riyadh"),
+        ):
             with self.subTest(employee=name):
+                allowed = self._employee(name)._hpe_allowed_work_locations()
                 self.assertEqual(
-                    self._employee(name)._hpe_allowed_work_locations(),
-                    self._location(location),
+                    set(allowed), {self._location(location) for location in locations}
                 )
 
     def test_hala_is_attendance_officer(self):

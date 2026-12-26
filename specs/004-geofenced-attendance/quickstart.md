@@ -56,6 +56,7 @@ Demo note: the native hr demo data gives new internal demo users HR manager righ
 
 Youssef: log in as `youssef`; Alexandria coordinates are accepted; Cairo HQ is refused unless Hala adds Cairo HQ to his extra
 locations (then accepted). Ahmed (`ahmed`): only Riyadh Office `24.7136, 46.6753` is accepted.
+Mostafa (`mostafa`): Cairo HQ and Minya Branch `28.1099, 30.7503` are accepted; Minya up to 5000 m away and with an accuracy up to 500 m.
 
 ## 4. History
 

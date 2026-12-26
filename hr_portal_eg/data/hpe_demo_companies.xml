@@ -12,11 +12,21 @@
         <field name="name">Nile Heights Developments</field>
         <field name="currency_id" ref="base.EGP" />
         <field name="country_id" ref="base.eg" />
+        <field
+      name="logo"
+      type="base64"
+      file="hr_portal_eg/static/img/hpe_demo_logo.png"
+    />
     </record>
     <record id="hpe_company_nile_heights_ksa" model="res.company">
         <field name="name">Nile Heights KSA</field>
         <field name="currency_id" ref="base.SAR" />
         <field name="country_id" ref="base.sa" />
+        <field
+      name="logo"
+      type="base64"
+      file="hr_portal_eg/static/img/hpe_demo_logo.png"
+    />
     </record>
 
     <!-- Sunday to Thursday, 08:00-16:00 (dayofweek: 0 = Monday, 6 = Sunday) -->
@@ -104,6 +114,13 @@
         <field name="hpe_name_ar">مكتب الرياض</field>
         <field name="location_type">office</field>
         <field name="company_id" ref="hpe_company_nile_heights_ksa" />
+        <field name="address_id" ref="base.main_partner" />
+    </record>
+    <record id="hpe_work_location_minya" model="hr.work.location">
+        <field name="name">Minya Branch</field>
+        <field name="hpe_name_ar">فرع المنيا</field>
+        <field name="location_type">office</field>
+        <field name="company_id" ref="hpe_company_nile_heights" />
         <field name="address_id" ref="base.main_partner" />
     </record>
     <record id="hpe_work_location_home" model="hr.work.location">

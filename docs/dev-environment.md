@@ -176,6 +176,7 @@ Presets that match the demo work locations of brief §13:
 | Cairo HQ, about 300 m away | 30.0739 | 31.0175 | Rejected, outside (radius 150 m) |
 | Alexandria Branch | 31.2001 | 29.9187 | Rejected for `mona` unless the branch is in her extra locations; accepted for `youssef` |
 | Riyadh Office | 24.7136 | 46.6753 | Accepted only for `ahmed` (second company) |
+| Minya Branch | 28.1099 | 30.7503 | Rejected for `mona`; accepted for `mostafa` (extra location, radius 5000 m, accuracy 500 m) |
 
 DevTools reports an accuracy of 150 m by default for an overridden position on some Chrome
 versions. If the check is rejected for "low accuracy" (maximum 50 m by default), lower the

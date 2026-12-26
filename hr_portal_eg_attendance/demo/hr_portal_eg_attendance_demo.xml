@@ -19,6 +19,20 @@
         <field name="hpe_radius_m">150</field>
         <field name="hpe_max_accuracy_m">50</field>
     </record>
+    <!-- A point in the city, not an address; the largest radius and accuracy, so that
+         check-in can be tried from anywhere in Minya. -->
+    <record id="hr_portal_eg.hpe_work_location_minya" model="hr.work.location">
+        <field name="hpe_latitude">28.1099</field>
+        <field name="hpe_longitude">30.7503</field>
+        <field name="hpe_radius_m">5000</field>
+        <field name="hpe_max_accuracy_m">500</field>
+    </record>
+    <record id="hr_portal_eg.hpe_employee_mostafa" model="hr.employee">
+        <field
+      name="hpe_extra_work_location_ids"
+      eval="[Command.link(ref('hr_portal_eg.hpe_work_location_minya'))]"
+    />
+    </record>
 
     <!-- Hala (HR officer) manages all attendances in the backend. -->
     <record id="hr_attendance.group_hr_attendance_user" model="res.groups">

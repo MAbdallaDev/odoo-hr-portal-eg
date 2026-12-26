@@ -511,11 +511,13 @@ Decisions: research D12 to D17. The old tests that change are listed in research
   Evidence: 2026-12-26. Red first in one run for T039 to T041 (`make demo-test` with own `TEST_DB`: 5 failed, 5 errors of 29): no picture. Then
   `make demo-test TEST_DB=hrp_demo018a`: 0 failed of 35, clean log. The picture (512 px) was looked at: two white waves on the purple round square
   of the mockup. `TestHeaderBrand.test_company_without_logo` was not changed (T032).
-- [ ] T040 [US7] "Minya Branch" in `hr_portal_eg/data/hpe_demo_companies.xml`, its geofence and the extra location of Mostafa in
+- [X] T040 [US7] "Minya Branch" in `hr_portal_eg/data/hpe_demo_companies.xml`, its geofence and the extra location of Mostafa in
   `hr_portal_eg_attendance/demo/hr_portal_eg_attendance_demo.xml`. Tests: `TestAttendanceDemo.test_geofences`, `test_allowed_locations`.
   Test: `make demo-test`
   Covers: FR-032, FR-017.
-  Evidence: _(command, result, date)_
+  Evidence: 2026-12-26. Red first in one run for T039 to T041 (`make demo-test` with own `TEST_DB`: 5 failed, 5 errors of 29): no Minya Branch.
+  Then `make demo-test TEST_DB=hrp_demo018a`: 0 failed of 35, clean log. Mostafa is allowed Cairo HQ and Minya Branch, Mona, Youssef and Ahmed
+  only their own location. `docs/dev-environment.md` §6, `docs/project-brief.md` §13 and the quickstart of spec 004 name the location.
 - [ ] T041 [US7] The eight types, the switch and the allocations in `hr_portal_eg_leave/demo/hr_portal_eg_leave_demo.xml` (data-model §5, research D16); the glossary
   and the README of the leave addon; the quickstarts of specs 005 and 006. Tests in `TestTimeOffDemo`: `test_only_the_short_list_is_offered`,
   `test_types_in_arabic`, `test_native_types_are_kept`, `test_demo_allocations_and_requests`.
