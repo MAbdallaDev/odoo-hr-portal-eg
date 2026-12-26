@@ -78,6 +78,14 @@ Fourth round, in `hr_portal_eg_attendance/models/hr_employee_shifts.py` (new):
 | `_hpe_attendance_status` | the same, and `hr.attendance` | domain `employee_id = self.id` |
 | `_hpe_attendance_end_left_open` | the same | one open attendance of `self`, found by the method above; only inside an accepted check-in |
 
+Fifth round, in `hr_portal_eg_leave/models/hr_employee.py`:
+
+| Method | Why sudo | Bound by |
+|---|---|---|
+| `_hpe_authorization_left` | portal users cannot read allocations and time off | `self`; the authorization type of its company, or the type of an own request |
+
+`HrPortal.home` calls `_hpe_account_header_values`; no new `sudo()` in the core addon.
+
 ## Project Structure
 
 ### Documentation (this feature)

@@ -394,7 +394,9 @@ Every other test must stay green without a change (SC-005). A red test that is n
 | `TestPageValues.test_four_weeks_shape`, `test_week_boundary`, `test_first_week_total_equals_week_total`, `test_week_total_uses_language_week_start`, `test_open_attendance_of_yesterday_has_date`, `test_query_count_independent_of_rows` (one older row), and the page tests with the four labels | fourth round: weeks of the month (D27), the forgotten check-out (D24) | T054 to T056 |
 | `TestStatusCardAndTile` (a flexible schedule; `test_card_after_check_out_is_not_checked_in` became `test_card_after_check_out`), `TestPersonaDashboards`, `TestPunchScript.test_server_accepts_what_the_script_sends` | fourth round: a frozen working hour, the texts of the states, the question | T055, T057, T060 |
 | `TestHeader*.test_edit_information_without_access` | fifth round: the link on `/my` is gone, `/my/account` itself stays guarded | T064 |
-| `TestAuthorization.test_monthly_accrual_plan`, `test_accrual_of_a_later_month`, `test_accrual_leaves_later_requests_out`, tests that expect `time_off_submitted` after an authorization | fifth round: the month decides (D29), messages of their own (D30) | T065, T066 |
+| `TestAuthorization.test_monthly_accrual_plan`, `test_accrual_of_a_later_month`, `test_accrual_leaves_later_requests_out`, tests that expect `time_off_submitted` after an authorization, the table of notice codes in `TestTimeOffPages.test_notice_code_rendered` | fifth round: the month decides (D29), messages of their own (D30) | T065, T066 |
+| `TestAuthorization.test_form_values`, `TestDetailValues.test_shape`, `TestAuthorizationRoutes.test_form_shows_the_balance_of_an_allocation` | fifth round: new keys `has_quota` and `left_text`; the form shows the sentence of D29 | T066 |
+| `TestTimeOffDemo.test_types_of_the_demo` | fifth round: the authorization type needs an allocation | T067 |
 | `Makefile` `DEMO_TEST` | the two new classes of demo tests | T018, T019 |
 
 Tests that look as if they must change, but must **not**: `TestPortalNav.test_header_photo_on_our_pages`, `test_header_unchanged_elsewhere` (a

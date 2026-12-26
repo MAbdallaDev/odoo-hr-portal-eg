@@ -743,33 +743,45 @@ showed: portal users may read their own `res.company` by RPC, so a new company f
   Test: none (documents)
   Covers: C-31, which needs no code.
   Evidence: 2026-12-27. The five settings of D28 were tried in an Odoo shell on a database with demo data, everything rolled back; the results are the table of D28.
-- [ ] T064 [US12] The block on `/my` (D30): template on `portal.side_content`, `HrPortal.home`. `tests/test_header.py`: `test_no_edit_link_for_portal_users` (Omar's and Sara's case, both
+- [X] T064 [US12] The block on `/my` (D30): template on `portal.side_content`, `HrPortal.home`. `tests/test_header.py`: `test_no_edit_link_for_portal_users` (Omar's and Sara's case, both
   copies of the block), `test_edit_link_for_internal_user`, `test_block_shows_the_arabic_name`, `test_hostile_name_in_the_block`, `test_customer_still_edits_an_address`.
-  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:<class>`
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestAccountBlock`
   Covers: FR-051.
-  Evidence: _(command, result, date)_
-- [ ] T065 [US12] The messages of an authorization (D30) in `hr_portal_eg_leave/controllers/portal.py` and the fixed text of a refused create. `TestAuthorizationMessages`: `test_submitted`, `test_withdrawn`,
+  Evidence: 2026-12-27. Class `TestAccountBlock`. Red first: 3 of its 5 tests failed (the link for three logins, the login name in place of the employee's name, the hostile name). Then
+  0 failed of 5; the whole core addon (567 tests, in three parts at once on copies of one database): only `TestTranslations.test_template_is_current`, red until T061 (a text of T058).
+  Choice: `HrPortal.home` gives `hpe_header`, and the layout sets it again after the content.
+- [X] T065 [US12] The messages of an authorization (D30) in `hr_portal_eg_leave/controllers/portal.py` and the fixed text of a refused create. `TestAuthorizationMessages`: `test_submitted`, `test_withdrawn`,
   `test_cancelled`, `test_refused_create`, `test_time_off_texts_unchanged`, in English and Arabic.
   Test: `make test ADDON=hr_portal_eg_leave TEST_TAGS=/hr_portal_eg_leave:TestAuthorizationMessages`
   Covers: FR-052.
-  Evidence: _(command, result, date)_
-- [ ] T066 [US12] [STRONG] What is left in a month (D29): one method in `models/hr_employee.py`, used by the check, the form, the preview, the balances, the page of the request and the message. New file
+  Evidence: 2026-12-27. Red first: `test_submitted`, `test_withdrawn`, `test_cancelled` and both languages of `test_refused_create` failed. Then 0 failed of 5; the whole leave addon with T066.
+  New: `_hpe_leave_is_authorization`, asked before the change, because a withdrawn request is gone.
+- [X] T066 [US12] [STRONG] What is left in a month (D29): one method in `models/hr_employee.py`, used by the check, the form, the preview, the balances, the page of the request and the message. New file
   `tests/test_authorization_quota.py`, class `TestAuthorizationQuota`: `test_pending_counts`, `test_later_request_of_the_month_counts`, `test_refused_with_the_amount`, `test_used_up`, `test_exactly_the_rest`,
   `test_later_month_is_named`, `test_past_month_shows_nothing`, `test_no_allocation_shows_nothing`, `test_allocation_without_a_plan`, `test_last_day_and_december`, `test_withdrawn_comes_back`; with HTTP
   `test_message_after_sending`, `test_number_in_the_address_ignored`, `test_same_number_everywhere`, `test_colleague_has_no_effect`. Sudo inventory of spec 005. Break two guards.
   Test: `make test ADDON=hr_portal_eg_leave TEST_TAGS=/hr_portal_eg_leave:TestAuthorizationQuota`, then the whole addon
   Covers: FR-054, FR-055.
-  Evidence: _(command, result, date)_
-- [ ] T067 [US12] Demo data (D28): the type with an allocation, the plan, one allocation for Mona, Youssef, Mostafa and Ahmed. `TestTimeOffDemo.test_authorization_quota` (8 hours this month, 8 next month
+  Evidence: 2026-12-27. `TestAuthorizationQuota` and, for the tests with HTTP, `TestAuthorizationQuotaPages`: written before the code but first run after it, so each guard was broken in a
+  copy of the addon: (1) the day of the request in place of the last day of its month: 8 failed (`test_later_request_of_the_month_counts`, `test_pending_counts` ...); (2) the new check
+  left out: 7 failed (`test_refused_with_the_amount`, `test_used_up` ...); (3) no limit for past months, the text taken from the address, and the script keeping the old text:
+  `test_past_month_shows_nothing`, `test_number_in_the_address_ignored`, `TestPreviewScript.test_authorization_balance_follows_the_month` failed. Then the whole addon: 0 failed of 392 (three parts at once), clean logs.
+  More tests than planned: `test_new_month_is_full_again`, `test_type_that_allows_a_negative_balance`, `test_time_off_request_has_no_number`. Choice: a type that HR lets go below zero
+  (Odoo's own setting) is refused only below that limit.
+- [X] T067 [US12] Demo data (D28): the type with an allocation, the plan, one allocation for Mona, Youssef, Mostafa and Ahmed. `TestTimeOffDemo.test_authorization_quota` (8 hours this month, 8 next month
   after 5 used, at most 3 each, annual balances unchanged).
   Test: `make demo-test TEST_DB=<own database>`
   Covers: FR-053.
-  Evidence: _(command, result, date)_
-- [ ] T068 [US12] The setup for HR: quickstart part 8 and the README of the leave addon: type, plan, "at the end", the cap, the start one month earlier, Odoo's form for many employees, new employees, other
+  Evidence: 2026-12-27. Red first on the old demo data: `test_authorization_quota` (four employees) and `test_types_of_the_demo`. Then a fresh database with demo data:
+  `TestTimeOffDemo` and `TestPersonaDashboards`, 0 failed of 10, clean log. `make demo-test` runs in the final gate (T062).
+- [X] T068 [US12] The setup for HR: quickstart part 8 and the README of the leave addon: type, plan, "at the end", the cap, the start one month earlier, Odoo's form for many employees, new employees, other
   numbers, answer requests before the month ends. Every step tried in the backend form by a test or a shell, not from memory.
   Test: `TestAuthorizationQuota.test_setup_of_the_quickstart` (with `Form`, as HR does it)
   Covers: FR-053.
-  Evidence: _(command, result, date)_
+  Evidence: 2026-12-27. The test does steps 1 to 4 and 6 with the forms of Odoo as a Time Off administrator, and shows the mistake of a start in the same month (0 hours): 0 failed of 1. It was
+  red until the steps were those of the screen: a milestone is created with the button "Create a milestone", not in the list of the plan. Found: Odoo does not let HR refuse an
+  allocation whose hours are already used.
+
 
 ## Dependencies and order
 
@@ -848,10 +860,10 @@ Names without a class in a row belong to the class before them. "exists" = alrea
 | SC-004 80 queries, no growth | T010, T016, T026 | `TestReleaseDashboardQueries.*`, `TestArabicPagesSecurity.test_queries_do_not_grow_with_colleagues`, `TestHeaderSecurity.test_header_adds_few_queries` |
 | SC-005 nobody sees more | T003, T010, T012, T016, T028, T029, T031 | every `hpe_security` test |
 | SC-006 coverage 90 % | T029 | the numbers in "Measured numbers" (not a test) |
-| FR-051 account block | T064 | `test_no_edit_link_for_portal_users`, `test_block_shows_the_arabic_name` |
+| FR-051 account block | T064 | `TestAccountBlock.test_no_edit_link_for_portal_users`, `test_block_shows_the_arabic_name` |
 | FR-052 messages | T065 | `TestAuthorizationMessages.*` |
 | FR-053 quota of the demo | T067, T068 | `TestTimeOffDemo.test_authorization_quota`, `TestAuthorizationQuota.test_setup_of_the_quickstart` |
-| FR-054, FR-055 what is left | T066 | `TestAuthorizationQuota.*` |
+| FR-054, FR-055 what is left | T066 | `TestAuthorizationQuota.*`, `TestAuthorizationQuotaPages.*`, `TestPreviewScript.test_authorization_balance_follows_the_month` |
 | SC-007 never two, never invented | T053, T054, T059 | `TestLeftOpen.test_never_two_open`, `TestCheckWindow.test_ten_requests_one_attendance`; the real race in T059 |
 
 ## Design rules checklist
@@ -890,6 +902,7 @@ README.md` and the three addons.
 | 32 px, 44 px, 360 px | logo, touch height, phone width | `docs/design/design-guide.md` | `grep -rnE "(32\|44\|360) px"` in the places |
 | 60, 0 and 720 | minutes before work: default, lowest, highest | `res_company.py` of the attendance addon | `grep -rnE "(60\|720) minutes\|0 to 720"` in the places |
 | 16 hours, 3 days | border of a forgotten check-out; forgotten days shown | `HPE_OPEN_HOURS`, `HPE_MISSED_LIMIT` | `grep -rnE "16 hours\|MISSED_LIMIT"` in the places |
+| 8 hours a month | quota of authorizations in the demo and in the setup for HR | `hr_portal_eg_leave_demo.xml` | `grep -rniE "8 (paid )?hours( of [a-z]+)?( in every| in each| a)? month"` in the places |
 | 90 % | lowest coverage | `fail_under` in `.coveragerc` | `grep -rn "90 \?%"` in the places |
 | `19.0.1.0.0`, `1.0.0` | versions; not changed here | the three manifests, `CHANGELOG.md` | `grep -rn "19\.0\.1\.0\.0"` in the places |
 

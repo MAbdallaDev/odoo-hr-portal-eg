@@ -103,9 +103,9 @@ Time off types, in `hr_portal_eg_leave/demo/` (no company, no country; "days" is
 | `hpe_leave_type_maternity` | Maternity leave | إجازة وضع | day | - | HR |
 | `hpe_leave_type_hajj` | Hajj leave | إجازة حج | day | - | HR |
 | `hpe_leave_type_bereavement` | Bereavement leave | إجازة وفاة | day | - | HR |
-| `hpe_leave_type_authorization` | Authorization | إذن | hour | - | manager |
+| `hpe_leave_type_authorization` | Authorization | إذن | hour | 8 hours a month (fifth round, D28) | manager |
 
-Mona, Youssef, Mostafa and Ahmed get both allocations. "Minya Branch" is in the extra locations of Mostafa.
+Mona, Youssef, Mostafa and Ahmed get both allocations, and one on the plan `hpe_leave_plan_authorization` that starts on the first day of the month before the installation. "Minya Branch" is in the extra locations of Mostafa.
 
 Sara is a customer and not an employee: her name stays as it is. A native speaker reads these texts in T030 (G-L1-085).
 

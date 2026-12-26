@@ -2,11 +2,14 @@
 
 from unittest import SkipTest
 
+from dateutil.relativedelta import TU, relativedelta
+
 from odoo import fields
 from odoo.tests import TransactionCase, tagged
 from odoo.tests.common import loaded_demo_data
 
 from odoo.addons.hr_portal_eg.tests.translation_helpers import HPE_ARABIC_LANG
+from odoo.addons.hr_portal_eg.tools.validation import HpeUserError
 
 # In the order of the form, with the unit in which a request is counted.
 DEMO_TYPES = {
@@ -83,7 +86,10 @@ class TestTimeOffDemo(TransactionCase):
         for name, leave_type in self.types.items():
             with self.subTest(type=name):
                 self.assertFalse(leave_type.company_id or leave_type.country_id)
-                self.assertEqual(leave_type.requires_allocation, name in WITH_BALANCE)
+                self.assertEqual(
+                    leave_type.requires_allocation,
+                    name in WITH_BALANCE or name == "authorization",
+                )
                 self.assertEqual(leave_type.support_document, name == "sick")
 
     def test_native_types_are_kept(self):
@@ -126,6 +132,49 @@ class TestTimeOffDemo(TransactionCase):
         pending = self.env.ref("hr_portal_eg_leave.hpe_leave_mona_pending")
         self.assertLess(approved.request_date_to, today)
         self.assertGreater(pending.request_date_from, today)
+
+    def _book(self, name, day, hours):
+        """An approved authorization, made by the portal, on a working day of all."""
+        employee = self._employee(name)
+        leave_id = employee._hpe_leave_create(
+            {
+                "request_date_from": day.isoformat(),
+                "request_hour_from": "9.0",
+                "request_hour_to": str(9.0 + hours),
+            },
+            authorization=True,
+        )
+        leave = self.env["hr.leave"].browse(leave_id)
+        leave._action_validate(check_state=False)
+        return leave
+
+    def test_authorization_quota(self):
+        """8 hours a month for each of the four, at most 3 at a time (FR-053)."""
+        today = fields.Date.today()
+        next_month = today.replace(day=1) + relativedelta(months=1)
+        # Tuesdays of one month: every calendar of the demo works on them.
+        first = next_month + relativedelta(weekday=TU(1))
+        after = next_month + relativedelta(months=1)
+        authorization = self.types["authorization"].sudo()
+        for name in WITH_ACCESS:
+            with self.subTest(employee=name):
+                employee = self._employee(name)
+                annual = employee._hpe_annual_leave_remaining_days()
+
+                def left(day, employee=employee):
+                    return employee._hpe_authorization_left(authorization, day)[
+                        "amount"
+                    ]
+
+                self.assertEqual((left(today), left(next_month)), (8, 8))
+                self._book(name, first, 3)
+                self._book(name, first + relativedelta(weeks=1), 2)
+                self.assertEqual((left(today), left(next_month)), (8, 3))
+                # Used and approved: the month after is full again, never more.
+                self.assertEqual(left(after), 8)
+                with self.assertRaisesRegex(HpeUserError, "from 1 to 3 hours"):
+                    self._book(name, first + relativedelta(weeks=2), 3.5)
+                self.assertEqual(employee._hpe_annual_leave_remaining_days(), annual)
 
     def test_demo_settings_and_roles(self):
         authorization = self.types["authorization"]

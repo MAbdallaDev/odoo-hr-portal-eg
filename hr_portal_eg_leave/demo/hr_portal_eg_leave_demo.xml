@@ -116,7 +116,7 @@
         <field name="name@ar">إذن</field>
         <field name="sequence">8</field>
         <field name="request_unit">hour</field>
-        <field name="requires_allocation" eval="False" />
+        <field name="requires_allocation" eval="True" />
         <field name="leave_validation_type">manager</field>
         <field name="company_id" eval="False" />
         <field name="country_id" eval="False" />
@@ -275,6 +275,103 @@
     </function>
     <function model="hr.leave.allocation" name="action_approve">
         <value eval="[ref('hpe_leave_alloc_ahmed_casual')]" />
+    </function>
+
+    <!-- 8 paid hours of authorizations in every month, apart from annual leave (spec 018,
+         D28). Odoo adds them at the end of a month and never above 8: unused hours are
+         not carried over. So the allocation starts one month before the first month
+         with hours; `lastcall` is what the form sets, without it this month is empty. -->
+    <record id="hpe_leave_plan_authorization" model="hr.leave.accrual.plan">
+        <field name="name">Authorizations: 8 hours a month</field>
+        <field name="company_id" eval="False" />
+        <field name="accrued_gain_time">end</field>
+    </record>
+    <record id="hpe_leave_plan_authorization_level" model="hr.leave.accrual.level">
+        <field name="accrual_plan_id" ref="hpe_leave_plan_authorization" />
+        <field name="added_value">8</field>
+        <field name="added_value_type">hour</field>
+        <field name="frequency">monthly</field>
+        <field name="first_day">1</field>
+        <field name="cap_accrued_time" eval="True" />
+        <field name="maximum_leave">8</field>
+    </record>
+    <record id="hpe_leave_alloc_mona_authorization" model="hr.leave.allocation">
+        <field name="name">Authorizations, 8 hours a month (demo)</field>
+        <field name="holiday_status_id" ref="hpe_leave_type_authorization" />
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_mona" />
+        <field name="allocation_type">accrual</field>
+        <field name="accrual_plan_id" ref="hpe_leave_plan_authorization" />
+        <field name="number_of_days">0</field>
+        <field name="state">confirm</field>
+        <field
+      name="date_from"
+      eval="(DateTime.today() + relativedelta(months=-1, day=1)).strftime('%Y-%m-%d')"
+    />
+        <field
+      name="lastcall"
+      eval="(DateTime.today() + relativedelta(months=-1, day=1)).strftime('%Y-%m-%d')"
+    />
+    </record>
+    <record id="hpe_leave_alloc_youssef_authorization" model="hr.leave.allocation">
+        <field name="name">Authorizations, 8 hours a month (demo)</field>
+        <field name="holiday_status_id" ref="hpe_leave_type_authorization" />
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_youssef" />
+        <field name="allocation_type">accrual</field>
+        <field name="accrual_plan_id" ref="hpe_leave_plan_authorization" />
+        <field name="number_of_days">0</field>
+        <field name="state">confirm</field>
+        <field
+      name="date_from"
+      eval="(DateTime.today() + relativedelta(months=-1, day=1)).strftime('%Y-%m-%d')"
+    />
+        <field
+      name="lastcall"
+      eval="(DateTime.today() + relativedelta(months=-1, day=1)).strftime('%Y-%m-%d')"
+    />
+    </record>
+    <record id="hpe_leave_alloc_mostafa_authorization" model="hr.leave.allocation">
+        <field name="name">Authorizations, 8 hours a month (demo)</field>
+        <field name="holiday_status_id" ref="hpe_leave_type_authorization" />
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_mostafa" />
+        <field name="allocation_type">accrual</field>
+        <field name="accrual_plan_id" ref="hpe_leave_plan_authorization" />
+        <field name="number_of_days">0</field>
+        <field name="state">confirm</field>
+        <field
+      name="date_from"
+      eval="(DateTime.today() + relativedelta(months=-1, day=1)).strftime('%Y-%m-%d')"
+    />
+        <field
+      name="lastcall"
+      eval="(DateTime.today() + relativedelta(months=-1, day=1)).strftime('%Y-%m-%d')"
+    />
+    </record>
+    <record id="hpe_leave_alloc_ahmed_authorization" model="hr.leave.allocation">
+        <field name="name">Authorizations, 8 hours a month (demo)</field>
+        <field name="holiday_status_id" ref="hpe_leave_type_authorization" />
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_ahmed" />
+        <field name="allocation_type">accrual</field>
+        <field name="accrual_plan_id" ref="hpe_leave_plan_authorization" />
+        <field name="number_of_days">0</field>
+        <field name="state">confirm</field>
+        <field
+      name="date_from"
+      eval="(DateTime.today() + relativedelta(months=-1, day=1)).strftime('%Y-%m-%d')"
+    />
+        <field
+      name="lastcall"
+      eval="(DateTime.today() + relativedelta(months=-1, day=1)).strftime('%Y-%m-%d')"
+    />
+    </record>
+    <function model="hr.leave.allocation" name="action_approve">
+        <value
+      eval="[ref('hpe_leave_alloc_mona_authorization'), ref('hpe_leave_alloc_youssef_authorization'), ref('hpe_leave_alloc_mostafa_authorization'), ref('hpe_leave_alloc_ahmed_authorization')]"
+    />
+    </function>
+    <function model="hr.leave.allocation" name="_process_accrual_plans">
+        <value
+      eval="[ref('hpe_leave_alloc_mona_authorization'), ref('hpe_leave_alloc_youssef_authorization'), ref('hpe_leave_alloc_mostafa_authorization'), ref('hpe_leave_alloc_ahmed_authorization')]"
+    />
     </function>
 
     <!-- Mona: a Wednesday and a Thursday about three weeks ago, approved, and about two
