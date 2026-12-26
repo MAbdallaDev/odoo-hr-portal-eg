@@ -209,6 +209,59 @@ class TestDashboardFailures(HpeDashboardHooksMixin, HpeAccessHttpCommon):
         )
         self.assertNotIn(self.employee_a.name, messages[0])
 
+    def _not_lists(self, item):
+        """Results that are not a list; each one that can holds a good item."""
+
+        def fails_late():
+            yield item
+            raise ValueError("secret detail")
+
+        return {
+            "NoneType": None,
+            "int": 5,
+            "str": "text",
+            "dict": {"key": item},
+            "tuple": (item,),
+            "generator": fails_late(),
+        }
+
+    def test_result_that_is_not_a_list(self):
+        for kind, result in self._not_lists(_card()).items():
+            with (
+                self.subTest(hook="cards", kind=kind),
+                self._patch_cards(return_value=result),
+                self._patch_tiles(return_value=[_tile()]),
+            ):
+                page, _messages = self._get()
+                self.assertFalse(page.find_class("o_hpe_card"))
+                self.assertEqual(len(page.find_class("o_hpe_tile")), 1)
+        for kind, result in self._not_lists(_tile()).items():
+            with (
+                self.subTest(hook="tiles", kind=kind),
+                self._patch_cards(return_value=[_card()]),
+                self._patch_tiles(return_value=result),
+            ):
+                page, _messages = self._get()
+                self.assertEqual(len(page.find_class("o_hpe_card")), 1)
+                self.assertFalse(page.find_class("o_hpe_tile"))
+                self.assertTrue(page.find_class("o_hpe_empty"))
+
+    def test_not_a_list_is_logged_without_content(self):
+        content = (_card(value=self.employee_a.name, subtitle="secret detail"),)
+        with (
+            self._patch_cards(return_value=content),
+            self._patch_tiles(return_value=[]),
+        ):
+            _page, messages = self._get()
+
+        self.assertEqual(
+            messages,
+            [
+                "Dashboard hook _hpe_dashboard_cards returned tuple, not a list, "
+                f"for employee {self.employee_a.id}"
+            ],
+        )
+
     def test_database_error_is_not_swallowed(self):
         error = psycopg2.errors.ReadOnlySqlTransaction
         for failing, working in (

@@ -328,13 +328,16 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   One more link than the task names, `/my/ess/x\..\web`, because `/my/ess\..` was already refused by the prefix. Guards broken one by one, both
   `*_dropped` tests red each time: `_LOCAL_PATH_RE.fullmatch`, the `%2e` test, and the search for a part `..` (put back to `"/../" not in url`).
   `make test ADDON=hr_portal_eg` in three parallel parts -> 0 failed of 516 tests (159 + 180 + 177), clean logs; `make lint` clean, 2026-12-26.
-- [ ] T022 [US4] [STRONG] `_hpe_safe_hook` in `hr_portal_eg/controllers/portal.py` accepts only a list. Tests in `TestDashboardFailures`
+- [X] T022 [US4] [STRONG] `_hpe_safe_hook` in `hr_portal_eg/controllers/portal.py` accepts only a list. Tests in `TestDashboardFailures`
   (`hr_portal_eg/tests/test_dashboard.py`): `test_result_that_is_not_a_list` (`None`, `5`, `"text"`, a dict, a tuple, a generator that would fail; for
   cards and tiles: 200, the rest of the page is there), `test_not_a_list_is_logged_without_content` (hook, type and id; not the content, not a name),
   `test_database_error_is_not_swallowed` (exists, stays green).
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestDashboardFailures`
   Covers: FR-020, US4 scenario 2.
-  Evidence: _(command, result, date)_
+  Evidence: the `Test:` command -> 0 failed of 7 tests, clean log; before the rule `test_result_that_is_not_a_list` failed for all six kinds and
+  both hooks, and the log test failed: no `ERROR` line. That run was the guard `isinstance(result, list)` missing. Second guard broken once:
+  without `except psycopg2.Error: raise`, `test_database_error_is_not_swallowed` failed for both hooks. `make test ADDON=hr_portal_eg` in three
+  parallel parts -> 0 failed of 518 tests (175 + 158 + 185), clean logs; `make lint` clean, 2026-12-26.
 - [ ] T023 [P] [US4] `_hpe_attendance_status_card` in `hr_portal_eg_attendance/models/hr_employee.py`: empty second line without an allowed work location.
   Tests in `TestStatusCardAndTile`: `test_card_without_allowed_location`, `test_card_with_extra_location_only` ("Tap to check in"),
   `test_checked_in_does_not_read_allowed_locations`.

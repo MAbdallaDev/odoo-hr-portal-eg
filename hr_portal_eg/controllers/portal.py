@@ -119,9 +119,9 @@ class HrPortal(CustomerPortal):
         return self._hpe_sort_items(cards), self._hpe_sort_items(tiles)
 
     def _hpe_safe_hook(self, employee, name):
-        """Return what the hook `name` of the employee gives, or [] when it fails."""
+        """Return the list that the hook `name` of the employee gives, or []."""
         try:
-            return getattr(employee, name)()
+            result = getattr(employee, name)()
         except psycopg2.Error:
             # The transaction is aborted: Odoo has to retry or fail the request.
             raise
@@ -131,6 +131,16 @@ class HrPortal(CustomerPortal):
                 "Dashboard hook %s failed for employee %s", name, employee.id
             )
             return []
+        # Only a list: a generator would run, and could fail, after this method.
+        if not isinstance(result, list):
+            _logger.error(
+                "Dashboard hook %s returned %s, not a list, for employee %s",
+                name,
+                type(result).__name__,
+                employee.id,
+            )
+            return []
+        return result
 
     def _hpe_is_own_url(self, url):
         """Tell whether the link stays under /my/ess, as a browser reads it."""
