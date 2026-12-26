@@ -459,12 +459,16 @@ Decisions: research D12 to D17. The old tests that change are listed in research
   lint` passed. `make i18n ADDON=hr_portal_eg` -> two new texts, both translated. With Odoo's menu taken from everyone, in a copy of the addon,
   `test_entry_of_another_addon_stays`, `test_account_links_*` and 4 more failed. `test_account_cards_back_after_revoke` is now
   `test_account_cards_gone_after_revoke`. 2026-12-26
-- [ ] T034 [US2] [STRONG] Tests only, unless one finds a defect: what a person without access reaches from the new menu. In `TestHeaderSecurity`:
+- [X] T034 [US2] [STRONG] Tests only, unless one finds a defect: what a person without access reaches from the new menu. In `TestHeaderSecurity`:
   `test_edit_information_without_access`, `test_addresses_without_access` (page, own contact refused, own extra address allowed, a colleague's contact
   refused), `test_password_page_without_access`, `test_no_access_message_only_for_employees`, `test_header_adds_few_queries` for a customer too.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestHeaderSecurity,/hr_portal_eg:TestAccountGuard`
   Covers: FR-009, FR-011, SC-004, SC-005.
-  Evidence: _(command, result, date)_
+  Evidence: the `Test:` command -> green in the run below; the code of T032 and T033 has no defect. `/my/security` costs 14 queries for an
+  employee with or without access and 13 for a customer, Odoo's own header 12. The whole addon in two parallel `make test` runs, with the code of
+  T034 to T036 -> 0 failed of 535 tests (97 + 438), clean logs; `make lint` passed. Guards broken once, in a copy of the addon: the contact guard
+  of `account_guard.py` -> `test_edit_information_without_access`, `test_addresses_without_access` and the older guard tests failed; the message
+  for everybody -> `test_no_access_message_only_for_employees` failed for the customer. 2026-12-26
 - [ ] T035 [US6] The company in a line of its own (`o_hpe_welcome_company`) in `portal_hpe_dashboard`. Test:
   `TestPortalShell.test_company_in_its_own_line` in `hr_portal_eg/tests/test_portal_shell.py`.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestPortalShell,/hr_portal_eg:TestLogicalProperties`

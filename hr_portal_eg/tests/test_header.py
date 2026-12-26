@@ -595,7 +595,7 @@ class TestHeaderSecurity(HpeHeaderPageMixin, HpeAccessHttpCommon):
     OLD = "hpe_emp_a"
     NEW = "HPE-New-Password-018"
 
-    def _logs_in(self, password):
+    def _logs_in(self, password, login="hpe_emp_a"):
         """Tell whether the real login form accepts the password."""
         self.authenticate(None, None)
         form = html.fromstring(self.url_open("/web/login").text)
@@ -603,7 +603,7 @@ class TestHeaderSecurity(HpeHeaderPageMixin, HpeAccessHttpCommon):
             "/web/login",
             data={
                 "csrf_token": form.xpath("//input[@name='csrf_token']/@value")[0],
-                "login": "hpe_emp_a",
+                "login": login,
                 "password": password,
             },
             allow_redirects=False,
@@ -698,9 +698,100 @@ class TestHeaderSecurity(HpeHeaderPageMixin, HpeAccessHttpCommon):
 
                     self.assertEqual({text for text in texts if text in header}, {*own})
 
+    def _post_address(self, partner=None, **values):
+        """Send the native address form; a new address without a partner."""
+        data = {
+            "name": "HPE Changed Name",
+            "email": "hpe.changed@example.test",
+            "phone": "+20 100 000 9999",
+            "street": "HPE Changed Street",
+            "city": "HPE Changed City",
+            "zip": "11511",
+            "country_id": str(self.env.ref("base.eg").id),
+            "address_type": "delivery",
+            **values,
+        }
+        if partner:
+            data["partner_id"] = str(partner.id)
+        return self._hpe_post("/my/address/submit", data=data)
+
+    def test_edit_information_without_access(self):
+        self._hpe_login("hpe_no_access")
+        page = html.fromstring(self.url_open("/my").text)
+        self.assertTrue(page.xpath("//a[@href='/my/account']"))
+
+        page = html.fromstring(self.url_open("/my/account").text)
+
+        [notice] = self._by_class(page, "o_hpe_notice")
+        self.assertIn("managed by HR", notice.text_content())
+        self.assertFalse(page.xpath("//form[contains(@class, 'address')]"))
+
+    def test_addresses_without_access(self):
+        own = self.employee_no_access.work_contact_id
+        self.assertEqual(own, self.user_no_access.partner_id)
+        colleague = self.employee_b.work_contact_id
+        fields = ["name", "email", "phone", "street", "city"]
+        before = (own | colleague).read(fields)
+        self._hpe_login("hpe_no_access")
+        self._header("/my/addresses")
+
+        for partner in (own, colleague):
+            with self.subTest(partner=partner.name):
+                [message] = self._post_address(partner).json()["messages"]
+                self.assertIn("managed by HR", message)
+
+        # An extra address of the own contact is not contact data of HR (G-L1-023).
+        self.assertIn("redirectUrl", self._post_address(name="HPE Extra").json())
+        extra = self.env["res.partner"].search([("name", "=", "HPE Extra")])
+        self.assertEqual((extra.parent_id, extra.type), (own, "delivery"))
+        (own | colleague).invalidate_recordset()
+        self.assertEqual((own | colleague).read(fields), before)
+
+    def test_password_page_without_access(self):
+        for login in ("hpe_no_access", "hpe_customer"):
+            with self.subTest(login=login):
+                self._hpe_login(login)
+                [link] = [
+                    url
+                    for text, url in self._menu("/my")
+                    if text == "Connection & Security"
+                ]
+                refused = self._hpe_post(
+                    link, data={"old": "wrong", "new1": self.NEW, "new2": self.NEW}
+                )
+                self.assertIn(
+                    "The old password you provided is incorrect", refused.text
+                )
+                changed = self._hpe_post(
+                    link, data={"old": login, "new1": self.NEW, "new2": self.NEW}
+                )
+                self.assertEqual(changed.status_code, 200)
+                self.assertFalse(self._logs_in(login, login))
+                self.assertTrue(self._logs_in(self.NEW, login))
+
+    def _menu(self, url):
+        return [
+            (" ".join(item.text_content().split()), item.get("href"))
+            for item in self._header(url).xpath(".//a[@role='menuitem']")
+        ]
+
+    def test_no_access_message_only_for_employees(self):
+        for login, shown in (("hpe_no_access", True), ("hpe_customer", False)):
+            with self.subTest(login=login):
+                self.authenticate(None, None)
+                self.assertTrue(self._logs_in(login, login))
+                page = self.url_open("/odoo")
+                self.assertTrue(page.url.split("?")[0].endswith("/my"))
+                self.assertEqual("does not have access to" in page.text, shown)
+
     def test_header_adds_few_queries(self):
+        for login in ("hpe_emp_a", "hpe_no_access", "hpe_customer"):
+            with self.subTest(login=login):
+                self._check_header_queries(login)
+
+    def _check_header_queries(self, login):
         model = type(self.env["hr.employee"])
-        self._hpe_login("hpe_emp_a")
+        self._hpe_login(login)
 
         def queries():
             # The first request fills the caches of the worker.
@@ -715,6 +806,8 @@ class TestHeaderSecurity(HpeHeaderPageMixin, HpeAccessHttpCommon):
         ):
             native = queries()
 
-        _logger.info("queries of /my/security: %s, native %s", with_header, native)
+        _logger.info(
+            "queries of /my/security for %s: %s, native %s", login, with_header, native
+        )
         self.assertGreater(with_header, native)
         self.assertLessEqual(with_header - native, HPE_HEADER_MAX_QUERIES)
