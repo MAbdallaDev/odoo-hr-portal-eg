@@ -18,6 +18,10 @@ ALEXANDRIA = (31.2001, 29.9187)
 RIYADH = (24.7136, 46.6753)
 CAIRO_TZ = "Africa/Cairo"
 WORK_DAYS = ("6", "0", "1", "2", "3")
+# Sunday to Thursday, 22:00 to 06:00
+NIGHT_LINES = [(day, 22, 24) for day in WORK_DAYS] + [
+    (day, 0, 6) for day in ("0", "1", "2", "3", "4")
+]
 
 
 class HpeAttendanceMixin:

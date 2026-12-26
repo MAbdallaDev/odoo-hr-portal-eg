@@ -245,6 +245,7 @@ class TestSudoInventory(HpeAttendanceCommon):
         "models/hr_employee_shifts.py": {
             "_hpe_attendance_shifts",
             "_hpe_attendance_status",
+            "_hpe_attendance_end_left_open",
         },
     }
 

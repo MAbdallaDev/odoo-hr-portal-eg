@@ -10,6 +10,7 @@ from . import test_check_state
 from . import test_check_validation
 from . import test_check_window
 from . import test_geo
+from . import test_left_open
 from . import test_native_guard
 from . import test_page_values
 from . import test_punch_script

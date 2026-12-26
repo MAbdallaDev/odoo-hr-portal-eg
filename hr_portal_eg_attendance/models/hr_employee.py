@@ -117,6 +117,9 @@ class HrEmployee(models.Model):
                 "You have approved time off today. If you are working today, please "
                 "contact HR."
             ),
+            "missed_check_out": self.env._(
+                "You did not check out on %(date)s. Please contact HR."
+            ),
             "no_location": self.env._(
                 "No work location is set for you. Please contact HR."
             ),
@@ -280,6 +283,9 @@ class HrEmployee(models.Model):
             refusal = status["refusal"]
             if state == "checked_in":
                 refusal = ("already_checked_in", {})
+        elif status["left_open"]:
+            date = format_date(self.env, status["left_open"].date)
+            refusal = ("missed_check_out", {"date": date})
         elif state == "checked_out":
             refusal = ("not_checked_in", {})
         if refusal:
@@ -314,6 +320,9 @@ class HrEmployee(models.Model):
         prefix = "hpe_in_" if action == "check_in" else "hpe_out_"
         try:
             with self.env.cr.savepoint():
+                if status["left_open"]:
+                    # Only an accepted check-in ends a forgotten attendance (D24)
+                    self._hpe_attendance_end_left_open(status["left_open"])
                 attendance = employee._attendance_action_change(geo_information)
                 attendance.write(
                     {

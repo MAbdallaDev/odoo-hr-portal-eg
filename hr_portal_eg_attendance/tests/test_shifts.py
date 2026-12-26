@@ -6,14 +6,11 @@ from odoo import Command
 from odoo.tests import tagged
 
 from ..tools.shifts import cut, extend_absences, group_shifts, work_days
-from .common import CAIRO_TZ, WORK_DAYS, HpeShiftCommon
+from .common import CAIRO_TZ, NIGHT_LINES, WORK_DAYS, HpeShiftCommon
 
 WEDNESDAY = date(2026, 12, 16)
 NOON = "2026-12-16 10:00:00"  # 12:00 in Cairo
 LAST_MOMENT = timedelta(microseconds=1)
-NIGHT = [(day, 22, 24) for day in WORK_DAYS] + [
-    (day, 0, 6) for day in ("0", "1", "2", "3", "4")
-]
 
 
 class HpeShiftCase(HpeShiftCommon):
@@ -137,7 +134,7 @@ class TestShifts(HpeShiftCase):
 
     @freeze_time(NOON)
     def test_night_shift_is_one(self):
-        self.employee_a.resource_calendar_id = self._hpe_schedule(NIGHT)
+        self.employee_a.resource_calendar_id = self._hpe_schedule(NIGHT_LINES)
         shifts = self._shifts()
         self.assertEqual(
             shifts,
@@ -190,7 +187,7 @@ class TestShifts(HpeShiftCase):
                     datetime.fromisoformat(f"{before} {opens}"),
                 )
                 # The shift of Thursday passes the change of the clock
-                self.employee_a.resource_calendar_id = self._hpe_schedule(NIGHT)
+                self.employee_a.resource_calendar_id = self._hpe_schedule(NIGHT_LINES)
                 self.assertEqual(
                     self._shifts()[day],
                     [

@@ -1,10 +1,6 @@
 from odoo.tests import tagged
 
-from .common import CAIRO_TZ, WORK_DAYS, HpeShiftCommon
-
-NIGHT = [(day, 22, 24) for day in WORK_DAYS] + [
-    (day, 0, 6) for day in ("0", "1", "2", "3", "4")
-]
+from .common import CAIRO_TZ, NIGHT_LINES, HpeShiftCommon
 
 
 @tagged("post_install", "-at_install")
@@ -171,7 +167,7 @@ class TestCheckWindow(HpeShiftCommon):
                 self._hpe_attendances().unlink()
 
     def test_late_for_the_night_shift_then_next_evening(self):
-        self.employee_a.resource_calendar_id = self._hpe_schedule(NIGHT)
+        self.employee_a.resource_calendar_id = self._hpe_schedule(NIGHT_LINES)
         self.assertCode(self._hpe_check_at("2026-12-14 00:30"), "checked_in")
         self.assertCode(
             self._hpe_check_at("2026-12-14 06:10", "check_out"), "checked_out"

@@ -656,14 +656,19 @@ UTC; `self._hpe_check` with a position of the frozen moment. Reference day: Wedn
   `test_absence_record_of_odoo_does_not_count`, `test_between_two_windows`). The whole addon in six parallel parts on clones of one installed
   database: 302 tests, 1 failed, `TestTranslations.test_template_is_current`: the new texts enter the catalogs in T061. Only
   `test_check_in_after_check_out_creates_second_attendance` and the inventory of `TestSudoInventory` had to change.
-- [ ] T054 [US11] [STRONG] The forgotten check-out (D24): `left_open`, `missed`, `_hpe_attendance_end_left_open`, step 8. New file `tests/test_left_open.py`, class
+- [X] T054 [US11] [STRONG] The forgotten check-out (D24): `left_open`, `missed`, `_hpe_attendance_end_left_open`, step 8. New file `tests/test_left_open.py`, class
   `TestLeftOpen(HpeShiftCommon)`: `test_new_day_can_start`, `test_old_day_has_no_hours_and_a_mark`, `test_note_for_hr` (language of the company, no coordinates),
   `test_hr_enters_the_time` (mode back to manual, message gone), `test_not_touched_before_an_accepted_check_in` (page, refused position, day off), `test_check_out_refused`,
   `test_overtime_after_midnight`, `test_border_next_check_in`, `test_border_16_hours`, `test_night_shift_is_not_forgotten`, `test_later_record_of_hr`,
   `test_automatic_check_out_of_odoo_first`, `test_failure_undoes_both`, `test_never_two_open`, `test_message_shows_three_days`. Break the savepoint once.
   Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestLeftOpen`
   Covers: FR-045, FR-046, SC-007.
-  Evidence: _(command, result, date)_
+  Evidence: 2026-12-26. Red first: 11 failed, 9 errors in the 19 tests. Red with a guard broken, each restored: the old attendance ended before the
+  savepoint: `test_failure_undoes_both`; the mode in the same `write` as the check-out: 4 failed. `make test ADDON=hr_portal_eg_attendance
+  TEST_TAGS=/hr_portal_eg_attendance:TestLeftOpen`: 0 failed of 19, clean log (four more than planned: the same day has no limit, a flexible schedule,
+  a start at midnight, Odoo's absence records). Whole addon in six parallel parts: 321 tests, red were only the catalogs (T061) and the place of two
+  `# sudo:` comments, corrected and green after. The facts of D24 are right: Odoo accepts the second, sets the mode back to `manual`, and its own
+  automatic check-out comes first without a mark.
 - [ ] T055 [US9] The page and the question (D26): `can_check_in`, `refusal`, `missed`, `confirm_check_out`; template, script, styles. `TestPageValues`, `TestAttendanceTemplate`:
   `test_reason_instead_of_the_button`, `test_missed_day_is_shown`, `test_dialog_only_with_one_a_day`, `test_dialog_markup` (`<dialog>`, `aria-labelledby`, focus on Cancel, 44 px).
   `TestPunchScript`: `test_confirmed_check_out`, `test_cancel_and_escape_send_nothing`, `test_no_question_without_dialog`, `test_no_question_for_check_in`.

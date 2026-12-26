@@ -302,6 +302,10 @@ Odoo allows one open attendance per employee (`_check_validity`, `hr_attendance.
 - **The old one is found by** `check_out = False`, not by `last_attendance_id`: HR may have added a later record.
 - **When is it "from an earlier day"?** Check-out has no limit because of overtime, so midnight alone cannot be the border. Current are: every attendance of the working day of
   today; and after midnight those not older than 16 hours, until the next check-in opens. 16 hours is where Odoo itself suspects an error (`:105`, filter "Errors").
+- **Flexible schedule or none**: Odoo knows no hours, so no check-in "opens"; only the 16 hours count. Without this, somebody who works from 20:00 to 01:00 could not check out.
+- **Tried (T054)**: Odoo accepts the second of check-out, sets the mode to `manual` when a check-out is typed (also when the mode is in the same `write`), and shows the record in
+  red. It also logs the change of the check-out in the chatter, beside our note.
+- **Odoo's absence records** (`technical` in both modes) are no check-in: they do not use up the working day.
 - **If HR switches on Odoo's automatic check-out**: it closes first, with its own mode and note; then there is nothing for the portal to do.
 
 ### D25: Two requests at the same moment (C-28)
@@ -369,8 +373,8 @@ customer), `TestMyHomeEntry.*`, `TestPortalEmployee.test_header_values_plain`, `
 
 ## 4. Not verified
 
-- Fourth round: everything in D21 to D27 was read in Odoo's source on 2026-12-26, nothing was run yet. T054 must prove that Odoo sets `out_mode` back and that its constraint
-  accepts the second of D24. D21 to D23 were tried in T051 and T052 and are right.
+- Fourth round: everything in D21 to D27 was read in Odoo's source on 2026-12-26, T051 to T054 then tried it: the
+  facts are right; what was made more exact stands in D22, D23 and D24.
 - OAuth and passkeys were read, not tried.
 - With `website` installed, the login, the menu and the names were tried; the colours and the width of the header were not looked at.
 - The look in a browser at 360 px, in English and Arabic: T030 (MANUAL).
