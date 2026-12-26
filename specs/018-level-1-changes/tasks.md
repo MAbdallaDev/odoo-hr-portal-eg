@@ -423,12 +423,15 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   Test: `quickstart.md` §5
   Covers: SC-001, SC-002, SC-003, US2 scenario 7.
   Evidence: _(maintainer: date, result)_
-- [ ] T031 [STRONG] Final independent review in a fresh session that wrote none of the code (`docs/implementation-guide.md` §7: a native login route, a
+- [x] T031 [STRONG] Final independent review in a fresh session that wrote none of the code (`docs/implementation-guide.md` §7: a native login route, a
   controller and `sudo()` change). It re-measures "Measured numbers" and tries the login by hand as four users. The session that implemented this spec
   does not tick it.
   Test: the report of the review; every finding is fixed or is a gap
   Covers: SC-005.
-  Evidence: _(reviewer: date, result)_
+  Evidence: review in a fresh session on 8b6dd4a: no blocker, no major, 8 minor findings (one code, two missing tests, five texts). It
+  measured the numbers again and tried the login as Mona, Omar, Sara and Karim. All 8 are fixed in the commit of this line. The reviewer
+  wrote the fixes, so two other sessions read them, `web.py` included, and found nothing. On the fixed code, `make test` in four parallel
+  parts with own databases -> 0 failed of 1122 tests (521 + 240 + 352 + 9 `hpe_release`), clean logs; `make lint` passed. 2026-12-26
 
 ## Dependencies and order
 
@@ -518,13 +521,13 @@ README.md` and the three addons.
 |---|---|---|---|
 | Before this spec: tests of all addons / `hpe_security` / `hpe_release` / `make demo-test` | 1016 / 451 / 8 / 24 | `specs/006-dashboard-release-1-0/tasks.md` | 2026-12-25 |
 | Before this spec: dashboard, 1 and 25 records | 27 / 27 (warm request) | the same | 2026-12-24 |
-| Tests of all addons / `hpe_security` / `hpe_release` / `make demo-test` | 1118 / 495 / 9 / 30 | T029 (`hpe_security` T028, `hpe_release` T026) | 2026-12-26 |
+| Tests of all addons / `hpe_security` / `hpe_release` / `make demo-test` | 1122 / 498 / 9 / 30 (1118 / 495 / 9 / 30 before the fixes of the T031 review) | T029 (`hpe_security` T028, `hpe_release` T026), then the T031 fixes | 2026-12-26 |
 | Dashboard, warm, 1 and 25 records / 1 and 25 colleagues | 32 / 32 (English) and 31 / 31 (Arabic) | T026, log lines `HPE_DASHBOARD_QUERY_COUNT`, `HPE_PAGE_QUERY_COUNT` | 2026-12-26 |
-| Profile / contract / department / attendance, warm | 17 / 20 / 20 / 21 (Arabic; the same with 1 and 25 colleagues) | T026, `HPE_PAGE_QUERY_COUNT` | 2026-12-26 |
+| Profile / contract / department / attendance, warm | 17 / 20 / 20 / 21 (Arabic; the same with 1 and 25 colleagues; the department has no manager here, a manager adds one query: 21 as in T016) | T026, `HPE_PAGE_QUERY_COUNT` | 2026-12-26 |
 | Department page, 1 and 25 colleagues | 21 / 21 (Arabic, warm request) | T016 `test_queries_do_not_grow_with_colleagues` | 2026-12-26 |
 | Queries that the header adds to `/my/security` | 2 (14, Odoo's own header 12; warm request) | T010 `test_header_adds_few_queries` | 2026-12-25 |
 | Entries of `ar.po`: core / attendance / leave (before: 118 / 78 / 106) | 123 / 78 / 106 | T025 `make i18n`, `TestTranslations` | 2026-12-26 |
-| Coverage: core / attendance / leave (before: 99 % / 100 % / 100 %) | 99 % / 100 % / 100 % (518, 239 and 352 tests) | T029 | 2026-12-26 |
+| Coverage: core / attendance / leave (before: 99 % / 100 % / 100 %) | 99 % / 100 % / 100 % (521, 240 and 352 tests; 518, 239 and 352 before the fixes of the T031 review) | T029, then the T031 fixes | 2026-12-26 |
 
 ## Definition of done (spec 018)
 
@@ -539,6 +542,6 @@ README.md` and the three addons.
 - [ ] The three catalogs are complete; `CHANGELOG.md` lists the changes under `[1.0.0]`.
 - [ ] Coverage is at least 90 % per addon; `make lint`, `make test`, `make demo-test` and `make reinstall-check` are clean.
 - [ ] `website` can be installed over the addons.
-- [ ] The final independent review is done (T031) and its findings are closed.
+- [x] The final independent review is done (T031) and its findings are closed.
 - [ ] Nothing was pushed, merged, tagged or published without the maintainer's approval.
 - [ ] [MANUAL] The quickstart passed in English and Arabic, at 360 px and from 1200 px, and a person who speaks Arabic read the texts (T030).

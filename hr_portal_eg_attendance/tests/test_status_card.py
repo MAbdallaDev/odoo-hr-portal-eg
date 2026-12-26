@@ -140,6 +140,13 @@ class TestStatusCardAndTile(HpeAttendanceCommon):
         self.assertEqual(card["subtitle"], "")
         self.assertEqual(card["url"], "/my/ess/attendance")
 
+    def test_card_with_archived_location_only(self):
+        self.assertEqual(self.employee_a.work_location_id, self.loc_cairo)
+        self.loc_cairo.active = False
+        card = self.employee._hpe_attendance_status_card()
+        self.assertEqual(card["value"], "Not checked in")
+        self.assertEqual(card["subtitle"], "")
+
     def test_card_with_extra_location_only(self):
         self.employee_a.work_location_id = False
         self.employee_a.sudo().hpe_extra_work_location_ids = self.loc_cairo

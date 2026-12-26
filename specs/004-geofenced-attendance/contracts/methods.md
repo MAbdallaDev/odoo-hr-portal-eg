@@ -48,11 +48,13 @@ Pure, no ORM. `haversine_m(a, b, a, b) == 0.0`. Raises nothing for finite inputs
     "code": str,                 # reason code, see below
     "message": str,              # fixed, translated, user-facing
     "state": "checked_in" | "checked_out" | False,   # state AFTER the call; False if not read yet (input refused)
-    "location_name": str | False,  # matched location on success, else False (nearest on "outside")
+    "location_name": str | False,  # matched location on success, else False (nearest on "outside"); shown name, see below
     "distance_m": int | False,     # rounded distance to the matched/nearest geofenced location
 }
 ```
 
+- `location_name` and the names in the messages are the ones to show: since spec 018 `_hpe_local_name()`, so the Arabic
+  name on an Arabic page when HR typed one. The name stored on the attendance stays the normal one.
 - Codes and fixed messages (English source text; `%(...)s` placeholders filled with `self.env._`):
 
 | code | ok | message |
@@ -114,9 +116,9 @@ the user's language):
 {
     "state": "checked_in" | "checked_out",
     "since": str | False,          # "08:57" today, else the language date and the time (format_time / format_datetime short, G-L1-121)
-    "since_location": str | False, # hpe_in_work_location_id name of the open attendance
+    "since_location": str | False, # hpe_in_work_location_id name of the open attendance (Arabic on an Arabic page, spec 018)
     "can_punch": bool,             # True when at least one allowed location exists
-    "location_names": [str],       # names of the allowed locations (for the info line)
+    "location_names": [str],       # names of the allowed locations, for the info line (the same)
     "today_rows": [row],
     "today_total": str,            # sum of worked_hours dated today as "H:MM" (format_duration without the leading zero, G-L1-121)
     "week_total": str,             # sum from the week start (res.lang.week_start of the user's language) to today

@@ -18,22 +18,22 @@ caller resolved the employee through `_hpe_get_portal_employee()`. `employee` be
 
 | Page | Value | Source (model.field) | Native protection | Why sudo is needed |
 |---|---|---|---|---|
-| profile | `name` | `hr.employee.name` | none on the field | portal user has no access row on `hr.employee` (research F30) |
+| profile | `name` | `hr.employee.name`, or `hpe_name_ar` on an Arabic page (since spec 018, `_hpe_local_name()`) | none on the field | portal user has no access row on `hr.employee` (research F30) |
 | profile | `avatar` | `hr.employee.avatar_128` (data URI) | none | same |
-| profile | `job_title` | `version.job_title`, else `version.job_id.name` | field: none; model: HR | same |
+| profile | `job_title` | since spec 018 `_hpe_job_title_text()`: `version.job_id.name`, or `version.job_title` when it is custom or there is no job | field: none; model: HR | same |
 | profile | `company` | `hr.employee.company_id.name` | none | same |
 | profile | `department` | `version.department_id.name` | `hr.department` read: `base.group_user` | portal is not `base.group_user` |
 | profile | `work_email`, `work_phone`, `mobile_phone` | `hr.employee.work_email`, `work_phone`, `mobile_phone` | none | same as name |
 | contract | `job_title`, `department` | as above | | |
-| contract | `manager` | `employee.parent_id.name` | none | same |
-| contract | `work_location` | `version.work_location_id.name` | `hr.work.location` read: `base.group_user` | same |
+| contract | `manager` | `employee.parent_id._hpe_local_name()` (since spec 018) | none | same |
+| contract | `work_location` | `version.work_location_id._hpe_local_name()` (since spec 018) | `hr.work.location` read: `base.group_user` | same |
 | contract | `schedule_*` | `version.resource_calendar_id` (`name`, `hours_per_week`, `schedule_type`, `flexible_hours`, `two_weeks_calendar`, `hpe_second_calendar_id`, `attendance_ids.dayofweek/hour_from/hour_to/day_period/display_type`) | calendar: HR users | same |
 | contract | `contract_type` | `version.contract_type_id.name` | field `groups="hr.group_hr_manager"` | needs manager group |
 | contract | `contract_start`, `contract_end`, `trial_end` | `version.contract_date_start`, `contract_date_end`, `trial_date_end` | field `groups="hr.group_hr_manager"` | same |
 | contract | `wage` | `version.wage` formatted with `version.currency_id` | field `groups="hr.group_hr_manager"` **and** company switch `hpe_show_wage` | only when the switch is on |
 | department | `department` | `version.department_id.name` | | |
-| department | `manager` | `department.manager_id.name` | | |
-| department | `members` | `hr.employee` search `[('current_version_id.department_id', '=', department.id), ('company_id', '=', employee.company_id.id)]`, fields `name`, `current_version_id.job_title` | model: HR | same |
+| department | `manager` | `department.manager_id._hpe_local_name()` (since spec 018) | | |
+| department | `members` | `hr.employee` search `[('current_version_id.department_id', '=', department.id), ('company_id', '=', employee.company_id.id)]`, values `_hpe_local_name()` and `_hpe_job_title_text()` (since spec 018); order by `name` | model: HR | same |
 
 The only field read **only when allowed** is `wage`. Fields not listed here are never read by this spec.
 

@@ -408,6 +408,41 @@ class TestLoginLandingSecurity(HpeLandingMixin, HpeAccessHttpCommon):
             fake.session.uid = None
             self.assertIsNone(controller._hpe_session_landing())
 
+    def test_company_of_the_request(self):
+        # `website` puts its own company in the context before the user is known.
+        from ..controllers import web
+
+        both = self._hpe_new_user("hpe_two_companies", PORTAL_EMPLOYEE_GROUPS)
+        both.company_ids |= self.company_b
+        employee = self._hpe_new_employee("HPE Two Companies", both)
+        employee.hpe_portal_enabled = True
+        cases = (
+            # The company is not one of the user: their own company counts.
+            (self.user_a, self.company_b, "/my/ess"),
+            (self.user_no_access, self.company_b, NO_ACCESS_URL),
+            (self.user_customer, self.company_b, None),
+            # The company is one of the user: it counts, as on every page.
+            (both, self.company_a, "/my/ess"),
+            (both, self.company_b, NO_ACCESS_URL),
+        )
+        for user, company, landing in cases:
+            with self.subTest(user=user.login, company=company.name):
+                context = {"allowed_company_ids": company.ids}
+                fake = SimpleNamespace(env=self.env(context=context))
+                with (
+                    patch.object(web, "request", fake),
+                    patch.object(web, "is_user_internal", return_value=False),
+                ):
+                    self.assertEqual(web.HpeHome()._hpe_landing(user.id), landing)
+
+    def test_native_routes_keep_their_rules(self):
+        from ..controllers.web import HpeHome
+
+        # Address, auth and methods are Odoo's; Odoo itself adds the type.
+        for method in (HpeHome.index, HpeHome.web_client):
+            with self.subTest(method=method.__name__):
+                self.assertLessEqual(set(method.original_routing), {"type"})
+
     def test_no_redirect_loop(self):
         flag_only = self._hpe_new_user("hpe_flag_only", "base.group_portal")
         self._hpe_new_employee("HPE Flag Only", flag_only)

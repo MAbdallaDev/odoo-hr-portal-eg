@@ -73,6 +73,19 @@ class TestArabicNameAccess(HpeAccessHttpCommon):
         # Not copy(): Odoo gives the new employee two versions of the same day.
         self.assertNotIn("hpe_name_ar", self.employee_a.copy_data()[0])
 
+    def test_change_is_in_the_chatter(self):
+        self.env.flush_all()
+        self.env.cr.precommit.run()
+        before = self.employee_a.message_ids
+        self.employee_a.with_user(self.user_officer).hpe_name_ar = "منى"
+        self.env.flush_all()
+        self.env.cr.precommit.run()
+
+        changes = (self.employee_a.message_ids - before).sudo().tracking_value_ids
+        self.assertEqual(changes.field_id.mapped("name"), ["hpe_name_ar"])
+        self.assertEqual(changes.old_value_char, NAME_AR)
+        self.assertEqual(changes.new_value_char, "منى")
+
     def test_field_in_form_for_officer_only(self):
         fields = self._form(self.user_officer).xpath("//field[@name='hpe_name_ar']")
         self.assertEqual(len(fields), 1)

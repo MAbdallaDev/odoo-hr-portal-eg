@@ -43,8 +43,9 @@ build the code again, test first.
 | OAuth | mostly opens `/web` | `auth_oauth/controllers/main.py:129` | covered by `web_client`, by reading, not tried |
 
 In step 1 of the second factor the request has no user yet (`odoo/http.py:1227-1264`): the decision must use `request.env(user=uid)`, not
-`request.env`. The address of step 2 shows only a path, never a name or an id. `/my/ess` checks the access again when it opens, so a wrong
-target gives no access.
+`request.env`. With `website`, the context then holds the website's company, and `env.company` raises when the user has no right to it (403 on
+`/web/login/totp` without a target, found by the final review T031): `_hpe_landing` then takes the user's own company, as `website` does.
+The address of step 2 shows only a path, never a name or an id. `/my/ess` checks the access again when it opens, so a wrong target gives no access.
 
 ### D4: Which people get the message
 
@@ -153,6 +154,7 @@ Every other test must stay green without a change (SC-005). A red test that is n
 | `TestStatusCardAndTile` | a new test without a location; `test_card_not_checked_in` stays (its employee has a location) | T023 |
 | `TestIsolation.test_employee_cannot_use_other_employee_ids` | `HpeHome.web_client` registers Odoo's own `/odoo/<path:subpath>` and `/scoped_app/<path:subpath>` again, so they count as routes of the addon; the test allows exactly these two rules on that endpoint, whose code never reads the path. Every other rule still may not take a parameter | T002 |
 | `TestProfileTiles.test_dashboard_shows_tiles_in_order` | it took the first place of each title in the whole page, and the new menu holds "My Profile" in the header; the same three titles, in the same order, are now looked for among the tiles only | T007 |
+| `TestReleaseDashboardQueries` | a new test with 1 and 25 colleagues, for which `setUpClass` gets a department, a job and the Arabic names; the old test stays | T026 |
 | `Makefile` `DEMO_TEST` | the two new classes of demo tests | T018, T019 |
 
 Tests that look as if they must change, but must **not**: `TestPortalNav.test_header_photo_on_our_pages`, `test_header_unchanged_elsewhere` (a

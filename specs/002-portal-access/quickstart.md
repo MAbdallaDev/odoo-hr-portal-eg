@@ -81,8 +81,8 @@ Repeat in English, then in Arabic (right to left), as Mona (Persona with access)
 
 1. Phone width 360 px (browser dev tools): the dashboard, the navigation and the breadcrumbs fit without sideways
    scrolling; breadcrumb links, navigation links and tiles are easy to tap (at least 44 px high).
-2. Header (FR-027): white with a bottom border, as wide as the page, company logo and the user's photo 32 px high;
-   the user's name is hidden on phones. On `/my` as Sara the header is Odoo's own, unchanged.
+2. Header (FR-027): white with a bottom border, as wide as the page, company logo (without one: its initials)
+   and the user's photo 32 px high, since spec 018 the company name beside the logo; the user's name is hidden on phones. On `/my` as Sara the header is Odoo's own, unchanged.
 3. Cards and tiles: two cards per row, three tiles per row, long names do not overflow; the empty state shows when
    there are no tiles.
 4. Arabic: text, breadcrumbs and navigation mirror correctly; the employee's name stays readable inside the

@@ -89,6 +89,7 @@ class TestProfileHelpers(BaseCase):
             (("ar_001", "Mona Adel", " منى عادل "), "منى عادل"),
             (("ar_001", "Mona Adel", "   "), "Mona Adel"),
             (("ar_001", "Mona Adel", ""), "Mona Adel"),
+            (("ar_SY", "Mona Adel", "منى عادل"), "منى عادل"),
             (("en_US", "Mona Adel", "منى عادل"), "Mona Adel"),
             (("ar_001", "", "منى عادل"), "منى عادل"),
         ]

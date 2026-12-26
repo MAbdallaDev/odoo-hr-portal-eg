@@ -19,7 +19,13 @@ class HpeHome(Home):
         if is_user_internal(uid):
             return None
         # The request has no user yet while the second factor is open.
-        employees = request.env(user=uid)["hr.employee"]
+        env = request.env(user=uid)
+        # Then its company is the one of the website, which may not be the user's.
+        companies = env.context.get("allowed_company_ids") or []
+        if not set(companies) <= set(env.user._get_company_ids()):
+            own = env.user.company_id.ids
+            env = env(context={**env.context, "allowed_company_ids": own})
+        employees = env["hr.employee"]
         if employees._hpe_get_portal_employee():
             return HPE_URL_PREFIX
         if employees._hpe_user_is_employee():
