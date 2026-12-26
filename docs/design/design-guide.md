@@ -98,7 +98,7 @@ rows 1 to 9. The decisions on hours, balance and names are in the [brief](spec-c
 | 8 | Demo names differed between the brief and the demo data | The names of brief §13 |
 | 9 | Spec 006 T008 described cards with a coloured side border | The white cards of section 2 |
 | 10 | Spec 003: avatar above one `<dl>` | Two `<dl>`, name and job title beside the avatar |
-| 11 | Spec 003: the wage row's `<div>` breaks the label column | Keep the id, with `display: contents` from 576 px |
+| 11 | Spec 003: the wage row's `<div>` breaks the label column | Keep the id, with `display: contents` from 576 px. Since spec 018 (C-16) the wage is a part of its own in the contract sheet |
 | 12 | Spec 003: schedule name; one schedule only | No name; a day may show a second time after "or" (new field) |
 | 13 | Spec 005 FR-006: no full or half day choice | Choice for half-day types; half day = one date, morning or afternoon |
 | 14 | Spec 005: balance in the type's label; document only when required | Read-only balance field; document field always shown |

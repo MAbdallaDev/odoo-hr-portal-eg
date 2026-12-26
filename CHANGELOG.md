@@ -35,6 +35,8 @@ The first release: level 1, the three addons `hr_portal_eg`, `hr_portal_eg_atten
   with their three dashboard tiles; the second schedule `resource.calendar.hpe_second_calendar_id`
   shown on the contract page; demo contract types, Youssef's fixed-term dates, Mona's older version
   and Karim as Sales department manager in `data/hpe_demo_contracts.xml`.
+- `hr_portal_eg`: My Contract is one sheet: company, date of issue, parties, job, contract period, the working week as a table and, only when
+  the company shows it, the wage. "Download PDF" gives the same sheet as a file in the language of the page (`/my/ess/contract/pdf`).
 - `hr_portal_eg`: the dashboard shows the cards and tiles of the installed addons, in a fixed order. A card or tile
   list that fails, or that is not a list, is logged and left out, and the rest of the page still opens; a database error still reaches
   Odoo. Cards and tiles whose link leaves `/my/ess`, also with a backslash, `%2e` or a final `..`, are dropped, and an unknown tone
@@ -102,6 +104,8 @@ The first release: level 1, the three addons `hr_portal_eg`, `hr_portal_eg_atten
   portal read and write goes through documented `sudo()` methods bound to the employee of the session (checked by
   `TestSudoInventory`); a missing and a foreign request both answer 404; state changes are POST with CSRF; native error
   texts, which may name employees, are logged and never shown.
+- `hr_portal_eg`: the contract PDF takes no id: it is always the contract of the logged-in employee, and the model checks the owner again.
+  Odoo's own `/report/...` routes cannot print it. It is sent with `Cache-Control: no-store`, and its name holds only the date.
 - `hr_portal_eg`: an uploaded file is stored under a name that ends with the extension of its content and has no hidden or
   direction characters, so a PDF sent as `run.exe` reaches HR as `run.exe.pdf`.
 - `hr_portal_eg_leave`: two requests sent at the same moment cannot both pass the overlap check; one request is limited to

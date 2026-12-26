@@ -473,3 +473,21 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A, the default of spec 005.
 - Blocking: no.
 - Resolve when: the maintainer looks at the list of a database without demo data.
+
+## G-L1-142: Nothing limits how often an employee asks for the contract PDF
+- Spec: 018
+- Context: each download starts wkhtmltopdf and keeps one server process busy for about 1.2 s (measured 2026-12-26). An employee with access who
+  asks again and again can slow a small server down. The PDFs of Odoo itself have the same property.
+- Options: A) no limit in the addon, the web server limits requests; B) keep the PDF for some minutes; C) count the downloads per employee.
+- Default chosen in the docs: A: the route needs a login with portal access, and a stored copy would be one more place with personal data.
+- Blocking: no.
+- Resolve when: the server is set up for real use, or the log shows many downloads.
+
+## G-L1-143: An SVG or WebP logo is not in the contract PDF
+- Spec: 018
+- Context: wkhtmltopdf cannot draw WebP, and an SVG may load other files while it is drawn. The page shows such a logo, the PDF shows the
+  initials of the company instead.
+- Options: A) initials in the PDF; B) convert the logo to PNG on the server.
+- Default chosen in the docs: A: PNG and JPEG are the usual formats, and nothing is converted.
+- Blocking: no.
+- Resolve when: a company has only such a logo.

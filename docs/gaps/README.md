@@ -140,3 +140,5 @@ Add one row per gap here when the level files are written:
 | G-L1-139 | [L1-part2.md](L1-part2.md) | The core addon does not extend `hr.version` | 018 | no |
 | G-L1-140 | [L1-part2.md](L1-part2.md) | Annual and casual leave have no shared balance | 018 | no |
 | G-L1-141 | [L1-part2.md](L1-part2.md) | Time off types that appear later are on the portal at once | 018 (005) | no |
+| G-L1-142 | [L1-part2.md](L1-part2.md) | Nothing limits how often an employee asks for the contract PDF | 018 | no |
+| G-L1-143 | [L1-part2.md](L1-part2.md) | An SVG or WebP logo is not in the contract PDF | 018 | no |

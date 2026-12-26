@@ -59,7 +59,12 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Active / Ended / Not started yet / Open-ended | ساري / منتهي / لم يبدأ بعد / غير محدد المدة | Status of the contract |
 | Not set | غير محدد | |
 | Not granted | غير ممنوح | State of the portal access |
-| Monthly gross wage | الأجر الشهري الإجمالي | Only on the contract page |
+| Monthly gross wage | الأجر الشهري الإجمالي | Only on the contract page and in its PDF |
+| Employment contract details | بيانات عقد العمل | Title of the contract sheet |
+| Parties / Employer | طرفا العقد / جهة العمل | Contract sheet |
+| Contract period / Wage | مدة العقد / الأجر | Contract sheet |
+| Date of issue | تاريخ الإصدار | Contract sheet |
+| Download PDF | تحميل PDF | |
 | Hours per week | ساعة في الأسبوع | After the number |
 
 ## Attendance and location

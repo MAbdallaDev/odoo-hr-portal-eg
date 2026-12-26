@@ -585,11 +585,14 @@ Decisions: research D12 to D17. The old tests that change are listed in research
   (`test_failure_is_our_own_error` and `test_old_and_future_versions_absent` were added). Guards broken in copies: without the owner check in the
   model 11 failures (`test_model_refuses_other_employees`); with an employee id taken from the address `test_values_of_the_request_ignored`
   failed, because the model refused the other employee (403).
-- [ ] T048 [US8] Documents: `CHANGELOG.md`, `docs/level-1-changes.md`, security model, glossary, README of the core addon, contracts and quickstart of spec 003, gaps;
+- [X] T048 [US8] Documents: `CHANGELOG.md`, `docs/level-1-changes.md`, security model, glossary, README of the core addon, contracts and quickstart of spec 003, gaps;
   `make i18n`.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestTranslations`
   Covers: FR-018, FR-023.
-  Evidence: _(command, result, date)_
+  Evidence: 2026-12-26, `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestTranslations`: 0 failed of 8. `make i18n`: 137 entries, none
+  without Arabic; the catalog is in the commit of T046. Changed: `CHANGELOG.md`, `docs/level-1-changes.md` (C-16 done), `docs/security-model.md`
+  (T5, T15, `hr.version`), `docs/translation-glossary.md`, `docs/design/design-guide.md`, README of the core addon, contracts and quickstart of
+  spec 003. New gaps: G-L1-142 (no limit on downloads) and G-L1-143 (SVG and WebP logos).
 - [ ] T049 Final gate of the third round: the checks of T043 again. Fill "Measured numbers".
   Test: `make coverage ADDON=<addon>` for each addon, and the commands of T043
   Covers: SC-005, SC-006.

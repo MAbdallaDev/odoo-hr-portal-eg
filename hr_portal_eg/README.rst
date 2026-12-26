@@ -10,7 +10,7 @@ employees and these pages:
 
 * the dashboard ``/my/ess``: cards with today's values and one tile per service;
 * the profile, read-only: changes go through HR;
-* the contract, without the wage unless HR turns it on;
+* the contract as one sheet, also as a PDF, without the wage unless HR turns it on;
 * the department: its manager and the colleagues.
 
 ``hr_portal_eg_attendance`` adds check-in and check-out with a geofence, and
@@ -23,6 +23,9 @@ Install
 Odoo 19 Community. Install ``hr_portal_eg`` from the Apps menu (it needs
 ``hr`` and ``portal``). Install ``hr_portal_eg_attendance`` and
 ``hr_portal_eg_leave`` the same way when you need them.
+
+The contract PDF needs ``wkhtmltopdf`` on the server, as every PDF of Odoo does.
+Without it the page works, and the button shows a message.
 
 Groups
 ======
@@ -41,8 +44,8 @@ Configuration
 
 Settings > Employee Portal (for *Portal Manager*), per company:
 
-* **Show Wage**: shows the wage on the contract page. Off by default. The wage
-  is never shown on the dashboard.
+* **Show Wage**: shows the wage on the contract page and in its PDF. Off by
+  default. The wage is never shown on the dashboard.
 * **Maximum Upload Size**: the largest file an employee may send, 1 to 25 MB
   (10 by default).
 
