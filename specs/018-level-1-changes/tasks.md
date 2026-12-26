@@ -438,13 +438,17 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
 
 Decisions: research D12 to D17. The old tests that change are listed in research §2. Texts: run `make i18n ADDON=<addon>` in the task that adds them.
 
-- [ ] T032 [US2] [STRONG] `_hpe_account_header_values` (contracts/methods.md §2.2, data-model §3.1): `has_brand` for everyone who is logged in, the name of
+- [X] T032 [US2] [STRONG] `_hpe_account_header_values` (contracts/methods.md §2.2, data-model §3.1): `has_brand` for everyone who is logged in, the name of
   the own employee record also without access. `portal_hpe_header_brand`, `portal_hpe_header_avatar` and `portal_hpe_user_menu` use them. Tests in
   `hr_portal_eg/tests/test_header.py`: the classes of T005 and T006 changed to the new rule, `test_customer_and_public_user`,
   `test_name_without_access_in_arabic`, `test_name_of_the_session_company_only`, `test_brand_for_customer`, `test_customer_of_two_companies`.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestHeaderValues,/hr_portal_eg:TestHeaderBrand,/hr_portal_eg:TestHeaderMenu,/hr_portal_eg:TestSudoInventory`
   Covers: FR-006, FR-007, FR-025, SC-002.
-  Evidence: _(command, result, date)_
+  Evidence: the `Test:` command -> 0 failed of 31 tests, clean log; before the code 16 failures and 2 errors (no `has_brand`, Odoo's logo for
+  customers, no name without access). The rest of the addon in a second parallel `make test` -> 0 failed of 494 tests; `make lint` passed. Guards
+  broken once, in a copy of the addon: the company removed from the search of the name -> `test_name_of_the_session_company_only` and
+  `test_company_of_the_session` failed; the user removed from it -> `test_customer_and_public_user`, `test_employee_without_access` and 6 more
+  failed; the company of the user instead of the session -> `test_company_of_the_session` failed. 2026-12-26
 - [ ] T033 [US2] "Addresses" and "Connection & Security" in Odoo's menu for portal users without our menu; both cards of `/my` for internal users only;
   `hpe_own_menu` leaves the controller. Tests: `TestHeaderMenu.test_account_links_without_access`, `test_account_links_for_customer`,
   `test_entry_of_another_addon_stays`, `TestMyHomeEntry.test_account_cards_*`.

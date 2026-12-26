@@ -21,7 +21,7 @@ _logger = logging.getLogger(__name__)
 # What the header may add to a warm page of Odoo (SC-004).
 HPE_HEADER_MAX_QUERIES = 3
 HOSTILE = '<script>alert(1)</script>"><img src=x onerror=alert(1)>'
-EMPTY_HEADER = {"is_employee": False, "has_menu": False, "name": "", "initials": ""}
+EMPTY_HEADER = {"has_brand": False, "has_menu": False, "name": "", "initials": ""}
 
 
 class HpeHeaderMixin:
@@ -55,7 +55,7 @@ class TestHeaderValues(HpeHeaderMixin, HpeAccessCommon):
                 self.assertEqual(
                     {key: type(value) for key, value in values.items()},
                     {
-                        "is_employee": bool,
+                        "has_brand": bool,
                         "has_menu": bool,
                         "name": str,
                         "initials": str,
@@ -66,7 +66,7 @@ class TestHeaderValues(HpeHeaderMixin, HpeAccessCommon):
         self.assertEqual(
             self._values(self.user_a),
             {
-                "is_employee": True,
+                "has_brand": True,
                 "has_menu": True,
                 "name": "HPE Employee A",
                 "initials": "NH",
@@ -76,8 +76,34 @@ class TestHeaderValues(HpeHeaderMixin, HpeAccessCommon):
     def test_employee_without_access(self):
         self.assertEqual(
             self._values(self.user_no_access),
-            {"is_employee": True, "has_menu": False, "name": "", "initials": "NH"},
+            {
+                "has_brand": True,
+                "has_menu": False,
+                "name": "HPE No Access",
+                "initials": "NH",
+            },
         )
+
+    def test_name_without_access_in_arabic(self):
+        self.env["res.lang"]._activate_lang("ar_001")
+        self.employee_no_access.hpe_name_ar = "عمر نبيل"
+
+        self.assertEqual(
+            self._values(self.user_no_access, lang="ar_001")["name"], "عمر نبيل"
+        )
+        self.assertEqual(
+            self._values(self.user_no_access, lang="en_US")["name"], "HPE No Access"
+        )
+
+    def test_name_of_the_session_company_only(self):
+        user = self.user_no_access
+        user.company_ids = [Command.link(self.company_b.id)]
+
+        own = self._values(user, allowed_company_ids=self.company_a.ids)
+        other = self._values(user, allowed_company_ids=self.company_b.ids)
+
+        self.assertEqual((own["name"], own["initials"]), ("HPE No Access", "NH"))
+        self.assertEqual((other["name"], other["initials"]), ("", "RS"))
 
     def test_internal_employee(self):
         with_flag = self._hpe_new_user(
@@ -87,30 +113,38 @@ class TestHeaderValues(HpeHeaderMixin, HpeAccessCommon):
         employee = self._hpe_new_employee("HPE Internal", self.user_internal_plain)
         employee.hpe_portal_enabled = False
 
-        for user in (with_flag, self.user_internal_plain):
+        for user, name in (
+            (with_flag, "HPE Internal Flag"),
+            (self.user_internal_plain, "HPE Internal"),
+        ):
             with self.subTest(user=user.login):
                 self.assertEqual(
                     self._values(user),
                     {
-                        "is_employee": True,
+                        "has_brand": True,
+                        "has_menu": False,
+                        "name": name,
+                        "initials": "NH",
+                    },
+                )
+
+    def test_customer_and_public_user(self):
+        self.employee_b.active = False
+        group_only = self._hpe_new_user("hpe_group_only", PORTAL_EMPLOYEE_GROUPS)
+
+        self.assertEqual(self._values(self.env.ref("base.public_user")), EMPTY_HEADER)
+        # A customer, an archived employee, and the group without an employee.
+        for user in (self.user_customer, self.user_b, group_only):
+            with self.subTest(user=user.login):
+                self.assertEqual(
+                    self._values(user),
+                    {
+                        "has_brand": True,
                         "has_menu": False,
                         "name": "",
                         "initials": "NH",
                     },
                 )
-
-    def test_customer_and_public_user_empty(self):
-        self.employee_b.active = False
-        group_only = self._hpe_new_user("hpe_group_only", PORTAL_EMPLOYEE_GROUPS)
-
-        for user in (
-            self.user_customer,
-            self.env.ref("base.public_user"),
-            self.user_b,
-            group_only,
-        ):
-            with self.subTest(user=user.login):
-                self.assertEqual(self._values(user), EMPTY_HEADER)
 
     def test_name_is_own_name_only(self):
         self.assertEqual(self._values(self.user_a)["name"], "HPE Employee A")
@@ -128,7 +162,7 @@ class TestHeaderValues(HpeHeaderMixin, HpeAccessCommon):
         self.assertEqual((own["initials"], own["has_menu"]), ("NH", True))
         self.assertEqual(
             other,
-            {"is_employee": True, "has_menu": False, "name": "", "initials": "RS"},
+            {"has_brand": True, "has_menu": False, "name": "", "initials": "RS"},
         )
 
     def test_not_callable_by_rpc(self):
@@ -247,7 +281,7 @@ class TestHeaderBrand(HpeHeaderPageMixin, HpeAccessHttpCommon):
                 "/my/ess/nothing": (0, 1),
             },
             "hpe_no_access": {"/my": (0, 1)},
-            "hpe_customer": {"/my": (0, 0)},
+            "hpe_customer": {"/my": (0, 1)},
         }
         for login, pages in cases.items():
             self._hpe_login(login)
@@ -276,12 +310,33 @@ class TestHeaderBrand(HpeHeaderPageMixin, HpeAccessHttpCommon):
             self._header("/my"), "NH", "Nile Heights Developments"
         )
 
-    def test_customer_header_native(self):
+    def test_brand_for_customer(self):
+        # A customer, and an internal user who is not an employee.
         for login in ("hpe_customer", "hpe_officer"):
             self._hpe_login(login)
             for url in ("/my", "/my/security"):
                 with self.subTest(login=login, url=url):
-                    self.assertNativeBrand(self._header(url), self.company_a)
+                    self.assertBrandWithInitials(
+                        self._header(url), "NH", "Nile Heights Developments"
+                    )
+                    self.assertNotIn("Your logo", self.url_open(url).text)
+
+    def test_customer_of_two_companies(self):
+        self.user_customer.company_ids = [Command.link(self.company_b.id)]
+        self._hpe_login("hpe_customer")
+
+        self.assertBrandWithInitials(
+            self._header("/my"), "NH", "Nile Heights Developments"
+        )
+
+        self.user_customer.company_id = self.company_b
+        self._hpe_login("hpe_customer")
+        self.assertBrandWithInitials(self._header("/my"), "RS", "Red Sea Trading")
+
+    def test_visitor_keeps_the_native_header(self):
+        self.authenticate(None, None)
+
+        self.assertNativeBrand(self._header("/my/ess/nothing"), self.env.company)
 
     def test_company_name_escaped(self):
         self.company_a.name = HOSTILE
@@ -347,7 +402,7 @@ class TestHeaderMenu(HpeHeaderPageMixin, HpeAccessHttpCommon):
     def test_native_menu_without_access(self):
         self._hpe_login("hpe_no_access")
 
-        self.assertNativeMenu(self._header("/my"), self.user_no_access.name)
+        self.assertNativeMenu(self._header("/my"), "HPE No Access")
 
     def test_native_menu_for_customer(self):
         self._hpe_login("hpe_customer")
@@ -360,10 +415,14 @@ class TestHeaderMenu(HpeHeaderPageMixin, HpeAccessHttpCommon):
         )
         self._hpe_new_employee("HPE Internal Flag", user)
 
-        for login in ("hpe_int_flag", "hpe_officer"):
+        # The officer is not an employee: the name of the login.
+        names = {
+            "hpe_int_flag": "HPE Internal Flag",
+            "hpe_officer": self.user_officer.name,
+        }
+        for login, name in names.items():
             with self.subTest(login=login):
                 self._hpe_login(login)
-                name = self.env["res.users"].search([("login", "=", login)]).name
 
                 self.assertNativeMenu(self._header("/my"), name, backend=True)
 
@@ -373,7 +432,7 @@ class TestHeaderMenu(HpeHeaderPageMixin, HpeAccessHttpCommon):
 
         self.employee_a.with_user(self.user_officer)._hpe_revoke_portal_access()
 
-        self.assertNativeMenu(self._header("/my"), self.user_a.name)
+        self.assertNativeMenu(self._header("/my"), "HPE Employee A")
 
     def test_name_escaped(self):
         self.employee_a.name = HOSTILE

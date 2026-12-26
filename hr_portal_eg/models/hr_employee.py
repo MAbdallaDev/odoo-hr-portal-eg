@@ -104,20 +104,23 @@ class HrEmployee(models.Model):
 
         It takes no argument on purpose: a page cannot ask for another person.
         """
-        values = {"is_employee": False, "has_menu": False, "name": "", "initials": ""}
+        values = {"has_brand": False, "has_menu": False, "name": "", "initials": ""}
         user = self.env.user
         if user._is_public():
             return values
-        employee = self._hpe_get_portal_employee()
-        if not employee and not self._hpe_user_is_employee():
-            return values
-        values["is_employee"] = True
-        values["initials"] = company_initials(self.env.company.name)
+        # The company of the session: always one that the login may use.
+        company = self.env.company
+        values["has_brand"] = True
+        values["initials"] = company_initials(company.name)
+        # sudo: portal users have no read access on hr.employee; own name only
+        employee = self._hpe_get_portal_employee().sudo()
         # Internal users keep the menu of Odoo: it holds the way to the backend.
-        if employee and not user._is_internal():
-            values["has_menu"] = True
-            # sudo: portal users have no read access on hr.employee; own name only
-            values["name"] = employee.sudo()._hpe_local_name()
+        values["has_menu"] = bool(employee) and not user._is_internal()
+        if not employee:
+            employee = employee.with_context(active_test=True).search(
+                [("user_id", "=", user.id), ("company_id", "=", company.id)], limit=1
+            )
+        values["name"] = employee._hpe_local_name()
         return values
 
     @api.model

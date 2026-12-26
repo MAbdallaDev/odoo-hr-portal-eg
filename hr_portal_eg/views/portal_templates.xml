@@ -152,7 +152,7 @@
         </xpath>
     </template>
 
-    <!-- Logo and name of the company, for every employee and on every page. Priority 5: the
+    <!-- Logo and name of the company, for everyone logged in and on every page. Priority 5: the
          website addon replaces the native logo, so this template has to come before it. -->
     <template
     id="portal_hpe_header_brand"
@@ -167,7 +167,7 @@
       />
         </xpath>
         <xpath expr="//a[hasclass('navbar-brand')]/img" position="before">
-            <t t-if="hpe_header['is_employee']">
+            <t t-if="hpe_header['has_brand']">
                 <img
           t-if="not res_company.uses_default_logo"
           class="o_hpe_brand_logo"
@@ -187,7 +187,7 @@
       expr="//a[hasclass('navbar-brand')]/img[not(@class)]"
       position="attributes"
     >
-            <attribute name="t-if">not hpe_header['is_employee']</attribute>
+            <attribute name="t-if">not hpe_header['has_brand']</attribute>
         </xpath>
     </template>
 
@@ -201,7 +201,7 @@
             <t t-set="_avatar" t-value="bool(hpe_page_key)" />
             <t
         t-set="_icon"
-        t-value="bool(not hpe_page_key and hpe_header and hpe_header['is_employee'])"
+        t-value="bool(not hpe_page_key and hpe_header and hpe_header['has_brand'])"
       />
             <t t-set="_icon_wrap_class" t-value="'o_hpe_user_icon'" />
         </xpath>
@@ -217,7 +217,7 @@
   >
         <xpath expr="//span[@t-if='_user_name']" position="before">
             <span
-        t-if="_user_name and hpe_header and hpe_header['has_menu']"
+        t-if="_user_name and hpe_header and hpe_header['name']"
         t-attf-class="#{_user_name_class}"
       >
                 <bdi t-out="hpe_header['name']" />
@@ -226,7 +226,7 @@
         <xpath expr="//span[@t-if='_user_name']" position="attributes">
             <attribute
         name="t-if"
-      >_user_name and not (hpe_header and hpe_header['has_menu'])</attribute>
+      >_user_name and not (hpe_header and hpe_header['name'])</attribute>
         </xpath>
         <xpath expr="//div[@role='menu']" position="after">
             <div
