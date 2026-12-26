@@ -613,12 +613,13 @@ Read first: research D21 to D27 and contracts/methods.md §12. Tests of this pha
 fixture `HpeShiftCommon(HpeAttendanceCommon)` in `tests/common.py`: schedule Sunday to Thursday 08:00-12:00, 12:00-16:00, Africa/Cairo; helper `_hpe_at(local_text)`, which gives
 UTC; `self._hpe_check` with a position of the frozen moment. Reference day: Wednesday 16 December 2026.
 
-- [ ] T050 [US9] The two settings: fields and constraint in `hr_portal_eg_attendance/models/res_company.py`, related fields, view (data-model §6, contracts §12.6). New file
+- [X] T050 [US9] The two settings: fields and constraint in `hr_portal_eg_attendance/models/res_company.py`, related fields, view (data-model §6, contracts §12.6). New file
   `tests/test_attendance_settings.py`, class `TestAttendanceSettings`: `test_defaults`, `test_minutes_range` (-1 and 721 refused, 0 and 720 accepted),
   `test_settings_write_own_company_only`, `test_view_shows_both`.
   Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestAttendanceSettings`
   Covers: FR-038, FR-039.
-  Evidence: _(command, result, date)_
+  Evidence: 2026-12-26. Red first: 1 failed, 3 errors of 4 (the fields did not exist). `make test ADDON=hr_portal_eg_attendance
+  TEST_TAGS=/hr_portal_eg_attendance:TestAttendanceSettings`: 0 failed of 4, clean log.
 - [ ] T051 [US9] [STRONG] Shifts without time off: `tools/shifts.py` (`group_shifts`, `work_days`), `_hpe_valid_second_calendar` in the core with `_hpe_schedule_rows` on it, and
   `_hpe_attendance_shifts` in the new `models/hr_employee_shifts.py`. New file `tests/test_shifts.py`, class `TestShifts(HpeShiftCommon)`: `test_window_of_a_normal_day`,
   `test_gap_inside_a_schedule_stays_open`, `test_second_schedule_counts`, `test_second_schedule_apart`, `test_second_schedule_of_a_free_day_ignored`,

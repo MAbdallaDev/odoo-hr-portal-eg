@@ -4,6 +4,7 @@ from . import test_allowed_locations
 from . import test_attendance_controller
 from . import test_attendance_demo
 from . import test_attendance_security
+from . import test_attendance_settings
 from . import test_check_decision
 from . import test_check_state
 from . import test_check_validation
