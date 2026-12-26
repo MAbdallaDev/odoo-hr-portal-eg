@@ -702,14 +702,20 @@ UTC; `self._hpe_check` with a position of the frozen moment. Reference day: Wedn
   Evidence: 2026-12-27. Red first: 3 errors of 3 (no filter, no warning). `TestLeftOpenBackend`, `TestLeftOpen` and `/hr_portal_eg:TestSecondSchedule`
   on a clone with both addons updated: 0 failed of 32, clean log. The help of "Second Schedule" names check-in; time off and overtime keep the main
   schedule.
-- [ ] T059 [US9] [STRONG] Security. New file `tests/test_attendance_rules_security.py`, class `TestAttendanceRulesSecurity` (`hpe_security`): `test_data_of_a_colleague_has_no_effect`
+- [X] T059 [US9] [STRONG] Security. New file `tests/test_attendance_rules_security.py`, class `TestAttendanceRulesSecurity` (`hpe_security`): `test_data_of_a_colleague_has_no_effect`
   (attendance, time off, schedule), `test_settings_of_another_company_have_no_effect`, `test_values_of_the_request_ignored` (`employee_id`, `company_id`, `date`, `several`, `now`),
   `test_customer_visitor_and_revoked`, `test_private_methods_not_callable`, `test_settings_not_readable_or_writable_by_rpc`, `test_opening_the_page_writes_nothing`,
   `test_nothing_personal_in_logs`; `TestSudoInventory`; the query bound of the dashboard. Break three guards. Then the real race: a server of its own on a
   free port with a throw-away database, two check-ins at once, 20 times, by a script in the scratch folder: always one attendance (G-L1-046).
   Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=hpe_security`
   Covers: FR-050, SC-004, SC-005, SC-007.
-  Evidence: _(command, result, date)_
+  Evidence: 2026-12-27. `TestAttendanceRulesOwner` (frozen clock) and `TestAttendanceRulesSecurity` (HTTP): 0 failed of 8; `hpe_security` of the addon
+  with `TestAttendanceSettings`: 0 failed of 49, clean logs; `TestSudoInventory` green. Found by the new test: every portal user could read the two
+  settings of the own company by RPC (8 red subtests); both fields now need `base.group_user`. Red with a guard broken on a copy: absences of every
+  resource: `test_data_of_a_colleague_has_no_effect`; attendances of every employee: the same; the company of the session:
+  `test_settings_of_another_company_have_no_effect`; the forgotten attendance ended by opening the page: `test_opening_the_page_writes_nothing`. Real
+  race, own server on port 8046 and a database made for it, two check-ins at once, 20 times: 0 rounds without exactly one attendance; every time one
+  `checked_in` and one `already_checked_in`, after Odoo repeated the request. The query bound is measured in T062.
 - [ ] T060 [US9] Demo data: `hpe_calendar_any_time` (data-model §6) and the demo tests with a frozen working hour. `TestAttendanceDemo.test_any_time_schedule` (a check-in on a Friday at 23:00 for
   Mostafa after HR sets it).
   Test: `make demo-test TEST_DB=<own database>`

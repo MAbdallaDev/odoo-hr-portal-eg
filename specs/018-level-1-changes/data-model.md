@@ -118,6 +118,9 @@ New fields of `res.company` in `hr_portal_eg_attendance`, with a related field o
 | `hpe_check_in_early_minutes` | `Integer`, "Check-in before work (minutes)" | 60 | constraint `_hpe_check_in_early_range`: 0 to 720, "The minutes before work must be between 0 and 720." |
 | `hpe_several_check_ins` | `Boolean`, "Several check-ins a day" | off | - |
 
+Both have `groups="base.group_user"`: Odoo lets every portal user read the own company (`base/security/ir.model.access.csv:44`), and nobody there needs them. The code of
+the portal reads them with `sudo()`, from the company of the employee.
+
 No new field on `hr.attendance`. A forgotten check-out is `check_out = check_in + 1 second`, `out_mode = technical`, `in_mode != technical` (research D24).
 
 Native fields that are read: `resource.calendar.leaves` (`date_from`, `date_to`, `resource_id`, `company_id`, `calendar_id`, `time_type`), `hr.version.resource_calendar_id`,

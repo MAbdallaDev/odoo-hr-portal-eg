@@ -10,15 +10,18 @@ class ResCompany(models.Model):
         help="0 keeps the stored positions as long as the attendance.",
     )
 
+    # Every portal user may read the own company (base/security/ir.model.access.csv)
     hpe_check_in_early_minutes = fields.Integer(
         string="Check-in before work (minutes)",
         default=60,
         help="Employees can check in from this number of minutes before their work "
         "starts until it ends.",
+        groups="base.group_user",
     )
     hpe_several_check_ins = fields.Boolean(
         string="Several check-ins a day",
         help="Employees can check in again after a check-out on the same day.",
+        groups="base.group_user",
     )
 
     _hpe_location_retention_range = models.Constraint(
