@@ -278,6 +278,8 @@ lists and mails. `Cache-Control: no-store` as on every page of the portal, `Cont
 
 ### D24: A forgotten check-out (C-27)
 
+Option F: confirmed by the maintainer, 2026-12-26. A forgotten check-out counts 0 hours until HR enters the real time.
+
 Odoo allows one open attendance per employee (`_check_validity`, `hr_attendance.py:209-250`). So a new check-in needs an answer for the old one:
 
 | Option | What happens | Verdict |
