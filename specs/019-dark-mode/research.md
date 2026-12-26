@@ -81,3 +81,25 @@ too late (`web.assets_frontend_lazy` is loaded after the page). No CSP header is
 `hr.employee._hpe_account_header_values()['has_menu']` is true exactly for a portal user who is an employee with access; the header of
 `portal_hpe_header_brand` already holds it in `hpe_header`, so the theme adds no query. With `website` installed the rendering context of a
 page holds `website`.
+
+## R8. Design A: the header menu and the footer (2026-12-27)
+
+- The header is `portal.frontend_layout` and `portal.user_dropdown`; spec 018 already extends both. The button is Odoo's own dropdown link:
+  no name, no caret, `data-bs-auto-close="outside"` so that a choice does not close the menu. Bootstrap keeps `aria-expanded`.
+- Languages: `frontend_languages` and `url_localized`, as `portal.language_selector` uses them. Without `website` Odoo switches by the plain
+  link; `js_change_lang` is kept for `website`.
+- Footer: `web.frontend_layout`; the line reuses `web.brand_promotion`, so "Powered by" comes translated by Odoo. The login page of
+  Odoo 19 has no footer at all (`no_footer`), so nothing changes there; reset password and error pages keep the language.
+- Job title: `_hpe_account_header_values` returns it for an employee with access only. One more query; the header stays at 3 added.
+
+### Tests of spec 018 that changed, and why
+
+| Test (`test_header.py`) | Change |
+|---|---|
+| `EMPTY_HEADER`, `TestHeaderValues.test_keys_and_plain_values` and the tests that compare the whole dictionary | new key `job_title` |
+| `TestHeaderValues.test_query_count` | 3 queries instead of 2 for an employee with access (job title) |
+| `TestHeaderMenu.assertNativeMenu` | a portal user has no name on the button; internal users as before |
+| `TestHeaderMenu.test_three_items_in_order`, `test_name_escaped` | the name is read in the menu, not on the button |
+
+New: `test_job_title_of_the_menu`. `TestHeaderBrand` and `TestHeaderDesign` did not change. In `test_theme.py`, `TestThemeButton` (spec 019,
+T003) became `TestThemeChoice`; its checks of size and of the header row moved to `TestAccountButton.test_size`.

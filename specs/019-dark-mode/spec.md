@@ -27,23 +27,43 @@ Mona uses her phone in dark mode. Her portal is dark too, without any setting.
 
 ### User Story 2 - I choose myself (Priority: P1)
 
-A button in the header changes between light and dark, whatever the device says.
+In the menu of my account I choose Light, Dark or Auto. Auto follows the device and is the default.
 
 **Acceptance Scenarios**:
 
-1. **Given** a light page, **When** Mona presses the button, **Then** the page is dark at once, and stays dark on the next pages and after
-   she closes the browser.
+1. **Given** a light page, **When** Mona chooses Dark, **Then** the page is dark at once, and stays dark on the next pages and after she
+   closes the browser.
 2. **Given** she chose light on a dark phone, **When** a page loads, **Then** it is never dark for a moment first.
-3. **Given** a screen reader, **Then** the button is named "Dark mode" ("الوضع الداكن" on an Arabic page) and says whether it is on.
-4. **Given** a keyboard only, **Then** the button is reached with Tab, shows where the focus is and is pressed with Enter or Space.
-5. **Given** the browser blocks its storage, **Then** the button still changes the page that is open.
+3. **Given** she chooses Auto again, **Then** the page follows the device.
+4. **Given** a screen reader, **Then** each choice has a name and says whether it is chosen.
+5. **Given** a keyboard only, **Then** the menu opens and each choice is reached, shows where the focus is and is chosen.
+6. **Given** the browser blocks its storage, **Then** a choice still changes the page that is open.
+
+### User Story 4 - A calm header and footer (Priority: P1)
+
+The maintainer tried dark mode and chose design A on 2026-12-27. The header holds the company on one side and one round button on the
+other; everything about the account is in the menu under it.
+
+**Acceptance Scenarios**:
+
+1. **Given** Mona, **When** a page loads, **Then** the header shows the company and one round button with her photo or an icon: no name,
+   no caret, no button of its own for dark mode.
+2. **Given** she opens the menu, **Then** it holds, in order: her name with the job title in small text (not a link); My Profile; Password;
+   a line; Language; Appearance; a line; Log out. My Profile, Password and Log out are plain rows: icon and text, no border and no box, a
+   soft background on hover and a ring on focus. Only Language and Appearance are segmented controls; the chosen part has a check mark and
+   bold text, not only another colour.
+3. **Given** Omar (employee without access) or Sara (customer), **Then** the same button, and Odoo's menu with Addresses and Connection &
+   Security as before, plus Language. No name line and no Appearance.
+4. **Given** a logged-in portal user, **Then** the footer is one centred line, "© company · Powered by Odoo", with no language there.
+5. **Given** a visitor (login, reset password), **Then** the footer keeps the language, because there is no menu.
+6. **Given** a phone at 360 px, **Then** the menu fits without sideways scrolling, left to right and right to left.
 
 ### User Story 3 - Nobody else is affected (Priority: P1)
 
 **Acceptance Scenarios**:
 
-1. **Given** Sara (customer), Omar (employee without access), Karim (internal user) or a visitor who is not logged in, **Then** every page is
-   as before and has no button.
+1. **Given** Sara (customer), Omar (employee without access), Karim (internal user) or a visitor who is not logged in, **Then** no page is
+   dark and no menu holds Appearance.
 2. **Given** Mona downloads her contract as PDF, or prints a page, **Then** it is light.
 
 ## Scope: where dark mode applies
@@ -57,18 +77,21 @@ A button in the header changes between light and dark, whatever the device says.
 | Backend (`/odoo`), emails, the contract PDF, printing | no |
 | Any page that the `website` app draws | no: the theme of the website owns its colours |
 
-"Yes" holds only for a portal user who is an employee with access, the same persons who get our menu under their name. Dark is never
-half applied: a page either has the button and both modes, or it is as before.
+"Yes" holds only for a portal user who is an employee with access, the same persons who get our menu. Dark is never half applied: a page
+either has Appearance in its menu and both modes, or it stays light.
+
+The round button, its menu and the one-line footer are for every logged-in **portal** user, on every page Odoo draws for them, dark or not.
+Internal users, visitors and pages drawn by `website` keep the header and footer they had.
 
 ## Requirements *(mandatory)*
 
 - **FR-001**: Dark mode MUST apply to the pages marked "yes" above, for a portal employee with access, and to them only.
-- **FR-002**: Every other page and person MUST get the page as before, with no button.
+- **FR-002**: Every other page and person MUST stay light, with no Appearance choice and no script of ours.
 - **FR-003**: Without a stored choice a page MUST follow `prefers-color-scheme`, with and without JavaScript.
-- **FR-004**: The header MUST hold a button: a name for screen readers in English and Arabic, its state (`aria-pressed`), usable by
-  keyboard, at least 44 px high and wide. Without JavaScript it is not shown.
-- **FR-005**: The choice MUST be remembered in the browser (`localStorage`, key `hpe_theme`, values `light` or `dark`; any other value is
-  ignored). Nothing is sent to the server or stored in the database.
+- **FR-004**: On the pages of dark mode the menu of the account MUST hold Appearance: Light, Dark, Auto, each with a name for screen
+  readers in English and Arabic and its state (`aria-checked`), usable by keyboard, at least 44 px high. Without JavaScript it is not shown.
+- **FR-005**: Light and Dark MUST be remembered in the browser (`localStorage`, key `hpe_theme`, values `light` or `dark`). Auto removes
+  the value; a missing or any other value means Auto. Nothing is sent to the server or stored in the database.
 - **FR-006**: A stored choice MUST be applied before the content of the page is drawn.
 - **FR-007**: Colours MUST come from one set of variables with a light and a dark value. No style or template of the three addons holds a
   colour of its own outside the theme file.
@@ -78,17 +101,26 @@ half applied: a page either has the button and both modes, or it is as before.
 - **FR-010**: The contract PDF and printed pages MUST stay light.
 - **FR-011**: The pages of attendance, with the check-out dialog of spec 018, MUST be readable in dark mode (checked after 018 is merged).
 
+- **FR-012**: For a portal user the header MUST hold one round button of at least 44 px for the menu, with the photo (our pages) or an
+  icon, named "My account" / "حسابي", with `aria-expanded`; no name, no caret, no other button.
+- **FR-013**: The menu MUST be as User Story 4 says. The job title shown is the own one, read for the logged-in employee only.
+- **FR-014**: Language MUST use Odoo's own list of languages and its own links (the same page after the switch), with no list of ours; it
+  is hidden with one language. Two or three languages are a segmented control, more are a list.
+- **FR-015**: The footer of a logged-in portal user MUST be one centred line with the company and Odoo's own "Powered by Odoo", with no
+  language. The footer of visitors, internal users and pages of `website` MUST be as before.
+- **FR-016**: The menu MUST fit at 360 px in both directions.
+
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: Every colour pair of the contrast table in `research.md` reaches its ratio in light and in dark, calculated by a test.
-- **SC-002**: No page outside the scope table changes: no marker, no button, no script of ours.
+- **SC-002**: No page outside the scope table turns dark: no marker, no Appearance, no script of dark mode.
 - **SC-003**: Pictures of the pages in light and dark, English and Arabic, on a desktop and at 360 px show no unreadable part.
-- **SC-004**: The button adds no database query.
+- **SC-004**: Dark mode adds no database query; the job title of the menu adds one.
 
 ## Edge cases
 
 - A logo of a company is made for white paper: in dark it sits on a light backing, so a dark logo stays visible.
-- The user chose dark, then access is revoked: the next page is light and has no button; the stored choice stays in the browser.
+- The user chose dark, then access is revoked: the next page is light and has no Appearance; the stored choice stays in the browser.
 - Two tabs: the other tab takes the choice at its next page.
 - A browser without `:has()` (older than 2023): pages stay light.
 
@@ -98,10 +130,15 @@ half applied: a page either has the button and both modes, or it is as before.
 |---|---|---|---|
 | 1 | Pages outside our scope | stay light (safest) | dark everywhere in the portal |
 | 2 | `website` installed | no dark mode on the pages it draws | dark on top of the theme of the website |
-| 3 | The button | two states; a press stores the choice for good | a third "as the device" state: clear the browser data to get it back |
+| 3 | The choice | Light, Dark, Auto in the menu (design A, the maintainer, 2026-12-27) | the button of the header with two states (built first, replaced) |
 | 4 | Where the choice is kept | the browser | a field of the user (a write route and a database change) |
 | 5 | Field edges in light mode | darker than Odoo's, on our pages only, to reach 3:1 | Odoo's light grey edge (1.3:1) |
 | 6 | Other changes of light mode, on the same pages | a 2 px focus outline on buttons and fields; the language button of the footer takes the text colour, not Odoo's light orange (2.2:1) | leaving them below AA |
+| 7 | Photo on the round button | on our pages; an icon on other pages, as spec 018 did (the photo costs 5 queries) | the photo everywhere |
+| 8 | Internal users on portal pages | keep Odoo's header, menu and footer of before | the new menu for them too |
+| 9 | Appearance on a page that stays light (`/my/account`, 404) | not shown: the choice would change nothing there | shown everywhere |
+| 10 | Names of the languages | Odoo's own ("English (US)") | short names of ours |
+| 11 | A choice in the menu | the menu stays open | it closes after each press |
 
 ## Out of scope
 

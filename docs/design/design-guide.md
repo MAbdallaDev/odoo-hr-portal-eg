@@ -51,9 +51,13 @@ Odoo portal it is a light orange.
 
 - Odoo's header on every portal page of an employee: white with a bottom border; on our pages as wide as the page. Company logo **and**
   name; without a logo, a 32 px box with the initials of the company (first two words). A long name is cut, never wrapped.
-- User photo (Odoo's `_avatar` option) on our pages, a user icon on the others (G-L1-137); logo, photo and icon are 32 px. No user name on
-  phones.
-- One menu under the user: My Profile, Password, Log out, each at least 44 px high.
+- User photo (Odoo's `_avatar` option) on our pages, a user icon on the others (G-L1-137); logo, photo and icon are 32 px. For a portal
+  user it sits in one round 44 px button named "My account", with no name and no caret (spec 019, design A). Internal users keep Odoo's
+  button.
+- The menu under it, rows at least 44 px high. Employee: name and job title; My Profile, Password; Language; Appearance; Log out. Others:
+  Odoo's menu with Addresses and Connection & Security, plus Language. Rows are plain (icon and text, no box); only Language and Appearance
+  are segmented (`o_hpe_segments`), the chosen part with a check mark and bold text.
+- Footer of a portal user: one centred line, "© company · Powered by Odoo". Visitors and internal users keep Odoo's footer.
 - One `btn-primary` per screen; a second action, such as Request authorization, is `btn-outline-primary`.
   `btn-outline-danger` opens a confirmation, `btn-danger` confirms it, `btn-link` is for Back.
 - `o_hpe_choice`: two radio buttons in boxes, for full or half day and for morning or afternoon.
@@ -83,7 +87,7 @@ attendance, `fa-calendar` time off, `fa-map-marker` check in/out. Decorative ico
 | 004 | Order: status, button, result, information lines, totals, today, last 4 weeks; the weeks are four tabs (`o_hpe_weeks`, Bootstrap tabs) with dates and total, in a second column from 992 px |
 | 005 | List as cards below 768 px, table above; balances fill the row. Form: type with read-only balance, full or half day, dates (or date and half), duration, reason, document |
 | 006 | Card order of section 8 (decision 2); Arabic and 360 px check of every page. Its "no dark mode in 1.0" was changed by spec 019 |
-| 019 | Dark mode: follows the device, a button in the header changes it; text 4.5:1, field edges and focus 3:1 in both modes |
+| 019 | Dark mode: follows the device, Appearance in the account menu changes it; text 4.5:1, field edges and focus 3:1 in both modes |
 
 ## 8. Decisions on the conflicts with the specs
 

@@ -5,9 +5,9 @@
 ## Summary
 
 One theme file in `hr_portal_eg` holds the dark values of the colour variables and is applied by a media query or by an attribute on
-`<html>`, only on pages that carry the marker `.o_hpe_theme`. The layout adds the marker, a button in the header and a small inline script
-that applies the stored choice before the content is drawn. An Interaction runs the button. No model field, no route, no new library, no
-change of Odoo's core.
+`<html>`, only on pages that carry the marker `.o_hpe_theme`. The layout adds the marker and a small inline script that applies the stored
+choice before the content is drawn; the menu of the account holds Appearance, run by an Interaction. Design A (2026-12-27) also makes the
+header one round button with that menu, and the footer one line. No model field, no route, no new library, no change of Odoo's core.
 
 ## Technical context
 
@@ -19,10 +19,13 @@ no new security rule.
 | File | Change |
 |---|---|
 | `hr_portal_eg/static/src/scss/hpe_theme.scss` | new: the only file with colour values |
-| `hr_portal_eg/views/portal_theme_templates.xml` | new: marker, inline script, button (inherits `portal.frontend_layout`) |
-| `hr_portal_eg/static/src/interactions/theme_toggle.js` | new: the button |
+| `hr_portal_eg/views/portal_theme_templates.xml` | new: marker, inline script, Appearance (inherits `portal.frontend_layout`) |
+| `hr_portal_eg/static/src/interactions/theme_choice.js` | new: Appearance |
 | `hr_portal_eg/__manifest__.py` | the three files above |
-| `hr_portal_eg/tests/test_theme.py`, `test_theme_script.py`, `theme_runner.js` | new |
+| `hr_portal_eg/views/portal_templates.xml` | the round button, the two menus, Language, the footer |
+| `hr_portal_eg/static/src/scss/hpe_portal.scss` | button, menu and footer |
+| `hr_portal_eg/models/hr_employee.py` | the own job title in the values of the header |
+| `hr_portal_eg/tests/test_theme.py`, `test_theme_script.py`, `theme_runner.js`, `test_account_menu.py` | new |
 | SCSS of the leave and attendance addons | nothing: they use variables only already |
 | `docs/design/design-guide.md` | §1 the theme file, §7 and §8 dark mode is built |
 
@@ -49,19 +52,26 @@ them other values. Our own additions: `--o-hpe-control-border`, `--o-hpe-focus` 
 **Both modes, on themed pages only.** Edges of fields take `--o-hpe-control-border` and focus gets a 2 px `--o-hpe-focus` outline: Odoo's own
 edge (1.3:1) and focus shadow (25 % of the primary colour) do not reach 3:1.
 
-**Header.** The list of the header does not wrap: on a narrow phone the name of the company is cut further, the button stays beside the
-photo.
+**Header.** `hpe_account` (portal user, page not drawn by `website`) turns Odoo's dropdown link into one round button: no name, no caret,
+`aria-label`, `aria-expanded`, `data-bs-auto-close="outside"`. The list of the header does not wrap: on a narrow phone the name of the
+company is cut further.
 
-**Who.** `not website and hpe_header['has_menu'] and (hpe_page_key or path in ('/my', '/my/home', '/my/security'))`, computed in the header of
-the layout.
+**Menu.** Our menu (employee with access) and Odoo's (other portal users) as User Story 4. Language is one template for both, from
+`frontend_languages` and `url_localized`; four languages or more are a list.
 
-**Script.** Inline: reads `localStorage['hpe_theme']`, accepts `light` or `dark`, sets `data-hpe-theme` on `<html>`; also on `pageshow`
-(back button). Interaction `hr_portal_eg.theme_toggle`: shows the button, sets `aria-pressed` from the mode on screen, on press writes the
-choice and the attribute, and follows a change of the device while nothing is stored. Storage errors are ignored.
+**Footer.** For `hpe_account` our line replaces Odoo's block, with Odoo's own `web.brand_promotion` in it.
 
-**Label until "After 018".** The catalogs of translation are changed after the merge of 018 (they would conflict). Until then the button
-takes its English or Arabic name from the language of the page in the template; T009 makes it a normal translatable text.
+**Who is dark.** `not website and hpe_header['has_menu'] and (hpe_page_key or path in ('/my', '/my/home', '/my/security'))`, computed in the
+header of the layout.
+
+**Script.** Inline: reads `localStorage['hpe_theme']`, accepts `light` or `dark`, sets `data-hpe-theme` on `<html>`, else removes it; also
+on `pageshow` (back button). Interaction `hr_portal_eg.theme_choice`: shows Appearance, sets `aria-checked`, on a press writes or removes
+the choice and the attribute. Storage errors are ignored.
+
+**Texts until "After 018".** The catalogs of translation are changed after the merge of 018 (they would conflict). Until then the new texts
+take their English or Arabic form from the language of the page in the templates; T008 makes them normal translatable texts.
 
 ## Constitution check
 
-No field, model, route, access rule or `sudo()` is added. Portal users get no new data. Nothing is stored on the server.
+No field, model, route, access rule or new `sudo()` is added. Portal users get one value more: their own job title, which the
+dashboard already shows. Nothing is stored on the server.

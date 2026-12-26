@@ -66,6 +66,44 @@ download is touched.
   Covers: SC-003.
   Evidence: (fill)
 
+## Phase 3b: the header menu and the footer (design A, US2, US4)
+
+The maintainer chose design A on 2026-12-27. It replaces the button of T003; the boot script and the stored value stay. New texts take
+their English or Arabic form from the language of the page until T008. Tests are in `hr_portal_eg/tests/test_account_menu.py`,
+`test_theme.py` and `test_theme_script.py`; old tests of spec 018 change only where the design changes them (research.md §8).
+
+- [X] T011 [US4] One round button and the employee's menu: `hr_portal_eg/views/portal_templates.xml`, `models/hr_employee.py` (job title),
+  `static/src/scss/hpe_portal.scss`.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestAccountButton,/hr_portal_eg:TestAccountMenu`
+  Covers: FR-012, FR-013.
+  Evidence: before the code, the new classes of T011 to T014 gave 19 failures and 27 errors of 34 tests. After it,
+  `make test` of the three addons on `hrp_dark_test` -> no failure in `hr_portal_eg` (616 tests), these classes included. `make lint` passed. 2026-12-27
+- [X] T012 [US4] Language in both menus, from Odoo's list and links.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestAccountLanguage`
+  Covers: FR-014.
+  Evidence: as T011: `make test` of the three addons on `hrp_dark_test` -> no failure in `hr_portal_eg` (616 tests), these classes included.
+  In the browser the Arabic link opened the same page right to left. 2026-12-27
+- [X] T013 [US2] Appearance (Light, Dark, Auto) in the menu in place of the button of T003: `views/portal_theme_templates.xml`,
+  `static/src/interactions/theme_choice.js`.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestThemeChoice,/hr_portal_eg:TestThemeScript`
+  Covers: FR-002, FR-004, FR-005, FR-006.
+  Evidence: as T011: `make test` of the three addons on `hrp_dark_test` -> no failure in `hr_portal_eg` (616 tests), these classes included.
+  In the browser, by keyboard only: Light (Enter), Dark (Space) and Auto set, stored and removed the choice; Escape closed the menu and the
+  focus came back to the button. 2026-12-27
+- [X] T014 [US4] The one-line footer of a portal user.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestAccountFooter`
+  Covers: FR-015.
+  Evidence: as T011: `make test` of the three addons on `hrp_dark_test` -> no failure in `hr_portal_eg` (616 tests), these classes included.
+  The login page of Odoo 19 has no footer (research.md §8). 2026-12-27
+- [X] T015 [US4] Pictures of the open menu and the footer (light and dark, English and Arabic, desktop and 360 px; Mona, Omar, Sara) with
+  the measurement of T004; `quickstart.md`, `plan.md`, design guide.
+  Test: `sh .tools/dark-preview/run.sh menu <database> <address>` with a demo server on a port of its own
+  Covers: FR-016, SC-003.
+  Evidence: `sh .tools/dark-preview/run.sh menu hrp_dark_menu http://localhost:8162` -> 24 open menus (Mona, Omar, Sara),
+  744 values, 0 failures, lowest text contrast 6.24, rows at least 44 px, button 44 by 44 px, footer on one line, nothing wider than the
+  screen. The page run again -> 94 views, 3304 values, 0 failures, 4.53. They found the stylesheet not compiling (`min()` in SCSS; the
+  contrast tests now fail on that) and the Arabic footer on two lines, both fixed. 2026-12-27
+
 ## Phase 4: After 018
 
 Only after `018-level-1-changes` has been merged into this branch.
@@ -75,9 +113,9 @@ Only after `018-level-1-changes` has been merged into this branch.
   Test: `node .tools/dark-preview/shoot.js`
   Covers: FR-011, SC-003.
   Evidence: (fill)
-- [ ] T008 [US2] The name of the button becomes a translatable text: remove the choice by language from `portal_theme_templates.xml`, then
-  `make i18n ADDON=hr_portal_eg`; glossary row "Dark mode / الوضع الداكن".
-  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestThemeButton,/hr_portal_eg:TestTranslations`
+- [ ] T008 [US2] The texts chosen by language become translatable texts ("My account", "Language", "Appearance", "Light", "Dark",
+  "Auto"): remove every `hpe_arabic` choice from the templates, then `make i18n ADDON=hr_portal_eg`; glossary row "Appearance / المظهر".
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestThemeChoice,/hr_portal_eg:TestTranslations`
   Covers: FR-004.
   Evidence: (fill)
 - [ ] T009 `CHANGELOG.md`, `docs/level-1-changes.md` (C-02), the READMEs, D-13 of spec 006 and `docs/README.md` where they say "not in 1.0".
@@ -89,7 +127,7 @@ Only after `018-level-1-changes` has been merged into this branch.
 
 ## Dependencies
 
-T001 → T002 → T003 → T004 → T005. T006 after T005. Phase 4 after the merge of 018, in order.
+T001 → T002 → T003 → T004 → T005 → T011 → T012 → T013 → T014 → T015. T006 after T015. Phase 4 after the merge of 018, in order.
 
 ## Requirement coverage
 
@@ -98,14 +136,19 @@ T001 → T002 → T003 → T004 → T005. T006 after T005. Phase 4 after the mer
 | FR-001 scope | T002 | `TestThemeScope.test_pages_of_the_employee_are_marked` |
 | FR-002 nobody else | T002 | `TestThemeScope.test_other_persons_have_no_marker`, `test_other_pages_have_no_marker`, `test_page_of_website_has_no_marker` |
 | FR-003 follows the device | T001, T002 | `TestThemeColours.test_dark_blocks_are_the_same`; the marker is drawn by the server |
-| FR-004 button | T003, T008 | `TestThemeButton.*` |
-| FR-005 remembered | T003 | `TestThemeScript.test_press_stores_the_choice`, `test_other_values_are_ignored`, `test_storage_blocked` |
-| FR-006 no flash | T003 | `TestThemeScript.test_stored_choice_applied_at_once`, `TestThemeButton.test_script_comes_before_the_content` |
+| FR-004 Appearance | T013, T008 | `TestThemeChoice.*` |
+| FR-005 remembered | T003, T013 | `TestThemeScript.test_press_stores_the_choice`, `test_auto_forgets_the_choice`, `test_other_values_are_ignored`, `test_storage_blocked` |
+| FR-006 no flash | T003 | `TestThemeScript.test_stored_choice_applied_at_once`, `TestThemeChoice.test_script_comes_before_the_content` |
 | FR-007 one set of colours | T001 | `TestThemeColours.*` |
 | FR-008 contrast | T001, T004 | `TestThemeContrast.*` |
 | FR-009 not by colour alone | T001, T003 | `TestThemeScript.test_state_is_more_than_colour`; badges and cards keep their words (specs 002 to 005) |
 | FR-010 PDF and print light | T001, T002 | `TestThemeColours.test_dark_only_on_screens`, `TestThemeScope.test_pdf_has_no_theme` |
 | FR-011 attendance | T007 | pictures and measurement |
+| FR-012 one button | T011 | `TestAccountButton.*` |
+| FR-013 menu | T011 | `TestAccountMenu.*` |
+| FR-014 language | T012 | `TestAccountLanguage.*` |
+| FR-015 footer | T014 | `TestAccountFooter.*` |
+| FR-016 360 px | T015 | pictures and measurement |
 | SC-001 | T001 | `TestThemeContrast.*` |
 | SC-002 | T002 | `TestThemeScope.*` |
 | SC-003 | T004, T006, T007 | by eye |
@@ -116,7 +159,7 @@ T001 → T002 → T003 → T004 → T005. T006 after T005. Phase 4 after the mer
 | # | Rule (design-guide.md) | Checked by |
 |---|---|---|
 | D-01 | Variables only; hex values in the theme file only (§1) | `TestThemeColours` |
-| D-04 | The button is at least 44 px (§4) | `TestThemeButton.test_button_size`; MANUAL T006 |
+| D-04 | The button and the rows of the menu are at least 44 px (§4) | `TestAccountButton.test_size`; MANUAL T006 |
 | D-05 | Focus ring of 2 px (§4) | `TestThemeContrast`; MANUAL T006 |
 | D-06 | Logical properties only (§6) | `TestLogicalProperties` (exists) |
 | D-08 | No sideways scroll at 360 px, English and Arabic (§6) | T004; MANUAL T006 |
@@ -132,14 +175,16 @@ T001 → T002 → T003 → T004 → T005. T006 after T005. Phase 4 after the mer
 
 | Number | Value | Command, date |
 |---|---|---|
-| Tests of `hr_portal_eg` | 595, 0 failed | `make test ADDON=hr_portal_eg`, 2026-12-27 |
-| Tests of `hr_portal_eg_leave` | 367, 0 failed | `make test ADDON=hr_portal_eg_leave`, 2026-12-27 |
-| Lowest measured contrast on the pages | 4.53 in light and in dark | `sh .tools/dark-preview/run.sh`, 2026-12-27 |
+| Tests of `hr_portal_eg` | 616, 0 failed | `make test` of the three addons, 2026-12-27 |
+| Tests of `hr_portal_eg_leave` | 367, 0 failed | the same run |
+| Tests of `hr_portal_eg_attendance` | 287, 3 failed: code of 018 at the branch point, not touched here (T007) | the same run |
+| Lowest measured contrast on the pages | 4.53 on the pages, 6.24 in the open menu, light and dark | `sh .tools/dark-preview/run.sh`, 2026-12-27 |
 
 ## Definition of done
 
 - [X] T001 to T005 ticked with evidence.
 - [X] Tests of the core and leave addons pass; `make lint` passes.
 - [X] Pictures made; the databases `hrp_dark_*` dropped.
+- [X] T011 to T015 ticked with evidence.
 - [ ] After 018: T007 to T010.
 - [ ] [MANUAL] The maintainer approves the look (T006) and the pull request.
