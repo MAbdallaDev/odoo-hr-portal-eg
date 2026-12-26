@@ -15,6 +15,7 @@ from odoo.tests import tagged
 
 from .common import PORTAL_EMPLOYEE_GROUPS
 from .common_access import HpeAccessCommon, HpeAccessHttpCommon
+from .translation_helpers import HPE_ARABIC_LANG
 
 _logger = logging.getLogger(__name__)
 
@@ -495,6 +496,98 @@ class TestHeaderMenu(HpeHeaderPageMixin, HpeAccessHttpCommon):
 
 
 @tagged("post_install", "-at_install")
+class TestAccountBlock(HpeHeaderPageMixin, HpeAccessHttpCommon):
+    """The block of the user on /my: a side column, and a menu on the phone."""
+
+    EDIT = "Edit information"
+    ARABIC_NAME = "عمر نبيل"
+
+    def _blocks(self, url="/my"):
+        """Return the page and the two copies of the block."""
+        page = html.fromstring(self.url_open(url).text)
+        blocks = [
+            node.getparent()
+            for node in page.xpath("//div[contains(@class, 'o_portal_my_details')]")
+        ]
+        self.assertEqual(len(blocks), 2)
+        return page, blocks
+
+    def _names(self, url="/my"):
+        return [
+            block.xpath(".//h5")[0].text_content().strip()
+            for block in self._blocks(url)[1]
+        ]
+
+    def test_no_edit_link_for_portal_users(self):
+        for login in ("hpe_emp_a", "hpe_no_access", "hpe_customer"):
+            with self.subTest(login=login):
+                self._hpe_login(login)
+
+                page, blocks = self._blocks()
+
+                self.assertFalse(page.xpath("//a[contains(@href, '/my/account')]"))
+                for block in blocks:
+                    self.assertNotIn(self.EDIT, block.text_content())
+
+    def test_edit_link_for_internal_user(self):
+        self._hpe_new_user("hpe_block_internal", "base.group_user")
+        self._hpe_login("hpe_block_internal")
+
+        for block in self._blocks()[1]:
+            [link] = block.xpath(".//a[@href='/my/account']")
+            self.assertEqual(link.text_content().strip(), self.EDIT)
+
+    def test_block_shows_the_arabic_name(self):
+        self.env["res.lang"]._activate_lang(HPE_ARABIC_LANG)
+        self.employee_no_access.hpe_name_ar = self.ARABIC_NAME
+        self._hpe_login("hpe_no_access")
+
+        self.assertEqual(self._names(), ["HPE No Access"] * 2)
+        # The same name as in the header; the login name of a customer stays.
+        self.assertEqual(self._names("/ar/my"), [self.ARABIC_NAME] * 2)
+        self._hpe_login("hpe_customer")
+        self.assertEqual(self._names("/ar/my"), [self.user_customer.name] * 2)
+
+    def test_hostile_name_in_the_block(self):
+        self.employee_no_access.name = HOSTILE
+        self._hpe_login("hpe_no_access")
+
+        _page, blocks = self._blocks()
+
+        for block in blocks:
+            [name] = block.xpath(".//h5")
+            self.assertEqual(name.text_content().strip(), HOSTILE)
+            self.assertFalse(name.xpath("./*"))
+        self.assertNotIn(HOSTILE, self.url_open("/my").text)
+
+    def test_customer_still_edits_an_address(self):
+        self._hpe_login("hpe_customer")
+        self.assertIn(
+            "/my/addresses",
+            [item.get("href") for item in self._header("/my").xpath(".//a")],
+        )
+        self._header("/my/addresses")
+
+        response = self._hpe_post(
+            "/my/address/submit",
+            data={
+                "partner_id": str(self.user_customer.partner_id.id),
+                "name": self.user_customer.name,
+                "email": "hpe.customer@example.test",
+                "phone": "+20 100 000 9998",
+                "street": "HPE New Street",
+                "city": "HPE City",
+                "zip": "11511",
+                "country_id": str(self.env.ref("base.eg").id),
+                "address_type": "billing",
+            },
+        )
+
+        self.assertIn("redirectUrl", response.json())
+        self.assertEqual(self.user_customer.partner_id.street, "HPE New Street")
+
+
+@tagged("post_install", "-at_install")
 class TestHeaderDesign(HpeAccessCommon):
     # Every page with our brand, and every page of ours.
     SCOPE = "body:has(.o_hpe_page, .o_hpe_brand_name)"
@@ -717,8 +810,6 @@ class TestHeaderSecurity(HpeHeaderPageMixin, HpeAccessHttpCommon):
 
     def test_edit_information_without_access(self):
         self._hpe_login("hpe_no_access")
-        page = html.fromstring(self.url_open("/my").text)
-        self.assertTrue(page.xpath("//a[@href='/my/account']"))
 
         page = html.fromstring(self.url_open("/my/account").text)
 
