@@ -917,13 +917,13 @@ class TestMyHomeEntry(HpeAccessHttpCommon):
     def test_account_cards_for_customer(self):
         self._hpe_login("hpe_customer")
 
-        self.assertEqual(self._account_cards(), self.ACCOUNT_CARDS)
+        self.assertEqual(self._account_cards(), [])
 
     def test_account_cards_without_access(self):
         self.employee_a.hpe_portal_enabled = False
         self._hpe_login("hpe_emp_a")
 
-        self.assertEqual(self._account_cards(), self.ACCOUNT_CARDS)
+        self.assertEqual(self._account_cards(), [])
 
     def test_account_cards_for_internal_user(self):
         user = self._hpe_new_user(
@@ -933,13 +933,13 @@ class TestMyHomeEntry(HpeAccessHttpCommon):
         self._hpe_login("hpe_home_int")
 
         self.assertEqual(self._account_cards(), self.ACCOUNT_CARDS)
-        # With access: it is the menu of Odoo that decides, not the access.
+        # With access too: the two links are not in the menu of an internal user.
         self.assertTrue(self._card(html.fromstring(self._get("/my").text)))
 
-    def test_account_cards_back_after_revoke(self):
+    def test_account_cards_gone_after_revoke(self):
         self._hpe_login("hpe_emp_a")
         self.assertEqual(self._account_cards(), [])
 
         self.employee_a.with_user(self.user_officer)._hpe_revoke_portal_access()
 
-        self.assertEqual(self._account_cards(), self.ACCOUNT_CARDS)
+        self.assertEqual(self._account_cards(), [])

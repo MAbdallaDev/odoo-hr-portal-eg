@@ -207,8 +207,9 @@
         </xpath>
     </template>
 
-    <!-- One menu with three items for a portal employee with access; the native menu, which other
-         addons extend, for everyone else. This template can be drawn without hpe_header. -->
+    <!-- One menu with three items for a portal employee with access. Everyone else keeps the native
+         menu, which other addons extend; portal users find there the two pages that are no longer
+         cards on /my. This template can be drawn without hpe_header. -->
     <template
     id="portal_hpe_user_menu"
     name="ESS User Menu"
@@ -227,6 +228,32 @@
             <attribute
         name="t-if"
       >_user_name and not (hpe_header and hpe_header['name'])</attribute>
+        </xpath>
+        <xpath expr="//div[@id='o_logout_divider']" position="before">
+            <a
+        groups="!base.group_user"
+        href="/my/addresses"
+        role="menuitem"
+        class="dropdown-item ps-3"
+      >
+                <i
+          class="fa fa-fw fa-map-marker me-1 small text-primary-emphasis"
+          aria-hidden="true"
+        />
+                Addresses
+            </a>
+            <a
+        groups="!base.group_user"
+        href="/my/security"
+        role="menuitem"
+        class="dropdown-item ps-3"
+      >
+                <i
+          class="fa fa-fw fa-lock me-1 small text-primary-emphasis"
+          aria-hidden="true"
+        />
+                Connection &amp; Security
+            </a>
         </xpath>
         <xpath expr="//div[@role='menu']" position="after">
             <div
@@ -279,7 +306,7 @@
         </xpath>
     </template>
 
-    <!-- Whoever has our menu finds both pages there or does not need them (FR-010). -->
+    <!-- Portal users find both pages in the menu under their name (FR-010). -->
     <template
     id="portal_hpe_my_home_cards"
     name="ESS Account Cards on /my"
@@ -290,13 +317,13 @@
       expr="//t[@t-call='portal.portal_docs_entry'][t[@t-set='url'][contains(@t-value, '/my/addresses')]]"
       position="attributes"
     >
-            <attribute name="t-if">not hpe_own_menu</attribute>
+            <attribute name="groups">base.group_user</attribute>
         </xpath>
         <xpath
       expr="//t[@t-call='portal.portal_docs_entry'][t[@t-set='url'][contains(@t-value, '/my/security')]]"
       position="attributes"
     >
-            <attribute name="t-if">not hpe_own_menu</attribute>
+            <attribute name="groups">base.group_user</attribute>
         </xpath>
     </template>
 

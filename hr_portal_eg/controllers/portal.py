@@ -207,9 +207,6 @@ class HrPortal(CustomerPortal):
             values["hpe_has_access"] = bool(
                 request.env["hr.employee"]._hpe_get_portal_employee()
             )
-            values["hpe_own_menu"] = (
-                values["hpe_has_access"] and not request.env.user._is_internal()
-            )
         return values
 
     @route()

@@ -357,6 +357,12 @@ class TestHeaderMenu(HpeHeaderPageMixin, HpeAccessHttpCommon):
         ("Password", "/my/security"),
         ("Log out", "/web/session/logout?redirect=/"),
     ]
+    PORTAL_MENU = [
+        ("My Account", "/my/home"),
+        ("Addresses", "/my/addresses"),
+        ("Connection & Security", "/my/security"),
+        ("Logout", "/web/session/logout?redirect=/"),
+    ]
 
     def _items(self, header):
         """Return (text, address) of every item of the one menu under the user name."""
@@ -370,6 +376,8 @@ class TestHeaderMenu(HpeHeaderPageMixin, HpeAccessHttpCommon):
         items = self._items(header)
         self.assertIn(("Logout", "/web/session/logout?redirect=/"), items)
         self.assertEqual(("Apps", "/odoo") in items, backend)
+        # Internal users keep both cards of /my instead.
+        self.assertEqual(("Addresses", "/my/addresses") in items, not backend)
         self.assertNotIn("/my/ess/profile", [address for _text, address in items])
         [toggle] = header.xpath(".//a[@data-bs-toggle='dropdown']")
         # Odoo cuts a long user name.
@@ -408,6 +416,47 @@ class TestHeaderMenu(HpeHeaderPageMixin, HpeAccessHttpCommon):
         self._hpe_login("hpe_customer")
 
         self.assertNativeMenu(self._header("/my"), self.user_customer.name)
+
+    def assertAccountLinks(self, header):
+        """Odoo's menu of a portal user: its own entries, and our two before the end."""
+        self.assertEqual(self._items(header), self.PORTAL_MENU)
+
+    def test_account_links_without_access(self):
+        self._hpe_login("hpe_no_access")
+
+        for url in ("/my", "/my/security", "/my/ess/nothing"):
+            with self.subTest(url=url):
+                self.assertAccountLinks(self._header(url))
+        for text, url in self.PORTAL_MENU[:3]:
+            with self.subTest(text=text):
+                self.assertAccountLinks(self._header(url))
+
+    def test_account_links_for_customer(self):
+        self._hpe_login("hpe_customer")
+
+        self.assertAccountLinks(self._header("/my"))
+
+    def test_entry_of_another_addon_stays(self):
+        self.env["ir.ui.view"].create(
+            {
+                "name": "hpe_test_other_entry",
+                "type": "qweb",
+                "mode": "extension",
+                "inherit_id": self.env.ref("portal.user_dropdown").id,
+                "arch": """<xpath expr="//*[@id='o_logout_divider']" position="before">
+                    <a href="/my/hpe-other" role="menuitem">Other Entry</a>
+                </xpath>""",
+            }
+        )
+        for login, shown in (
+            ("hpe_customer", True),
+            ("hpe_no_access", True),
+            ("hpe_emp_a", False),
+        ):
+            with self.subTest(login=login):
+                self._hpe_login(login)
+                items = self._items(self._header("/my"))
+                self.assertEqual(("Other Entry", "/my/hpe-other") in items, shown)
 
     def test_native_menu_for_internal_user(self):
         user = self._hpe_new_user(
@@ -493,8 +542,10 @@ class TestHeaderDesign(HpeAccessCommon):
         self.assertDeclares(
             f"{self.SCOPE} header .navbar .nav-link", "min-block-size: 2.75rem"
         )
+        # Our menu and Odoo's.
         self.assertDeclares(
-            ".o_hpe_user_menu .dropdown-item", "min-block-size: 2.75rem"
+            f"{self.SCOPE} header .js_usermenu .dropdown-item",
+            "min-block-size: 2.75rem",
         )
 
     def test_grey_page_and_width_stay_ours(self):

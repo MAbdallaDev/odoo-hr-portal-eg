@@ -107,7 +107,8 @@ body:has(.o_hpe_page, .o_hpe_brand_name) header .navbar a:focus-visible {
   color: var(--o-hpe-icon);
 }
 
-.o_hpe_user_menu .dropdown-item {
+// Our menu and Odoo's.
+body:has(.o_hpe_page, .o_hpe_brand_name) header .js_usermenu .dropdown-item {
   display: flex;
   align-items: center;
   min-block-size: 2.75rem;

@@ -449,12 +449,16 @@ Decisions: research D12 to D17. The old tests that change are listed in research
   broken once, in a copy of the addon: the company removed from the search of the name -> `test_name_of_the_session_company_only` and
   `test_company_of_the_session` failed; the user removed from it -> `test_customer_and_public_user`, `test_employee_without_access` and 6 more
   failed; the company of the user instead of the session -> `test_company_of_the_session` failed. 2026-12-26
-- [ ] T033 [US2] "Addresses" and "Connection & Security" in Odoo's menu for portal users without our menu; both cards of `/my` for internal users only;
+- [X] T033 [US2] "Addresses" and "Connection & Security" in Odoo's menu for portal users without our menu; both cards of `/my` for internal users only;
   `hpe_own_menu` leaves the controller. Tests: `TestHeaderMenu.test_account_links_without_access`, `test_account_links_for_customer`,
   `test_entry_of_another_addon_stays`, `TestMyHomeEntry.test_account_cards_*`.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestHeaderMenu,/hr_portal_eg:TestMyHomeEntry,/hr_portal_eg:TestHeaderDesign`
   Covers: FR-009, FR-010, FR-024.
-  Evidence: _(command, result, date)_
+  Evidence: the `Test:` command, with `TestTranslations` and `TestLogicalProperties` -> 0 failed of 37 tests, clean log; before the code 14
+  failures (no entry in the menu, both cards on `/my`). The rest of the addon in a second parallel `make test` -> 0 failed of 491 tests; `make
+  lint` passed. `make i18n ADDON=hr_portal_eg` -> two new texts, both translated. With Odoo's menu taken from everyone, in a copy of the addon,
+  `test_entry_of_another_addon_stays`, `test_account_links_*` and 4 more failed. `test_account_cards_back_after_revoke` is now
+  `test_account_cards_gone_after_revoke`. 2026-12-26
 - [ ] T034 [US2] [STRONG] Tests only, unless one finds a defect: what a person without access reaches from the new menu. In `TestHeaderSecurity`:
   `test_edit_information_without_access`, `test_addresses_without_access` (page, own contact refused, own extra address allowed, a colleague's contact
   refused), `test_password_page_without_access`, `test_no_access_message_only_for_employees`, `test_header_adds_few_queries` for a customer too.

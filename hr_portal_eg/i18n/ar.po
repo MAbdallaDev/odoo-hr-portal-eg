@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 22:39+0000\n"
-"PO-Revision-Date: 2026-12-25 22:39+0000\n"
+"POT-Creation-Date: 2026-12-26 19:04+0000\n"
+"PO-Revision-Date: 2026-12-26 19:04+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ar\n"
@@ -24,6 +24,24 @@ msgid ""
 msgstr ""
 "<br/>\n"
 "                                            <span class=\"fw-normal\">أو</span>"
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_user_menu
+msgid ""
+"<i class=\"fa fa-fw fa-lock me-1 small text-primary-emphasis\" aria-hidden=\"true\"/>\n"
+"                Connection &amp; Security"
+msgstr ""
+"<i class=\"fa fa-fw fa-lock me-1 small text-primary-emphasis\" aria-hidden=\"true\"/>\n"
+"                الاتصال والأمن"
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_user_menu
+msgid ""
+"<i class=\"fa fa-fw fa-map-marker me-1 small text-primary-emphasis\" aria-hidden=\"true\"/>\n"
+"                Addresses"
+msgstr ""
+"<i class=\"fa fa-fw fa-map-marker me-1 small text-primary-emphasis\" aria-hidden=\"true\"/>\n"
+"                العناوين"
 
 #. module: hr_portal_eg
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.res_config_settings_view_form
