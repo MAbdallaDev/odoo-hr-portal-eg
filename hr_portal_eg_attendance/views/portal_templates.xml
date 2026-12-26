@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-    <!-- Attendance page: status, the punch button, today and the last four weeks. -->
+    <!-- Attendance page: status, the punch button, today and the weeks of a month. -->
     <template id="portal_hpe_attendance" name="ESS: Attendance">
         <t t-call="hr_portal_eg.portal_hpe_layout">
             <section
@@ -84,11 +84,10 @@
                                 </t>
                             </div>
                         </div>
-                        <t
-              t-set="hpe_has_rows"
-              t-value="any(week['days'] for week in hpe_att['weeks'])"
-            />
-                        <div t-if="hpe_has_rows" class="o_hpe_totals row g-2 mb-3">
+                        <div
+              t-if="hpe_att['has_history']"
+              class="o_hpe_totals row g-2 mb-3"
+            >
                             <div class="col-6">
                                 <div class="o_hpe_card">
                                     <span class="o_hpe_card_title">Today</span>
@@ -100,10 +99,13 @@
                             </div>
                             <div class="col-6">
                                 <div class="o_hpe_card">
-                                    <span class="o_hpe_card_title">This week</span>
+                                    <span
+                    class="o_hpe_card_title"
+                    t-out="hpe_att['month_label']"
+                  />
                                     <span
                     class="o_hpe_card_value mb-0"
-                    t-out="hpe_att['week_total']"
+                    t-out="hpe_att['month_total']"
                   />
                                 </div>
                             </div>
@@ -148,12 +150,29 @@
                     <div>
                         <div class="card mb-3">
                             <div class="card-body">
-                                <h3 class="o_hpe_section">Last 4 weeks</h3>
-                                <t t-if="hpe_has_rows">
+                                <div class="o_hpe_month">
+                                    <h3
+                    class="o_hpe_section"
+                    t-out="hpe_att['month_label']"
+                  />
+                                    <t t-if="hpe_att['has_history']">
+                                        <a
+                      t-if="hpe_att['is_previous']"
+                      class="btn btn-link o_hpe_month_link"
+                      href="/my/ess/attendance"
+                    >This month</a>
+                                        <a
+                      t-else=""
+                      class="btn btn-link o_hpe_month_link"
+                      href="/my/ess/attendance?month=previous"
+                    >Previous month</a>
+                                    </t>
+                                </div>
+                                <t t-if="hpe_att['has_history']">
                                     <div
                     class="o_hpe_weeks"
                     role="tablist"
-                    aria-label="Last 4 weeks"
+                    t-att-aria-label="hpe_att['month_label']"
                   >
                                         <t t-foreach="hpe_att['weeks']" t-as="week">
                                             <button

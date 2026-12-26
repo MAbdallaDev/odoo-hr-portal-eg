@@ -237,10 +237,12 @@ All times are naive UTC. A period is `(start, stop)`.
 ### 12.4 Changes of `_hpe_attendance_page_values(month=None)`
 
 - New keys: `can_check_in` (locations and no refusal), `refusal` (text or `False`), `missed` (list of texts), `confirm_check_out` (`False` with several a day), `is_previous`,
-  `month_label` ("December 2026" in the language), `month_total`. Gone: `week_total`. A row gets `missed`; its check-out and hours are then `False`.
+  `month_label` ("December 2026" in the language), `month_total`, `has_history` (the employee has any attendance; without one there are no weeks and no button for the
+  other month). Gone: `week_total`. A row gets `missed`; its check-out and hours are then `False`.
 - `weeks`: the weeks of the month that have started, newest first, cut at the month; labels "This week" (هذا الأسبوع) or "Week %(number)s"
   (الأسبوع %(number)s). Today's rows always come from today, also with the previous month.
-- `month` is compared with `"previous"`; every other value, of any type, is the current month.
+- `month` is compared with `"previous"`; every other value, of any type, is the current month. The page takes the reason before the location, as the server does: `refusal`, then "No work location", then the button.
+- Rows of a forgotten day say "Missing check-out" and "-" for the hours, also before the portal has ended the attendance.
 
 ### 12.5 The card in every state
 

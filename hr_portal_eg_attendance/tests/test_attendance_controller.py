@@ -1,6 +1,6 @@
 import re
 import time
-from datetime import timedelta
+from datetime import date, datetime, timedelta
 from unittest.mock import patch
 
 import psycopg2
@@ -322,17 +322,49 @@ class TestAttendanceTemplate(HpeAttendancePageMixin, HpeAttendanceHttpCommon):
         section = self._section()
         self.assertIn("You have no attendance yet. Press Check in to start.", section)
         self.assertNotIn("o_hpe_weeks", section)
+        self.assertNotIn("o_hpe_month_link", section)
 
-    def test_rows_and_four_week_tabs(self):
-        self.assertTrue(self._hpe_check(self.employee_a)["ok"])
-        self._hpe_login("hpe_emp_a")
-        section = self._section()
-        self.assertEqual(section.count('role="tab"'), 4)
+    def test_rows_and_week_tabs(self):
+        # In the middle of a month, so that three weeks have started
+        with patch.object(
+            type(self.env["hr.employee"]),
+            "_hpe_today",
+            lambda employee: date(2026, 12, 16),
+        ):
+            self.env["hr.attendance"].create(
+                {
+                    "employee_id": self.employee_a.id,
+                    "check_in": datetime(2026, 12, 16, 6),
+                    "check_out": datetime(2026, 12, 16, 7),
+                }
+            )
+            self._hpe_login("hpe_emp_a")
+            section = self._section()
+            previous = html.fromstring(
+                self.url_open(PAGE + "?month=previous", allow_redirects=False).text
+            )
+        self.assertEqual(section.count('role="tab"'), 3)
         self.assertEqual(section.count('class="tab-pane active"'), 1)
-        for label in ("This week", "Last week", "2 weeks ago", "3 weeks ago"):
+        for label in ("This week", "Week 2", "Week 1", "December 2026"):
             self.assertIn(label, section)
         self.assertIn('class="table table-sm mb-0"', section)
         self.assertNotIn("You have no attendance yet.", section)
+        self.assertIn('href="/my/ess/attendance?month=previous"', section)
+        self.assertIn("Previous month", section)
+        [section] = previous.find_class("o_hpe_attendance")
+        self.assertEqual(len(section.xpath(".//*[@role='tab']")), 5)
+        self.assertIn("November 2026", section.text_content())
+        [link] = section.find_class("o_hpe_month_link")
+        self.assertEqual(link.get("href"), PAGE)
+        self.assertEqual(link.text_content().strip(), "This month")
+
+    def test_value_of_month_is_not_shown(self):
+        self._hpe_login("hpe_emp_a")
+        response = self.url_open(
+            PAGE + "?month=<b>forged</b>&month=previous", allow_redirects=False
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("forged", response.text)
 
     def test_reason_instead_of_the_button(self):
         reason = "Check-in opens at 07:00 <b>."

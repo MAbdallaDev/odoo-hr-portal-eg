@@ -679,12 +679,15 @@ UTC; `self._hpe_check` with a position of the frozen moment. Reference day: Wedn
   `TestLeftOpen` 0 failed of 19. Six tests more than planned, for the values. The button is disabled while the script waits, so after "Cancel" the
   script gives the focus back. `test_query_count_independent_of_rows` got one older row: the status reads the last days first, so the page needs one
   more read as soon as an older row exists, and then no more. Not looked at in a browser: T030.
-- [ ] T056 [US10] The month (D27): `month` in the controller and in `_hpe_attendance_page_values`, weeks, total, buttons. `TestPageValues`: `test_weeks_of_the_month`,
+- [X] T056 [US10] The month (D27): `month` in the controller and in `_hpe_attendance_page_values`, weeks, total, buttons. `TestPageValues`: `test_weeks_of_the_month`,
   `test_first_day_of_a_month`, `test_month_of_six_weeks`, `test_previous_month_in_january`, `test_weeks_add_up_to_the_month`, `test_week_start_of_the_language`,
   `test_missed_day_has_no_hours`, `test_other_values_of_month` (list, date, "next", 5000 characters, HTML).
   Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestPageValues`
   Covers: FR-048.
-  Evidence: _(command, result, date)_
+  Evidence: 2026-12-27. Red with the new tests on the old four weeks: 3 failed, 9 errors of 27. `TestPageValues` and `TestPageStates`: 0 failed of 27;
+  `TestAttendanceTemplate`, `TestAttendanceAssets` and `TestAttendanceController`: 0 failed of 34; clean logs. Added to the plan: `has_history`, so
+  that the first of a month does not say "no attendance yet" to somebody with older rows; `test_previous_month`, `test_value_of_month_is_not_shown`;
+  `test_rows_and_four_week_tabs` is now `test_rows_and_week_tabs`. `test_missed_day_has_no_hours` stands in `TestPageStates`.
 - [ ] T057 [US9] The card in every state (contracts §12.5). `TestStatusCardAndTile`: `test_card_in_every_state` (one subtest per row), `test_card_and_server_agree`.
   Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestStatusCardAndTile`
   Covers: FR-049.

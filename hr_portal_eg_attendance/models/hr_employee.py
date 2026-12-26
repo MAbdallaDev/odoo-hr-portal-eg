@@ -6,6 +6,7 @@ import psycopg2
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.fields import Domain
 from odoo.tools import SQL
 from odoo.tools.misc import format_date, format_datetime, format_duration, format_time
 
@@ -19,7 +20,6 @@ HPE_CHECK_ACTIONS = ("check_in", "check_out")
 HPE_MAX_POSITION_TS = 4102444800000
 HPE_MAX_ACCURACY_INPUT = 100000
 HPE_PAGE_ROW_LIMIT = 300
-HPE_PAGE_WEEKS = 4
 
 
 def _hpe_number_text(value):
@@ -382,24 +382,50 @@ class HrEmployee(models.Model):
             "missed": missed,
         }
 
-    def _hpe_attendance_page_values(self):
+    def _hpe_month_weeks(self, first, last, today):
+        """The weeks of the month from first to last, newest first: (label, start,
+        end). Cut at the month, so that they add up to it (spec 018, D27)."""
+        lang = self.env["res.lang"]._lang_get(self.env.lang or "en_US")
+        week_start = int(lang.week_start or 7)
+        weeks = []
+        start = first
+        while start <= last:
+            days_left = 6 - (start.weekday() + 1 - week_start) % 7
+            end = min(start + timedelta(days=days_left), last)
+            label = (
+                self.env._("This week")
+                if start <= today <= end
+                else self.env._("Week %(number)s", number=len(weeks) + 1)
+            )
+            weeks.append((label, start, end))
+            start = end + timedelta(days=1)
+        return weeks[::-1]
+
+    def _hpe_attendance_page_values(self, month=None):
         """Plain values of the attendance page; spec 004, contracts/methods.md §3.3,
-        and spec 018, contracts/methods.md §12.4."""
+        and spec 018, contracts/methods.md §12.4.
+
+        month is a raw request value: "previous", or else the current month.
+        """
         self.ensure_one()
         env = self.env
         # sudo: no ACL for portal employees; domain pinned to self.id
         employee = self.sudo()
         tz = employee._get_tz()
         today = self._hpe_today()
-        lang = env["res.lang"]._lang_get(env.lang or "en_US")
-        week_start = int(lang.week_start or 7)
         status = self._hpe_attendance_status()
-        first_day = today - timedelta(days=(today.weekday() + 1 - week_start) % 7)
+        is_previous = month == "previous"
+        first, last = today.replace(day=1), today
+        if is_previous:
+            last = first - timedelta(days=1)
+            first = last.replace(day=1)
+        # Today's rows are shown with both months
         attendances = employee.env["hr.attendance"].search(
-            [
-                ("employee_id", "=", self.id),
-                ("date", ">=", first_day - timedelta(weeks=HPE_PAGE_WEEKS - 1)),
-            ],
+            Domain("employee_id", "=", self.id)
+            & (
+                Domain("date", "=", today)
+                | (Domain("date", ">=", first) & Domain("date", "<=", last))
+            ),
             order="check_in desc, id desc",
             limit=HPE_PAGE_ROW_LIMIT,
         )
@@ -412,18 +438,10 @@ class HrEmployee(models.Model):
                 self._hpe_attendance_row(attendance, tz, missed)
             )
             hours_by_day[day] = hours_by_day.get(day, 0.0) + (
-                attendance.worked_hours or 0.0
+                0.0 if missed else attendance.worked_hours or 0.0
             )
-        labels = [
-            env._("This week"),
-            env._("Last week"),
-            env._("2 weeks ago"),
-            env._("3 weeks ago"),
-        ]
         weeks = []
-        for index, label in enumerate(labels):
-            start = first_day - timedelta(weeks=index)
-            end = today if index == 0 else start + timedelta(days=6)
+        for label, start, end in self._hpe_month_weeks(first, last, today):
             days = sorted(
                 (day for day in rows_by_day if start <= day <= end), reverse=True
             )
@@ -466,7 +484,14 @@ class HrEmployee(models.Model):
             "location_names": [location._hpe_local_name() for location in locations],
             "today_rows": rows_by_day.get(today, []),
             "today_total": _hpe_hours_text(hours_by_day.get(today, 0.0)),
-            "week_total": weeks[0]["total"],
+            "is_previous": is_previous,
+            "month_label": format_date(env, first, date_format="LLLL yyyy"),
+            "month_total": _hpe_hours_text(
+                sum(
+                    hours for day, hours in hours_by_day.items() if first <= day <= last
+                )
+            ),
+            "has_history": bool(employee.last_attendance_id),
             "weeks": weeks,
         }
 
