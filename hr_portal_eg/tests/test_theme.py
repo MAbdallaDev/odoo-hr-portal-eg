@@ -297,3 +297,55 @@ class TestThemeScope(HpeThemeMixin, HpeProfileHttpCommon):
         without_theme = queries()
 
         self.assertLessEqual(with_theme, without_theme)
+
+
+@tagged("post_install", "-at_install")
+class TestThemeButton(HpeThemeMixin, HpeProfileHttpCommon):
+    def _button(self, path="/my/ess", login="hpe_emp_a"):
+        [button] = self._theme_page(path, login).xpath(
+            "//header//ul[@id='top_menu']"
+            "//button[contains(@class, 'o_hpe_theme_toggle')]"
+        )
+        return button
+
+    def test_button(self):
+        for path in ("/my/ess", "/my", "/my/security"):
+            with self.subTest(path=path):
+                button = self._button(path)
+
+                self.assertEqual(button.get("type"), "button")
+                self.assertEqual(button.get("aria-label"), "Dark mode")
+                self.assertEqual(button.get("title"), "Dark mode")
+                self.assertEqual(button.get("aria-pressed"), "false")
+                [icon] = button.xpath("./i")
+                self.assertEqual(icon.get("aria-hidden"), "true")
+
+    def test_name_in_arabic(self):
+        self._hpe_arabic_setup(["hr_portal_eg"], self.user_a)
+        for path in ("/ar/my/ess", "/ar/my", "/ar/my/security"):
+            with self.subTest(path=path):
+                self.assertEqual(self._button(path).get("aria-label"), "الوضع الداكن")
+
+    def test_hidden_without_javascript(self):
+        self.assertIn("d-none", self._button().get("class").split())
+
+    def test_no_button_for_others(self):
+        page = self._theme_page("/my", "hpe_customer")
+
+        self.assertEqual(page.find_class("o_hpe_theme_toggle"), [])
+        self.assertEqual(page.xpath("//script[@id='hpe_theme_boot']"), [])
+
+    def test_script_comes_before_the_content(self):
+        page = self._theme_page("/my/ess")
+        wrapper = page.get_element_by_id("wrapwrap")
+        tags = [child.get("id") or child.tag for child in wrapper]
+
+        self.assertLess(tags.index("hpe_theme_boot"), tags.index("top"))
+        self.assertLess(tags.index("hpe_theme_boot"), tags.index("main"))
+
+    def test_button_size(self):
+        source = (Path(__file__).parents[2] / THEME_FILE).read_text()
+        [rule] = re.findall(r"\.o_hpe_theme_toggle \{([^}]*)\}", source)
+
+        self.assertIn("inline-size: 2.75rem;", rule)
+        self.assertIn("block-size: 2.75rem;", rule)

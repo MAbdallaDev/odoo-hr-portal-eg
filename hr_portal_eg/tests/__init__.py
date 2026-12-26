@@ -41,3 +41,4 @@ from . import test_header
 from . import test_arabic_names
 from . import test_arabic_demo
 from . import test_theme
+from . import test_theme_script

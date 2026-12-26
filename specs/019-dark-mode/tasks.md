@@ -35,12 +35,15 @@ download is touched.
   the tests were shown to bite afterwards: with the condition forced to `False` the employee's pages failed (7 pages and the revoke test),
   forced to `True` customer, no access, internal user, login, `/my/addresses`, 404 and `website` failed; then restored. `website` is
   simulated (`website` in the rendering context); the app itself was not installed. `make lint` passed. 2026-12-26
-- [ ] T003 [US2] The button and the inline script in the same template, `static/src/interactions/theme_toggle.js`. Tests `TestThemeButton`
+- [X] T003 [US2] The button and the inline script in the same template, `static/src/interactions/theme_toggle.js`. Tests `TestThemeButton`
   (name in English and Arabic, `aria-pressed`, a real `<button>`, hidden without JavaScript, script before the content, 44 px in the
   stylesheet) and `tests/test_theme_script.py::TestThemeScript`, which runs both scripts in Node.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestThemeButton,/hr_portal_eg:TestThemeScript`
   Covers: FR-004, FR-005, FR-006.
-  Evidence: (fill)
+  Evidence: the `Test:` command with the other theme classes on `hrp_dark_test` -> 0 failed of 30 tests, clean log;
+  `make test ADDON=hr_portal_eg` -> 0 failed of 592 tests, clean log; `make lint` passed. Also tried on a throw-away database with
+  `website` installed (dropped after): install and upgrade exit 0 with no warning, and `/my/ess`, `/my`, `/my/security` of a portal employee
+  had no marker, script or button. 2026-12-27
 
 ## Phase 3: look at it (US1, US3)
 
@@ -94,7 +97,7 @@ T001 → T002 → T003 → T004 → T005. T006 after T005. Phase 4 after the mer
 | FR-006 no flash | T003 | `TestThemeScript.test_stored_choice_applied_at_once`, `TestThemeButton.test_script_comes_before_the_content` |
 | FR-007 one set of colours | T001 | `TestThemeColours.*` |
 | FR-008 contrast | T001, T004 | `TestThemeContrast.*` |
-| FR-009 not by colour alone | T001, T003 | `TestThemeButton.test_state_is_more_than_colour`; badges and cards keep their words (specs 002 to 005) |
+| FR-009 not by colour alone | T001, T003 | `TestThemeScript.test_state_is_more_than_colour`; badges and cards keep their words (specs 002 to 005) |
 | FR-010 PDF and print light | T001, T002 | `TestThemeColours.test_dark_only_on_screens`, `TestThemeScope.test_pdf_has_no_theme` |
 | FR-011 attendance | T007 | pictures and measurement |
 | SC-001 | T001 | `TestThemeContrast.*` |
@@ -123,7 +126,7 @@ T001 → T002 → T003 → T004 → T005. T006 after T005. Phase 4 after the mer
 
 | Number | Value | Command, date |
 |---|---|---|
-| Tests of `hr_portal_eg` | (fill) | |
+| Tests of `hr_portal_eg` | 592, 0 failed | `make test ADDON=hr_portal_eg`, 2026-12-27 |
 | Tests of `hr_portal_eg_leave` | (fill) | |
 | Lowest measured contrast on the pages | (fill) | |
 

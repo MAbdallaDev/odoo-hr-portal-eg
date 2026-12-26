@@ -7,6 +7,7 @@
     id="portal_hpe_theme"
     name="ESS Theme"
     inherit_id="portal.frontend_layout"
+    priority="6"
   >
         <xpath expr="//div[@id='wrapwrap']/header" position="before">
             <t
@@ -14,6 +15,43 @@
         t-value="bool(not website and hpe_header and hpe_header['has_menu'] and (hpe_page_key or request.httprequest.path.rstrip('/') in ('/my', '/my/home', '/my/security')))"
       />
             <span t-if="hpe_theme" class="o_hpe_theme d-none" />
+            <!-- The stored choice, before anything below is drawn: an asset would come too late. -->
+            <script t-if="hpe_theme" id="hpe_theme_boot">
+                (function () {
+                    function apply() {
+                        var choice = null;
+                        try {
+                            choice = window.localStorage.getItem("hpe_theme");
+                        } catch (error) {
+                            return;
+                        }
+                        if (choice === "light" || choice === "dark") {
+                            document.documentElement.setAttribute("data-hpe-theme", choice);
+                        }
+                    }
+                    apply();
+                    window.addEventListener("pageshow", apply);
+                })();
+            </script>
+        </xpath>
+        <!-- Without JavaScript it stays hidden: the page then follows the device by itself. -->
+        <xpath expr="//t[@t-call='portal.user_dropdown']" position="before">
+            <li t-if="hpe_theme" class="nav-item">
+                <!-- The catalogs take the name after spec 018 is merged (tasks.md T008). -->
+                <t
+          t-set="hpe_theme_name"
+          t-value="'الوضع الداكن' if (request.env.lang or '').startswith('ar') else 'Dark mode'"
+        />
+                <button
+          type="button"
+          class="o_hpe_theme_toggle d-none"
+          aria-pressed="false"
+          t-att-aria-label="hpe_theme_name"
+          t-att-title="hpe_theme_name"
+        >
+                    <i class="fa fa-moon-o" aria-hidden="true" />
+                </button>
+            </li>
         </xpath>
     </template>
 </odoo>
