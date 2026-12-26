@@ -353,7 +353,7 @@ Every other test must stay green without a change (SC-005). A red test that is n
 | the fixture `_hpe_attendance_setup` of the attendance addon | fourth round: the employees get a flexible schedule, so that old tests with the real clock also pass at night and on Fridays | T053 |
 | `TestCheckState.test_check_in_after_check_out_creates_second_attendance` and other tests with two check-ins a day | fourth round: they switch on several a day; the default has tests of its own | T053 |
 | `TestPageValues.test_four_weeks_shape`, `test_week_boundary`, `test_first_week_total_equals_week_total`, `test_week_total_uses_language_week_start`, `test_open_attendance_of_yesterday_has_date`, `test_query_count_independent_of_rows` (one older row), and the page tests with the four labels | fourth round: weeks of the month (D27), the forgotten check-out (D24) | T054 to T056 |
-| `TestStatusCardAndTile`, `TestPersonaDashboards`, `TestPunchScript.test_server_accepts_what_the_script_sends` | fourth round: a frozen working hour, the texts of the states, the question | T055, T057, T060 |
+| `TestStatusCardAndTile` (a flexible schedule; `test_card_after_check_out_is_not_checked_in` became `test_card_after_check_out`), `TestPersonaDashboards`, `TestPunchScript.test_server_accepts_what_the_script_sends` | fourth round: a frozen working hour, the texts of the states, the question | T055, T057, T060 |
 | `Makefile` `DEMO_TEST` | the two new classes of demo tests | T018, T019 |
 
 Tests that look as if they must change, but must **not**: `TestPortalNav.test_header_photo_on_our_pages`, `test_header_unchanged_elsewhere` (a

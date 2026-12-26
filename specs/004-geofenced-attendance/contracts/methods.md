@@ -142,13 +142,14 @@ Returns the dashboard card dict (spec 006 contract), never contains money. It ma
 
 ```python
 {"key": "attendance_status", "sequence": 30, "title": <"Attendance">, "value": <str>, "subtitle": <str|"">,
- "url": "/my/ess/attendance", "tone": "success" | "neutral"}
+ "url": "/my/ess/attendance", "tone": "success" | "warning" | "neutral"}
 ```
 
 `value` = `"Checked in since %(time)s"` (time only when the check-in date is today in the employee's timezone, otherwise
 `"%(date)s %(time)s"`) with tone `success`; `"Not checked in"` with tone `neutral`. `subtitle` = the matched check-in
 location name or `""`; not checked in, `"Tap to check in"` (spec 006, G-L1-083), or `""` when the employee has no
-allowed work location (spec 018, G-L1-130). Reads the last open attendance under sudo, pinned to `self.id`.
+allowed work location (spec 018, G-L1-130). State and reason come from `_hpe_attendance_status()`; texts of every state: spec 018,
+contracts/methods.md §12.5.
 
 ### 3.5 Hook overrides (called by the core; contract of brief §12)
 

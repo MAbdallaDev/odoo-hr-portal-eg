@@ -238,7 +238,6 @@ class TestSudoInventory(HpeAttendanceCommon):
             "_hpe_attendance_check",
             "_hpe_allowed_work_locations",
             "_hpe_attendance_page_values",
-            "_hpe_attendance_status_card",
         },
         "models/hr_attendance.py": {"_cron_hpe_clear_old_locations"},
         # Spec 018, fourth round

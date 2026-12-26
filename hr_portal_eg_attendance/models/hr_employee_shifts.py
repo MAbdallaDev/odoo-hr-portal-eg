@@ -102,6 +102,7 @@ class HrEmployee(models.Model):
             "refusal": not current
             and employee._hpe_check_in_refusal(*shifts, set(days)),
             "missed": employee._hpe_missed_dates(left_open),
+            "last": attendances.filtered("check_out")[-1:],
         }
 
     def _hpe_is_current(self, attendance, day, shifts):

@@ -212,7 +212,7 @@ All times are naive UTC. A period is `(start, stop)`.
 | Method | Contract |
 |---|---|
 | `_hpe_attendance_shifts()` (sudo) | `(shifts, reasons)`: shifts of the days around today, `[{"day": date, "windows": [(opens, closes)]}]`, and for a day without one `{date: "public_holiday" \| "time_off" \| "day_off"}` |
-| `_hpe_attendance_status()` (sudo) | `{"state": "checked_in" \| "checked_out", "open": current open attendance or empty, "left_open": open attendance of an earlier day or empty, "refusal": False or (code, params), "missed": [date]}`. `refusal` is the reason why a check-in is not possible now; it does not look at the work locations. Reads only |
+| `_hpe_attendance_status()` (sudo) | `{"state": "checked_in" \| "checked_out", "open": current open attendance or empty, "left_open": open attendance of an earlier day or empty, "refusal": False or (code, params), "missed": [date], "last": last closed attendance or empty}`. `refusal` is the reason why a check-in is not possible now; it does not look at the work locations. Reads only |
 | `_hpe_attendance_end_left_open(attendance)` (sudo) | the two writes and the note of D24; called only by step 8 of the check, inside its savepoint |
 
 `resource.calendar._hpe_valid_second_calendar()` in `hr_portal_eg/models/resource_calendar.py`: the second schedule when it is active, fixed and not of two weeks, else empty.

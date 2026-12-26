@@ -496,31 +496,65 @@ class HrEmployee(models.Model):
         }
 
     def _hpe_attendance_status_card(self):
-        """Dashboard card of the attendance state; contracts/methods.md §3.4."""
+        """Dashboard card of the attendance state; spec 018, contracts/methods.md
+        §12.5."""
         self.ensure_one()
-        # sudo: no ACL for portal employees; reads self's last attendance only
-        employee = self.sudo()
+        status = self._hpe_attendance_status()
         card = {
             "key": "attendance_status",
             "sequence": 30,
             "title": self.env._("Attendance"),
-            "value": self.env._("Not checked in"),
-            "subtitle": self.env._("Tap to check in"),
             "url": "/my/ess/attendance",
             "tone": "neutral",
         }
-        if employee.attendance_state == "checked_in":
-            attendance = employee.last_attendance_id
+        if status["state"] == "checked_in":
+            attendance = status["open"]
             since = self._hpe_attendance_since(attendance, self._hpe_today())
             card.update(
                 value=self.env._("Checked in since %(time)s", time=since),
                 subtitle=attendance.hpe_in_work_location_id._hpe_local_name(),
                 tone="success",
             )
-        elif not employee._hpe_allowed_work_locations():
-            # The page has no button then: do not invite to check in.
-            card["subtitle"] = ""
+            return card
+        card["value"], card["subtitle"] = self._hpe_attendance_card_texts(status)
+        if status["missed"]:
+            card.update(
+                subtitle=self._hpe_attendance_messages()["missed_check_out"]
+                % {"date": format_date(self.env, status["missed"][0])},
+                tone="warning",
+            )
         return card
+
+    def _hpe_attendance_card_texts(self, status):
+        """Value and second line of the card for somebody who is not at work."""
+        if not status["refusal"]:
+            # The page has no button without a location: do not invite to check in.
+            invite = self._hpe_allowed_work_locations()
+            return (
+                self.env._("Not checked in"),
+                self.env._("Tap to check in") if invite else "",
+            )
+        code, params = status["refusal"]
+        if code == "too_early":
+            return (
+                self.env._("Not checked in"),
+                self._hpe_attendance_messages()[code] % params,
+            )
+        if code == "too_late":
+            return (
+                self.env._("Not checked in"),
+                self.env._("Check-in is closed for today"),
+            )
+        if code == "already_today":
+            last = status["last"]
+            tz = last.employee_id._get_tz()
+            time = format_time(self.env, last.check_out, tz=tz, time_format="short")
+            return self.env._("Checked out at %(time)s", time=time), ""
+        return {
+            "day_off": self.env._("Day off"),
+            "public_holiday": self.env._("Public holiday"),
+            "time_off": self.env._("Time off"),
+        }[code], ""
 
     def _hpe_service_tiles(self):
         tiles = super()._hpe_service_tiles()

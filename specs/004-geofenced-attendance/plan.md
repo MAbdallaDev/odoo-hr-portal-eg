@@ -247,11 +247,10 @@ Only `.o_hpe_attendance .o_hpe_punch { min-height: 4rem; font-size: 1.25rem; }` 
 |---|---|---|---|
 | `models/hr_employee.py` | `_hpe_attendance_check` | portal employees have no ACL on `hr.employee`, `hr.attendance`, `hr.work.location` | `self.id`, row lock, allowed-location check, state/action check |
 | `models/hr_employee.py` | `_hpe_allowed_work_locations` | read work locations without ACL | the employee's own `work_location_id`, extra locations and company |
-| `models/hr_employee.py` | `_hpe_attendance_page_values` | read own attendances | domain `employee_id = self.id`, `date` from the first day of the week three weeks ago |
-| `models/hr_employee.py` | `_hpe_attendance_status_card` | read own last attendance | `employee_id = self.id` |
+| `models/hr_employee.py` | `_hpe_attendance_page_values` | read own attendances | domain `employee_id = self.id`, `date` of the month that is shown or today (spec 018) |
 | `models/hr_attendance.py` | `_cron_hpe_clear_old_locations` | scheduled cleanup without user | company retention setting and cutoff date |
 
-`grep -rn "sudo(" addons/hr_portal_eg_attendance` must list exactly these five methods.
+`grep -rn "sudo(" addons/hr_portal_eg_attendance` must list exactly these four methods and the three of `models/hr_employee_shifts.py` (sudo inventory of spec 018); the card has none of its own since spec 018.
 
 ## Test fixtures
 

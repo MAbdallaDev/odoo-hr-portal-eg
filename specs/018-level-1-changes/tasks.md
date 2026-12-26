@@ -688,10 +688,13 @@ UTC; `self._hpe_check` with a position of the frozen moment. Reference day: Wedn
   `TestAttendanceTemplate`, `TestAttendanceAssets` and `TestAttendanceController`: 0 failed of 34; clean logs. Added to the plan: `has_history`, so
   that the first of a month does not say "no attendance yet" to somebody with older rows; `test_previous_month`, `test_value_of_month_is_not_shown`;
   `test_rows_and_four_week_tabs` is now `test_rows_and_week_tabs`. `test_missed_day_has_no_hours` stands in `TestPageStates`.
-- [ ] T057 [US9] The card in every state (contracts §12.5). `TestStatusCardAndTile`: `test_card_in_every_state` (one subtest per row), `test_card_and_server_agree`.
+- [X] T057 [US9] The card in every state (contracts §12.5). `TestStatusCardAndTile`: `test_card_in_every_state` (one subtest per row), `test_card_and_server_agree`.
   Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestStatusCardAndTile`
   Covers: FR-049.
-  Evidence: _(command, result, date)_
+  Evidence: 2026-12-27. Red on the old card: 30 failed (subtests) of 22 tests. `TestStatusCardAndTile` and the new `TestCardStates(HpeShiftCommon)` in
+  the same file, which holds `test_card_in_every_state`, `test_card_with_a_forgotten_day` and `test_card_and_server_agree` (30 moments of five days:
+  card, page and server say the same): 0 failed of 22; `TestSudoInventory` 0 failed, one method less in the inventory, because the card has no
+  `sudo()` of its own any more; `TestLeftOpen`, `TestCheckWindow`: 0 failed of 34; clean logs.
 - [ ] T058 [US11] Backend: filter, warning on the form (contracts §12.6), help of "Second Schedule". Class `TestLeftOpenBackend` in `tests/test_left_open.py`:
   `test_filter_finds_old_open_and_marked`, `test_filter_leaves_absence_records_out`, `test_form_warning`.
   Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestLeftOpenBackend`

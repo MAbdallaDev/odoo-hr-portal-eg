@@ -36,12 +36,12 @@ def _hpe_dashboard_cards(self):
 
 ## 2. `hr.employee._hpe_attendance_status_card()` in `hr_portal_eg_attendance`
 
-Defined by spec 004 (`contracts/methods.md` §3.4), with its `sudo()` in the inventory of that spec. This spec
+Defined by spec 004 (`contracts/methods.md` §3.4), and since spec 018 in every state of the working day (its contracts/methods.md §12.5). This spec
 changes one value: not checked in, the `subtitle` is `self.env._("Tap to check in")` instead of `""` (approved
 mockup, G-L1-083). Since spec 018 it is `""` for an employee without an allowed work location (G-L1-130). Checked in, it stays the name of `hpe_in_work_location_id` or `""`.
 
-An open attendance of an earlier day is still "Checked in since <date time>" (edge case of the
-spec). No coordinates, IP or distance ever appear in the card.
+An open attendance of an earlier day is "Checked in since <date time>" while the check-out is still possible, afterwards a forgotten day (spec 018,
+FR-045, FR-046). No coordinates, IP or distance ever appear in the card.
 
 ## 3. `hr.employee._hpe_dashboard_cards()` in `hr_portal_eg_leave`
 

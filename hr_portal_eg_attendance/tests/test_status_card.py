@@ -7,9 +7,10 @@ from freezegun import freeze_time
 from odoo.tests import tagged
 from odoo.tools.misc import format_date
 
+from odoo.addons.hr_portal_eg.controllers.portal import HPE_CARD_TONES
 from odoo.addons.hr_portal_eg.models.hr_employee import HrEmployee as HrEmployeeCore
 
-from .common import HpeAttendanceCommon
+from .common import HpeAttendanceCommon, HpeShiftCommon
 
 # Wednesday 16 December 2026, 12:00 in Cairo (UTC+2)
 NOW = "2026-12-16 10:00:00"
@@ -22,13 +23,8 @@ class TestStatusCardAndTile(HpeAttendanceCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        calendar = cls.env["resource.calendar"].create(
-            {
-                "name": "Cairo Test Calendar",
-                "tz": "Africa/Cairo",
-                "company_id": cls.company_a.id,
-            }
-        )
+        # Without fixed hours, so that the tests with the real clock always pass
+        calendar = cls._hpe_schedule([], schedule_type="flexible")
         cls.employee_a.sudo().write(
             {"resource_calendar_id": calendar.id, "tz": "Africa/Cairo"}
         )
@@ -81,11 +77,17 @@ class TestStatusCardAndTile(HpeAttendanceCommon):
         self.assertFalse(any(char.isdigit() for char in card["value"]))
 
     @freeze_time(NOW)
-    def test_card_after_check_out_is_not_checked_in(self):
+    def test_card_after_check_out(self):
         self._open("2026-12-16 06:00:00", check_out=datetime(2026, 12, 16, 7))
         card = self.employee._hpe_attendance_status_card()
-        self.assertEqual(card["value"], "Not checked in")
+        self.assertEqual(card["value"], "Checked out at 09:00")
+        self.assertEqual(card["subtitle"], "")
         self.assertEqual(card["tone"], "neutral")
+        # With several a day the next check-in is possible
+        self.company_a.hpe_several_check_ins = True
+        card = self.employee._hpe_attendance_status_card()
+        self.assertEqual(card["value"], "Not checked in")
+        self.assertEqual(card["subtitle"], "Tap to check in")
 
     @freeze_time(NOW)
     def test_card_checked_in_today(self):
@@ -98,12 +100,12 @@ class TestStatusCardAndTile(HpeAttendanceCommon):
 
     @freeze_time(NOW)
     def test_card_checked_in_yesterday_has_date(self):
-        # 08:00 Cairo on Tuesday 15 December, still open
-        self._open("2026-12-15 06:00:00", hpe_in_work_location_id=self.loc_cairo.id)
+        # 23:00 Cairo on Tuesday 15 December, still open
+        self._open("2026-12-15 21:00:00", hpe_in_work_location_id=self.loc_cairo.id)
         card = self.employee._hpe_attendance_status_card()
         self.assertTrue(card["value"].startswith("Checked in since "), card)
         self.assertIn(format_date(self.env, date(2026, 12, 15)), card["value"])
-        self.assertIn("08:00", card["value"])
+        self.assertIn("23:00", card["value"])
         self.assertEqual(card["tone"], "success")
         self.assertEqual(card["subtitle"], "Cairo HQ Test")
 
@@ -224,3 +226,114 @@ class TestStatusCardAndTile(HpeAttendanceCommon):
         self.assertIn("Cairo HQ Test", text)
         for secret in ("30.04", "31.23", "203.0.113.77", "8765"):
             self.assertNotIn(secret, text)
+
+
+@tagged("post_install", "-at_install")
+class TestCardStates(HpeShiftCommon):
+    """The table of contracts/methods.md §12.5 (FR-049)."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env["res.lang"]._lang_get("en_US").time_format = "%H:%M:%S"
+        cls.employee = cls.employee_a.with_user(cls.user_a)
+
+    def _card_at(self, local_text):
+        with freeze_time(self._hpe_at(local_text)):
+            card = self.employee._hpe_attendance_status_card()
+        self.assertEqual(set(card), CARD_KEYS)
+        self.assertIn(card["tone"], HPE_CARD_TONES)
+        return card["value"], card["subtitle"], card["tone"]
+
+    def _absence(self, first, last, **values):
+        self.env["resource.calendar.leaves"].with_company(self.company_a).create(
+            {
+                "name": "HPE Test Absence",
+                "company_id": self.company_a.id,
+                "date_from": self._hpe_at(first),
+                "date_to": self._hpe_at(last),
+                **values,
+            }
+        )
+
+    def test_card_in_every_state(self):
+        # A public holiday on Sunday and approved time off on Monday
+        self._absence("2026-12-20 00:00", "2026-12-20 23:59:59")
+        self._absence(
+            "2026-12-21 08:00",
+            "2026-12-21 16:00",
+            resource_id=self.employee_a.resource_id.id,
+            calendar_id=self.schedule.id,
+        )
+        for name, at, expected in (
+            (
+                "too early",
+                "2026-12-16 06:00",
+                ("Not checked in", "Check-in opens at 07:00."),
+            ),
+            ("possible", "2026-12-16 08:00", ("Not checked in", "Tap to check in")),
+            (
+                "too late",
+                "2026-12-16 16:01",
+                ("Not checked in", "Check-in is closed for today"),
+            ),
+            ("day off", "2026-12-18 10:00", ("Day off", "")),
+            ("public holiday", "2026-12-20 10:00", ("Public holiday", "")),
+            ("time off", "2026-12-21 10:00", ("Time off", "")),
+        ):
+            with self.subTest(state=name):
+                self.assertEqual(self._card_at(at), (*expected, "neutral"))
+        with self.subTest(state="checked in"):
+            self.assertTrue(self._hpe_check_at("2026-12-16 08:00")["ok"])
+            self.assertEqual(
+                self._card_at("2026-12-16 21:00"),
+                ("Checked in since 08:00", "Cairo HQ Test", "success"),
+            )
+        with self.subTest(state="checked in and out"):
+            self.assertTrue(self._hpe_check_at("2026-12-16 13:05", "check_out")["ok"])
+            self.assertEqual(
+                self._card_at("2026-12-16 14:00"),
+                ("Checked out at 13:05", "", "neutral"),
+            )
+        self.employee_a.work_location_id = False
+        with self.subTest(state="no location"):
+            self.assertEqual(
+                self._card_at("2026-12-17 08:00"), ("Not checked in", "", "neutral")
+            )
+        with self.subTest(state="no location, too early"):
+            self.assertEqual(
+                self._card_at("2026-12-17 06:00")[1], "Check-in opens at 07:00."
+            )
+
+    def test_card_with_a_forgotten_day(self):
+        self.assertTrue(self._hpe_check_at("2026-12-15 08:00")["ok"])
+        day = format_date(self.env, date(2026, 12, 15))
+        missed = f"You did not check out on {day}. Please contact HR."
+        self.assertEqual(
+            self._card_at("2026-12-16 08:00"), ("Not checked in", missed, "warning")
+        )
+        self.assertEqual(
+            self._card_at("2026-12-18 10:00"), ("Day off", missed, "warning")
+        )
+        self.assertTrue(self._hpe_check_at("2026-12-16 08:00")["ok"])
+        # At work again: the card shows that, the page still names the day
+        self.assertEqual(
+            self._card_at("2026-12-16 08:01"),
+            ("Checked in since 08:00", "Cairo HQ Test", "success"),
+        )
+
+    def test_card_and_server_agree(self):
+        """The card invites exactly when the server accepts the check-in."""
+        for day in range(15, 20):
+            for hour in ("06:59", "07:00", "12:00", "16:00", "16:01", "23:30"):
+                at = f"2026-12-{day} {hour}"
+                with self.subTest(at=at):
+                    invites = self._card_at(at)[1] == "Tap to check in"
+                    with freeze_time(self._hpe_at(at)):
+                        page = self.employee._hpe_attendance_page_values()
+                    with self.env.cr.savepoint() as savepoint:
+                        accepted = self._hpe_check_at(at)["ok"]
+                        savepoint.rollback()
+                    self.env.invalidate_all()
+                    self.assertEqual(invites, accepted)
+                    self.assertEqual(page["can_check_in"], accepted)
