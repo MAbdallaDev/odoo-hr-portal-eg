@@ -742,3 +742,55 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.res_config_settings_view_form_hpe_leave
 msgid "to"
 msgstr ""
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid "Your authorization request was submitted."
+msgstr ""
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid "Your authorization request was withdrawn."
+msgstr ""
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid "Your authorization request was cancelled."
+msgstr ""
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid ""
+"Your authorization request could not be submitted. Please check the date and"
+" the times and try again."
+msgstr ""
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid "Left this month: %(amount)s."
+msgstr ""
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid "Left in %(month)s: %(amount)s."
+msgstr ""
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid "Left: %(amount)s."
+msgstr ""
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid ""
+"This authorization is longer than what is left. %(left)s You can request "
+"time off instead."
+msgstr ""

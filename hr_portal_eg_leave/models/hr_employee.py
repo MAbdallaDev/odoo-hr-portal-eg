@@ -7,7 +7,7 @@ from psycopg2 import OperationalError
 
 from odoo import models
 from odoo.exceptions import UserError
-from odoo.tools import SQL, float_compare, formatLang
+from odoo.tools import SQL, date_utils, float_compare, formatLang
 from odoo.tools.misc import format_date
 
 from odoo.addons.hr_portal_eg.tools.validation import (
@@ -110,6 +110,12 @@ class HrEmployee(models.Model):
             type_id: values["virtual_remaining_leaves"]
             for _name, values, _requires_allocation, type_id in data
         }
+        # The number of the month, as on the pages of an authorization.
+        authorization_type = employee.company_id.hpe_authorization_type_id
+        for leave_type in leave_types & authorization_type:
+            left = self._hpe_authorization_left(leave_type, self._hpe_today())
+            if left:
+                remaining[leave_type.id] = left["amount"]
         return [
             {
                 "type_id": leave_type.id,
@@ -122,6 +128,80 @@ class HrEmployee(models.Model):
             }
             for leave_type in leave_types
         ]
+
+    def _hpe_authorization_left(self, leave_type, day):
+        """Return what is left for authorizations in the month of `day`, or None.
+
+        {"amount": hours, "amount_text", "text": the sentence for the page, "monthly":
+        an accrual plan fills it again}. None for a type without allocation, a day
+        without one, and a past month: Odoo has only the number of today.
+
+        The number is Odoo's, on the last day of the month: with an earlier day Odoo
+        leaves out the later requests of the month on an accrual plan (research D29).
+        """
+        self.ensure_one()
+        today = self._hpe_today()
+        month, this_month = day.replace(day=1), today.replace(day=1)
+        if not leave_type.requires_allocation or month < this_month:
+            return None
+        # sudo: no ACL on allocations and leaves; the employee is self and the type is
+        # the one of the settings or of an own request
+        employee = self.sudo()
+        consumed, extra = employee._get_consumed_leaves(
+            leave_type, date_utils.end_of(day, "month")
+        )
+        data = consumed[employee][leave_type]
+        valid = [
+            allocation
+            for allocation in data
+            if allocation.date_from <= day
+            and (not allocation.date_to or allocation.date_to >= day)
+        ]
+        if not valid:
+            return None
+        amount = sum(data[item]["virtual_remaining_leaves"] for item in valid)
+        if leave_type.allows_negative:
+            excess = extra[employee][leave_type]["excess_days"].values()
+            amount -= sum(item["amount"] for item in excess)
+        amount_text = self._hpe_amount_text(amount, leave_type.request_unit)
+        monthly = any(item.allocation_type == "accrual" for item in valid)
+        if not monthly:
+            text = self.env._("Left: %(amount)s.", amount=amount_text)
+        elif month == this_month:
+            text = self.env._("Left this month: %(amount)s.", amount=amount_text)
+        else:
+            text = self.env._(
+                "Left in %(month)s: %(amount)s.",
+                month=format_date(self.env, day, date_format="LLLL yyyy"),
+                amount=amount_text,
+            )
+        return {
+            "amount": amount,
+            "amount_text": amount_text,
+            "text": text,
+            "monthly": monthly,
+        }
+
+    def _hpe_authorization_check_left(self, new_leave):
+        """Refuse an authorization that is longer than what is left in its month.
+
+        Only with an accrual plan; _hpe_leave_has_balance checks every other allocation.
+        """
+        leave_type = new_leave.holiday_status_id
+        left = self._hpe_authorization_left(leave_type, new_leave.request_date_from)
+        if not left or not left["monthly"]:
+            return
+        allowed = left["amount"]
+        if leave_type.allows_negative:
+            allowed += leave_type.max_allowed_negative
+        if float_compare(new_leave.number_of_hours, allowed, precision_digits=2) > 0:
+            raise HpeUserError(
+                self.env._(
+                    "This authorization is longer than what is left. %(left)s "
+                    "You can request time off instead.",
+                    left=left["text"],
+                )
+            )
 
     def _hpe_leave_balance_text(self, new_leave):
         """Return the balance on the first day, or "" for a type without allocation."""
@@ -240,6 +320,10 @@ class HrEmployee(models.Model):
             [("id", "=", leave_id), ("employee_id", "=", self.id)], limit=1
         )
 
+    def _hpe_leave_is_authorization(self, leave_id):
+        """Tell if this own request is an authorization; False if it is not found."""
+        return bool(self._hpe_find_own_leave(leave_id).request_unit_hours)
+
     def _hpe_authorization_type(self):
         """Return the company's authorization type if this employee may use it.
 
@@ -345,10 +429,14 @@ class HrEmployee(models.Model):
         )
         # sudo: no ACL on the working calendar; only its timezone is used
         tz_env = self.with_context(tz=self.sudo()._get_tz()).env
+        left = leave.request_unit_hours and self._hpe_authorization_left(
+            leave.holiday_status_id, leave.request_date_from
+        )
         return {
             **self._hpe_leave_row(leave),
             "period_text": self._hpe_leave_period_text(leave),
             "is_authorization": leave.request_unit_hours,
+            "left_text": left["text"] if left else "",
             "description": leave.private_name or "",
             "attachments": [{"name": attachment.name} for attachment in attachments],
             "can_withdraw": self._hpe_leave_can_withdraw(leave),
@@ -439,10 +527,7 @@ class HrEmployee(models.Model):
         leave_type = self._hpe_authorization_type()
         if not leave_type:
             return None
-        remaining = {
-            balance["type_id"]: balance["remaining_text"]
-            for balance in self._hpe_time_off_balances()
-        }
+        left = self._hpe_authorization_left(leave_type, self._hpe_today())
         start, end = self._hpe_working_hours()
         shortest, longest = self._hpe_authorization_limits()
         return {
@@ -459,7 +544,9 @@ class HrEmployee(models.Model):
                 min=self._hpe_number_text(shortest),
                 max=self._hpe_number_text(longest),
             ),
-            "remaining_text": remaining.get(leave_type.id, ""),
+            "has_quota": leave_type.requires_allocation,
+            "remaining_text": left["amount_text"] if left else "",
+            "left_text": left["text"] if left else "",
             "today": self._hpe_today().isoformat(),
             "description_max": HPE_LEAVE_DESCRIPTION_MAX,
         }
@@ -612,7 +699,7 @@ class HrEmployee(models.Model):
         self._hpe_leave_check_working_time(new_leave, authorization)
         document = None
         if full:
-            self._hpe_leave_check_rules(leave_type, new_leave)
+            self._hpe_leave_check_rules(leave_type, new_leave, authorization)
         if full and not authorization:
             document = self._hpe_leave_check_document(leave_type, upload)
         return leave_type.id, vals, new_leave, document
@@ -773,12 +860,14 @@ class HrEmployee(models.Model):
             needed -= taken
         return needed
 
-    def _hpe_leave_check_rules(self, leave_type, new_leave):
+    def _hpe_leave_check_rules(self, leave_type, new_leave, authorization=False):
         """Refuse an overlap, a missing balance and a mandatory day.
 
         Odoo checks the same at create, but its texts may name employees.
         """
         self._hpe_leave_check_overlap(new_leave)
+        if authorization:
+            self._hpe_authorization_check_left(new_leave)
         needs_balance = leave_type.requires_allocation
         if needs_balance and not self._hpe_leave_has_balance(new_leave):
             raise HpeUserError(
@@ -839,6 +928,13 @@ class HrEmployee(models.Model):
         except UserError as error:
             # The native text may name employees: it goes to the log, never to the page.
             _logger.info("time off create refused: %s", error)
+            if authorization:
+                raise HpeUserError(
+                    self.env._(
+                        "Your authorization request could not be submitted. "
+                        "Please check the date and the times and try again."
+                    )
+                ) from None
             raise HpeUserError(
                 self.env._(
                     "Your time off request could not be submitted. "
@@ -923,7 +1019,8 @@ class HrEmployee(models.Model):
 
         An answer for the page: {"ok": True, display, days, hours} or
         {"ok": False, "message": fixed text}. A type with an allocation also gives its
-        "balance" on the first day, which can differ from today's.
+        "balance" on the first day, which can differ from today's; for an authorization
+        that is what is left in its month, "" for a past one.
         """
         self.ensure_one()
         try:
@@ -936,6 +1033,14 @@ class HrEmployee(models.Model):
                 "days": new_leave.number_of_days,
                 "hours": new_leave.number_of_hours,
             }
+            if authorization:
+                leave_type = new_leave.holiday_status_id
+                left = self._hpe_authorization_left(
+                    leave_type, new_leave.request_date_from
+                )
+                if leave_type.requires_allocation:
+                    result["balance"] = left["text"] if left else ""
+                return result
             balance = self._hpe_leave_balance_text(new_leave)
             return {**result, "balance": balance} if balance else result
         except HpeUserError as error:

@@ -35,6 +35,10 @@
     gap: 0.5rem;
   }
 
+  .o_hpe_left:has(output:empty) {
+    display: none;
+  }
+
   output.form-control {
     min-block-size: calc(1.5em + 0.75rem + 2px);
     background-color: var(--tertiary-bg);

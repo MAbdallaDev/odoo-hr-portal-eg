@@ -121,6 +121,18 @@ class TestTimeOffPages(HpeTimeOffPageMixin, HpeLeaveHttpCommon):
             "time_off_submitted": ("success", "Your time off request was submitted."),
             "time_off_withdrawn": ("success", "Your time off request was withdrawn."),
             "time_off_cancelled": ("success", "Your time off request was cancelled."),
+            "authorization_submitted": (
+                "success",
+                "Your authorization request was submitted.",
+            ),
+            "authorization_withdrawn": (
+                "success",
+                "Your authorization request was withdrawn.",
+            ),
+            "authorization_cancelled": (
+                "success",
+                "Your authorization request was cancelled.",
+            ),
             "time_off_locked": (
                 "warning",
                 "This request can no longer be changed from the portal. "
@@ -647,7 +659,7 @@ class TestAuthorizationRoutes(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
         self.type_hours.requires_allocation = True
         self._hpe_allocate(self.employee_a, self.type_hours, 1)
         [balance] = self._tree(self.URL).xpath("//form//output")
-        self.assertEqual(balance.text_content().strip(), "8 hours")
+        self.assertEqual(balance.text_content().strip(), "Left: 8 hours.")
 
     def test_form_without_type_redirects(self):
         self.company_a.hpe_authorization_type_id = False
@@ -661,11 +673,11 @@ class TestAuthorizationRoutes(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
             (self.type_hours, "confirm", "Bank"),
         )
         self.assertEqual(response.status_code, 303)
-        path = f"{PAGE}/{leave.id}?hpe_notice=time_off_submitted"
+        path = f"{PAGE}/{leave.id}?hpe_notice=authorization_submitted"
         self.assertTrue(response.headers["Location"].endswith(path))
         text = " ".join(self._tree(path).text_content().split())
         for expected in (
-            "request was submitted.",
+            "Your authorization request was submitted.",
             "Date",
             "09:00 to 11:00",
             "2 hours",
