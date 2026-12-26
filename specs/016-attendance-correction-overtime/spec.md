@@ -315,7 +315,7 @@ native data is logged, protected and visible to the right people only.
 - The effect is applied at final approval (not at "Mark done") because these types have no
   fulfilment step; see `research.md` D1.
 - Correction and overtime are requested after the fact: the date is today or in the past
-  (pre-approval of future overtime is out of scope, G-L3-032).
+  (G-L3-032; the maintainer wants a request before the work too, see "Wanted by the maintainer").
 - Only completed attendance records can be corrected; a forgotten check-out of an open record is
   handled by the native automatic check-out and then a correction (G-L3-033).
 - Default limits: 31 days back, 16 hours per attendance, 8 hours of overtime per request (G-L3-037).
@@ -329,9 +329,19 @@ native data is logged, protected and visible to the right people only.
 - A wrongly applied correction is not undone by the system; HR edits the attendance natively and the
   log keeps the original values (G-L3-035).
 
+## Wanted by the maintainer (2026-12-26)
+
+Not worked out yet: do it before the plan of this spec is written, or updated.
+
+- **Overtime request before the work.** The employee asks in advance, with the date, the expected hours and the reason: "I will stay until
+  20:00 tomorrow" or "I will work on Friday". The request after the work (User Story 4) stays. This changes scenario 4 of User Story 4, FR-010
+  and G-L3-032, which allow only today and past dates.
+- An approved request can open the check-in on a day off, which rule C-25 of `docs/level-1-changes.md` closes.
+- To decide: how the approved hours and the hours really worked are compared, and what happens when the employee works more, less or not at all.
+
 ## Out of Scope
 
-- Pre-approval of future overtime, compensatory time off from overtime, overtime pay (payroll is
+- Compensatory time off from overtime, overtime pay (payroll is
   level 4).
 - Correcting open attendances (forgotten check-out) directly; geofence re-validation of corrected
   times.

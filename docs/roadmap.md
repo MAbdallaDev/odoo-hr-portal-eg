@@ -42,7 +42,7 @@ item, expenses with receipts, custody and repairs.
 | 013 | Request submission from the portal catalog | `hr_portal_eg_request` | 2 days | 012, 007 |
 | 014 | Multi-level approval engine | `hr_portal_eg_request` | 3 days | 013 |
 | 015 | Fulfilment, tracking, conversation for catalog requests | `hr_portal_eg_request` | 2 days | 014, 008 |
-| 016 | Attendance correction and overtime request types | `hr_portal_eg_request_attendance` | 2.5 days | 015, 004 |
+| 016 | Attendance correction and overtime request types (overtime also before the work: note of 2026-12-26 in the spec) | `hr_portal_eg_request_attendance` | 2.5 days | 015, 004 |
 | 017 | Borrow item request type, release 1.2 | `hr_portal_eg_request_equipment` | 2 days | 015, 010, 016 |
 
 Outcome: HR configures request types with a fixed field set, ordered approval steps and an
