@@ -95,7 +95,7 @@ created by the addon named. `group_hpe_employee` has **no row anywhere** (§1.1)
 
 ### 3.1 Level 1
 
-**`hr.employee`** (native; `hr_portal_eg` adds `hpe_portal_enabled`; `hr_portal_eg_attendance`
+**`hr.employee`** (native; `hr_portal_eg` adds `hpe_portal_enabled` and `hpe_name_ar`; `hr_portal_eg_attendance`
 adds `hpe_extra_work_location_ids`)
 
 | Group | R | W | C | D | Source |
@@ -107,7 +107,9 @@ adds `hpe_extra_work_location_ids`)
 Rules: native global multi-company rule `hr.hr_employee_comp_rule`. New fields carry
 `groups="hr.group_hr_user"`. Portal read path: `_hpe_get_portal_employee()` (internal sudo search bound
 to `env.user`, returns a non-sudo record) then `_hpe_*` methods that use `sudo()` internally and
-return dicts.
+return dicts. Two methods without an argument answer about the user of the session only: `_hpe_user_is_employee()` (a bool: linked to an
+active employee of any company) and `_hpe_account_header_values()` (own name, menu and company initials for the header). `hpe_name_ar` is
+not on `hr.employee.public` or `res.users`, so an internal user without HR rights cannot read it (spec 018).
 
 **`hr.version`** (native, read only by this project for the contract page)
 
@@ -121,14 +123,14 @@ Contract fields (`contract_date_start`, `contract_date_end`, `wage`, `contract_t
 under sudo; `wage` is included only when `employee.company_id.hpe_show_wage` is true and never in
 cards, tiles or logs (S-11).
 
-**`hr.work.location`** (native; `hr_portal_eg_attendance` adds `hpe_geofence_enabled`,
+**`hr.work.location`** (native; `hr_portal_eg` adds `hpe_name_ar`, readable like `name`; `hr_portal_eg_attendance` adds `hpe_geofence_enabled`,
 `hpe_latitude`, `hpe_longitude`, `hpe_radius_m`, `hpe_max_accuracy_m`)
 
 | Group | R | W | C | D | Source |
 |---|---|---|---|---|---|
 | `base.group_user` | 1 | 0 | 0 | 0 | native `hr/security/ir.model.access.csv:16` |
 | `hr.group_hr_manager` (so `group_hpe_manager`) | 1 | 1 | 1 | 1 | native `:17` |
-| `group_hpe_officer` | 1 | 1 | 1 | 0 | **new** `hr_portal_eg_attendance`: officers configure geofences |
+| `group_hpe_officer` | 1 | 1 | 1 | 0 | **new** `hr_portal_eg_attendance`: officers configure geofences and type the Arabic name (with the core addon alone only HR managers do: G-L1-134) |
 | `group_hpe_employee` | 0 | 0 | 0 | 0 | no row |
 
 Constraints (spec 004): latitude in [-90, 90], longitude in [-180, 180], radius and maximum

@@ -77,6 +77,8 @@ and add it here.
 | Tests: inherited test methods (a mixin) run only with `allow_inherited_tests_method = True` on the class | `odoo/odoo/tests/loader.py:30` |
 | Tests: `cr.sql_log_count` counts the queries of a cursor | `odoo/odoo/sql_db.py:347`, `356`, `451` |
 | Server option `--load-language` still exists | `odoo/odoo/tools/config.py:412` |
+| `--load-language` runs before the addons are in the registry, so it skips translated **data** (names of departments, jobs, contract types); `i18n loadlang` loads both | `odoo/odoo/modules/loading.py:416-423`, `odoo/odoo/tools/translate.py:1595` |
+| Translation of a record in a data file: `<field name="name@ar">` beside `name`; read when the language is loaded, skipped by the import, left out of the exported catalogs | `odoo/odoo/tools/translate.py:791-819`, `1851`, `1400-1415`; `odoo/odoo/tools/convert.py:398` |
 
 ## 2. Web client and frontend
 
@@ -122,6 +124,12 @@ and add it here.
 | `get_error(e, path='')` | `portal/controllers/portal.py:1045` |
 | Language list in the footer when two languages are active: `portal.footer_language_selector`, links `/<url_code>/...` | `portal/views/portal_templates.xml:67-95` |
 | The language of a portal page comes from the URL, then the cookie `frontend_lang`, then the user. A GET without the language in the URL is redirected to `/ar/...`, but not for a bot: `curl` counts as one, so send the user agent of a browser | `http_routing/models/ir_http.py:396-456`, `526-530` |
+| After the login `portal` sends a portal user to `/my`: in `_login_redirect` only without a target, and in `index` (`/`) and `web_client` (`/odoo`, `/web`) always. The login form often holds the target `/odoo?`, so all three decide the first page | `portal/controllers/web.py:10-28` |
+| Odoo joins all leaf classes of a controller, the last created first; `website` extends the `Home` of `portal`. A class that extends the `Home` of `web` directly runs before both | `odoo/odoo/http.py:861-905`, `website/controllers/main.py:86` |
+| In step 1 of the second factor the request has no user yet: use `request.env(user=uid)`; step 2 opens the target of `_login_redirect` | `odoo/odoo/http.py:1227-1264`, `auth_totp/controllers/home.py:23-59` |
+| `website` replaces the brand link of `portal.frontend_layout`: a template that changes the link needs `priority` 5 (16 or more: `website` cannot be installed) | `website/views/website_templates.xml:81`; tried 2026-12-25 |
+| Template `portal.user_dropdown` (options `_avatar`, `_icon`, `_user_name`); its menu has `t-attf-class`, which `hasclass()` does not find: use `//div[@role='menu']` | `portal/views/portal_templates.xml:99-120` |
+| `res.company.uses_default_logo`: true without a logo and for Odoo's placeholder; the picture is `/logo.png?company=<id>` | `odoo/odoo/addons/base/models/res_company.py:66`, `175-178`; `web/controllers/binary.py:263` |
 | Template `portal.frontend_layout` | `portal/views/portal_templates.xml:3` |
 | Template `portal.portal_breadcrumbs` (hidden when `page_name == 'home'`) | `portal/views/portal_templates.xml:124-133` |
 | Template `portal.portal_layout` (calls `portal.frontend_layout`; renders breadcrumbs unless `no_breadcrumbs`, `my_details` or `breadcrumbs_searchbar`; body via `t-out="0"`) | `portal/views/portal_templates.xml:144-186` |
@@ -177,6 +185,8 @@ defined on `hr.version` and readable on the employee.
 | `hr.version.contract_type_id` (`hr.contract.type`, `groups="hr.group_hr_manager"`) | `hr/models/hr_version.py:185` |
 | `hr.version._is_in_contract(date=today)` | `hr/models/hr_version.py:412` |
 | `hr.version._get_tz()` | `hr/models/hr_version.py:681` |
+| Translatable names: `hr.department`, `hr.job`; **not** translatable: `hr.employee` (stored related of `resource.name`), `hr.work.location`, `resource.calendar` | `hr/models/hr_department.py:19`, `hr_job.py:15`, `hr_employee.py:84`, `hr_work_location.py:13`; `resource/models/resource_calendar.py:62` |
+| `hr.version.job_title` is one plain text, filled from the job; `is_custom_job_title` becomes true when a title is typed that differs from the name of the job in the language of the session | `hr/models/hr_version.py:130-133`, `214-228` |
 | `hr.contract.type` `_name`, `name` (translatable) | `hr/models/hr_contract_type.py:8`, `12` |
 | `hr.work.location` `_name`, `active`, `name`, `company_id` (required), `location_type` selection `home` / `office` / `other` (default `office`), `address_id` (required), `location_number` | `hr/models/hr_work_location.py:8`, `12`, `13`, `14`, `15-18`, `19`, `20` |
 | `hr.department.name`, `complete_name`, `company_id`, `parent_id`, `manager_id` (`hr.employee`), `member_ids` | `hr/models/hr_department.py:19`, `20`, `22`, `23`, `25`, `26` |

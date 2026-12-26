@@ -126,9 +126,9 @@ Add one row per gap here when the level files are written:
 | G-L1-125 | [L1-part2.md](L1-part2.md) | A portal employee cannot be the manager of another employee | 005 | no |
 | G-L1-126 | [L1-part2.md](L1-part2.md) | The country of a shared time off type can hide it without a message | 005 | no |
 | G-L1-127 | [L1-part2.md](L1-part2.md) | The release script pushes for every value of `DRY_RUN` except `1` | 006 | no (resolved 2026-12-25) |
-| G-L1-128 | [L1-part2.md](L1-part2.md) | The link rule of cards and tiles accepts encoded and final `..` | 006 (002) | no |
-| G-L1-129 | [L1-part2.md](L1-part2.md) | A dashboard hook that does not return a list breaks the page | 006 | no |
-| G-L1-130 | [L1-part2.md](L1-part2.md) | The attendance card says "Tap to check in" without a work location | 006 (004) | no |
+| G-L1-128 | [L1-part2.md](L1-part2.md) | The link rule of cards and tiles accepts encoded and final `..` | 006 (002) | no (resolved 2026-12-26) |
+| G-L1-129 | [L1-part2.md](L1-part2.md) | A dashboard hook that does not return a list breaks the page | 006 | no (resolved 2026-12-26) |
+| G-L1-130 | [L1-part2.md](L1-part2.md) | The attendance card says "Tap to check in" without a work location | 006 (004) | no (resolved 2026-12-26) |
 | G-L1-131 | [L1-part2.md](L1-part2.md) | With the `website` addon the header shows the logo of the website | 018 | no |
 | G-L1-132 | [L1-part2.md](L1-part2.md) | A job title typed in an Arabic session becomes a custom title | 018 | no |
 | G-L1-133 | [L1-part2.md](L1-part2.md) | Some data stays as typed on Arabic pages | 018 | no |

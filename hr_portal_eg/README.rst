@@ -48,7 +48,11 @@ Settings > Employee Portal (for *Portal Manager*), per company:
 
 Access: press *Grant Portal Access* on the employee form, and *Revoke Portal
 Access* to end it. A revoked employee loses the pages at the next click.
-Employee Portal > Portal Access lists who has access and who needs attention.
+Employees > Employee Portal > Portal Access lists who has access and who needs attention.
+
+Arabic: fill in *Arabic Name* on the employee and on the work location. Arabic
+pages show it; when it is empty, they show the normal name. Departments and jobs
+use the translation button of Odoo.
 
 A second working schedule on an employee is information only: the portal shows
 it, and Odoo counts attendance, time off and overtime from the main schedule.
@@ -58,7 +62,8 @@ to the second schedule would count as overtime.
 Usage
 =====
 
-The employee signs in and opens ``/my/ess``. With two active languages, the list
+The employee signs in and lands on ``/my/ess``. The menu under the user name
+holds the profile, the password and the log out. With two active languages, the list
 in the page footer changes the language; Arabic pages run from right to left.
 
 Known limits

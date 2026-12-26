@@ -376,7 +376,7 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   header, the rest for the allowed work locations of the card). The test was green from the start, so it was seen red twice: one query per
   colleague on the department page gave 22 / 46, on the attendance card 35 / 59. `make test ADDON=hr_portal_eg_attendance` in two parallel parts ->
   0 failed of 239 tests (133 + 106), clean logs; `make lint` clean, 2026-12-26.
-- [ ] T027 Documents: `CHANGELOG.md` under `[1.0.0]` (login, header and menu, Arabic names, the three rules, `make demo`; correct the lines on "Tap to check
+- [X] T027 Documents: `CHANGELOG.md` under `[1.0.0]` (login, header and menu, Arabic names, the three rules, `make demo`; correct the lines on "Tap to check
   in" and on the links); `docs/security-model.md` §3.1 (the new field on both models); `docs/architecture.md` (login, header);
   `docs/design/design-guide.md` §4 (company logo **and** name, initials, menu; still no user name on phones); `docs/odoo19-reference.md` (research §1 to
   §3: login, `priority`, `name@ar`, `--load-language`); `docs/level-1-changes.md` (C-01, C-03 to C-13: done); `docs/gaps/L1-part2.md` and its index
@@ -384,7 +384,12 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   `plan.md` against the code; every other file of this folder against the code.
   Test: `make lint`, and `grep -rn "Tap to check in\|Your logo" docs CHANGELOG.md README.md` shows no wrong sentence.
   Covers: FR-018, FR-023.
-  Evidence: _(command, result, date)_
+  Evidence: `make lint` -> clean. The `grep` of the `Test:` line -> no wrong sentence: the changelog and the architecture name the condition; the
+  other hits are the glossary, the mockup, the column "Today" of the change list and the titles and history of G-L1-083 and G-L1-130.
+  `TestReleaseFiles` -> 0 failed, clean log. The sudo inventory of `plan.md` equals `grep -rn "sudo("` in the two addons; `spec.md`, `contracts/`,
+  `data-model.md`, `research.md` and `quickstart.md` read against the code: no difference. G-L1-131 to G-L1-139 read again: all still true. Not
+  named in the task but wrong before: `hr_portal_eg/README.rst` (first page, Arabic names, menu path) and `hr_portal_eg_attendance/README.rst`
+  (menu path), 2026-12-26.
 - [ ] T028 [STRONG] Security pass over the whole diff with `docs/implementation-guide.md` §4.2 and `docs/security-model.md` §7. Add to
   `TestSudoInventory` (core) the files `controllers/web.py`, `controllers/portal.py`, `models/hr_work_location.py`. Run every
   `hpe_security` test. Break each of these guards once, see a red test, and restore it: `is_user_internal` in `_hpe_landing`; `active` and `user_id` in

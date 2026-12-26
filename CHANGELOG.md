@@ -22,23 +22,32 @@ The first release: level 1, the three addons `hr_portal_eg`, `hr_portal_eg_atten
   "Employee Portal".
 - `hr_portal_eg`: the page `/my/ess` for employees with portal access; everyone else is sent to `/my`
   with a notice.
+- `hr_portal_eg`: after the login, from the login form, `/` or `/odoo`, a portal employee opens `/my/ess`; an employee without access
+  opens `/my` with the notice. An explicit target of the login link is kept; customers and internal users see no change.
+- `hr_portal_eg`: every portal page of an employee shows the logo and the name of the company (without a logo: its initials) and, for a
+  portal employee with access, one menu with My Profile, Password and Log out; the cards "Addresses" and "Connection & Security" are not on
+  their `/my`.
+- `hr_portal_eg`: the optional field "Arabic Name" on the employee (HR only) and on the work location, shown on Arabic pages in all three
+  addons; an empty one shows the normal name. The job and the department use the translation of Odoo; a custom job title is shown as typed.
 - `hr_portal_eg`: the read-only pages `/my/ess/profile`, `/my/ess/contract` and `/my/ess/department`,
   with their three dashboard tiles; the second schedule `resource.calendar.hpe_second_calendar_id`
   shown on the contract page; demo contract types, Youssef's fixed-term dates, Mona's older version
   and Karim as Sales department manager in `data/hpe_demo_contracts.xml`.
 - `hr_portal_eg`: the dashboard shows the cards and tiles of the installed addons, in a fixed order. A card or tile
-  list that fails is logged and left out, and the rest of the page still opens; a database error still reaches Odoo.
-  Cards and tiles whose link leaves `/my/ess` are dropped, and an unknown tone becomes neutral.
+  list that fails, or that is not a list, is logged and left out, and the rest of the page still opens; a database error still reaches
+  Odoo. Cards and tiles whose link leaves `/my/ess`, also with a backslash, `%2e` or a final `..`, are dropped, and an unknown tone
+  becomes neutral.
 - `hr_portal_eg`: shared base for the next addons: employee resolution, portal controller, page
   layout, checks of form values and uploads, and test classes.
-- `hr_portal_eg`: demo data with two companies and eight people.
+- `hr_portal_eg`: demo data with two companies and eight people, with Arabic names of the employees, departments, jobs and work locations.
 - `hr_portal_eg_attendance`: geofence on the native work locations (centre, radius, maximum accuracy, "Open in
   map"; backend menu "Work Locations" for portal officers) and extra allowed locations on the employee.
 - `hr_portal_eg_attendance`: the page `/my/ess/attendance` with one Check in / Check out button; the browser reads
   the position only on the button press and the server decides (allowed location, radius, accuracy, a position at
   most 120 s old, the employee row locked), then stores the matched location, distance and accuracy on the native
   attendance (mode "Employee Portal"); today, this week and the last four weeks; the dashboard tile "Attendance"
-  and a card with the current state: not checked in ("Tap to check in"), or checked in and since when.
+  and a card with the current state: not checked in ("Tap to check in", only when the
+  employee has an allowed work location), or checked in and since when.
 - `hr_portal_eg_attendance`: company setting "Location retention" (0-3650 days, default 0 keeps) and a daily
   scheduled action that clears the coordinates, location text, IP address and accuracy of older attendances
   (times, browser, matched location and distance stay; G-L1-120).
@@ -59,6 +68,7 @@ The first release: level 1, the three addons `hr_portal_eg`, `hr_portal_eg_atten
   of another company is not offered (G-L1-126).
 - Arabic translation of the three addons, the browser messages included; pages run from right to left in Arabic.
 - Release files of each addon: `README.rst`, store page, icon and cover.
+- `make demo` loads Arabic after the installation, so that the translated names of departments, jobs and contract types are loaded too.
 - `make coverage ADDON=<addon>` reports and checks only that addon; `make demo-test` tests the demo data, `make i18n`
   exports the translation catalogs, `make reinstall-check` installs, uninstalls and installs the addons again.
 
@@ -67,6 +77,8 @@ The first release: level 1, the three addons `hr_portal_eg`, `hr_portal_eg_atten
 - `hr_portal_eg`: portal users can no longer read fields limited to a group on their own `res.users`
   record through RPC (`_self_accessible_fields` override, G-L1-036, FR-053); the write protection of
   spec 002 is unchanged.
+- `hr_portal_eg`: the first page after the login and the header read only the user of the session: no value of the request chooses the
+  employee, and `/my/ess` checks the access again. Only HR reads the Arabic name of an employee outside the portal pages.
 - `hr_portal_eg`: the native employee contact paths `/my/account`, `/my/address/submit` and
   `/my/deactivate_account` are guarded for employees (G-L1-023), also against a new Tax ID sent with an
   address (G-L1-118); customers keep the native behaviour.

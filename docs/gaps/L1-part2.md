@@ -336,7 +336,8 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A for 1.0; B is recommended.
 - Blocking: no.
 - Resolve when: the next change of `controllers/portal.py` (spec 007), at the latest before a link holds a value that a user typed.
-- Decided 2026-12-25: B, built by spec 018 (T021); this gap is resolved when that task is done.
+- Decided 2026-12-25: B.
+- Resolved (2026-12-26, spec 018 T021): B. `_hpe_is_own_url` refuses a backslash, control characters, `%2e` in any case and a part `..` in the path.
 
 ## G-L1-129: A dashboard hook that does not return a list breaks the page
 - Spec: 006
@@ -346,7 +347,8 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A for 1.0; B is recommended.
 - Blocking: no.
 - Resolve when: the next change of `controllers/portal.py` (spec 007), before the addons of level 2 add their cards.
-- Decided 2026-12-25: B, built by spec 018 (T022); this gap is resolved when that task is done.
+- Decided 2026-12-25: B.
+- Resolved (2026-12-26, spec 018 T022): B. A result that is not a `list` gives one `ERROR` line (hook, type, employee id) and an empty list.
 
 ## G-L1-130: The attendance card says "Tap to check in" without a work location
 - Spec: 006 (card of spec 004)
@@ -356,7 +358,8 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A for 1.0; B is recommended. B and C read the allowed locations on the dashboard: measure the queries again.
 - Blocking: no.
 - Resolve when: the maintainer chooses.
-- Decided 2026-12-25: B, built by spec 018 (T023); this gap is resolved when that task is done.
+- Decided 2026-12-25: B.
+- Resolved (2026-12-26, spec 018 T023): B. The second line is empty; the dashboard needs 31 or 32 queries of the allowed 80 (T026).
 
 ## G-L1-131: With the `website` addon the header shows the logo of the website
 - Spec: 018

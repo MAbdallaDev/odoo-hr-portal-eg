@@ -20,7 +20,7 @@ Geofenced attendance
 
 Employees check in and check out on the portal page ``/my/ess/attendance``.
 HR gives each work location a centre, a radius and a maximum accuracy
-(Employee Portal > Work Locations). The server accepts a check-in or
+(Employees > Employee Portal > Work Locations). The server accepts a check-in or
 check-out only when the position is inside the radius of an allowed work
 location, accurate enough and fresh (at most 120 seconds old).
 

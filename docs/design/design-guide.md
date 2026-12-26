@@ -46,8 +46,11 @@ Odoo portal it is a light orange.
 
 ## 4. Buttons and navigation
 
-- Odoo's header on our pages: white with a bottom border, as wide as the page; company logo and user photo
-  (Odoo's `_avatar` option), both 32 px; no user name on phones.
+- Odoo's header on every portal page of an employee: white with a bottom border; on our pages as wide as the page. Company logo **and**
+  name; without a logo, a 32 px box with the initials of the company (first two words). A long name is cut, never wrapped.
+- User photo (Odoo's `_avatar` option) on our pages, a user icon on the others (G-L1-137); logo, photo and icon are 32 px. No user name on
+  phones.
+- One menu under the user: My Profile, Password, Log out, each at least 44 px high.
 - One `btn-primary` per screen; a second action, such as Request authorization, is `btn-outline-primary`.
   `btn-outline-danger` opens a confirmation, `btn-danger` confirms it, `btn-link` is for Back.
 - `o_hpe_choice`: two radio buttons in boxes, for full or half day and for morning or afternoon.
