@@ -97,10 +97,15 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Open attendance | حضور مفتوح | No check-out yet |
 | Checked in since | حضور منذ | Card and page |
 | Not checked in / Tap to check in | لم يتم تسجيل الحضور / اضغط لتسجيل الحضور | Card |
+| Checked out at %(time)s | تم تسجيل الانصراف الساعة %(time)s | Card |
+| Day off / Public holiday | يوم راحة / عطلة رسمية | Card; "Time off" there: إجازة |
+| Check-in opens at / closed at | يبدأ / انتهى وقت تسجيل الحضور الساعة | |
+| Missing check-out | انصراف غير مسجّل | Page and filter of HR |
+| Several check-ins a day | تسجيل الحضور أكثر من مرة في اليوم | Setting |
 | Attendance records | سجلات الحضور | |
 | Today | اليوم | |
 | Allowed locations | المواقع المسموحة | |
-| Last week / 2 weeks ago / 3 weeks ago | الأسبوع الماضي / قبل أسبوعين / قبل 3 أسابيع | |
+| Week %(number)s / Previous month | الأسبوع %(number)s / الشهر السابق | "This week" and "This month" as above |
 
 ## Time off
 
@@ -123,6 +128,7 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Duration (days / hours) | المدة (أيام / ساعات) | |
 | Half day / Full day | نصف يوم / يوم كامل | |
 | Authorization | إذن | Short absence in hours. "Request authorization": طلب إذن |
+| Left this month | المتبقي لك هذا الشهر | Hours of authorizations; another month: المتبقي لك في %(month)s |
 | Available balance | الرصيد المتاح | "Not needed": غير مطلوب |
 | Reason | السبب | |
 | Supporting document | مستند داعم | |

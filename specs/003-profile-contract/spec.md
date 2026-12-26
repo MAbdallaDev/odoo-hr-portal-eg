@@ -270,8 +270,8 @@ and, for Mona, an older and a future-dated version so that every rule above can 
 
 - **FR-024**: A working schedule MAY name one "Second Schedule" (optional, set by HR on the native schedule form) that
   holds only the days with a second allowed time. A day of the main schedule that also exists there MUST show both times
-  with "or" between them; a day that exists only in the second schedule is ignored. The second time is information only:
-  attendance, time off and overtime keep using the main schedule (gap G-L1-114). The schedule name MUST be hidden when
+  with "or" between them; a day that exists only in the second schedule is ignored. Check-in on the portal is possible in
+  both times (since spec 018, FR-039); time off and overtime keep using the main schedule (gap G-L1-114). The schedule name MUST be hidden when
   day rows are shown.
 - **FR-020**: The contract page MUST show, from the employee's current `hr.version` only: job title (the job
   position, which Odoo translates, or the custom title when HR wrote one; the version's job title when there is no job

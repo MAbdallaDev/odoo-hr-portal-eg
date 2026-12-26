@@ -232,7 +232,7 @@ disappears from the form and that the balance method returns the chosen type's b
 - **FR-023**: An authorization MUST be one date, in half-hour steps, not shorter than the company's minimum
   and not longer than its maximum (defaults 1 and 3 hours), and fully inside the employee's main working
   schedule: the hours Odoo counts MUST equal the hours requested. A second allowed time (spec 003 FR-024) is
-  not considered (gap G-L1-114).
+  not considered (gap G-L1-114), although check-in is possible in it since spec 018.
 - **FR-024**: The monthly balance of authorizations MUST stay native: HR may make the type need an allocation
   with an accrual plan; the addon adds no monthly limit of its own.
 - **FR-002**: The Time Off page MUST show, for each offered type that requires an allocation, the

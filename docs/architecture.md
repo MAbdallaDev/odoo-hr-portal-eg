@@ -879,7 +879,7 @@ Mobile-first, one column on phones, centred and wider on desktop:
 |---|---|---|---|---|---|
 | Annual leave balance | `leave_balance` | `hr_portal_eg_leave` | 005/006 | 1 | Remaining days of the company's annual leave type |
 | Pending requests | `pending_requests` | `hr_portal_eg_leave` (L1), then `hr_portal_eg` from 007 | 006/007 | 1 | Count of `pending` + `returned` rows |
-| Attendance status | `attendance_status` | `hr_portal_eg_attendance` | 004/006 | 1 | "Checked in since HH:MM" (tone `success`) or "Not checked in" (`neutral`), with "Tap to check in" only when there is an allowed work location |
+| Attendance status | `attendance_status` | `hr_portal_eg_attendance` | 004/006 | 1 | One text for every state of the working day (spec 018, contracts/methods.md §12.5): "Checked in since HH:MM" (tone `success`), "Not checked in" with "Tap to check in" only when a check-in is possible now, "Checked out at HH:MM", "Day off" (`neutral`); a forgotten check-out is `warning` |
 | Assets in custody | `assets` | `hr_portal_eg_equipment` | 010 | 2 | Count of equipment assigned to the employee |
 
 The My Department page shows only the department name, its manager's name and the colleagues'

@@ -160,13 +160,14 @@ at `G-L1-101` so they never collide with `L1.md`.
   hours is an authorization, with its own type, and never reduces the balance of a leave type.
 - Update (2026-12-26, spec 018 T041): the demo has its own type "Unpaid leave" in half days; Odoo's "Unpaid" is unchanged and off the portal.
 
-## G-L1-114: The second allowed time is information only
-- Spec: 003, 005
+## G-L1-114: The second allowed time counts for check-in only
+- Spec: 003, 005, 018
 - Context: some days allow 08:00 - 16:00 or 10:00 - 18:00. Odoo counts attendance, time off and overtime from one
   schedule per employee, so on a 10:00 - 18:00 day an authorization from 16:00 to 18:00 counts 0 hours.
 - Options: A) show the second time, count everything from the main schedule, contact HR for a later time; B) the
   employee chooses the time in advance and the native hour computation is changed.
-- Default chosen in the docs: A (decided by the maintainer on 2026-12-17).
+- Default chosen in the docs: A (decided by the maintainer on 2026-12-17). Changed on 2026-12-26 (spec 018, C-25): check-in is possible in
+  both times. Time off, authorizations and overtime still use the main schedule, so the example above is unchanged.
 - Blocking: no.
 - Note: the overtime rule "Outside of a specific schedule" would count 16:00 - 18:00 as overtime on such a day;
   the README warns HR (spec 006).

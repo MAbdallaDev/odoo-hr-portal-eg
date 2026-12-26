@@ -68,6 +68,7 @@ Pure, no ORM. `haversine_m(a, b, a, b) == 0.0`. Raises nothing for finite inputs
 | `stale_position` | False | `Your location is too old. Please try again.` |
 | `already_checked_in` | False | `You are already checked in.` |
 | `not_checked_in` | False | `You are not checked in.` |
+| `already_today`, `too_early`, `too_late`, `day_off`, `public_holiday`, `time_off`, `missed_check_out` | False | since spec 018, contracts/methods.md §12.3 |
 | `no_location` | False | `No work location is set for you. Please contact HR.` |
 | `location_not_configured` | False | `Your work location is not set up for check-in yet. Please contact HR.` |
 | `low_accuracy` | False | `Your location is not accurate enough (%(accuracy)s m, maximum %(max)s m). Move to an open area and try again.` |
@@ -85,8 +86,9 @@ Pure, no ORM. `haversine_m(a, b, a, b) == 0.0`. Raises nothing for finite inputs
   4. Lock: `self.env.cr.execute(SQL("SELECT id FROM hr_employee WHERE id = %s FOR UPDATE", employee.id))`
      (waiting lock, `# sudo:` not needed, raw SQL through `odoo.tools.SQL`). Then
      `employee.invalidate_recordset(["last_attendance_id", "attendance_state"])`.
-  5. `state = employee.attendance_state`. `action == "check_in"` and state `checked_in` -> `already_checked_in`;
-     `action == "check_out"` and state `checked_out` -> `not_checked_in`. `state` in the result is the unchanged state.
+  5. `status = employee._hpe_attendance_status()` (spec 018, §12.2). `action == "check_in"`: state `checked_in` -> `already_checked_in`, else the
+     refusal of the status when there is one. `action == "check_out"`: an open attendance of an earlier day -> `missed_check_out`, nothing
+     open -> `not_checked_in`. `state` in the result is the unchanged state.
   6. `locations = employee._hpe_allowed_work_locations()`; empty -> `no_location`. `usable = locations.filtered(_hpe_is_usable)`;
      empty -> `location_not_configured`.
   7. Decision: `geofenced = usable.filtered("hpe_geofence_enabled")` with `haversine_m(...)` distance each, sorted by
@@ -96,7 +98,7 @@ Pure, no ORM. `haversine_m(a, b, a, b) == 0.0`. Raises nothing for finite inputs
      (accuracy not checked). Else refusal: `low_accuracy` if not `accuracy_ok` (placeholders `accuracy` rounded, `max`) else `outside`
      (placeholders `distance`, `location`, `radius`). For `low_accuracy` and `outside` the result carries the nearest
      `location_name` and `distance_m`.
-  8. Write inside `with self.env.cr.savepoint():`
+  8. Write inside `with self.env.cr.savepoint():` (a check-in first ends a forgotten attendance, `_hpe_attendance_end_left_open`, spec 018)
      `attendance = employee._attendance_action_change({"mode": "hpe_portal", "location": matched.name, "latitude": latitude, "longitude": longitude, "ip_address": ip_address if isinstance(ip_address, str) else False, "browser": browser[:255] if isinstance(browser, str) else False})`
      then `attendance.write({"hpe_in_work_location_id": matched.id, "hpe_in_distance_m": distance, "hpe_in_accuracy_m": round(accuracy)})`
      for check-in, or the `hpe_out_*` equivalents for check-out. `ValidationError`/`UserError` from the native code ->
@@ -107,7 +109,7 @@ Pure, no ORM. `haversine_m(a, b, a, b) == 0.0`. Raises nothing for finite inputs
 - Idempotence: a repeated call with the same action answers `already_checked_in` / `not_checked_in`.
 - Test proof: see `tasks.md` (`TestAttendanceCheck*`).
 
-### 3.3 `_hpe_attendance_page_values(self)`
+### 3.3 `_hpe_attendance_page_values(self, month=None)`
 
 Returns a plain dict for the template (no recordsets, all strings already formatted in the employee's timezone and
 the user's language):
@@ -121,16 +123,16 @@ the user's language):
     "location_names": [str],       # names of the allowed locations, for the info line (the same)
     "today_rows": [row],
     "today_total": str,            # sum of worked_hours dated today as "H:MM" (format_duration without the leading zero, G-L1-121)
-    "week_total": str,             # sum from the week start (res.lang.week_start of the user's language) to today
+    "month_label": str, "month_total": str, "is_previous": bool, "has_history": bool,
+    "can_check_in": bool, "refusal": str | False, "missed": [str], "confirm_check_out": bool,  # these eight: spec 018 §12.4
     "weeks": [{"label": str, "dates": str, "total": str, "days": [{"date": str, "total": str, "rows": [row]}]}],
-    # always four: this week first; labels "This week", "Last week", "2 weeks ago", "3 weeks ago";
-    # dates = first to last day of the week, this week ends today; days newest first, days without attendance omitted;
-    # weeks[0]["total"] == week_total
+    # the weeks of the month that have started, newest first; labels "This week" and "Week 1" to "Week 6"; dates are cut at
+    # the month, this week ends today; days newest first, days without attendance omitted; the totals add up to month_total
 }
-row = {"check_in": "08:57", "check_out": "17:03" | False, "hours": "8:06", "location": str | False}
+row = {"check_in": "08:57", "check_out": "17:03" | False, "hours": "8:06" | False, "location": str | False, "missed": bool}
 ```
 
-- Source: `hr.attendance` of `employee_id = self.id`, `date >= week_start - 21 days`, `order="check_in desc, id desc"`, `limit=300`, read
+- Source: `hr.attendance` of `employee_id = self.id`, `date` in the month that is shown or today, `order="check_in desc, id desc"`, `limit=300`, read
   under sudo (`# sudo: no ACL for portal employees; domain pinned to self.id`). `today = self._hpe_today()`. Grouping by
   the native stored `date`. Hours = native `worked_hours` (open attendance = 0).
 - Never raises for an employee without attendances (empty lists, totals `"0:00"`).

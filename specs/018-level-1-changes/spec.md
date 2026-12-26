@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-25
 
-**Status**: Rounds one to three implemented; fourth round (US9 to US11, attendance rules) built up to T060; fifth round (US12, C-29 to C-33) planned; review (T044) and manual checks (T030) pending
+**Status**: Rounds one to five implemented (US9 to US11: attendance rules; US12: C-29 to C-33); review (T044) and manual checks (T030) pending
 
 **Input**: The maintainer used level 1 by hand and wrote down what must change before the release 1.0 pictures and tag:
 `docs/level-1-changes.md`, rows C-01 and C-03 to C-13. After trying the result on 2026-12-26 the maintainer added C-14, C-15 and C-17 to C-23: the

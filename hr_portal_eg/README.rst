@@ -57,8 +57,9 @@ Arabic: fill in *Arabic Name* on the employee and on the work location. Arabic
 pages show it; when it is empty, they show the normal name. Departments and jobs
 use the translation button of Odoo.
 
-A second working schedule on an employee is information only: the portal shows
-it, and Odoo counts attendance, time off and overtime from the main schedule.
+A working schedule can name a second schedule: the portal shows both times of a
+day, and check-in on the portal is possible in both. Odoo counts time off and
+overtime from the main schedule only.
 With the overtime rule "Outside of a specific schedule", hours that belong only
 to the second schedule would count as overtime.
 

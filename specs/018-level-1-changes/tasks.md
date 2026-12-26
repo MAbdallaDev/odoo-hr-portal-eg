@@ -723,12 +723,16 @@ UTC; `self._hpe_check` with a position of the frozen moment. Reference day: Wedn
   Evidence: 2026-12-27. Red first: `test_any_time_schedule` (no such record). `TestAttendanceDemo` and `TestPersonaDashboards` on a clone of a
   database with demo data, updated: 0 failed of 8, clean log. The cards of the personas are read at 10:00 of the next working day, so the test passes
   on Fridays and at night. `make demo-test` itself runs in the final gate (T062).
-- [ ] T061 [US9] Documents: `make i18n` with the Arabic of contracts §12, `CHANGELOG.md` under `[1.0.0]`, `docs/level-1-changes.md` (done), `docs/security-model.md`, `docs/architecture.md` if
+- [X] T061 [US9] Documents: `make i18n` with the Arabic of contracts §12, `CHANGELOG.md` under `[1.0.0]`, `docs/level-1-changes.md` (done), `docs/security-model.md`, `docs/architecture.md` if
   it lists the methods, `docs/translation-glossary.md`, `docs/design/design-guide.md` (row 004), README of the addon and `static/description/index.html`, G-L1-046, G-L1-114. Attendance is spec
   **004**: spec, contracts, data model, quickstart and numbers register there; spec 003 FR-024, D17 and data model: the second schedule is no longer information only.
   Test: `make test TEST_TAGS=/hr_portal_eg:TestTranslations,/hr_portal_eg_attendance:TestTranslations`
   Covers: FR-018, FR-023.
-  Evidence: _(command, result, date)_
+  Evidence: 2026-12-27, for the fourth and the fifth round. `make i18n I18N_DB=<own database>`: 137, 102 and 128 entries, 0 without Arabic; compared with the catalogs before: no text lost its
+  Arabic, five old texts of the four weeks are gone. By hand: 29 texts of the attendance, and the help of "Second Schedule", where the export had kept the Arabic of the old sentence.
+  `TestTranslations` of the three addons (with `TestGeo`) on a clone of an installed database: 0 failed of 24, clean log. `make lint`: clean. Documents: those named above, the README of the core
+  addon, `docs/gaps/L1.md` and `L1-part2.md` (G-L1-046, G-L1-114: check-in counts the second schedule), specs 003, 004 and 005. The quickstart of spec 004 now says how to repeat its steps
+  on one day.
 - [ ] T062 Final gate of the fourth round: the checks of T049 again. Fill "Measured numbers"; drop every test database of this round.
   Test: `make coverage ADDON=<addon>` for each addon, and the commands of T043
   Covers: SC-004, SC-005, SC-006.

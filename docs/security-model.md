@@ -160,6 +160,11 @@ whoever has the kiosk address (G-L1-040). New fields are
 readonly in the UI and visible to attendance officers. Internal employees who also use the portal
 keep the native own-reader access (that is native behaviour, not a grant of this project).
 
+Since spec 018 the server also decides whether a check-in is possible now (one a day, working time, day off). `_hpe_attendance_status()` and
+`_hpe_attendance_shifts()` read the schedule, the absences, the attendances and the company of `self` only; no value of the request enters.
+Opening the page writes nothing: a forgotten attendance is ended only by the next accepted check-in
+(`_hpe_attendance_end_left_open`, inside its savepoint).
+
 **`hr.leave`** (native; `hr_portal_eg_leave` adds `hr.portal.chatter.mixin` at level 2)
 
 | Group | R | W | C | D | Source |
@@ -179,11 +184,14 @@ portal users (`hr_portal_eg_leave/models/native_guard.py`; tested list in `specs
 
 **`hr.leave.type`, `hr.leave.allocation`**: native rules and ACLs unchanged; no row for
 `group_hpe_employee`. Types and balances are read under sudo with the employee in context
-(`with_context(employee_id=employee.id)`), filtered on the employee's company.
+(`with_context(employee_id=employee.id)`), filtered on the employee's company. `_hpe_authorization_left()` (spec 018) reads
+the allocation and the requests of `self` for one type, that of the settings or of an own request; one number and its texts leave the method.
 
 **`res.company`, `res.config.settings`**: new `hpe_*` company fields are written only through
 the settings view, restricted to `group_hpe_manager` (the settings `<app>` has
-`groups="hr_portal_eg.group_hpe_manager"`).
+`groups="hr_portal_eg.group_hpe_manager"`). Odoo lets every portal user read the own company by RPC
+(`base/security/ir.model.access.csv:44`), so a new company field needs a group: `hpe_check_in_early_minutes` and `hpe_several_check_ins`
+have `base.group_user` (`TestAttendanceRulesSecurity.test_settings_not_readable_or_writable_by_rpc`).
 
 ### 3.2 Level 2
 

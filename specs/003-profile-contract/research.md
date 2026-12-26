@@ -195,7 +195,8 @@ Facts about specs 001 and 002 come from their own `research.md` and contracts.
 
 ### D17. Second allowed time of a day
 - **Decision**: one optional Many2one on `resource.calendar`, `hpe_second_calendar_id` ("Second Schedule"), pointing to a
-  normal schedule that holds only the days with a second time. Used for display only. **Rationale**: no new model or
+  normal schedule that holds only the days with a second time. Used for display only until spec 018; since then check-in counts it, too
+  (D22 there). **Rationale**: no new model or
   access row; HR edits it with the native form. Odoo computes attendance, leave and overtime from one schedule per
   employee, so a second schedule cannot change those numbers (decided with the maintainer on 2026-12-17, gap G-L1-114).
 - **Alternatives**: the employee chooses the time in advance (much larger: stored choices and changes to the native

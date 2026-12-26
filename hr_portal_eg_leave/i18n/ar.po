@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 19:43+0000\n"
-"PO-Revision-Date: 2026-12-26 19:43+0000\n"
+"POT-Creation-Date: 2026-12-26 23:53+0000\n"
+"PO-Revision-Date: 2026-12-26 23:53+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ar\n"
@@ -176,6 +176,7 @@ msgstr "المتاح"
 
 #. module: hr_portal_eg_leave
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_authorization
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_detail
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_new
 msgid "Available balance"
 msgstr "الرصيد المتاح"
@@ -308,6 +309,24 @@ msgstr "المُعرف"
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_new
 msgid "Leave length"
 msgstr "مدة الإجازة"
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid "Left in %(month)s: %(amount)s."
+msgstr "المتبقي لك في %(month)s: %(amount)s."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid "Left this month: %(amount)s."
+msgstr "المتبقي لك هذا الشهر: %(amount)s."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid "Left: %(amount)s."
+msgstr "المتبقي لك: %(amount)s."
 
 #. module: hr_portal_eg_leave
 #: model:ir.model.fields,field_description:hr_portal_eg_leave.field_res_company__hpe_authorization_max_hours
@@ -546,6 +565,14 @@ msgstr "تتضمن هذه التواريخ يوم عمل إلزاميًا."
 
 #. module: hr_portal_eg_leave
 #. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid ""
+"This authorization is longer than what is left. %(left)s You can request "
+"time off instead."
+msgstr "مدة هذا الإذن أطول من المتبقي لك. %(left)s يمكنك طلب إجازة بدلًا منه."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
 #: code:addons/hr_portal_eg_leave/controllers/portal.py:0
 #: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
 msgid ""
@@ -721,6 +748,32 @@ msgstr "ليس لديك طلبات إجازة بعد."
 #. odoo-python
 #: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
 msgid ""
+"Your authorization request could not be submitted. Please check the date and"
+" the times and try again."
+msgstr "تعذر إرسال طلب الإذن. راجع التاريخ والوقت وحاول مرة أخرى."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/controllers/portal.py:0
+msgid "Your authorization request was cancelled."
+msgstr "تم إلغاء طلب الإذن."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/controllers/portal.py:0
+msgid "Your authorization request was submitted."
+msgstr "تم إرسال طلب الإذن."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/controllers/portal.py:0
+msgid "Your authorization request was withdrawn."
+msgstr "تم سحب طلب الإذن."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid ""
 "Your time off request could not be submitted. Please check the dates and try"
 " again."
 msgstr "تعذر إرسال طلب الإجازة. راجع التواريخ وحاول مرة أخرى."
@@ -753,55 +806,3 @@ msgstr "ساعة"
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.res_config_settings_view_form_hpe_leave
 msgid "to"
 msgstr "إلى"
-
-#. module: hr_portal_eg_leave
-#. odoo-python
-#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
-msgid "Your authorization request was submitted."
-msgstr "تم إرسال طلب الإذن."
-
-#. module: hr_portal_eg_leave
-#. odoo-python
-#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
-msgid "Your authorization request was withdrawn."
-msgstr "تم سحب طلب الإذن."
-
-#. module: hr_portal_eg_leave
-#. odoo-python
-#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
-msgid "Your authorization request was cancelled."
-msgstr "تم إلغاء طلب الإذن."
-
-#. module: hr_portal_eg_leave
-#. odoo-python
-#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
-msgid ""
-"Your authorization request could not be submitted. Please check the date and"
-" the times and try again."
-msgstr "تعذر إرسال طلب الإذن. راجع التاريخ والوقت وحاول مرة أخرى."
-
-#. module: hr_portal_eg_leave
-#. odoo-python
-#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
-msgid "Left this month: %(amount)s."
-msgstr "المتبقي لك هذا الشهر: %(amount)s."
-
-#. module: hr_portal_eg_leave
-#. odoo-python
-#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
-msgid "Left in %(month)s: %(amount)s."
-msgstr "المتبقي لك في %(month)s: %(amount)s."
-
-#. module: hr_portal_eg_leave
-#. odoo-python
-#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
-msgid "Left: %(amount)s."
-msgstr "المتبقي لك: %(amount)s."
-
-#. module: hr_portal_eg_leave
-#. odoo-python
-#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
-msgid ""
-"This authorization is longer than what is left. %(left)s You can request "
-"time off instead."
-msgstr "مدة هذا الإذن أطول من المتبقي لك. %(left)s يمكنك طلب إجازة بدلًا منه."
