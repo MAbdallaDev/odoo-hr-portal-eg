@@ -407,12 +407,17 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   `_for_internal_user`; a `sudo()` in `controllers/web.py` -> both tests of `TestSudoInventory`. Tried by hand in a shell: an internal user cannot
   search `hpe_name_ar` through `res.users`, `hr.employee.public` or `hr.department`. `make coverage ADDON=hr_portal_eg` in three parts -> 0 failed
   of 518 tests; `make lint` clean, 2026-12-26.
-- [ ] T029 Final gate on the last code: all tests of the three addons, coverage of each addon, `make demo-test`, `make reinstall-check`, `make lint`; and the
+- [X] T029 Final gate on the last code: all tests of the three addons, coverage of each addon, `make demo-test`, `make reinstall-check`, `make lint`; and the
   installation of `website` over our addons on a throw-away database: exit code 0, no `ERROR` line, and the login of an employee still opens `/my/ess`.
   Fill "Measured numbers".
   Test: `make coverage ADDON=<addon>` for each addon, and the commands above
   Covers: SC-005, SC-006.
-  Evidence: _(command, result, date)_
+  Evidence: on the code of the T028 commit: `make test` with the three addons together, in five parallel parts -> 0 failed of 1118 tests (246 + 184
+  + 195 + 270 + 223), clean logs. `make coverage ADDON=<addon>`, the core addon in three parts and the leave addon in two, joined with `coverage
+  combine` -> core 99 % (518 tests), attendance 100 % (239), leave 100 % (352), clean logs. `make demo-test` -> 0 failed of 30 tests, clean log.
+  `make reinstall-check` -> OK, three clean logs. `make lint` -> clean. `website` installed over the three addons with demo data in a throw-away
+  database -> exit code 0, no `WARNING` or `ERROR` line; then the login over HTTP from `/web/login` and from `/odoo`: Mona `/my/ess`, Omar
+  `/my?hpe_notice=no_access`, Sara `/my`, Karim `/odoo`, 2026-12-26.
 - [ ] T030 [MANUAL] The quickstart of this folder on a fresh `make demo`, in English and Arabic, at 360 px and from 1200 px, with and without a company
   logo; a person who speaks Arabic reads the texts of data-model §5 and contracts/methods.md §9.
   Test: `quickstart.md` §5
@@ -462,7 +467,7 @@ Names without a class in a row belong to the class before them. "exists" = alrea
 | FR-018 glossary | T020, T027 | a document: `grep` in T020 |
 | FR-019 link rule | T021 | `TestDashboardItems.test_external_url_dropped`, `TestDashboardCards.test_card_with_bad_url_dropped`, `test_good_links_kept` |
 | FR-020 hook rule | T022 | `TestDashboardFailures.test_result_that_is_not_a_list`, `test_not_a_list_is_logged_without_content`, `test_database_error_is_not_swallowed` (exists) |
-| FR-021 card without a location | T023 | `TestStatusCardAndTile.test_card_without_allowed_location` |
+| FR-021 card without a location | T023 | `TestStatusCardAndTile.test_card_without_allowed_location`, `test_card_with_extra_location_only`, `test_checked_in_does_not_read_allowed_locations` |
 | FR-022 quickstarts | T024 | a document: `grep` in T024 |
 | FR-023 catalogs, changelog | T025, T027 | `TestTranslations.*` in the three addons, `TestReleaseFiles.test_changelog_has_1_0_0` (exist) |
 | SC-001 one step | T002, T030 | `TestLoginLanding.test_employee_lands_on_dashboard`; by hand T030 |
@@ -513,13 +518,13 @@ README.md` and the three addons.
 |---|---|---|---|
 | Before this spec: tests of all addons / `hpe_security` / `hpe_release` / `make demo-test` | 1016 / 451 / 8 / 24 | `specs/006-dashboard-release-1-0/tasks.md` | 2026-12-25 |
 | Before this spec: dashboard, 1 and 25 records | 27 / 27 (warm request) | the same | 2026-12-24 |
-| Tests of all addons / `hpe_security` / `hpe_release` / `make demo-test` | | T029 | |
+| Tests of all addons / `hpe_security` / `hpe_release` / `make demo-test` | 1118 / 495 / 9 / 30 | T029 (`hpe_security` T028, `hpe_release` T026) | 2026-12-26 |
 | Dashboard, warm, 1 and 25 records / 1 and 25 colleagues | 32 / 32 (English) and 31 / 31 (Arabic) | T026, log lines `HPE_DASHBOARD_QUERY_COUNT`, `HPE_PAGE_QUERY_COUNT` | 2026-12-26 |
 | Profile / contract / department / attendance, warm | 17 / 20 / 20 / 21 (Arabic; the same with 1 and 25 colleagues) | T026, `HPE_PAGE_QUERY_COUNT` | 2026-12-26 |
 | Department page, 1 and 25 colleagues | 21 / 21 (Arabic, warm request) | T016 `test_queries_do_not_grow_with_colleagues` | 2026-12-26 |
 | Queries that the header adds to `/my/security` | 2 (14, Odoo's own header 12; warm request) | T010 `test_header_adds_few_queries` | 2026-12-25 |
 | Entries of `ar.po`: core / attendance / leave (before: 118 / 78 / 106) | 123 / 78 / 106 | T025 `make i18n`, `TestTranslations` | 2026-12-26 |
-| Coverage: core / attendance / leave (before: 99 % / 100 % / 100 %) | | T029 | |
+| Coverage: core / attendance / leave (before: 99 % / 100 % / 100 %) | 99 % / 100 % / 100 % (518, 239 and 352 tests) | T029 | 2026-12-26 |
 
 ## Definition of done (spec 018)
 
