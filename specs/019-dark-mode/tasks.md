@@ -138,9 +138,12 @@ Only after `018-level-1-changes` has been merged into this branch.
   Covers: FR-001.
   Evidence: the changelog has the menu, the footer, dark mode and the welcome line under 1.0.0 (not tagged yet); C-02 is done and C-34 to
   C-36 are new rows; root and core README and the store page name dark mode; `make lint` passed. 2026-12-27
-- [ ] T010 Final gate: `make test` of the three addons, `make demo-test`, `make coverage`, `make lint`, `make reinstall-check`.
+- [X] T010 Final gate: `make test` of the three addons, `make demo-test`, `make coverage`, `make lint`, `make reinstall-check`.
   Covers: SC-001, SC-002.
-  Evidence: (fill)
+  Evidence: 2026-12-27, after the merge of 018 with the fixes of its review (`ce99abe`). 0 failed of 1385 (core 623, attendance with the release tests 368, leave 394), clean logs, in
+  seven parts on clones of one fresh database; coverage of the same runs 99 / 100 / 100 %; `make reinstall-check` OK; `make lint` clean. `make demo-test` first failed: 10 subtests of
+  `TestArabicPersonaPages` read the names of the languages in the new menu ("English (US)", "العربية"). They are meant to stay as they are (G-L1-133), so the test leaves out
+  these links instead of the old list of the footer; then 0 failed of 37.
 
 ## Dependencies
 
@@ -203,5 +206,5 @@ T001 → T002 → T003 → T004 → T005 → T011 → T012 → T013 → T014 →
 - [X] Pictures made; the databases `hrp_dark_*` dropped.
 - [X] T011 to T015 ticked with evidence.
 - [X] After 018: T007 to T009.
-- [ ] After the review of 018 is merged: T010.
+- [X] After the review of 018 is merged: T010.
 - [ ] [MANUAL] The maintainer approves the look (T006) and the pull request.

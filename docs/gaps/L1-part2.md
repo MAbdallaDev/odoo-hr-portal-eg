@@ -387,7 +387,7 @@ at `G-L1-101` so they never collide with `L1.md`.
 ## G-L1-133: Some data stays as typed on Arabic pages
 - Spec: 018
 - Context: the name of a working schedule (`resource.calendar.name`) and of a company cannot be translated in Odoo. The name of the schedule is shown
-  only when the schedule has no rows. The language list in the footer shows each language in its own name ("English (US)").
+  only when the schedule has no rows. The language list in the menu shows each language in its own name ("English (US)").
 - Options: A) leave them; B) an Arabic name for schedules too.
 - Default chosen in the docs: A. The test of SC-003 leaves out the company name and the language list.
 - Blocking: no.
