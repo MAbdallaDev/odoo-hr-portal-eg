@@ -842,8 +842,8 @@ Mobile-first, one column on phones, centred and wider on desktop:
 │ 12.5 days          │ 2                   │  (_hpe_dashboard_cards)
 ├────────────────────┴─────────────────────┤
 │ Attendance                               │  a last odd card takes the full row
-│ Checked in since 08:57                   │  (level 2 adds "Assets in custody":
-├────────────┬─────────────┬───────────────┤   gap G-GEN-018)
+│ Checked in since 08:57                   │  (no card for assets in level 2: a
+├────────────┬─────────────┬───────────────┤   number on the tile, G-GEN-018)
 │ My Contract│ My Department│ My Profile    │  3-column grid of service tiles
 ├────────────┼─────────────┼───────────────┤  (_hpe_service_tiles): icon + label
 │ Attendance │ Time Off    │ My Assets     │
@@ -859,7 +859,8 @@ Mobile-first, one column on phones, centred and wider on desktop:
 - Cards: `row g-2` with `col-6` per card; tiles: `row g-2` with `col-4` per tile (three columns
   also on phones, icon above label). Logical spacing classes only.
 - The mockup's "documents" counter needs the Enterprise Documents app (level 4); levels 1-3 show
-  "Assets in custody" from level 2 instead, and level 1 shows three cards (gap G-GEN-014).
+  three cards (gap G-GEN-014), and from level 2 the "My Assets" tile has the number of assets as
+  its badge (G-GEN-018). Level 3 adds "Requests to correct" on the days it is needed (spec 015).
 
 | Tile | `key` | URL | Addon | Spec | Level | Icon (default) | Sequence |
 |---|---|---|---|---|---|---|---|
@@ -880,7 +881,6 @@ Mobile-first, one column on phones, centred and wider on desktop:
 | Annual leave balance | `leave_balance` | `hr_portal_eg_leave` | 005/006 | 1 | Remaining days of the company's annual leave type |
 | Pending requests | `pending_requests` | `hr_portal_eg_leave` (L1), then `hr_portal_eg` from 007 | 006/007 | 1 | Count of `pending` + `returned` rows |
 | Attendance status | `attendance_status` | `hr_portal_eg_attendance` | 004/006 | 1 | One text for every state of the working day (spec 018, contracts/methods.md §12.5): "Checked in since HH:MM" (tone `success`), "Not checked in" with "Tap to check in" only when a check-in is possible now, "Checked out at HH:MM", "Day off" (`neutral`); a forgotten check-out is `warning` |
-| Assets in custody | `assets` | `hr_portal_eg_equipment` | 010 | 2 | Count of equipment assigned to the employee |
 
 The My Department page shows only the department name, its manager's name and the colleagues'
 names and job titles (no contact data beyond work email/phone if spec 003 allows it; gap

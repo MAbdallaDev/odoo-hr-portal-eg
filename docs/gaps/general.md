@@ -162,7 +162,7 @@ Format and rules: [README.md](README.md). Level gaps are in `L1.md`, `L2.md`, `L
 - Context: The design mockup shows a "documents" counter, which needs the Enterprise Documents
   app (level 4).
 - Options: A) three cards at level 1 and "Assets in custody" from level 2; B) a placeholder card.
-- Default chosen in the docs: A.
+- Default chosen in the docs: A. Since 2026-12-27 level 2 adds no card either (G-GEN-018).
 - Blocking: no.
 - Resolve when: level 4.
 
@@ -202,7 +202,8 @@ Format and rules: [README.md](README.md). Level gaps are in `L1.md`, `L2.md`, `L
   half a row and attendance loses its wide place.
 - Options: A) four equal cards, two per row; B) attendance always takes the full row and the others
   share the rest; C) no card for assets, only the count on the "My Assets" tile.
-- All three are drawn in `docs/design/portal-level-1.html`, page "Level 2 dashboard (plan)" (2026-12-27).
-- Default chosen in the docs: none yet; level 1 is not affected.
+- Status: resolved (2026-12-27)
+- Decision: C, by the maintainer. "My Assets" shows the count as its badge, there is no card, and level 1 is
+  not affected. The mockup page "Level 2 dashboard (plan)" follows it. In level 3 the card "Requests to correct" (spec
+  015) is a fourth card on the days it appears.
 - Blocking: no.
-- Resolve when: spec 010 is written.

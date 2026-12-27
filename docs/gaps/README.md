@@ -75,7 +75,7 @@ that cite it.
 | G-GEN-015 | Contact data on the My Department page | no |
 | G-GEN-016 | Forgotten check-out safeguard beyond native auto check-out | no |
 | G-GEN-017 | Local mail catcher | no |
-| G-GEN-018 | Place of the attendance card when level 2 adds a fourth card | no |
+| G-GEN-018 | Place of the attendance card when level 2 adds a fourth card | no (resolved 2026-12-27) |
 
 ### Level gaps
 

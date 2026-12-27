@@ -99,7 +99,7 @@ rows 1 to 9. The decisions on hours, balance and names are in the [brief](spec-c
 |---|---|---|
 | 1 | Tone named `good` in spec 002, `success` in spec 006 | `success` |
 | 2 | Attendance card was second | Leave balance 10, pending requests 20, attendance 30: attendance takes the full row on phones |
-| 3 | Level 2 adds a fourth card, so attendance loses the full row | Open: gap G-GEN-018, decide in spec 010 |
+| 3 | Level 2 adds a fourth card, so attendance loses the full row | No card for assets: their number is the badge of the "My Assets" tile (2026-12-27, G-GEN-018) |
 | 4 | The shell of spec 001 repeated the employee's name on every page | No shell header; the welcome band (002) and the page titles replace it |
 | 5 | Every notice was yellow | Each notice code has a tone: `success` for submitted, withdrawn and cancelled, `warning` for the others |
 | 6 | Tile icon was `fs-2` in spec 002 | The sizes of section 3 |

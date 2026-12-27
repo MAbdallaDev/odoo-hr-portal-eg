@@ -48,4 +48,4 @@ data follow this brief since the same day; this file stays as the record of the 
 - HR must set a leave type to "Half Day" in Odoo, or the employee cannot choose a half day.
 - An overtime rule "Outside of a specific schedule" would count 16:00 - 18:00 as overtime.
 - All Arabic text in the mockup is a draft (spec 006).
-- G-GEN-018 (place of a fourth dashboard card) is still open; decide it in spec 010.
+- G-GEN-018 (place of a fourth dashboard card): resolved 2026-12-27, no card for assets, their number is on the tile.
