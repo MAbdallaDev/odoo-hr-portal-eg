@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 16:17+0000\n"
-"PO-Revision-Date: 2026-12-27 16:17+0000\n"
+"POT-Creation-Date: 2026-12-27 17:25+0000\n"
+"PO-Revision-Date: 2026-12-27 17:25+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -462,8 +462,24 @@ msgid "PDF, JPEG, PNG or WEBP, up to"
 msgstr ""
 
 #. module: hr_portal_eg_leave
+#: model:ir.model.fields,field_description:hr_portal_eg_leave.field_hr_leave__hpe_past_label
+msgid "Past Days"
+msgstr ""
+
+#. module: hr_portal_eg_leave
+#: model:ir.model.fields,field_description:hr_portal_eg_leave.field_hr_leave__hpe_past_warning
+msgid "Past Days Warning"
+msgstr ""
+
+#. module: hr_portal_eg_leave
 #: model:ir.model.fields,field_description:hr_portal_eg_leave.field_hr_leave_type__hpe_past_days
 msgid "Past Days on Employee Portal"
+msgstr ""
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_leave.py:0
+msgid "Past days"
 msgstr ""
 
 #. module: hr_portal_eg_leave
@@ -707,6 +723,14 @@ msgstr ""
 #: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
 msgid ""
 "This request can no longer be changed from the portal. Please contact HR."
+msgstr ""
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_leave.py:0
+msgid ""
+"This request is for past days: it was made on %(requested)s for %(start)s to"
+" %(end)s. Please check the dates before you approve it."
 msgstr ""
 
 #. module: hr_portal_eg_leave

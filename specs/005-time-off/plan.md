@@ -43,7 +43,7 @@ Against brief §6, §7 and §10 (no separate constitution text is needed beyond 
 | §6.7 sudo policy | only inside the methods of the inventory, after resolution, each with a `# sudo:` comment, results reduced to plain values |
 | §6.8 validation | `parse_int`, `parse_float`, `parse_date`, `validate_upload` from 002; dates and hours checked server-side |
 | §6.9 chatter | not exposed (spec 008); the cancellation reason is posted by native code as an internal note |
-| §6.10 reports and downloads | no report, no download in this spec (G-L1-066) |
+| §6.10 reports and downloads | no report; the own document of an own request, by `_hpe_leave_document` (spec 019, decision 20) |
 | §6.12 fixed messages | every message is a literal translated string of `contracts/routes.md` §3; native errors are logged, never shown |
 | §6.13 security tests | `test_time_off_security.py`: other employee, other company, customer, anonymous, CSRF, extra parameters, `call_kw` |
 | §7 frontend | QWeb extending `hr_portal_eg.portal_hpe_layout`, Interaction API only, logical classes |

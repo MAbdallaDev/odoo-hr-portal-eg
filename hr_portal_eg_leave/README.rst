@@ -99,6 +99,8 @@ On the portal
   today is closed too when few hours of work are left. "Past Days on Employee
   Portal" on a time off type opens that many past days, for example 7 for sick
   leave; HR records earlier ones in Odoo.
+- A request for days that had passed when it was made has the label "Past days"
+  in the list, on the cards and on the form in Odoo.
 - With Odoo's Attendances app, time off cannot cover time already worked: a full
   day is refused after a check-in, half a day after work in that half. When the
   attendance comes after the request, HR sees a warning on the request in Odoo

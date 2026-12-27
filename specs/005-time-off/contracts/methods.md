@@ -120,10 +120,11 @@ Not in this spec (007, 008).
 ### 1.8 `_hpe_leave_detail_values(self, leave_id)`
 
 - Returns `None` when not found or not owned; else a dict:
-  `{"id", "type_name", "date_from", "date_to", "period_text" (str, "" for day types; "Morning"/"Afternoon" for a half day, "" for full days; "HH:MM to HH:MM" for an authorization), "is_authorization" (bool: `request_unit` is `hour`), "duration", "portal_status", "status_label", "state_label", "description" (private_name or ""), "attachments": [{"name": str}] , "can_withdraw": bool, "can_cancel": bool, "created": str}`.
+  `{"id", "type_name", "date_from", "date_to", "period_text" (str, "" for day types; "Morning"/"Afternoon" for a half day, "" for full days; "HH:MM to HH:MM" for an authorization), "is_authorization" (bool: `request_unit` is `hour`), "duration", "portal_status", "status_label", "state_label", "description" (private_name or ""), "attachments": [{"id": int, "name": str}] , "can_withdraw": bool, "can_cancel": bool, "created": str}`.
 - `can_withdraw` / `can_cancel` use the same predicates as 1.12 / 1.13 (shared private helpers
   `_hpe_leave_can_withdraw(leave)` and `_hpe_leave_can_cancel(leave)` returning bool; they use `self._hpe_today()`).
-- Attachments: names only (download is out of scope, G-L1-066), and only of files the employee's own user added (S-09, G-L1-123).
+- Attachments: only files the employee's own user added (S-09, G-L1-123), `_hpe_leave_own_documents(leave)`.
+- `_hpe_leave_document(leave_id, attachment_id)` returns `(name, mimetype, content)` of such a file, or `None` (spec 019, decision 20).
 - `# sudo:` via `_hpe_find_own_leave`.
 
 ### 1.9 `_hpe_leave_form_values(self)`

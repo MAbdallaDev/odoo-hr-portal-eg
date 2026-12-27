@@ -96,17 +96,24 @@ class TestDetailValues(HpeLeaveCommon):
         leave = self._own_leave(private_name="Family visit")
         self.assertEqual(self._detail(leave)["description"], "Family visit")
 
-    def test_attachment_names_only(self):
+    def test_attachment_id_and_name_only(self):
         leave = self._own_leave()
-        self.env["ir.attachment"].with_user(self.user_a).sudo().create(
-            {
-                "name": "proof.pdf",
-                "raw": b"%PDF-1.4",
-                "res_model": "hr.leave",
-                "res_id": leave.id,
-            }
+        file = (
+            self.env["ir.attachment"]
+            .with_user(self.user_a)
+            .sudo()
+            .create(
+                {
+                    "name": "proof.pdf",
+                    "raw": b"%PDF-1.4",
+                    "res_model": "hr.leave",
+                    "res_id": leave.id,
+                }
+            )
         )
-        self.assertEqual(self._detail(leave)["attachments"], [{"name": "proof.pdf"}])
+        self.assertEqual(
+            self._detail(leave)["attachments"], [{"id": file.id, "name": "proof.pdf"}]
+        )
 
     def test_attachment_of_hr_not_shown(self):
         """A file that HR put on the request or in an internal note stays with HR."""

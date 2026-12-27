@@ -359,8 +359,8 @@ disappears from the form and that the balance method returns the chosen type's b
   practical value for the employee).
 - A description entered by the employee is stored in the native description field and shown back
   only to her and to the backend users Odoo allows.
-- Supporting documents are uploaded only at submission (one file); adding a document later and
-  downloading it from the portal are out of scope (gap G-L1-066).
+- Supporting documents are uploaded only at submission (one file); adding a document later is out of
+  scope (gap G-L1-066). The employee can open it from the page of the request (spec 019, decision 20).
 - Allocation requests by the employee are out of scope (gap G-L1-067).
 
 ## Out of Scope

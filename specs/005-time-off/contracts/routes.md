@@ -51,6 +51,12 @@ Anonymous visitors are redirected to `/web/login` by `auth='user'`.
 | Render | `portal_hpe_time_off_detail`, page key `time_off`; shows type, dates, period or hours, duration, portal status, native state label, description, attachment names, and buttons: "Withdraw" (form POST to `/withdraw`, with `confirm` text) when `can_withdraw`; "Cancel request" (form POST to `/cancel` with an optional reason textarea) when `can_cancel`; no button otherwise |
 | Notices | `?hpe_notice=` codes of §3.3 are shown by `_hpe_render` |
 
+### 1.4 `GET /my/ess/time-off/<int:leave_id>/document/<int:attachment_id>` (method `hpe_time_off_document`)
+
+Opens a file that the employee attached to an own request (spec 019, decision 20). The leave must be owned and the file one of
+`_hpe_leave_own_documents`; everything else is the same HTTP 404. PDF, JPEG, PNG and WEBP are shown in the browser, any other type is saved;
+`Cache-Control: no-store`, `X-Content-Type-Options: nosniff`. Odoo's own `/web/content` stays closed for portal users.
+
 ## 2. Action routes
 
 ### 2.1 `POST /my/ess/time-off/new` (method `hpe_time_off_submit`)

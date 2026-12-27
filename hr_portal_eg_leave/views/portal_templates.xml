@@ -555,7 +555,12 @@
                                     <div
                     t-foreach="leave['attachments']"
                     t-as="attachment"
-                  ><bdi t-out="attachment['name']" /></div>
+                  ><a
+                      class="o_hpe_document"
+                      t-attf-href="/my/ess/time-off/#{leave['id']}/document/#{attachment['id']}"
+                      target="_blank"
+                      rel="noopener"
+                    ><bdi t-out="attachment['name']" /></a></div>
                                 </dd>
                             </t>
                             <t t-call="hr_portal_eg.portal_hpe_info_row">

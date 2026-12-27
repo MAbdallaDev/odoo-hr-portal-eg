@@ -16,8 +16,14 @@ NO_ACCESS = (
     "Your account does not have access to Employee Self-Service. Please contact HR."
 )
 PREVIEW = f"{PAGE}/preview"
-# Every route of the addon; {id} is a request of employee A.
-GET_ROUTES = (PAGE, f"{PAGE}/new", f"{PAGE}/authorization", f"{PAGE}/{{id}}")
+# Every route of the addon; {id} is a request of employee A, {file} its document.
+GET_ROUTES = (
+    PAGE,
+    f"{PAGE}/new",
+    f"{PAGE}/authorization",
+    f"{PAGE}/{{id}}",
+    f"{PAGE}/{{id}}/document/{{file}}",
+)
 POST_ROUTES = (
     f"{PAGE}/new",
     f"{PAGE}/authorization",
@@ -35,6 +41,27 @@ class TestTimeOffSecurity(HpeTimeOffPageMixin, HpeLeaveHttpCommon):
         self.pending = self._own_leave(start=0)
         self.approved = self._own_leave(start=1, state="validate")
         self.all_leaves = self.env["hr.leave"].sudo().search([])
+        self.file = self._document(self.pending, self.user_a)
+
+    def _document(self, leave, user, **values):
+        """A file that this user put on the request."""
+        return (
+            self.env["ir.attachment"]
+            .with_user(user)
+            .sudo()
+            .create(
+                {
+                    "name": "proof.pdf",
+                    "raw": b"%PDF-1.4 HPE document",
+                    "res_model": "hr.leave",
+                    "res_id": leave.id,
+                    **values,
+                }
+            )
+        )
+
+    def _url(self, route):
+        return route.format(id=self.pending.id, file=self.file.id)
 
     def _posts(self):
         """Yield (url, data): a POST for every route that would do its work."""
@@ -59,9 +86,7 @@ class TestTimeOffSecurity(HpeTimeOffPageMixin, HpeLeaveHttpCommon):
         for route in GET_ROUTES:
             with self.subTest(route=route):
                 self._assert_sent_away(
-                    self.url_open(
-                        route.format(id=self.pending.id), allow_redirects=False
-                    )
+                    self.url_open(self._url(route), allow_redirects=False)
                 )
         for url, data in self._posts():
             with self.subTest(url=url):
@@ -89,13 +114,14 @@ class TestTimeOffSecurity(HpeTimeOffPageMixin, HpeLeaveHttpCommon):
             if rule.rule.startswith(PAGE):
                 self.assertEqual(rule.endpoint.routing["auth"], "user", rule.rule)
                 [method] = rule.methods - {"HEAD", "OPTIONS"}
-                found[method].add(rule.rule.replace("<int:leave_id>", "{id}"))
+                path = rule.rule.replace("<int:leave_id>", "{id}")
+                found[method].add(path.replace("<int:attachment_id>", "{file}"))
         self.assertEqual(found, {"GET": set(GET_ROUTES), "POST": set(POST_ROUTES)})
 
     def test_anonymous_redirected_to_login(self):
         for route in GET_ROUTES:
             with self.subTest(route=route):
-                self.assertRedirectsToLogin(route.format(id=self.pending.id))
+                self.assertRedirectsToLogin(self._url(route))
         self.authenticate(None, None)
         for url, data in self._posts():
             with self.subTest(url=url):
@@ -128,6 +154,7 @@ class TestTimeOffSecurity(HpeTimeOffPageMixin, HpeLeaveHttpCommon):
             url = f"{PAGE}/{leave.id}"
             with self.subTest(login=login, state=leave.state):
                 self.assertHpeNotFound(url)
+                self.assertHpeNotFound(f"{url}/document/{self.file.id}")
                 for action in ("withdraw", "cancel"):
                     self.assertHpeNotFound(f"{url}/{action}", "POST")
         self.env.invalidate_all()
@@ -181,7 +208,7 @@ class TestTimeOffSecurity(HpeTimeOffPageMixin, HpeLeaveHttpCommon):
             for url, params in self._posts():
                 with self.subTest(route=route, params_of=url):
                     response = self.url_open(
-                        route.format(id=self.pending.id),
+                        self._url(route),
                         params=params,
                         allow_redirects=False,
                     )
@@ -259,8 +286,48 @@ class TestTimeOffSecurity(HpeTimeOffPageMixin, HpeLeaveHttpCommon):
                     self.assertCallKwDenied(login, model, method, args)
         self._assert_nothing_changed()
 
+    def test_own_document_opens(self):
+        self._hpe_login("hpe_emp_a")
+        page = self.url_open(f"{PAGE}/{self.pending.id}")
+        url = f"{PAGE}/{self.pending.id}/document/{self.file.id}"
+        self.assertIn(f'href="{url}"', page.text)
+        response = self.url_open(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.content, b"%PDF-1.4 HPE document")
+        for header, value in (
+            ("Content-Type", "application/pdf"),
+            ("Content-Disposition", "inline; filename*=UTF-8''proof.pdf"),
+            ("Cache-Control", "no-store"),
+            ("X-Content-Type-Options", "nosniff"),
+        ):
+            with self.subTest(header=header):
+                self.assertEqual(response.headers[header], value)
+
+    def test_other_types_are_saved_not_shown(self):
+        self.file.sudo().mimetype = "text/html"
+        self._hpe_login("hpe_emp_a")
+        response = self.url_open(f"{PAGE}/{self.pending.id}/document/{self.file.id}")
+        self.assertEqual(response.headers["Content-Type"], "application/octet-stream")
+        self.assertIn("attachment;", response.headers["Content-Disposition"])
+
+    def test_document_only_of_its_own_request(self):
+        """A file of HR, of another request or of another record is not found."""
+        of_hr = self._document(self.pending, self.user_officer)
+        elsewhere = self._document(
+            self.pending, self.user_a, res_model="res.partner", res_id=self.pending.id
+        )
+        self._hpe_login("hpe_emp_a")
+        for leave, file_id in (
+            (self.pending, of_hr.id),
+            (self.pending, elsewhere.id),
+            (self.approved, self.file.id),
+            (self.pending, 999999999),
+        ):
+            with self.subTest(leave=leave.id, file=file_id):
+                self.assertHpeNotFound(f"{PAGE}/{leave.id}/document/{file_id}")
+
     def test_attachment_not_downloadable(self):
-        """The document of an own request cannot be read back (G-L1-066)."""
+        """Odoo's own routes never give the document to a portal user."""
         self._hpe_login("hpe_emp_a")
         url, values = next(self._posts())
         content = b"%PDF-1.4\nHPE document text\n"

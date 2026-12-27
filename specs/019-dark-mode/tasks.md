@@ -148,6 +148,16 @@ their English or Arabic form from the language of the page until T008. Tests are
   Covers: the maintainer's note C-44; FR-028 of spec 005.
   Evidence: 2026-12-27. Gate on clones of one fresh database: leave 426 tests, attendance 368, `make demo-test` 37, 0 failed, clean logs; coverage 100 / 100 %, `make lint` clean. The core addon was not
   changed, so its tests did not run again. The demo database of the hand check was updated, with 7 days for sick leave set by hand (`noupdate`).
+- [X] T025 [STRONG] The own document opens from the page of the request (spec.md, decision 20): `hr_portal_eg_leave/controllers/portal.py`, `models/hr_employee.py`, `views/portal_templates.xml`.
+  Test: `test_own_document_opens`, `test_other_types_are_saved_not_shown`, `test_document_only_of_its_own_request` and the loops over all routes of `TestTimeOffSecurity`
+  Covers: the maintainer's note C-45; resolves G-L1-066 for time off.
+  Evidence: 2026-12-27. Gate on clones of one fresh database: leave 433 tests, attendance 368, `make demo-test` 37; coverage 100 / 100 %, `make lint` clean, clean logs. The core addon was not changed, so its tests did not run again.
+  On the demo the picture of a real request opened for its employee (200, `image/png`), another employee got 404.
+- [X] T026 The label "Past days" for who approves (spec.md, decision 21): `hr_portal_eg_leave/models/hr_leave.py`, `views/hr_leave_views.xml`.
+  Test: `TestPastLabel`
+  Covers: the maintainer's note C-46.
+  Evidence: 2026-12-27. The gate of T025: `test_form_list_and_cards` failed first, because the user of the test had no right on time off; it is now the approver of the employee, and that part of the tests
+  ran again with 0 failed. Pictures of the cards, the list and the form as Hala, in Arabic: the label moved from the type to the name of the employee, because the dates left the card.
 
 ## Phase 4: After 018
 

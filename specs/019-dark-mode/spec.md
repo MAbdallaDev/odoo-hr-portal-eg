@@ -147,6 +147,8 @@ Internal users, visitors and pages drawn by `website` keep the header and footer
 | 17 | Half days in the demo | casual and sick leave too, because an emergency or an illness can begin during the day; annual leave stays in full days | full days only |
 | 18 | Days on which time off can start | not a day that has passed, and today only while at least 3 hours of the working day are left (the maintainer, 2026-12-27), a company setting from 0 to 24 hours; half days too. These days are closed in the calendar; no text on the form explains it. Replaces the answer A of G-L1-064 | a message after sending only; a line on the form (built, then removed by the maintainer) |
 | 19 | Sick leave of past days | allowed up to 7 days ago in the demo (the maintainer, 2026-12-27), because who is ill often cannot ask on the same day, and a document is required. A number on each time off type, 0 by default, set by HR | only through HR; one number for all types |
+| 20 | The attached document on the page of a request | its name opens the file in a new tab (the maintainer, 2026-12-27), by a route that checks the owner and the file. Replaces the answer A of G-L1-066 for time off | the name only |
+| 21 | A request for days that had passed when it was made | HR sees a yellow label "Past days" in the list and on the cards, where a request is approved without opening it, and the dates in a warning on the form (the maintainer, 2026-12-27); for every type and also for requests made in Odoo | sick leave only; the dates only |
 
 ## Out of scope
 

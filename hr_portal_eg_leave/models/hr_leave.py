@@ -1,5 +1,7 @@
 from datetime import timedelta
 
+import pytz
+
 from odoo import api, fields, models
 from odoo.fields import Domain
 from odoo.tools.misc import format_date
@@ -36,6 +38,34 @@ class HrLeave(models.Model):
     hpe_attendance_warning = fields.Char(
         string="Attendance Warning", compute="_compute_hpe_attendance_warning"
     )
+
+    hpe_past_label = fields.Char(
+        string="Past Days", compute="_compute_hpe_past_label", compute_sudo=True
+    )
+    hpe_past_warning = fields.Char(
+        string="Past Days Warning", compute="_compute_hpe_past_label", compute_sudo=True
+    )
+
+    @api.depends("request_date_from", "request_date_to", "create_date", "tz")
+    @api.depends_context("lang")
+    def _compute_hpe_past_label(self):
+        """Mark a request for days that had passed when it was made."""
+        for leave in self:
+            leave.hpe_past_label = leave.hpe_past_warning = False
+            requested = leave.create_date or fields.Datetime.now()
+            tz = pytz.timezone(leave.tz or "UTC")
+            requested = pytz.utc.localize(requested).astimezone(tz).date()
+            start, end = leave.request_date_from, leave.request_date_to
+            if not start or start >= requested:
+                continue
+            leave.hpe_past_label = self.env._("Past days")
+            leave.hpe_past_warning = self.env._(
+                "This request is for past days: it was made on %(requested)s for "
+                "%(start)s to %(end)s. Please check the dates before you approve it.",
+                requested=format_date(self.env, requested),
+                start=format_date(self.env, start),
+                end=format_date(self.env, end or start),
+            )
 
     @api.depends(
         "state",

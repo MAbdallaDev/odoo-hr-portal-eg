@@ -3,10 +3,11 @@ import logging
 import psycopg2
 
 from odoo import models
-from odoo.http import request, route
+from odoo.http import content_disposition, request, route
 
 from odoo.addons.hr_portal_eg.controllers.portal import HPE_NOTICE_PARAM, HrPortal
 from odoo.addons.hr_portal_eg.tools.validation import (
+    HPE_ALLOWED_MIMES,
     HpeUserError,
     clean_text,
     parse_int,
@@ -293,6 +294,39 @@ class HrPortalLeave(HrPortal):
             notice = response.qcontext["hpe_notice"]
             response.qcontext["hpe_notice"] = f"{notice} {leave['left_text']}"
         return response
+
+    @route(
+        f"{HPE_TIME_OFF_URL}/<int:leave_id>/document/<int:attachment_id>",
+        type="http",
+        auth="user",
+        methods=["GET"],
+        website=True,
+        readonly=True,
+    )
+    def hpe_time_off_document(self, leave_id, attachment_id, **kwargs):
+        """Open a file that the employee attached to an own request."""
+        employee = self._hpe_employee_or_redirect()
+        if not isinstance(employee, models.BaseModel):
+            return employee
+        document = employee._hpe_leave_document(leave_id, attachment_id)
+        if document is None:
+            raise request.not_found()
+        name, mimetype, content = document
+        # Only the types of the upload are shown in the browser, all others are saved
+        is_known = mimetype in HPE_ALLOWED_MIMES
+        return request.make_response(
+            content,
+            headers=[
+                ("Content-Type", mimetype if is_known else "application/octet-stream"),
+                ("Content-Length", len(content)),
+                (
+                    "Content-Disposition",
+                    content_disposition(name, "inline" if is_known else "attachment"),
+                ),
+                ("Cache-Control", "no-store"),
+                ("X-Content-Type-Options", "nosniff"),
+            ],
+        )
 
     def _hpe_change_request(self, leave_id, method, *args, done, back):
         """Run a change of an own request and return the redirect that follows it."""

@@ -445,16 +445,29 @@ class HrEmployee(models.Model):
             return self.env._("Afternoon")
         return ""
 
+    def _hpe_leave_own_documents(self, leave):
+        """Return the files of this leave that the employee added; internal."""
+        # S-09: a file added by HR may belong to an internal note, so own files only
+        return leave.attachment_ids.filtered(
+            lambda attachment: attachment.create_uid == leave.employee_id.user_id
+        )
+
+    def _hpe_leave_document(self, leave_id, attachment_id):
+        """Return (name, mimetype, content) of an own file, or None if not found."""
+        self.ensure_one()
+        attachment = self._hpe_leave_own_documents(
+            self._hpe_find_own_leave(leave_id)
+        ).filtered(lambda document: document.id == attachment_id)
+        if not attachment:
+            return None
+        return attachment.name, attachment.mimetype, attachment.raw or b""
+
     def _hpe_leave_detail_values(self, leave_id):
         """Return the plain values of one own leave, or None if it is not found."""
         self.ensure_one()
         leave = self._hpe_find_own_leave(leave_id)
         if not leave:
             return None
-        # S-09: a file added by HR may belong to an internal note, so own files only
-        attachments = leave.attachment_ids.filtered(
-            lambda attachment: attachment.create_uid == leave.employee_id.user_id
-        )
         # sudo: no ACL on the working calendar; only its timezone is used
         tz_env = self.with_context(tz=self.sudo()._get_tz()).env
         left = leave.request_unit_hours and self._hpe_authorization_left(
@@ -466,7 +479,10 @@ class HrEmployee(models.Model):
             "is_authorization": leave.request_unit_hours,
             "left_text": left["text"] if left else "",
             "description": leave.private_name or "",
-            "attachments": [{"name": attachment.name} for attachment in attachments],
+            "attachments": [
+                {"id": attachment.id, "name": attachment.name}
+                for attachment in self._hpe_leave_own_documents(leave)
+            ],
             "can_withdraw": self._hpe_leave_can_withdraw(leave),
             "can_cancel": self._hpe_leave_can_cancel(leave),
             "created": format_date(tz_env, leave.create_date),
