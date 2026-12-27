@@ -29,6 +29,7 @@ class TestFormValues(HpeLeaveCommon):
                 "support_document": True,
                 "requires_allocation": False,
                 "available_text": "",
+                "first_day": self.employee_a._hpe_leave_open_from().isoformat(),
             },
         )
         self.assertEqual(self._type(self.type_half)["request_unit"], "half_day")

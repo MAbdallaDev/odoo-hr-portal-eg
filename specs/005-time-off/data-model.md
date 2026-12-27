@@ -10,9 +10,10 @@ Addon `hr_portal_eg_leave`. No new model, no new table. Five fields on native mo
 | Field | Type | Attributes |
 |---|---|---|
 | `hpe_portal_available` | Boolean | `string="Available on Employee Portal"`, `default=True`, `help="Untick to hide this time off type from the Employee Portal request form. HR can still use it in the Time Off app."`, `copy=True` |
+| `hpe_past_days` | Integer | `string="Past Days on Employee Portal"`, default 0; constraint `_hpe_past_days_check`: 0 to 366 (spec 019, decision 19) |
 
 No index (tiny table). View: `views/hr_leave_type_views.xml` inherits `hr_holidays.edit_holiday_status_form` and adds,
-after `<group name="configuration">`, `<group name="hpe_portal" string="Employee Portal"><field name="hpe_portal_available"/></group>`.
+after `<group name="configuration">`, `<group name="hpe_portal" string="Employee Portal"><field name="hpe_portal_available"/><field name="hpe_past_days" invisible="not hpe_portal_available"/></group>`.
 Visible to everyone who can open the type form (native: Time Off managers).
 
 ### 1.2 `res.company` (file `models/res_company.py`)

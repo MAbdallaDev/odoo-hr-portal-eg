@@ -96,8 +96,9 @@ On the portal
 - A request is one or more full days, or one half day. An absence in hours is
   an authorization: one date, in half-hour steps, inside the working hours.
 - Time off starts today or later. Past days are closed in the calendar, and
-  today is closed too when few hours of work are left. HR records past days,
-  for example of an illness, in Odoo.
+  today is closed too when few hours of work are left. "Past Days on Employee
+  Portal" on a time off type opens that many past days, for example 7 for sick
+  leave; HR records earlier ones in Odoo.
 - With Odoo's Attendances app, time off cannot cover time already worked: a full
   day is refused after a check-in, half a day after work in that half. When the
   attendance comes after the request, HR sees a warning on the request in Odoo

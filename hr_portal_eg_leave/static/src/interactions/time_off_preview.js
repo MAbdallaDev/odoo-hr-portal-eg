@@ -54,7 +54,7 @@ export class HpeTimeOffPreview extends Interaction {
 
   applyType() {
     const type = this.field("holiday_status_id").selectedOptions[0];
-    const {unit, support, balance} = (type && type.dataset) || {};
+    const {unit, support, balance, firstDay} = (type && type.dataset) || {};
     const show = (selector, visible) =>
       this.el.querySelector(selector).classList.toggle("d-none", !visible);
     show(".o_hpe_length", unit === "half_day");
@@ -69,9 +69,11 @@ export class HpeTimeOffPreview extends Interaction {
     this.field("half_day_date").disabled = !isHalf;
     start.disabled = isHalf;
     end.disabled = isHalf;
-    // Days before the start are closed in the calendar of the end.
-    this.firstDay = this.firstDay || start.min;
-    end.min = start.value > this.firstDay ? start.value : this.firstDay;
+    // The first open day depends on the type; the end is not before the start.
+    const first = firstDay || this.el.dataset.firstDay;
+    this.field("half_day_date").min = first;
+    start.min = first;
+    end.min = start.value > first ? start.value : first;
     show(".o_hpe_balance", balance);
     this.el.querySelector(".o_hpe_balance output").textContent = balance || "";
     show(".o_hpe_support", support === "1");

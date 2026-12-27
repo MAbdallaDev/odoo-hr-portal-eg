@@ -89,7 +89,8 @@ is at `http://localhost:8020/odoo`, the portal at `http://localhost:8020/my/ess`
 
 1. In both forms the days before today cannot be chosen in the calendar.
 2. On a working day, when less than 3 hours are left of the later schedule (08:00 - 16:00: after 13:00; on a Sunday Mona may work until 18:00: after
-   15:00), today is closed too and a line says so, with a link to "Request authorization" while one is still possible today.
+   15:00), today is closed too.
+3. Choose "Sick leave": the calendar opens the last 7 days. A day with attendance is still refused.
 
 ## 4. Approve in the backend (Karim, then Hala)
 

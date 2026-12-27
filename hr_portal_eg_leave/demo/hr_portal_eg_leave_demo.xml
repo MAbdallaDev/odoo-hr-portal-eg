@@ -47,6 +47,7 @@
         <field name="requires_allocation" eval="False" />
         <field name="leave_validation_type">hr</field>
         <field name="support_document" eval="True" />
+        <field name="hpe_past_days">7</field>
         <field
       name="responsible_ids"
       eval="[Command.link(ref('hr_portal_eg.hpe_user_hala'))]"

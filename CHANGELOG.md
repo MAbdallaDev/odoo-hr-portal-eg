@@ -92,7 +92,7 @@ The first release: level 1, the three addons `hr_portal_eg`, `hr_portal_eg_atten
 - `hr_portal_eg_leave`: time off cannot cover time that the employee has already worked, and HR sees a warning on a waiting request whose days
   have attendance. An authorization must be asked for one hour ahead, a company setting from 0 to 24 hours.
 - `hr_portal_eg_leave`: days that have passed are closed in the calendar of the request forms, and so is today when less than 3 hours of work
-  are left (a company setting); the form then points to the authorization.
+  are left (a company setting). A time off type can allow a number of past days, as sick leave of the demo data does (7 days).
 - `hr_portal_eg_leave`: durations and balances are written as people say them, with the right Arabic form: "Half a day", "2 days", "1:30
   hours" (يومان, 3 أيام, 11 يومًا).
 - `hr_portal_eg_leave`: a request on time that is taken is refused with the name of the own request in the way: its type or

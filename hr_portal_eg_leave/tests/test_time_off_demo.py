@@ -91,6 +91,7 @@ class TestTimeOffDemo(TransactionCase):
                     name in WITH_BALANCE or name == "authorization",
                 )
                 self.assertEqual(leave_type.support_document, name == "sick")
+                self.assertEqual(leave_type.hpe_past_days, 7 if name == "sick" else 0)
 
     def test_native_types_are_kept(self):
         # Only the switch of the portal is off: HR uses them in Odoo as before.

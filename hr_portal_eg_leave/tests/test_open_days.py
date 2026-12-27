@@ -7,13 +7,13 @@ The clock stands on Tuesday 12 January 2027 in Cairo; the schedule of the fixtur
 from datetime import timedelta
 
 from freezegun import freeze_time
-from lxml import html
 from psycopg2.errors import CheckViolation
 
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
-from .common import HpeLeaveHttpCommon
+from odoo.addons.hr_portal_eg.tools.validation import HpeUserError
+
 from .test_attended_days import TODAY, HpeAttendedCommon, at
 
 PAST = (
@@ -119,17 +119,48 @@ class TestOpenDays(HpeAttendedCommon):
         with freeze_time(at(14.5)):
             self.assertRefused(WITHOUT, self._ask, self.type_free)
 
-    def test_form_says_that_today_is_closed(self):
-        for hour, expected in (
-            (14, (False, True)),
-            (14.5, (True, True)),
-            (16, (True, False)),
-        ):
-            with self.subTest(hour=hour), freeze_time(at(hour)):
-                form = self.employee._hpe_leave_form_values()
-                self.assertEqual(
-                    (form["today_closed"], form["can_authorize_today"]), expected
-                )
+    def test_type_with_past_days(self):
+        self.type_half.hpe_past_days = 7
+        with freeze_time(at(20)):
+            form = self.employee._hpe_leave_form_values()
+            self.assertEqual(
+                (form["first_day"], form["earliest_day"]), ("2027-01-13", "2027-01-05")
+            )
+            self.assertRefused(
+                "This time off type can start at most 7 days ago. For earlier days, "
+                "please contact HR.",
+                self._ask,
+                self.type_half,
+                TODAY - 8 * DAY,
+                TODAY,
+            )
+            # Another type keeps its rule
+            self.assertRefused(PAST, self._ask, self.type_free, TODAY - DAY, TODAY)
+            self.assertTrue(self._ask_half("am"))
+            self.assertTrue(self._ask(self.type_half, TODAY - 7 * DAY, TODAY - DAY))
+
+    def test_past_days_do_not_cover_work(self):
+        if "hr.attendance" not in self.env:
+            self.skipTest("needs hr_attendance")
+        self.type_half.hpe_past_days = 7
+        self._attend(8, 16, day=TODAY - DAY)
+        with freeze_time(at(9)):
+            with self.assertRaises(HpeUserError) as caught:
+                self._ask(self.type_half, TODAY - 2 * DAY, TODAY - DAY)
+            self.assertIn("You have attendance on 01/11/2027.", str(caught.exception))
+            self.assertTrue(self._ask(self.type_half, *[TODAY - 4 * DAY] * 2))
+
+    def test_past_days_limits(self):
+        for days in (-1, 367):
+            with (
+                self.subTest(days=days),
+                mute_logger("odoo.sql_db"),
+                self.assertRaisesRegex(CheckViolation, "hpe_past_days_check"),
+                self.env.cr.savepoint(),
+            ):
+                self.type_half.hpe_past_days = days
+                self.env.flush_all()
+            self.type_half.invalidate_recordset()
 
     def test_company_setting(self):
         self.company_a.hpe_time_off_today_hours = 0
@@ -145,42 +176,3 @@ class TestOpenDays(HpeAttendedCommon):
                 self.company_a.hpe_time_off_today_hours = hours
                 self.env.flush_all()
             self.company_a.invalidate_recordset()
-
-
-@tagged("post_install", "-at_install")
-class TestOpenDaysPage(HpeLeaveHttpCommon):
-    def _page(self, url="/my/ess/time-off/new"):
-        return html.fromstring(self.url_open(url).text)
-
-    def test_line_link_and_closed_days(self):
-        self._hpe_login("hpe_emp_a")
-        # Closed, or open, at every hour of the real clock
-        line = "//div[contains(@class, 'o_hpe_today_closed')]"
-        employee = self.employee_a
-        calendar = employee.resource_calendar_id.copy({"tz": "UTC"})
-        employee.resource_calendar_id = calendar
-        calendar.flexible_hours = True
-        page = self._page()
-        self.assertEqual(page.xpath(line), [])
-        today = employee._hpe_today().isoformat()
-        self.assertEqual(
-            page.xpath("//input[@type='date']/@min"), [today, today, today]
-        )
-        calendar.flexible_hours = False
-        calendar.attendance_ids.unlink()
-        now = employee._hpe_today()
-        calendar.attendance_ids = [
-            (0, 0, {"name": "x", "dayofweek": str(day), "hour_from": 0, "hour_to": 24})
-            for day in range(7)
-        ]
-        self.company_a.hpe_time_off_today_hours = 24
-        self.company_a.hpe_authorization_notice_hours = 0
-        self.company_a.hpe_authorization_min_hours = 0.01
-        page = self._page()
-        [closed] = page.xpath(line)
-        self.assertIn("too late to request time off for today", closed.text_content())
-        self.assertEqual(closed.xpath(".//a/@href"), ["/my/ess/time-off/authorization"])
-        tomorrow = (now + DAY).isoformat()
-        self.assertEqual(
-            page.xpath("//input[@type='date']/@min"), [tomorrow, tomorrow, tomorrow]
-        )

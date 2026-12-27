@@ -128,7 +128,7 @@ Not in this spec (007, 008).
 
 ### 1.9 `_hpe_leave_form_values(self)`
 
-- Returns `{"types": [{"id", "name", "request_unit" ("day"|"half_day"), "support_document": bool, "requires_allocation": bool, "available_text": str|""}], "half_day_hours": dict (1.4c), "first_day": "YYYY-MM-DD", "description_max": 1000, "max_upload_mb": int}`.
+- Returns `{"types": [{"id", "name", "request_unit" ("day"|"half_day"), "support_document": bool, "requires_allocation": bool, "available_text": str|"", "first_day": "YYYY-MM-DD"}], "half_day_hours": dict (1.4c), "first_day": "YYYY-MM-DD" (without a type), "earliest_day": "YYYY-MM-DD" (of all types), "description_max": 1000, "max_upload_mb": int}`.
 - Types from `_hpe_offered_leave_types()` without the authorization type; `available_text` from the balances of 1.5.
 
 ### 1.9b `_hpe_authorization_form_values(self)`, `_hpe_authorization_limits(self)` (internal)

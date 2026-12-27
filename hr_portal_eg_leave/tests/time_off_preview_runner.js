@@ -189,7 +189,9 @@ function snapshot() {
       .filter((option) => option.value && !option.hidden && !option.disabled)
       .map((option) => option.value);
   }
-  state.end_min = fields.request_date_to && fields.request_date_to.min;
+  state.first_days = ["request_date_from", "request_date_to", "half_day_date"]
+    .filter((name) => fields[name])
+    .map((name) => fields[name].min);
   seen.states.push(state);
 }
 

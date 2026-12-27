@@ -188,17 +188,25 @@ class TestPreviewScript(HpeLeaveHttpCommon):
             [["half_day_date"], full, ["half_day_date"]],
         )
 
-    def test_end_calendar_begins_at_the_start(self):
-        first_day = self._form()["fields"]["request_date_from"]["min"]
-        self.assertEqual(first_day, self.employee_a._hpe_leave_open_from().isoformat())
+    def test_first_days_of_the_calendars(self):
+        self.type_half.hpe_past_days = 7
+        first, past = (
+            self.employee_a._hpe_leave_open_from(leave_type).isoformat()
+            for leave_type in (self.type_free, self.type_half)
+        )
+        form = self._form()
+        # Without the script the server refuses what the type does not allow
+        self.assertEqual(form["fields"]["request_date_from"]["min"], past)
         start = self._hpe_day(0).isoformat()
         seen = self._run(
+            self._type(self.type_half),
             self._type(self.type_free, request_date_from=start),
             {"set": {"request_date_from": "2020-01-01"}},
+            form=form,
         )
         self.assertEqual(
-            [state["end_min"] for state in seen["states"]],
-            [first_day, start, first_day],
+            [state["first_days"] for state in seen["states"]],
+            [[first] * 3, [past] * 3, [first, start, first], [first] * 3],
         )
 
     def test_document_required_follows_the_type(self):

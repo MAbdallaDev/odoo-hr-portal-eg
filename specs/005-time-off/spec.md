@@ -193,7 +193,7 @@ disappears from the form and that the balance method returns the chosen type's b
 - Employee without working schedule: the native computation uses the company schedule; the preview
   shows what Odoo computes. A duration of 0 (only non-working days) is refused with "The selected
   dates contain no working time."
-- Requests for past dates are not possible on the portal (FR-028); HR records them in Odoo (gap G-L1-064).
+- Requests for past dates are possible only for a type that allows them (FR-028); HR records all others in Odoo (gap G-L1-064).
 - A first day more than 366 days from today, before or after, is refused with "Please enter a valid date." (gap G-L1-124).
 - A request over the change of year uses the allocation of each year for its own days, as Odoo does.
 - Types counted in hours other than the authorization type (for example Odoo's own "Unpaid") are not
@@ -239,8 +239,9 @@ disappears from the form and that the balance method returns the chosen type's b
   still create such a request in Odoo, and sees a warning on a waiting request whose days have attendance.
 - **FR-028** (spec 019, decision 18): Time off MUST NOT start on a day that has passed, nor today when less than the hours of the company
   setting "Time Off for Today" (default 3) are left until the end of work, half a day included. With a second allowed schedule the later end
-  counts; on a day without fixed hours today stays open. These days MUST be closed in the calendar of the form, a line says why today is
-  closed and links to the authorization while one is still possible today, and the server refuses them with the same meaning. The calendar
+  counts; on a day without fixed hours today stays open. These days MUST be closed in the calendar of the form, and the server refuses
+  them. A time off type can allow a number of past days ("Past Days on Employee Portal", default 0): it can then start that many days ago, today
+  included at any hour (decision 19). The calendar
   of the authorization begins tomorrow when none is possible any more today.
 - **FR-024**: The monthly balance of authorizations MUST stay native: HR may make the type need an allocation
   with an accrual plan; the addon adds no monthly limit of its own.
