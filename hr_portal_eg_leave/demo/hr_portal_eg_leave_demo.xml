@@ -33,7 +33,7 @@
         <field name="name">Casual leave</field>
         <field name="name@ar">إجازة عارضة</field>
         <field name="sequence">2</field>
-        <field name="request_unit">day</field>
+        <field name="request_unit">half_day</field>
         <field name="requires_allocation" eval="True" />
         <field name="leave_validation_type">manager</field>
         <field name="company_id" eval="False" />
@@ -43,7 +43,7 @@
         <field name="name">Sick leave</field>
         <field name="name@ar">إجازة مرضية</field>
         <field name="sequence">3</field>
-        <field name="request_unit">day</field>
+        <field name="request_unit">half_day</field>
         <field name="requires_allocation" eval="False" />
         <field name="leave_validation_type">hr</field>
         <field name="support_document" eval="True" />

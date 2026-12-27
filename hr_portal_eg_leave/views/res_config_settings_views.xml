@@ -33,6 +33,11 @@
                 name="hpe_authorization_max_hours"
               /> hours
                         </div>
+                        <div>
+                            Asked for at least <field
+                name="hpe_authorization_notice_hours"
+              /> hours before it starts
+                        </div>
                     </setting>
                 </block>
             </xpath>

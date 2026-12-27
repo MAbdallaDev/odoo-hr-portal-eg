@@ -231,7 +231,7 @@ The classes `o_hpe_choice`, `o_hpe_half`, `o_hpe_balance`,
 | File | Method | Why sudo | Bound by |
 |---|---|---|---|
 | `models/hr_employee.py` | `_hpe_offered_leave_types` | portal employee has no ACL on `hr.leave.type` / allocations | domain on the employee's company; employee fixed in the context |
-| `models/hr_employee.py` | `_hpe_authorization_type`, `_hpe_authorization_limits`, `_hpe_working_hours`, `_hpe_half_day_hours` | no ACL on company settings, types, `resource.calendar` | company and schedule of `self`; plain values leave the method |
+| `models/hr_employee.py` | `_hpe_authorization_type`, `_hpe_authorization_limits`, `_hpe_authorization_notice`, `_hpe_working_hours`, `_hpe_half_day_hours` | no ACL on company settings, types, `resource.calendar` | company and schedule of `self`; plain values leave the method |
 | `models/hr_employee.py` | `_hpe_time_off_balances` | same | types of the previous method; employee is `self` |
 | `models/hr_employee.py` | `_hpe_authorization_left` (spec 018) | no ACL on allocations and `hr.leave` | employee is `self`; the type of the settings or of an own request; one number and two texts leave the method |
 | `models/hr_employee.py` | `_hpe_time_off_page_values` | no ACL on `hr.leave` | `employee_id = self.id` |
@@ -243,6 +243,7 @@ The classes `o_hpe_choice`, `o_hpe_half`, `o_hpe_balance`,
 | `models/hr_employee.py` | `_hpe_leave_create` | native create without ACL | `employee_id` forced, allow-listed vals, row lock |
 | `models/hr_employee.py` | `_hpe_leave_attach` | no ACL on `hr.leave` for the file | the leave created in the same call |
 | `models/hr_employee.py` | `_hpe_annual_leave_balance`, `_hpe_pending_leave_count` | no ACL on types / `hr.leave` | `self.id`, company of the employee |
+| `models/hr_leave.py` | `_hpe_worked_days` (spec 019) | who asks for or approves time off may not read `hr.attendance` | the employee and the days of the request; only dates leave the method |
 | `models/res_company.py` | `_check_hpe_annual_leave_type_company`, `_check_hpe_authorization_type` | settings user may not read every type | reads `company_id` and `request_unit` of the validated type only |
 
 Withdraw and cancel call `_hpe_find_own_leave` and then act on the record it returned; they add no `sudo()` of their own.

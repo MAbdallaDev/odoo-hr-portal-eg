@@ -106,6 +106,7 @@ class TestAuthorization(HpeLeaveCommon):
                 "min_hours": 1.0,
                 "max_hours": 3.0,
                 "length_text": "From 1 to 3 hours.",
+                "notice_text": "Ask for it at least 1 hour before it starts.",
                 "has_quota": False,
                 "remaining_text": "",
                 "left_text": "",

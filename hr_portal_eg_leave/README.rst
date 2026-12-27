@@ -23,7 +23,8 @@ Settings
   meant for the portal dashboard.
 - Settings > Employee Portal > "Authorization": a type counted in hours for a
   short absence, with its shortest and longest length (1 and 3 hours by
-  default). Without this type, employees do not see "Request authorization".
+  default) and how long before its start it must be asked for (1 hour by
+  default, 0 to 24). Without this type, employees do not see "Request authorization".
   See "Monthly authorization balance" below.
 - On a time off type, untick "Available on Employee Portal" to hide it from
   the request form.
@@ -92,6 +93,10 @@ On the portal
 - ``/my/ess/time-off`` lists the balances and the employee's own requests.
 - A request is one or more full days, or one half day. An absence in hours is
   an authorization: one date, in half-hour steps, inside the working hours.
+- With Odoo's Attendances app, time off cannot cover time already worked: a full
+  day is refused after a check-in, half a day after work in that half. When the
+  attendance comes after the request, HR sees a warning on the request in Odoo
+  and decides. For an earlier time, the employee contacts HR.
 - The employee can withdraw a request that nobody approved yet, and cancel an
   approved one up to its first day. Later changes go through HR. Odoo tells the
   approvers about a cancellation.

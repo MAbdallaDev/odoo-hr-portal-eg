@@ -123,6 +123,20 @@ their English or Arabic form from the language of the page until T008. Tests are
   Covers: the maintainer's note C-39 of 2026-12-27; resolves G-L1-081.
   Evidence: 2026-12-27. Gate of T017 to T019 on clones of one fresh database: 1389 tests of the three addons (623, 398, 368), clean logs, coverage 99 / 100 / 100 %. Two old tests had the
   old number (`test_same_number_everywhere`, `test_cards_of_each_persona` of the demo): changed, then 0 failed of 21 and of 37. `make lint` clean.
+- [X] T020 Time off cannot cover worked time, with a warning for HR (spec.md, decision 15): `hr_portal_eg_leave/models/hr_leave.py`, `hr_employee.py`, `views/hr_leave_views.xml`.
+  Test: `TestAttendedDays`
+  Covers: the maintainer's note C-40; FR-027 of spec 005.
+  Evidence: 2026-12-27. Gate on clones of one fresh database: leave 413 tests, attendance 368, 0 failed, clean logs; `make lint` clean. The core addon was not changed, so its tests did not run again.
+  On the demo as Mona, undone afterwards: a full day after a check-in at 08:00 refused; the afternoon asked for at 11:00 accepted, approved with 0.5 day, check-out still possible; the same at 13:30 refused.
+- [X] T021 An authorization is asked for ahead (spec.md, decision 16): `hr_portal_eg_leave/models/res_company.py`, `res_config_settings.py`, `hr_employee.py`, `views/`.
+  Test: `TestAuthorizationNotice`
+  Covers: the maintainer's note C-41; FR-026 of spec 005.
+  Evidence: 2026-12-27. The gate of T020. Six tests failed first, because the hours were compared in the timezone of the schedule: now the moment that Odoo stores is compared. On the demo at 11:00: 11:30 refused
+  ("The first one can start at 12:00."), 13:00 accepted, yesterday refused.
+- [X] T022 Casual and sick leave in half days (spec.md, decision 17): `hr_portal_eg_leave/demo/hr_portal_eg_leave_demo.xml` (`noupdate`: an older demo database keeps full days).
+  Test: `make demo-test`
+  Covers: the maintainer's note C-42.
+  Evidence: 2026-12-27. `make demo-test`: 0 failed of 37. The demo database of the hand check was changed by hand.
 
 ## Phase 4: After 018
 

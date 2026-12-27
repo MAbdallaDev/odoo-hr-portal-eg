@@ -48,7 +48,7 @@ is at `http://localhost:8020/odoo`, the portal at `http://localhost:8020/my/ess`
 1. Press "Request time off". The type list contains exactly the seven demo types of `specs/018-level-1-changes/data-model.md` §5 ("Annual leave"
    first), and no "Compensatory Days" or "Authorization". Choose
    "Annual leave": "Available to request" shows "10 days" and there is no full or half day choice. Choose "Unpaid leave": the balance
-   shows "Not needed" and the choice appears; "Half day" asks for one date and shows Morning 08:00 - 12:00 and Afternoon
+   shows "Not needed" and the choice appears, as for "Casual leave" and "Sick leave"; "Half day" asks for one date and shows Morning 08:00 - 12:00 and Afternoon
    12:00 - 16:00; the duration is half a day.
 2. Choose "Annual leave", start next Monday, end next Tuesday. Without pressing anything else the area under the dates shows
    "2 days" within a second (server-side preview). Change the end date to the Monday after: the preview shows the number of
@@ -75,7 +75,15 @@ is at `http://localhost:8020/odoo`, the portal at `http://localhost:8020/my/ess`
    11:00. Choose 10:00 and send. Expected: the detail page shows the date, "08:00 to 10:00" and "Pending".
 2. Choose a Friday, or 08:00 to 10:00 on the same day again: the form stays and shows a fixed message.
 3. On a Sunday (second allowed time 10:00 - 18:00) the latest end is still 16:00, and the form says to contact HR for another time.
-4. Monthly balance: the demo gives 8 hours a month, and the form shows what is left (spec 018, quickstart §8, also the setup for HR).
+4. Today, for a time that begins in less than one hour: refused, with the first time that is possible. For yesterday: "An authorization cannot
+   start in the past. For an earlier time, please contact HR."
+5. Monthly balance: the demo gives 8 hours a month, and the form shows what is left (spec 018, quickstart §8, also the setup for HR).
+
+## 3c. Time off on a day with attendance (Mona)
+
+1. Check in, then request "Annual leave" for today: "You have attendance on (date). Time off cannot cover time that you worked. ..."
+2. In the morning, request half a day of "Casual leave" for this afternoon: accepted, and the check-out stays possible.
+3. Send a request for today first, then check in: Karim and Hala see a yellow warning on the request in Odoo and decide.
 
 ## 4. Approve in the backend (Karim, then Hala)
 

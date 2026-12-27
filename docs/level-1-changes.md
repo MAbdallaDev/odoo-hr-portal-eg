@@ -94,6 +94,9 @@ Built in [spec 019](../specs/019-dark-mode/spec.md) (decisions 7 to 12, tasks T0
 | C-37 | The demo location is called "Minya" (المنيا) | "Minya Branch" (فرع المنيا), from C-23 | Only the name; radius and accuracy stay | done |
 | C-38 | The welcome box without the company | The company under the job, and in the header above it | The header names it on every page | done |
 | C-39 | A balance is reduced when a request is approved, not when it is sent | Pending requests were taken off at once: 14 days became 9 | The cards show 14 days and "5 days pending approval"; the form shows what can still be requested (9), because Odoo refuses the same days twice. "Left this month" of an authorization still counts pending requests (C-33) | done |
+| C-40 | Clear rules for time off on a day with attendance | A full day was accepted after hours of work; after the approval the same hours counted as work and as time off | Time off cannot cover time already worked. The second half can be asked for before it begins. HR sees a warning on a waiting request and decides | done |
+| C-41 | An authorization starts at least one hour after the request | Accepted for hours that were over, also of last week | One hour, a company setting; never in the past | done |
+| C-42 | Casual and sick leave as half a day | Full days only in the demo | An emergency or an illness can begin during the day. Annual leave stays in full days | done |
 
 ## Order
 

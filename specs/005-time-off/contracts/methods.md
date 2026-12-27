@@ -135,7 +135,7 @@ Not in this spec (007, 008).
 
 - `_hpe_authorization_limits` returns `(min, max)` hours of the employee's company.
 - Returns `None` when `_hpe_authorization_type()` is empty, else
-  `{"hour_options": [{"value": "8.0", "label": "08:00"}, ...], "work_start": "08:00", "work_end": "16:00", "min_hours": float, "max_hours": float, "length_text": "From 1 to 3 hours.", "has_quota": bool, "remaining_text": str|"", "left_text": str|"", "today": "YYYY-MM-DD", "description_max": 1000}`.
+  `{"hour_options": [{"value": "8.0", "label": "08:00"}, ...], "work_start": "08:00", "work_end": "16:00", "min_hours": float, "max_hours": float, "length_text": "From 1 to 3 hours.", "notice_text": "Ask for it at least 1 hour before it starts." or "", "has_quota": bool, "remaining_text": str|"", "left_text": str|"", "today": "YYYY-MM-DD", "description_max": 1000}`.
   `has_quota`: the type needs an allocation; `remaining_text` and `left_text`: amount and sentence of 1.9c for today.
   `hour_options` are the half hours from start to end of `_hpe_working_hours()`.
 

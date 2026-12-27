@@ -149,3 +149,4 @@ Add one row per gap here when the level files are written:
 | G-L1-148 | [L1-part2.md](L1-part2.md) | A day off of one date cuts a shift over midnight | 018 | no |
 | G-L1-149 | [L1-part2.md](L1-part2.md) | A later record of HR blocks the check-out of the same day | 018 (016) | no |
 | G-L1-150 | [L1-part2.md](L1-part2.md) | When hours cannot show that a check-out was forgotten | 018 | no |
+| G-L1-151 | [L1-part2.md](L1-part2.md) | Where HR sees that a request covers worked time | 019 (005) | no |

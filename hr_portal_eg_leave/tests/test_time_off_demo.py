@@ -14,8 +14,8 @@ from odoo.addons.hr_portal_eg.tools.validation import HpeUserError
 # In the order of the form, with the unit in which a request is counted.
 DEMO_TYPES = {
     "annual": ("Annual leave", "إجازة سنوية", "day"),
-    "casual": ("Casual leave", "إجازة عارضة", "day"),
-    "sick": ("Sick leave", "إجازة مرضية", "day"),
+    "casual": ("Casual leave", "إجازة عارضة", "half_day"),
+    "sick": ("Sick leave", "إجازة مرضية", "half_day"),
     "unpaid": ("Unpaid leave", "إجازة بدون أجر", "half_day"),
     "maternity": ("Maternity leave", "إجازة وضع", "day"),
     "hajj": ("Hajj leave", "إجازة حج", "day"),

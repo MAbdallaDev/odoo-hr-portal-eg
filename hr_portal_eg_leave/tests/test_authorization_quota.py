@@ -133,11 +133,11 @@ class TestAuthorizationQuota(HpeQuotaMixin, HpeLeaveCommon):
         self.assertEqual(
             self.employee._hpe_leave_detail_values(leave.id)["left_text"], ""
         )
+        # Nobody asks for a past one on the portal
         preview = self.employee._hpe_leave_preview(
             self._posted(date(2026, 12, 16), 1), authorization=True
         )
-        # Not a missing key: the script removes the text of the day chosen before.
-        self.assertEqual((preview["ok"], preview["balance"]), (True, ""))
+        self.assertFalse(preview["ok"])
 
     def test_no_allocation_shows_nothing(self):
         self.type_hours.requires_allocation = False

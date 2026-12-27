@@ -89,6 +89,8 @@ The first release: level 1, the three addons `hr_portal_eg`, `hr_portal_eg_atten
   without one) and the number of requests that wait for approval.
 - `hr_portal_eg_leave`: a balance goes down when a request is approved. Until then the card names the pending amount ("5 days pending approval"), and
   the form shows what can still be requested.
+- `hr_portal_eg_leave`: time off cannot cover time that the employee has already worked, and HR sees a warning on a waiting request whose days
+  have attendance. An authorization must be asked for one hour ahead, a company setting from 0 to 24 hours.
 - `hr_portal_eg_leave`: durations and balances are written as people say them, with the right Arabic form: "Half a day", "2 days", "1:30
   hours" (يومان, 3 أيام, 11 يومًا).
 - `hr_portal_eg_leave`: a request on time that is taken is refused with the name of the own request in the way: its type or

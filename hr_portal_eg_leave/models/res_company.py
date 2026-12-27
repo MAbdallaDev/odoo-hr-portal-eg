@@ -29,12 +29,23 @@ class ResCompany(models.Model):
     hpe_authorization_max_hours = fields.Float(
         string="Longest Authorization (hours)", default=3.0
     )
+    hpe_authorization_notice_hours = fields.Float(
+        string="Ask for an Authorization Before (hours)",
+        default=1.0,
+        help="An authorization on the portal must be asked for at least this long "
+        "before it starts. 0: until it starts.",
+    )
 
     _hpe_authorization_hours_check = models.Constraint(
         "CHECK(hpe_authorization_min_hours > 0"
         " AND hpe_authorization_max_hours >= hpe_authorization_min_hours"
         " AND hpe_authorization_max_hours <= 24)",
         "The authorization hours are not valid.",
+    )
+    _hpe_authorization_notice_check = models.Constraint(
+        "CHECK(hpe_authorization_notice_hours >= 0"
+        " AND hpe_authorization_notice_hours <= 24)",
+        "The time before an authorization must be from 0 to 24 hours.",
     )
 
     @api.constrains("hpe_annual_leave_type_id")

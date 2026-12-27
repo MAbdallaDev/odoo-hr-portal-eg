@@ -555,3 +555,12 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A. HR sees such days in Odoo's filter "Errors" (more than 16 hours).
 - Blocking: no.
 - Resolve when: a company with such schedules uses the portal.
+
+## G-L1-151: Where HR sees that a request covers worked time
+- Spec: 019 (005)
+- Context: The warning stands on the form of the request in Odoo. Who approves from the list, the kanban cards or an activity without opening the request does not see it, and an approval is never
+  blocked. After such an approval the same hours count as work and, by Odoo, as extra hours.
+- Options: A) keep it: HR decides, and Odoo's setting "Extra Hours Validation: Approved by Manager" keeps extra hours waiting; B) ask for a confirmation at the approval; C) refuse the approval.
+- Default chosen in the docs: A.
+- Blocking: no.
+- Resolve when: HR reports approvals that nobody wanted.

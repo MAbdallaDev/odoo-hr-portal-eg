@@ -142,6 +142,9 @@ Internal users, visitors and pages drawn by `website` keep the header and footer
 | 12 | The welcome line of the dashboard | the job only (the maintainer, 2026-12-27); the department has a page of its own | job and department, as in FR-026 of spec 018 |
 | 13 | The company in the welcome box | not shown (the maintainer, 2026-12-27): the header names it. Replaces FR-026 of spec 018 | a line of its own |
 | 14 | When a balance goes down | when the request is approved (the maintainer, 2026-12-27); the pending amount stands below it, and the form shows what can still be requested. Replaces a part of FR-002 and FR-018 of spec 005 | when it is sent |
+| 15 | Time off on a day with attendance | it cannot cover time already worked (the maintainer, 2026-12-27): a full day is refused after a check-in, half a day only when at least 15 minutes were worked in that half. The second half can be asked for before it begins. HR sees a warning and decides; nothing is changed by itself | accepting it and correcting later; closing the attendance by itself |
+| 16 | When an authorization can start | at least one hour after the request (the maintainer, 2026-12-27), a company setting from 0 to 24 hours; never in the past | today's rule: any time, also last week |
+| 17 | Half days in the demo | casual and sick leave too, because an emergency or an illness can begin during the day; annual leave stays in full days | full days only |
 
 ## Out of scope
 

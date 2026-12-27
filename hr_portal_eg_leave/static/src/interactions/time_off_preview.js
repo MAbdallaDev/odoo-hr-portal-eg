@@ -116,7 +116,7 @@ export class HpeTimeOffPreview extends Interaction {
       this.showDuration(text);
       if (balance !== undefined) {
         // The balance on the first day of the request, not today's; "" for an
-        // authorization of a past month.
+        // authorization in a month without a quota.
         this.el.querySelector("output").textContent = balance;
       }
     }

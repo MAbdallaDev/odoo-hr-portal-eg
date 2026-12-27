@@ -550,6 +550,11 @@ class HrEmployee(models.Model):
         company = self.sudo().company_id
         return company.hpe_authorization_min_hours, company.hpe_authorization_max_hours
 
+    def _hpe_authorization_notice(self):
+        """Return how many hours before its start an authorization is asked for."""
+        # sudo: no ACL on the company settings; one number of the own company is read
+        return self.sudo().company_id.hpe_authorization_notice_hours
+
     def _hpe_authorization_form_values(self):
         """Return the plain values of the authorization form, or None without a type."""
         self.ensure_one()
@@ -559,6 +564,7 @@ class HrEmployee(models.Model):
         left = self._hpe_authorization_left(leave_type, self._hpe_today())
         start, end = self._hpe_working_hours()
         shortest, longest = self._hpe_authorization_limits()
+        notice = self._hpe_authorization_notice()
         return {
             "hour_options": [
                 {"value": str(half / 2), "label": self._hpe_hour_text(half / 2)}
@@ -573,6 +579,12 @@ class HrEmployee(models.Model):
                 min=self._hpe_number_text(shortest),
                 max=self._hpe_number_text(longest),
             ),
+            "notice_text": notice
+            and self.env._(
+                "Ask for it at least %(amount)s before it starts.",
+                amount=self._hpe_amount_text(notice, "hour"),
+            )
+            or "",
             "has_quota": leave_type.requires_allocation,
             "remaining_text": left["amount_text"] if left else "",
             "left_text": left["text"] if left else "",
@@ -669,6 +681,78 @@ class HrEmployee(models.Model):
             "request_hour_to": end,
         }
 
+    def _hpe_authorization_check_notice(self, new_leave):
+        """Refuse an authorization in the past or too soon after now."""
+        # The timezone in which Odoo reads the hours of a request
+        tz = pytz.timezone(new_leave.employee_id.tz)
+        now = datetime.now(tz).replace(second=0, microsecond=0, tzinfo=None)
+        start = pytz.utc.localize(new_leave.date_from).astimezone(tz)
+        start = start.replace(tzinfo=None)
+        day = start.date()
+        notice = self._hpe_authorization_notice()
+        if start < now:
+            raise HpeUserError(
+                self.env._(
+                    "An authorization cannot start in the past. For an earlier time, "
+                    "please contact HR."
+                )
+            )
+        first = now + timedelta(hours=notice)
+        if start >= first:
+            return
+        # The next half hour of the form
+        first += timedelta(minutes=-first.minute % 30)
+        amount = self._hpe_amount_text(notice, "hour")
+        first_hour = first.hour + first.minute / 60
+        last = self._hpe_working_hours()[1] - self._hpe_authorization_limits()[0]
+        if day == now.date() and (first.date() > day or first_hour > last):
+            raise HpeUserError(
+                self.env._(
+                    "An authorization must be asked for at least %(amount)s before it "
+                    "starts. It is too late for today: please choose another day or "
+                    "contact HR.",
+                    amount=amount,
+                )
+            )
+        moment = self._hpe_hour_text(first_hour)
+        if first.date() != now.date():
+            moment = f"{format_date(self.env, first.date())}, {moment}"
+        raise HpeUserError(
+            self.env._(
+                "An authorization must be asked for at least %(amount)s before it "
+                "starts. The first one can start at %(time)s.",
+                amount=amount,
+                time=moment,
+            )
+        )
+
+    def _hpe_leave_check_worked(self, new_leave):
+        """Refuse time off on time that the employee has already worked."""
+        days = new_leave._hpe_worked_days()
+        if not days:
+            return
+        day = format_date(self.env, days[0])
+        one_full_day = (
+            new_leave.request_date_from == new_leave.request_date_to
+            and new_leave.request_date_from_period != new_leave.request_date_to_period
+        )
+        if new_leave.holiday_status_id.request_unit == "half_day" and one_full_day:
+            raise HpeUserError(
+                self.env._(
+                    "You have attendance on %(date)s. Time off cannot cover time that "
+                    "you worked. Please choose the half day that you did not work, or "
+                    "contact HR.",
+                    date=day,
+                )
+            )
+        raise HpeUserError(
+            self.env._(
+                "You have attendance on %(date)s. Time off cannot cover time that you "
+                "worked. Please choose another time or contact HR.",
+                date=day,
+            )
+        )
+
     def _hpe_leave_check_working_time(self, new_leave, authorization):
         """Refuse a request that Odoo counts as no time, or shorter than asked."""
         if authorization:
@@ -726,6 +810,8 @@ class HrEmployee(models.Model):
         # this employee, who has no ACL on them; the employee is always self
         new_leave = self.env["hr.leave"].sudo().new({**vals, "employee_id": self.id})
         self._hpe_leave_check_working_time(new_leave, authorization)
+        if authorization:
+            self._hpe_authorization_check_notice(new_leave)
         document = None
         if full:
             self._hpe_leave_check_rules(leave_type, new_leave, authorization)
@@ -890,11 +976,12 @@ class HrEmployee(models.Model):
         return needed
 
     def _hpe_leave_check_rules(self, leave_type, new_leave, authorization=False):
-        """Refuse an overlap, a missing balance and a mandatory day.
+        """Refuse an overlap, worked time, a missing balance and a mandatory day.
 
         Odoo checks the same at create, but its texts may name employees.
         """
         self._hpe_leave_check_overlap(new_leave)
+        self._hpe_leave_check_worked(new_leave)
         if authorization:
             self._hpe_authorization_check_left(new_leave)
         needs_balance = leave_type.requires_allocation
@@ -1049,7 +1136,7 @@ class HrEmployee(models.Model):
         An answer for the page: {"ok": True, display, days, hours} or
         {"ok": False, "message": fixed text}. A type with an allocation also gives its
         "balance" on the first day, which can differ from today's; for an authorization
-        that is what is left in its month, "" for a past one.
+        that is what is left in its month, "" for a month without a quota.
         """
         self.ensure_one()
         try:

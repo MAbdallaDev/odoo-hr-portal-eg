@@ -23,6 +23,10 @@ Visible to everyone who can open the type form (native: Time Off managers).
 | `hpe_authorization_type_id` | Many2one `hr.leave.type` | `string="Authorization Type"`, `ondelete='set null'`, `help="Time off type counted in hours that employees use to request an authorization on the portal. Empty: no authorization button."`, `copy=False`, `check_company=False` |
 | `hpe_authorization_min_hours` | Float | `string="Shortest Authorization (hours)"`, `default=1.0` |
 | `hpe_authorization_max_hours` | Float | `string="Longest Authorization (hours)"`, `default=3.0` |
+| `hpe_authorization_notice_hours` | Float | `string="Ask for an Authorization Before (hours)"`, `default=1.0`; constraint `_hpe_authorization_notice_check`: 0 to 24 (spec 019, decision 16) |
+
+`hr.leave` has one computed field that is not stored: `hpe_attendance_warning` (Char), shown on the native form by
+`views/hr_leave_views.xml` (spec 019, decision 15).
 
 `_hpe_authorization_hours_check = models.Constraint("CHECK(hpe_authorization_min_hours > 0 AND hpe_authorization_max_hours >= hpe_authorization_min_hours AND hpe_authorization_max_hours <= 24)", "The authorization hours are not valid.")`.
 `_check_hpe_authorization_type`: same company rule as below ("The authorization type must be shared or belong to this company.")
@@ -47,7 +51,7 @@ def _check_hpe_annual_leave_type_company(self):
 ### 1.3 `res.config.settings` (file `models/res_config_settings.py`)
 
 `hpe_annual_leave_type_id = fields.Many2one(related="company_id.hpe_annual_leave_type_id", readonly=False)`, and the same for
-`hpe_authorization_type_id`, `hpe_authorization_min_hours`, `hpe_authorization_max_hours`.
+`hpe_authorization_type_id`, `hpe_authorization_min_hours`, `hpe_authorization_max_hours`, `hpe_authorization_notice_hours`.
 View `views/res_config_settings_views.xml` inherits `hr_portal_eg.res_config_settings_view_form` (spec 002) and adds with
 `xpath //app[@name='hr_portal_eg']` position `inside`:
 
@@ -63,6 +67,7 @@ View `views/res_config_settings_views.xml` inherits `hr_portal_eg.res_config_set
         <field name="hpe_authorization_type_id"
                domain="[('request_unit', '=', 'hour'), '|', ('company_id', '=', False), ('company_id', '=', company_id)]"/>
         <div>From <field name="hpe_authorization_min_hours"/> to <field name="hpe_authorization_max_hours"/> hours</div>
+        <div>Asked for at least <field name="hpe_authorization_notice_hours"/> hours before it starts</div>
     </setting>
 </block>
 ```

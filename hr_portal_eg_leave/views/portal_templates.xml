@@ -368,6 +368,7 @@
                   class="form-control"
                   id="hpe_authorization_date"
                   name="request_date_from"
+                  t-att-min="today"
                   required="required"
                   t-att-value="form.get('request_date_from')"
                 />
@@ -420,6 +421,7 @@
                             </div>
                             <div class="form-text mb-3" id="hpe_hours_help">
                                 <div t-out="length_text" />
+                                <div t-if="notice_text" t-out="notice_text" />
                                 <div>Working hours: <bdi
                     dir="ltr"
                     t-out="work_start"
