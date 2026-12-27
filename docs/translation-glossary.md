@@ -32,6 +32,9 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | My Profile | ملفي الشخصي | Page, tile and item of the account menu |
 | Password | كلمة المرور | Account menu |
 | Log out | تسجيل الخروج | Account menu |
+| My account | حسابي | Name of the round button of the header that opens the account menu |
+| Language / Appearance | اللغة / المظهر | Account menu |
+| Light / Dark / Auto | فاتح / داكن / تلقائي | The three choices of Appearance; Auto follows the device |
 | Addresses / Connection & Security | العناوين / الاتصال والأمن | Account menu of a customer and of an employee without access, never cards for portal users (spec 018); the words of Odoo |
 | Arabic Name | الاسم بالعربية | Field of an employee and of a work location, filled in by HR |
 | Shown on Arabic portal pages. Empty: the normal name is shown. | يظهر في صفحات البوابة العربية. إذا كان فارغًا، يظهر الاسم العادي. | Help text of that field |

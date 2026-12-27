@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 23:52+0000\n"
-"PO-Revision-Date: 2026-12-26 23:52+0000\n"
+"POT-Creation-Date: 2026-12-27 01:08+0000\n"
+"PO-Revision-Date: 2026-12-27 01:08+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ar\n"
@@ -108,6 +108,11 @@ msgstr ""
 "الدخول إلى البوابة أولًا."
 
 #. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_menu_appearance
+msgid "Appearance"
+msgstr "المظهر"
+
+#. module: hr_portal_eg
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_employee__hpe_name_ar
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_work_location__hpe_name_ar
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.hr_employee_view_form_hpe
@@ -124,6 +129,11 @@ msgstr "لا يمكن منح الدخول إلى البوابة لموظف مؤ�
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_my_home_entry
 msgid "Attendance, time off, requests and your HR information"
 msgstr "الحضور والانصراف والإجازات والطلبات وبياناتك لدى الموارد البشرية"
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_menu_appearance
+msgid "Auto"
+msgstr "تلقائي"
 
 #. module: hr_portal_eg
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.hr_portal_access_wizard_view_form
@@ -170,6 +180,11 @@ msgstr "أنشئ بواسطة"
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__create_date
 msgid "Created on"
 msgstr "أنشئ في"
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_menu_appearance
+msgid "Dark"
+msgstr "داكن"
 
 #. module: hr_portal_eg
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
@@ -310,6 +325,11 @@ msgid "Job title"
 msgstr "المسمى الوظيفي"
 
 #. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_menu_language
+msgid "Language"
+msgstr "اللغة"
+
+#. module: hr_portal_eg
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.res_config_settings_view_form
 msgid ""
 "Largest file an employee may upload from the portal, in megabytes (1 to 25)."
@@ -324,6 +344,11 @@ msgstr "آخر تحديث بواسطة"
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__write_date
 msgid "Last Updated on"
 msgstr "آخر تحديث في"
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_menu_appearance
+msgid "Light"
+msgstr "فاتح"
 
 #. module: hr_portal_eg
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_user_menu
@@ -381,6 +406,11 @@ msgstr "القسم"
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_user_menu
 msgid "My Profile"
 msgstr "ملفي الشخصي"
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_user_menu
+msgid "My account"
+msgstr "حسابي"
 
 #. module: hr_portal_eg
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_profile

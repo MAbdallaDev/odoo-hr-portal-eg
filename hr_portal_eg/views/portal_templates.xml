@@ -159,12 +159,11 @@
         t-value="request.env['hr.employee']._hpe_account_header_values()"
       />
             <!-- One button, its menu and the one-line footer (spec 019): portal users, on the
-                 pages Odoo draws. The catalogs take the texts after spec 018 (tasks.md T008). -->
+                 pages Odoo draws. -->
             <t
         t-set="hpe_account"
         t-value="bool(not website and hpe_header['has_brand'] and request.env.user._is_portal())"
       />
-            <t t-set="hpe_arabic" t-value="(request.env.lang or '').startswith('ar')" />
         </xpath>
         <xpath expr="//a[hasclass('navbar-brand')]/img" position="before">
             <t t-if="hpe_header['has_brand']">
@@ -219,10 +218,7 @@
     priority="40"
   >
         <xpath expr="//a[@data-bs-toggle='dropdown']" position="before">
-            <t
-        t-set="hpe_account_name"
-        t-value="'حسابي' if hpe_arabic else 'My account'"
-      />
+            <t t-set="hpe_account_name">My account</t>
             <t
         t-set="hpe_languages"
         t-value="bool(hpe_account and len(frontend_languages) &gt; 1)"
@@ -356,7 +352,7 @@
 
     <!-- Odoo's own list of languages and its own links: the same page in the other language. -->
     <template id="portal_hpe_menu_language" name="ESS Menu Language">
-        <t t-set="hpe_language_title" t-value="'اللغة' if hpe_arabic else 'Language'" />
+        <t t-set="hpe_language_title">Language</t>
         <div class="o_hpe_menu_choice o_hpe_language d-print-none" role="none">
             <div
         class="o_hpe_menu_label"

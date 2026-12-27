@@ -125,11 +125,14 @@ Only after `018-level-1-changes` has been merged into this branch.
   contrast 6.24 light and 4.7 dark, nothing wider than the screen. By eye: the browser's dimming behind the check-out question did not
   show in dark; `test_dark_dims_behind_a_question` failed first (2 subtests) and passes after the rule (13 theme tests, 0 failed).
   2026-12-27
-- [ ] T008 [US2] The texts chosen by language become translatable texts ("My account", "Language", "Appearance", "Light", "Dark",
-  "Auto"): remove every `hpe_arabic` choice from the templates, then `make i18n ADDON=hr_portal_eg`; glossary row "Appearance / المظهر".
+- [X] T008 [US2] The texts chosen by language become translatable texts ("My account", "Language", "Appearance", "Light", "Dark",
+  "Auto"): remove every `hpe_arabic` choice from the templates, then `make i18n ADDON=hr_portal_eg`; glossary rows for them.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestThemeChoice,/hr_portal_eg:TestTranslations`
   Covers: FR-004.
-  Evidence: (fill)
+  Evidence: `test_no_view_chooses_a_text_by_language` failed first (two views) and passes after the change; `make i18n` found the six new
+  texts and they have their Arabic. `make test ADDON=hr_portal_eg` on `hrp_dark_test` -> 623 tests, 0 failed, clean log. The menu run on
+  an upgraded database -> 24 views, 712 values, 0 failures, keyboard and language switch as in T013; the Arabic words on screen come from
+  the catalog. `make lint` passed. 2026-12-27
 - [ ] T009 `CHANGELOG.md`, `docs/level-1-changes.md` (C-02), the READMEs, D-13 of spec 006 and `docs/README.md` where they say "not in 1.0".
   Covers: FR-001.
   Evidence: (fill)

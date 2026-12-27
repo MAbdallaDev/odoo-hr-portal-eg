@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 23:52+0000\n"
-"PO-Revision-Date: 2026-12-26 23:52+0000\n"
+"POT-Creation-Date: 2026-12-27 01:08+0000\n"
+"PO-Revision-Date: 2026-12-27 01:08+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -99,6 +99,11 @@ msgid ""
 msgstr ""
 
 #. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_menu_appearance
+msgid "Appearance"
+msgstr ""
+
+#. module: hr_portal_eg
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_employee__hpe_name_ar
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_work_location__hpe_name_ar
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.hr_employee_view_form_hpe
@@ -114,6 +119,11 @@ msgstr ""
 #. module: hr_portal_eg
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_my_home_entry
 msgid "Attendance, time off, requests and your HR information"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_menu_appearance
+msgid "Auto"
 msgstr ""
 
 #. module: hr_portal_eg
@@ -160,6 +170,11 @@ msgstr ""
 #. module: hr_portal_eg
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__create_date
 msgid "Created on"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_menu_appearance
+msgid "Dark"
 msgstr ""
 
 #. module: hr_portal_eg
@@ -299,6 +314,11 @@ msgid "Job title"
 msgstr ""
 
 #. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_menu_language
+msgid "Language"
+msgstr ""
+
+#. module: hr_portal_eg
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.res_config_settings_view_form
 msgid ""
 "Largest file an employee may upload from the portal, in megabytes (1 to 25)."
@@ -312,6 +332,11 @@ msgstr ""
 #. module: hr_portal_eg
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__write_date
 msgid "Last Updated on"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_menu_appearance
+msgid "Light"
 msgstr ""
 
 #. module: hr_portal_eg
@@ -369,6 +394,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_profile
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_user_menu
 msgid "My Profile"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_user_menu
+msgid "My account"
 msgstr ""
 
 #. module: hr_portal_eg

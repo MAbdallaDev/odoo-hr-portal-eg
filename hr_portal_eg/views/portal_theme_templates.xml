@@ -41,11 +41,7 @@
     <!-- Light, Dark or Auto in the menu of the account. Without JavaScript it stays hidden:
          the page then follows the device by itself. -->
     <template id="portal_hpe_menu_appearance" name="ESS Menu Appearance">
-        <!-- The catalogs take the names after spec 018 is merged (tasks.md T008). -->
-        <t
-      t-set="hpe_appearance_title"
-      t-value="'المظهر' if hpe_arabic else 'Appearance'"
-    />
+        <t t-set="hpe_appearance_title">Appearance</t>
         <div class="o_hpe_menu_choice o_hpe_appearance d-none" role="none">
             <div
         class="o_hpe_menu_label"
@@ -57,19 +53,18 @@
         t-att-aria-label="hpe_appearance_title"
         class="o_hpe_segments"
       >
-                <t
-          t-foreach="[('light', 'Light', 'فاتح'), ('dark', 'Dark', 'داكن'), ('auto', 'Auto', 'تلقائي')]"
-          t-as="choice"
-        >
+                <t t-foreach="['light', 'dark', 'auto']" t-as="choice">
                     <button
             type="button"
             role="menuitemradio"
-            t-att-aria-checked="'true' if choice[0] == 'auto' else 'false'"
-            t-att-data-hpe-choice="choice[0]"
+            t-att-aria-checked="'true' if choice == 'auto' else 'false'"
+            t-att-data-hpe-choice="choice"
             class="dropdown-item o_hpe_option"
           >
                         <i class="fa fa-check" aria-hidden="true" />
-                        <span t-out="choice[2] if hpe_arabic else choice[1]" />
+                        <span t-if="choice == 'light'">Light</span>
+                        <span t-elif="choice == 'dark'">Dark</span>
+                        <span t-else="">Auto</span>
                     </button>
                 </t>
             </div>
