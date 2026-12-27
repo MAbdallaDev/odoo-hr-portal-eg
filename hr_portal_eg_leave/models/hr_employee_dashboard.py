@@ -48,7 +48,8 @@ class HrEmployee(models.Model):
             "sequence": 10,
             "title": self.env._("Annual leave balance"),
             "value": self._hpe_amount_text(remaining, unit),
-            "subtitle": self.env._("Available"),
+            "subtitle": self._hpe_pending_text(balance["pending"], unit)
+            or self.env._("Available"),
             "url": "/my/ess/time-off",
             "tone": tone,
         }

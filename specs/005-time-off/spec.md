@@ -236,8 +236,8 @@ disappears from the form and that the balance method returns the chosen type's b
 - **FR-024**: The monthly balance of authorizations MUST stay native: HR may make the type need an allocation
   with an accrual plan; the addon adds no monthly limit of its own.
 - **FR-002**: The Time Off page MUST show, for each offered type that requires an allocation, the
-  available amount (`virtual_remaining_leaves`) and its unit (days or hours), computed by Odoo for
-  the acting employee only.
+  amount left after the approved requests (`remaining_leaves`), the amount that is pending and the unit (days or
+  hours), computed by Odoo for the acting employee only (changed by spec 019, decision 14).
 - **FR-003**: The page MUST list only the acting employee's own requests, 20 per page, ordered by
   start date descending, each with type name, start and end dates, duration as Odoo displays it,
   and the portal status.

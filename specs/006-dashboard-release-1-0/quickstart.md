@@ -38,9 +38,9 @@ From Windows: `wsl -d Ubuntu-24.04 --cd ~/odoo_projects/odoo-hr-portal-eg -- mak
 ### 2.1 Mona Adel (portal employee, Cairo HQ)
 
 1. Log in at `/web/login` as `mona` / `demo`, open `/my/ess` (the "Employee Self-Service" card on `/my`).
-2. Expected cards, in this order (two per row on a phone width, the last one on the full row): "Annual leave balance" = "10 days" with
-   subtitle "Available" (neutral tone), "Pending requests" = "1" with subtitle "Waiting for approval" (warning tone), "Attendance" =
-   "Not checked in" with subtitle "Tap to check in" (neutral tone). 10 = 14 allocated, 2 approved, 2 pending (spec 005 demo).
+2. Expected cards, in this order (two per row on a phone width, the last one on the full row): "Annual leave balance" = "12 days" with
+   subtitle "2 days pending approval" (neutral tone), "Pending requests" = "1" with subtitle "Waiting for approval" (warning tone), "Attendance" =
+   "Not checked in" with subtitle "Tap to check in" (neutral tone). 12 = 14 allocated, 2 approved (spec 005 demo).
 3. Expected tiles, three per row, in this order: My Contract, My Department, My Profile, Attendance, Time Off.
 4. Tap every card and every tile: each opens its page with no error (contract, department, profile, attendance, time off).
 5. Check in: in DevTools Sensors set latitude `30.0712`, longitude `31.0175`, accuracy `10` (Cairo HQ). On `/my/ess/attendance`

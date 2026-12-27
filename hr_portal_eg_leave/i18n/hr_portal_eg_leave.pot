@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 23:53+0000\n"
-"PO-Revision-Date: 2026-12-26 23:53+0000\n"
+"POT-Creation-Date: 2026-12-27 12:27+0000\n"
+"PO-Revision-Date: 2026-12-27 12:27+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -25,6 +25,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
 msgid "%(amount)s hours"
+msgstr ""
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid "%(amount)s pending approval"
 msgstr ""
 
 #. module: hr_portal_eg_leave
@@ -174,13 +180,17 @@ msgstr ""
 #. module: hr_portal_eg_leave
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_authorization
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_detail
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_new
 msgid "Available balance"
 msgstr ""
 
 #. module: hr_portal_eg_leave
 #: model:ir.model.fields,field_description:hr_portal_eg_leave.field_hr_leave_type__hpe_portal_available
 msgid "Available on Employee Portal"
+msgstr ""
+
+#. module: hr_portal_eg_leave
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_new
+msgid "Available to request"
 msgstr ""
 
 #. module: hr_portal_eg_leave

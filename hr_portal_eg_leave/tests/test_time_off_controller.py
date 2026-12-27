@@ -78,6 +78,21 @@ class TestTimeOffPages(HpeTimeOffPageMixin, HpeLeaveHttpCommon):
         for expected in ("HPE Paid", "10 days", "HPE Free", "Pending"):
             self.assertIn(expected, text)
 
+    def test_pending_days_on_the_page_and_the_form(self):
+        self._hpe_make_leave(
+            self.employee_a, self.type_paid, self._hpe_day(0), self._hpe_day(1)
+        )
+        self._hpe_login("hpe_emp_a")
+        [card] = self._tree().xpath("//div[hasclass('o_hpe_balances')]/div")
+        self.assertEqual(
+            card.text_content().split(),
+            "HPE Paid 10 days 2 days pending approval".split(),
+        )
+        tree = self._tree(f"{PAGE}/new")
+        [option] = tree.xpath(f"//option[@value='{self.type_paid.id}']")
+        self.assertEqual(option.get("data-balance"), "8 days")
+        self.assertIn("Available to request", tree.text_content())
+
     def test_list_empty_state(self):
         self._hpe_login("hpe_emp_a")
         tree = self._tree()
@@ -422,6 +437,16 @@ class TestTimeOffRoutes(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
         self._assert_refused(
             "You do not have enough balance for this time off type.",
             self._days(self.type_paid, end=14),
+        )
+
+    def test_pending_days_cannot_be_asked_for_twice(self):
+        self._hpe_make_leave(
+            self.employee_a, self.type_paid, self._hpe_day(0), self._hpe_day(1)
+        )
+        # Ten days are left until the approval, but two of them are asked for
+        self._assert_refused(
+            "You do not have enough balance for this time off type.",
+            self._days(self.type_paid, start=7, end=18),
         )
 
     def test_post_mandatory_day_message(self):

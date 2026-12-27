@@ -368,7 +368,8 @@ class TestAuthorizationQuotaPages(
         [output] = self._tree(self.URL).xpath("//form//output")
         self.assertEqual(output.text_content().strip(), self.LEFT)
         page = " ".join(self._tree().text_content().split())
-        self.assertIn("HPE Hours 5 hours", page)
+        # The balance goes down with the approval; the sentence counts what is asked for
+        self.assertIn("HPE Hours 8 hours 3 hours pending approval", page)
         page = " ".join(self._tree(f"{PAGE}/{leave.id}").text_content().split())
         self.assertIn(f"Available balance {self.LEFT}", page)
         preview = self._hpe_post(

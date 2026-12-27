@@ -106,8 +106,12 @@ class HrEmployee(models.Model):
         # sudo: no ACL on allocations; offered types only, and the employee is self
         employee = self.sudo()
         data = leave_types.get_allocation_data(employee, self._hpe_today())[employee]
-        remaining = {
-            type_id: values["virtual_remaining_leaves"]
+        # What is left after the approved requests, and what the pending ones would take
+        amounts = {
+            type_id: (
+                values["remaining_leaves"],
+                values["remaining_leaves"] - values["virtual_remaining_leaves"],
+            )
             for _name, values, _requires_allocation, type_id in data
         }
         # The number of the month, as on the pages of an authorization.
@@ -115,24 +119,39 @@ class HrEmployee(models.Model):
         for leave_type in leave_types & authorization_type:
             left = self._hpe_authorization_left(leave_type, self._hpe_today())
             if left:
-                remaining[leave_type.id] = left["amount"]
-        return [
-            {
-                "type_id": leave_type.id,
-                "name": leave_type.name,
-                "remaining": remaining[leave_type.id],
-                "unit": "hours" if leave_type.request_unit == "hour" else "days",
-                "remaining_text": self._hpe_amount_text(
-                    remaining[leave_type.id], leave_type.request_unit
-                ),
-            }
-            for leave_type in leave_types
-        ]
+                pending = left["pending"]
+                amounts[leave_type.id] = (left["amount"] + pending, pending)
+        balances = []
+        for leave_type in leave_types:
+            remaining, pending = amounts[leave_type.id]
+            unit = leave_type.request_unit
+            balances.append(
+                {
+                    "type_id": leave_type.id,
+                    "name": leave_type.name,
+                    "remaining": remaining,
+                    "unit": "hours" if unit == "hour" else "days",
+                    "remaining_text": self._hpe_amount_text(remaining, unit),
+                    "pending_text": self._hpe_pending_text(pending, unit),
+                    "available_text": self._hpe_amount_text(remaining - pending, unit),
+                }
+            )
+        return balances
+
+    def _hpe_pending_text(self, amount, request_unit):
+        """Return "5 days pending approval", or "" when nothing is pending."""
+        if round(amount, 2) <= 0:
+            return ""
+        return self.env._(
+            "%(amount)s pending approval",
+            amount=self._hpe_amount_text(amount, request_unit),
+        )
 
     def _hpe_authorization_left(self, leave_type, day):
         """Return what is left for authorizations in the month of `day`, or None.
 
-        {"amount": hours, "amount_text", "text": the sentence for the page, "monthly":
+        {"amount": hours, "pending": hours of it that wait for an approval and are
+        already taken off, "amount_text", "text": the sentence for the page, "monthly":
         an accrual plan fills it again}. None for a type without allocation, a day
         without one, and a past month: Odoo has only the number of today.
 
@@ -160,9 +179,11 @@ class HrEmployee(models.Model):
         if not valid:
             return None
         amount = sum(data[item]["virtual_remaining_leaves"] for item in valid)
+        pending = sum(data[item]["remaining_leaves"] for item in valid) - amount
         if leave_type.allows_negative:
             excess = extra[employee][leave_type]["excess_days"].values()
             amount -= sum(item["amount"] for item in excess)
+            pending += sum(item["amount"] for item in excess if item["is_virtual"])
         amount_text = self._hpe_amount_text(amount, leave_type.request_unit)
         monthly = any(item.allocation_type == "accrual" for item in valid)
         if not monthly:
@@ -177,6 +198,7 @@ class HrEmployee(models.Model):
             )
         return {
             "amount": amount,
+            "pending": pending,
             "amount_text": amount_text,
             "text": text,
             "monthly": monthly,
@@ -264,7 +286,11 @@ class HrEmployee(models.Model):
         return self._hpe_amount_text(amount, unit)
 
     def _hpe_annual_leave_balance(self):
-        """Return {"remaining", "unit"} of the company's annual leave type, or None."""
+        """Return the balance of the company's annual leave type, or None.
+
+        {"remaining": after the approved requests, "pending": what the requests that
+        wait for an approval would take, "unit"}.
+        """
         self.ensure_one()
         # sudo: no ACL on the company settings, types and allocations; only the type of
         # the own company is read, and only for self
@@ -277,11 +303,13 @@ class HrEmployee(models.Model):
         ):
             return None
         data = leave_type.get_allocation_data(employee, self._hpe_today())[employee]
-        remaining = [
+        remaining = sum(values["remaining_leaves"] for _name, values, *_rest in data)
+        available = sum(
             values["virtual_remaining_leaves"] for _name, values, *_rest in data
-        ]
+        )
         return {
-            "remaining": float(sum(remaining)),
+            "remaining": float(remaining),
+            "pending": float(remaining - available),
             "unit": "hours" if leave_type.request_unit == "hour" else "days",
         }
 
@@ -474,8 +502,9 @@ class HrEmployee(models.Model):
         """Return the plain values of the request form."""
         self.ensure_one()
         leave_types = self._hpe_offered_leave_types() - self._hpe_authorization_type()
-        remaining = {
-            balance["type_id"]: balance["remaining_text"]
+        # Pending requests count here: Odoo refuses a request for the same days twice
+        available = {
+            balance["type_id"]: balance["available_text"]
             for balance in self._hpe_time_off_balances()
         }
         # sudo: no ACL on the company settings; one number of the own company is read
@@ -488,7 +517,7 @@ class HrEmployee(models.Model):
                     "request_unit": leave_type.request_unit,
                     "support_document": leave_type.support_document,
                     "requires_allocation": leave_type.requires_allocation,
-                    "remaining_text": remaining.get(leave_type.id, ""),
+                    "available_text": available.get(leave_type.id, ""),
                 }
                 for leave_type in leave_types
             ],

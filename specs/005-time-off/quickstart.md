@@ -36,8 +36,8 @@ is at `http://localhost:8020/odoo`, the portal at `http://localhost:8020/my/ess`
 
 1. In the second browser log in as `mona` / `demo`; open `/my/ess` and tap the tile "Time Off" (calendar icon). The page
    `/my/ess/time-off` opens.
-2. Expected: a card "Annual leave" showing "10 days" (14 allocated, minus 2 approved days, minus 2 pending days; the pending
-   days count against the balance as in Odoo's own Time Off dashboard, compare with step 4.6), a card "Casual leave" with "7 days" and a card "Authorization" with "8 hours".
+2. Expected: a card "Annual leave" showing "12 days" (14 allocated, minus 2 approved days) and "2 days pending approval" (they are
+   taken off with the approval; Odoo's own Time Off dashboard takes them off at once, compare with step 4.6), a card "Casual leave" with "7 days" and a card "Authorization" with "8 hours".
    "Compensatory Days" is not shown.
 3. Expected: two requests, newest start date first: one "Pending", one "Approved". On a 360 px wide window the table becomes cards.
 4. Open the approved request: type, dates, duration, "Approved", native state label "Approved", no buttons (it started in the
@@ -47,7 +47,7 @@ is at `http://localhost:8020/odoo`, the portal at `http://localhost:8020/my/ess`
 
 1. Press "Request time off". The type list contains exactly the seven demo types of `specs/018-level-1-changes/data-model.md` §5 ("Annual leave"
    first), and no "Compensatory Days" or "Authorization". Choose
-   "Annual leave": "Available balance" shows "10 days" and there is no full or half day choice. Choose "Unpaid leave": the balance
+   "Annual leave": "Available to request" shows "10 days" and there is no full or half day choice. Choose "Unpaid leave": the balance
    shows "Not needed" and the choice appears; "Half day" asks for one date and shows Morning 08:00 - 12:00 and Afternoon
    12:00 - 16:00; the duration is half a day.
 2. Choose "Annual leave", start next Monday, end next Tuesday. Without pressing anything else the area under the dates shows

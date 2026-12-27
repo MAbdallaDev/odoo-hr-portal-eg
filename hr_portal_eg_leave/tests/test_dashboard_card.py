@@ -33,7 +33,7 @@ class TestLeaveCards(HpeLeaveCommon):
         return patch.object(type(self.env["hr.employee"]), method, **mock_args)
 
     def _balance_card(self, remaining, unit="days"):
-        balance = {"remaining": remaining, "unit": unit}
+        balance = {"remaining": remaining, "pending": 0.0, "unit": unit}
         with self._patch("_hpe_annual_leave_balance", return_value=balance):
             return self._cards()["leave_balance"]
 
@@ -49,6 +49,14 @@ class TestLeaveCards(HpeLeaveCommon):
         self.assertEqual(card["value"], "7 days")
         self.assertEqual(card["tone"], "neutral")
         self.assertEqual(card["subtitle"], "Available")
+
+    def test_balance_card_names_pending_days(self):
+        self._hpe_make_leave(
+            self.employee_a, self.type_paid, self._hpe_day(0), self._hpe_day(2)
+        )
+        card = self._cards()["leave_balance"]
+        self.assertEqual(card["value"], "10 days")
+        self.assertEqual(card["subtitle"], "3 days pending approval")
 
     def test_balance_card_without_allocation_is_zero(self):
         self.company_a.hpe_annual_leave_type_id = self.type_noalloc

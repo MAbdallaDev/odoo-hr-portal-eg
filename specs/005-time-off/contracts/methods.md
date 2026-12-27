@@ -33,7 +33,7 @@ Reference shapes (each only when its condition holds); a card method never raise
        "sequence": 10,
        "title": self.env._("Annual leave balance"),
        "value": self.env._("%(amount)s days", amount=amount_text),   # or "%(amount)s hours" when balance["unit"] == "hours"
-       "subtitle": self.env._("Available"),
+       "subtitle": self.env._("Available"),   # or "5 days pending approval"
        "url": "/my/ess/time-off",
        "tone": "neutral" if remaining > 0 else ("warning" if remaining == 0 else "danger"),
    }
@@ -92,7 +92,7 @@ Not in this spec (007, 008).
 
 ### 1.5 `_hpe_time_off_balances(self)`
 
-- Returns `list[dict]` sorted like the types: `{"type_id": int, "name": str, "remaining": float, "unit": "days"|"hours", "remaining_text": str}`
+- Returns `list[dict]` sorted like the types: `{"type_id": int, "name": str, "remaining": float, "unit": "days"|"hours", "remaining_text": str, "pending_text": str, "available_text": str}`
   for every offered type with `requires_allocation` true. `unit` is `"hours"` when `request_unit == "hour"`.
   `remaining_text` is `formatLang(...)` plus the unit word (translated `"%(amount)s days"` / `"%(amount)s hours"`).
 - Implementation: one call `types.get_allocation_data(employee, today)[employee]` where `types` is the allocation subset
@@ -128,8 +128,8 @@ Not in this spec (007, 008).
 
 ### 1.9 `_hpe_leave_form_values(self)`
 
-- Returns `{"types": [{"id", "name", "request_unit" ("day"|"half_day"), "support_document": bool, "requires_allocation": bool, "remaining_text": str|""}], "half_day_hours": dict (1.4c), "today": "YYYY-MM-DD", "description_max": 1000, "max_upload_mb": int}`.
-- Types from `_hpe_offered_leave_types()` without the authorization type; `remaining_text` from the balances of 1.5.
+- Returns `{"types": [{"id", "name", "request_unit" ("day"|"half_day"), "support_document": bool, "requires_allocation": bool, "available_text": str|""}], "half_day_hours": dict (1.4c), "today": "YYYY-MM-DD", "description_max": 1000, "max_upload_mb": int}`.
+- Types from `_hpe_offered_leave_types()` without the authorization type; `available_text` from the balances of 1.5.
 
 ### 1.9b `_hpe_authorization_form_values(self)`, `_hpe_authorization_limits(self)` (internal)
 
@@ -214,7 +214,7 @@ Not in this spec (007, 008).
 
 ### 1.15 `_hpe_annual_leave_balance(self)`
 
-- Returns `None` or `{"remaining": float, "unit": "days"|"hours"}`.
+- Returns `None` or `{"remaining": float, "pending": float, "unit": "days"|"hours"}`: left after the approved requests, and what pending ones would take.
 - `leave_type = employee.company_id.hpe_annual_leave_type_id`; `None` if empty, `not leave_type.active`, the type has a
   company different from the employee's company, or `not leave_type.requires_allocation`. Otherwise
   `get_allocation_data(employee, today)[employee]`, the tuple with the type id; no tuple (no allocation) -> `remaining = 0.0`.

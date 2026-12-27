@@ -121,7 +121,7 @@ class TestTimeOffDemo(TransactionCase):
             [("pending", "2 days"), ("approved", "2 days")],
         )
         self.assertTrue(mona["can_request_authorization"])
-        self.assertEqual(self._employee("mona")._hpe_annual_leave_remaining_days(), 10)
+        self.assertEqual(self._employee("mona")._hpe_annual_leave_remaining_days(), 12)
         for name in ("youssef", "mostafa", "ahmed"):
             with self.subTest(employee=name):
                 employee = self._employee(name)

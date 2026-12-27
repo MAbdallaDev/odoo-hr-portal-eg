@@ -23,14 +23,20 @@ class TestAnnualBalance(HpeLeaveCommon):
 
     def test_balance_of_configured_type(self):
         self._configure(self.type_paid)
-        self.assertEqual(self._balance(), {"remaining": 10.0, "unit": "days"})
+        self.assertEqual(
+            self._balance(), {"remaining": 10.0, "pending": 0.0, "unit": "days"}
+        )
 
-    def test_pending_request_reduces_balance(self):
+    def test_only_approved_requests_reduce_the_balance(self):
         self._configure(self.type_paid)
-        self._hpe_make_leave(
+        leave = self._hpe_make_leave(
             self.employee_a, self.type_paid, self._hpe_day(0), self._hpe_day(1)
         )
-        self.assertEqual(self._balance()["remaining"], 8.0)
+        balance = self._balance()
+        self.assertEqual((balance["remaining"], balance["pending"]), (10.0, 2.0))
+        leave._action_validate(check_state=False)
+        balance = self._balance()
+        self.assertEqual((balance["remaining"], balance["pending"]), (8.0, 0.0))
         self.assertEqual(self._balance(self.employee_b)["remaining"], 10.0)
 
     def test_none_when_type_archived(self):
@@ -51,7 +57,9 @@ class TestAnnualBalance(HpeLeaveCommon):
         )
         self._hpe_allocate(self.employee_a, shared, 7)
         self._configure(shared)
-        self.assertEqual(self._balance(), {"remaining": 7.0, "unit": "days"})
+        self.assertEqual(
+            self._balance(), {"remaining": 7.0, "pending": 0.0, "unit": "days"}
+        )
 
     def test_none_when_type_needs_no_allocation(self):
         self._configure(self.type_free)
@@ -59,16 +67,22 @@ class TestAnnualBalance(HpeLeaveCommon):
 
     def test_zero_when_no_allocation_tuple(self):
         self._configure(self.type_noalloc)
-        self.assertEqual(self._balance(), {"remaining": 0.0, "unit": "days"})
+        self.assertEqual(
+            self._balance(), {"remaining": 0.0, "pending": 0.0, "unit": "days"}
+        )
 
     def test_hours_unit(self):
         hours = self._hpe_new_type(
             "HPE Annual Hours", request_unit="hour", requires_allocation=True
         )
         self._configure(hours)
-        self.assertEqual(self._balance(), {"remaining": 0.0, "unit": "hours"})
+        self.assertEqual(
+            self._balance(), {"remaining": 0.0, "pending": 0.0, "unit": "hours"}
+        )
         self._hpe_allocate(self.employee_a, hours, 2)
-        self.assertEqual(self._balance(), {"remaining": 16.0, "unit": "hours"})
+        self.assertEqual(
+            self._balance(), {"remaining": 16.0, "pending": 0.0, "unit": "hours"}
+        )
 
     def test_remaining_days_wrapper(self):
         self.assertIsNone(self._portal()._hpe_annual_leave_remaining_days())
@@ -84,7 +98,8 @@ class TestAnnualBalance(HpeLeaveCommon):
         self._hpe_allocate(self.employee_c, type_b, 5)
         self._configure(type_b, self.company_b)
         self.assertEqual(
-            self._balance(self.employee_c), {"remaining": 5.0, "unit": "days"}
+            self._balance(self.employee_c),
+            {"remaining": 5.0, "pending": 0.0, "unit": "days"},
         )
         self.assertEqual(self._balance()["remaining"], 10.0)
 

@@ -28,7 +28,7 @@ class TestFormValues(HpeLeaveCommon):
                 "request_unit": "day",
                 "support_document": True,
                 "requires_allocation": False,
-                "remaining_text": "",
+                "available_text": "",
             },
         )
         self.assertEqual(self._type(self.type_half)["request_unit"], "half_day")
@@ -38,8 +38,8 @@ class TestFormValues(HpeLeaveCommon):
         self.assertNotIn(self.type_hours.id, ids)
         self.assertNotIn(self.type_hours_other.id, ids)
 
-    def test_remaining_text_only_for_allocation_types(self):
-        texts = {t["id"]: t["remaining_text"] for t in self._form()["types"]}
+    def test_available_text_only_for_allocation_types(self):
+        texts = {t["id"]: t["available_text"] for t in self._form()["types"]}
         self.assertEqual(texts.pop(self.type_paid.id), "10 days")
         self.assertEqual(set(texts.values()), {""})
 

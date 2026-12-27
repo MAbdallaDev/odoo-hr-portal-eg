@@ -141,7 +141,7 @@ class TestPersonaDashboards(HpeHttpCommon):
 
     def test_cards_of_each_persona(self):
         for login, values in (
-            ("mona", ["10 days", "1", "Not checked in"]),
+            ("mona", ["12 days", "1", "Not checked in"]),
             ("youssef", ["14 days", "0", "Not checked in"]),
             ("mostafa", ["14 days", "0", "Not checked in"]),
             ("ahmed", ["14 days", "0", "Not checked in"]),
