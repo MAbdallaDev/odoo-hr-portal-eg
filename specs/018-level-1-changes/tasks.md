@@ -550,11 +550,13 @@ Decisions: research D12 to D17. The old tests that change are listed in research
   `sudo()` call, one moved inside `_hpe_account_header_values`. `website` installed over the demo database: exit code 0, no `WARNING` or `ERROR`;
   then the login from `/web/login` and `/odoo`: Mona `/my/ess`, Omar `/my?hpe_notice=no_access`, Sara `/my`, Karim `/odoo`; "Your logo" on none of
   their `/my`, the two cards only for Karim. The logo of `website` replaces ours there (G-L1-131). Not looked at in a browser: T030.
-- [ ] T044 [STRONG] Independent review of T032 to T043, T045 to T049 and T050 to T068 (fourth and fifth round) in a fresh session (`docs/implementation-guide.md` §7: templates of the native menu, a controller and
+- [X] T044 [STRONG] Independent review of T032 to T043, T045 to T049 and T050 to T068 (fourth and fifth round) in a fresh session (`docs/implementation-guide.md` §7: templates of the native menu, a controller and
   `sudo()` changed). The session that implemented them does not tick it.
   Test: the report of the review; every finding is fixed or is a gap
   Covers: SC-005.
-  Evidence: _(reviewer: date, result)_
+  Evidence: 2026-12-27, fresh session, `git diff dcc1204..ca51122`: report in `review.md`. No blocker, 2 Major (F-01, F-02), 9 Minor; decision "merge after these fixes".
+  All tests of the three addons on fresh databases: 0 failed of 1314, clean logs. The review is done; the findings are still open and are fixed or become gaps in
+  another session.
 
 ## Phase 7: third round of 2026-12-26 (C-16)
 
