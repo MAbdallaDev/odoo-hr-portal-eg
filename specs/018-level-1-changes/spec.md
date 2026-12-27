@@ -275,7 +275,8 @@ As an employee I want to read my contract details as one document and download i
 **Fourth round (2026-12-26, attendance rules C-24 to C-28)**
 
 - **FR-037**: The portal MUST accept one check-in per working day of the employee. The working day is the day, in the employee's timezone, on which the
-  shift starts; without a shift it is the date of the check-in. A second one MUST be refused on the server.
+  shift starts; without a shift it is the date of the check-in. A second one MUST be refused on the server. A record of HR that lies completely outside the
+  hours of a shift does not use up that shift (decision of 2026-12-27).
 - **FR-038**: The company setting "Several check-ins a day" (off by default) MUST lift FR-037 and the question of FR-040, and nothing else.
 - **FR-039**: Check-in MUST be possible only from the minutes of the company setting "Check-in before work" (default 60, 0 to 720) before the start of
   work until the end of work, both ends included. The second schedule of the day (spec 003) counts in the same way.
@@ -287,8 +288,9 @@ As an employee I want to read my contract details as one document and download i
 - **FR-043**: An employee with a flexible schedule or without a schedule has no time limit and no day off. FR-037, public holidays and time off for the whole
   day still count.
 - **FR-044**: A shift over midnight MUST be one shift and one working day. Daylight saving MUST NOT move a limit.
-- **FR-045**: Check-out MUST NOT have a limit on the working day of the check-in. After that day it MUST be possible until the next check-in opens, and
-  at most 16 hours after the check-in.
+- **FR-045**: Check-out MUST be possible until the shift of the check-in has ended, however long it is. After that it MUST stay possible until the next check-in
+  opens, and at most 16 hours after the check-in or 4 hours after the end of the shift, whichever is later. On the working day itself only both together end it.
+  With a flexible schedule, without one, or with days that have no end between them, only the working day and the 16 hours count.
 - **FR-046**: After that the attendance counts as left open. The portal MUST say so with its date, MUST refuse a check-out, and MUST accept the check-in of the
   new day. Only that accepted check-in may end the old attendance: with no worked hours, a mark and a note for HR. Odoo's rule of one open attendance stays.
 - **FR-047**: HR MUST find these attendances with one filter in Odoo. When HR types the check-out, mark and message MUST disappear.

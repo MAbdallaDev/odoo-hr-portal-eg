@@ -25,6 +25,23 @@ F-03 to F-06 are decisions or small fixes; each can be a gap instead.
 | F-10 | Minor | `hr_portal_eg/tests/test_contract_sheet.py:289`, `hr_portal_eg_leave/tests/test_authorization_quota.py`, `hr_portal_eg/tests/test_header.py`, `hr_portal_eg_attendance/tests/test_left_open.py` | Five rules have no test that notices when they are broken: no SVG logo in the PDF; only allocations valid on the day count for "left"; only the three codes of an authorization add the number to a notice; the entry "Connection & Security" is hidden from internal users in Odoo's menu; attendances are read in order of time, not of id. The code is right in all five. | Mutations `c_svg`, `l_valid`, `l_notice`, `c_menu_groups`, `a_order`: every test of the addon stays green. | One more case in an existing test for each. |
 | F-11 | Minor | `hr_portal_eg_attendance/tests/test_left_open.py` | FR-045 has tests for the borders, but none with a shift longer than 15 hours or with days that touch; `test_round_the_clock_schedule` looks only at the windows and never checks out. This is why F-01 and F-02 stayed unseen. | Read, and F-01, F-02. | Comes with the fixes. |
 
+## How the findings were closed (T069 to T071, 2026-12-27)
+
+The fixes were made by another session than the one that wrote this review.
+
+| ID | Closed by |
+|---|---|
+| F-01, F-02 | Code. An attendance is current until its own shift has ended; the opening of the next shift counts only after that end, and then also on the same working day (FR-045, D24). 4 hours of overtime after a long shift are ours. The rest that hours cannot tell apart is G-L1-150 |
+| F-03 | Code, decision of 2026-12-27: a record outside the hours of a shift does not use it up. One that reaches into them does, for example a check-in that HR moved to 06:50 (FR-037, D22) |
+| F-04 | G-L1-147 and the README of the attendance addon |
+| F-05 | The opening is a full minute (code); both cases in D23, G-L1-148 and the README |
+| F-06 | README of the leave addon and G-L1-146: only a monthly plan |
+| F-07 | G-L1-146 |
+| F-08 | G-L1-149. The proposed fix does not work: Odoo allows no attendances that overlap, so it refuses the check-out on the open record too |
+| F-09 | `CHANGELOG.md` |
+| F-10 | One more case each in `test_contract_sheet.py`, `test_header.py`, `test_authorization_quota.py` (two) and `test_check_window.py`; all five mutations are red now |
+| F-11 | Eight tests in `TestLeftOpen`: 16, 20 and 24 hours, around the clock, start at 00:00, an early opening, a break under an hour |
+
 ## Mutations
 
 Each one in a throw-away copy of the addons, with the test classes of its area. What stayed green ran again with every test of the addon.

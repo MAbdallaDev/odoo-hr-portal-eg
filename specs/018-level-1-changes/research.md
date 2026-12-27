@@ -246,7 +246,8 @@ lists and mails. `Cache-Control: no-store` as on every page of the portal, `Cont
   read as 23:59:59.999999: a gap of up to one minute counts as touching.
 - **Decision**: a piece that touches the last piece of the day before belongs to the shift of that day, when together they are shorter than 24 hours. The day
   of a shift is the day on which it starts. An attendance belongs to the first shift whose window holds its check-in and that has no attendance yet, else
-  to the first one that holds it (a second record of HR in the same shift, FR-037), else to its `date`. Read from two days before to two days after, and one more day on
+  to the first one that holds it (a second record of HR in the same shift, FR-037), else to its `date`. It uses up the shift of that day only when it begins or goes
+  on inside one of its windows: a training at noon leaves the night shift free (decision of 2026-12-27, F-03 of the review). Read from two days before to two days after, and one more day on
   both sides for the grouping, so that no shift is cut.
 - **"Together shorter than 24 hours"** means the two pieces that touch, not the whole day: a night shift every day of the week stays one shift a day.
 - **Duration-based schedules** (`duration_based`): Odoo stores their hours around 12:00; the portal shows those hours on the contract page and uses the same here.
@@ -271,6 +272,10 @@ lists and mails. `Cache-Control: no-store` as on every page of the portal, `Cont
 - **Tried (T052)**: a full day of a flexible employee is written as 08:00 to 16:00 (hours per day 8), of an employee without a schedule as 08:00 to 17:00, half a day and an
   authorization as their own hours; pending, refused and cancelled requests leave no line. So the length is the right measure.
 - **Holiday and night shift**: a holiday of one date takes away only the hours of that date; the part of the shift after midnight stays a (shorter) working day.
+  A day off of one person does the same: off on Sunday leaves the end of the Sunday night shift open, and off on Monday ends that shift at midnight, so whoever comes
+  at 00:30 is refused. HR enters time off for both dates (G-L1-148).
+- **Two timezones**: Odoo stores time off in the timezone of the employee, the window has the one of the schedule. They must be the same (G-L1-147).
+- **Full minutes**: what is left after an absence until 23:59:59 begins at 00:00, so the page says 11:00 PM and not 10:59 PM.
 - **Company of a holiday**: Odoo sets it from the schedule, else from the company of the session (`resource_calendar_leaves.py`, `_compute_company_id`).
 - **Alternative**: time off never moves the window. Simpler, but a person with a free afternoon could check in at 15:00.
 - **Overtime**: if the company lets Odoo count extra hours, "Extra Hours Validation" must be "Approved by Manager" (`res_company.py:36-39`; Odoo's default approves by
@@ -302,9 +307,16 @@ Odoo allows one open attendance per employee (`_check_validity`, `hr_attendance.
 - **"Not closed by the portal"**: until the next accepted check-in the record is not touched, not even by opening the page. A refused check-in changes nothing: both writes
   and the new record are in one savepoint.
 - **The old one is found by** `check_out = False`, not by `last_attendance_id`: HR may have added a later record.
-- **When is it "from an earlier day"?** Check-out has no limit because of overtime, so midnight alone cannot be the border. Current are: every attendance of the working day of
-  today; and after midnight those not older than 16 hours, until the next check-in opens. 16 hours is where Odoo itself suspects an error (`:105`, filter "Errors").
-- **Flexible schedule or none**: Odoo knows no hours, so no check-in "opens"; only the 16 hours count. Without this, somebody who works from 20:00 to 01:00 could not check out.
+- **When is it "from an earlier day"?** Check-out has no limit because of overtime, so midnight alone cannot be the border. Changed on 2026-12-27 (F-01 and F-02 of the review):
+  1. Until the shift of the check-in has ended it is current, also a shift of 16 hours or more. Shifts that touch are followed to their last end (24 hours: 08:00-24:00 and
+     00:00-08:00).
+  2. After that end it is current until the next check-in opens, and at most 16 hours after the check-in or 4 hours after the end, whichever is later. 16 hours is where Odoo
+     itself suspects an error (`:105`, filter "Errors"); the 4 hours are ours, else a shift of 16 hours would be "forgotten" in the minute in which it ends.
+  3. On the working day itself only both together end it. So a shift that starts at 00:00 is ended by the next opening at 23:00, and overtime is not ended by an early opening.
+  4. A next check-in that opens before the end of the shift (a break shorter than the minutes before work) says nothing about the first one; then only the 4 hours count.
+- **Flexible schedule, none, or around the clock** (an end more than a day away): no hour says when the work is over; only the working day and the 16 hours count. Without
+  this, somebody who works from 20:00 to 01:00 could not check out.
+- **What this cannot tell apart** is in G-L1-150.
 - **Tried (T054)**: Odoo accepts the second of check-out, sets the mode to `manual` when a check-out is typed (also when the mode is in the same `write`), and shows the record in
   red. It also logs the change of the check-out in the chatter, beside our note.
 - **Odoo's absence records** (`technical` in both modes) are no check-in: they do not use up the working day.

@@ -145,3 +145,7 @@ Add one row per gap here when the level files are written:
 | G-L1-144 | [L1-part2.md](L1-part2.md) | Odoo may approve extra hours by itself | 018 (016) | no |
 | G-L1-145 | [L1-part2.md](L1-part2.md) | A forgotten check-out counts no hours until HR corrects it | 018 (016) | no |
 | G-L1-146 | [L1-part2.md](L1-part2.md) | The monthly quota of authorizations refills only approved time | 018 (005) | no |
+| G-L1-147 | [L1-part2.md](L1-part2.md) | The employee and the schedule must have the same timezone | 018 | no |
+| G-L1-148 | [L1-part2.md](L1-part2.md) | A day off of one date cuts a shift over midnight | 018 | no |
+| G-L1-149 | [L1-part2.md](L1-part2.md) | A later record of HR blocks the check-out of the same day | 018 (016) | no |
+| G-L1-150 | [L1-part2.md](L1-part2.md) | When hours cannot show that a check-out was forgotten | 018 | no |

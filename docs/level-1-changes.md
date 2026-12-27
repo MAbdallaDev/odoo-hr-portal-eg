@@ -67,6 +67,9 @@ The maintainer tried the check-in and agreed to these rules. Built as the fourth
 | C-27 | An attendance left open from an earlier day is not closed by the portal. The employee sees "You did not check out on (date). Please contact HR" and can still check in for the new day; HR completes the old one. Open technical question: Odoo allows one open attendance per employee, so the plan must find a safe way (Odoo's own automatic check-out is one candidate) and say what is stored for the old day. Answer: research D24 of spec 018, option F: when the next check-in is accepted, the old day ends with 0 hours and a mark until HR enters the real time (confirmed by the maintainer, 2026-12-26) | done |
 | C-28 | Cases that the plan of these rules must settle and write down: an approved authorization during the day (no check-out needed), approved time off for a full or half day, flexible schedules and employees without a schedule, shifts over midnight, and what the dashboard card says in each state | done |
 
+After the independent review (2026-12-27): a check-out is always possible until the own shift has ended, also for shifts of 16 hours or more and around the clock; and a record that HR
+enters outside the hours of a shift does not use up that shift.
+
 ## Notes of 2026-12-26, after trying the demo
 
 Built as the fifth round of spec 018 (US12, T063 to T068, 2026-12-27). C-31 needed no code.
