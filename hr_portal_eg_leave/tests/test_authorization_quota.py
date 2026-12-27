@@ -167,6 +167,20 @@ class TestAuthorizationQuota(HpeQuotaMixin, HpeLeaveCommon):
                 self.assertEqual(self._text(day), "Left: 1 hour.")
         self.assertRefused(date(2027, 1, 13), 2, BALANCE)
 
+    def test_allocation_of_later_days_does_not_count(self):
+        # Eight more hours that begin on 20 January
+        self.env["hr.leave.allocation"].create(
+            {
+                "name": "HPE Later",
+                "employee_id": self.employee_a.id,
+                "holiday_status_id": self.type_hours.id,
+                "number_of_days": 1,
+                "date_from": date(2027, 1, 20),
+            }
+        ).action_approve()
+        self.assertEqual(self._text(), "Left this month: 8 hours.")
+        self.assertEqual(self._text(date(2027, 1, 21)), "Left this month: 16 hours.")
+
     def test_last_day_and_december(self):
         with freeze_time("2027-12-31 10:00:00"):
             last_day = date(2027, 12, 31)
@@ -342,6 +356,12 @@ class TestAuthorizationQuotaPages(
                 tree = self._tree(url)
                 self.assertEqual(self._notices(tree), [("alert-success", notice)])
                 self.assertNotIn("99", tree.xpath("//main")[0].text_content())
+
+    def test_other_notices_have_no_number(self):
+        leave = self._book(date(2027, 1, 13), 3)
+        tree = self._tree(f"{PAGE}/{leave.id}?hpe_notice=time_off_locked")
+        [(_style, text)] = self._notices(tree)
+        self.assertNotIn("Left", text)
 
     def test_same_number_everywhere(self):
         leave = self._book(date(2027, 1, 13), 3)

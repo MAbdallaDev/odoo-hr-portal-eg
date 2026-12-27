@@ -75,6 +75,7 @@ The first release: level 1, the three addons `hr_portal_eg`, `hr_portal_eg_atten
 - `hr_portal_eg_attendance`: demo geofences of Cairo HQ, Alexandria Branch, Riyadh Office and Minya Branch (an extra
   location of Mostafa), the attendance officer group for Hala, closed portal attendances of Mona and Youssef on the three previous working
   days, and the schedule "Demo: every day, any time", given to nobody, to try the page on a day off or at night.
+- Demo data: an older demo database is not completed by an update. Make a new one with `make demo`; real data is not affected.
 - `hr_portal_eg_leave`: the pages `/my/ess/time-off`: balances, own requests (20 per page) and their details; request
   full days or one half day with an optional or required document; a duration preview calculated by the server; withdraw a
   pending request; cancel an approved one up to its first day. Approval stays in Odoo's Time Off app.

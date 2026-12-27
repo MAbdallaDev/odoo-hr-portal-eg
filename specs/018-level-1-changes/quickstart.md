@@ -80,7 +80,8 @@ attendance in Attendances, or switch on Settings > Employee Portal > Several che
 5. As administrator create an attendance of Mona for yesterday without a check-out. As `mona`: "You did not check out on ...", and the button says Check in. Check in.
    In Attendances, filter "Missing check-out": yesterday, red, no hours. Type the real time: the filter is empty and Mona's message is gone.
 6. History: the weeks of this month and its total; Previous month; This month.
-7. In the company of real use: if Odoo counts extra hours, set "Extra Hours Validation" to "Approved by Manager".
+7. With "Demo: every day, any time": check in shortly before midnight and check out after it: both work, and the day has its hours.
+8. In the company of real use: if Odoo counts extra hours, set "Extra Hours Validation" to "Approved by Manager".
 
 ## 8. Authorizations with a quota (US12)
 

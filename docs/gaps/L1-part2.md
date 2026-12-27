@@ -513,8 +513,45 @@ at `G-L1-101` so they never collide with `L1.md`.
 ## G-L1-146: The monthly quota of authorizations refills only approved time
 - Spec: 018 (005)
 - Context: An accrual plan of Odoo fills the quota up to its cap on the 1st, and counts only approved requests as used. A request that is still pending then reduces the new month too, and a request for
-  the 1st itself, approved before, is refilled at once (measured, research D28 of spec 018).
+  the 1st itself, approved before, is refilled at once (measured, research D28 of spec 018). When HR refuses an approved request of a past month, its hours come back on
+  top of the full quota of the new month, above the cap (11 instead of 8 hours, measured). Only a monthly plan is supported: every accrual plan is called "this month".
 - Options: A) keep Odoo's plan and tell HR to answer requests before the month ends; B) one allocation per month and employee; C) a limit engine of our own (against FR-024 of spec 005).
 - Default chosen in the docs: A.
 - Blocking: no.
 - Resolve when: HR reports a wrong balance, or Odoo changes the accrual of hours.
+
+## G-L1-147: The employee and the schedule must have the same timezone
+- Spec: 018
+- Context: Odoo stores time off in the timezone of the employee, the hours of work are in the one of the schedule. When they differ, a full day off does not cover the day, and the
+  portal offers a check-in (F-04 of the review). Odoo fills the timezone of a new employee from the user who creates it.
+- Options: A) one line in the README for HR; B) a warning on the form of the employee; C) convert the time off again on the portal.
+- Default chosen in the docs: A. C would disagree with Odoo's own calendar.
+- Blocking: no.
+- Resolve when: a company works in more than one timezone, or HR reports a wrong day.
+
+## G-L1-148: A day off of one date cuts a shift over midnight
+- Spec: 018
+- Context: Odoo takes away the hours of the date. Off on Sunday: the part of the Sunday night shift after midnight stays open. Off on Monday: that shift ends at midnight, and whoever
+  comes at 00:30 is refused (F-05 of the review; research D23).
+- Options: A) HR enters time off for both dates; B) a day off takes the whole shift that starts on it.
+- Default chosen in the docs: A: the portal does not count time off in another way than Odoo.
+- Blocking: no.
+- Resolve when: a company with night shifts uses the portal.
+
+## G-L1-149: A later record of HR blocks the check-out of the same day
+- Spec: 018
+- Context: HR adds a record that starts after an open check-in, for example 09:00 to 10:00 while the employee is at work since 08:00. Odoo allows no attendances that overlap, so no check-out
+  after it can be stored, neither by its own method nor directly. The portal answers "Something went wrong" and changes nothing (F-08 of the review).
+- Options: A) leave it to HR, who has to correct the wrong record; B) a message of its own.
+- Default chosen in the docs: A.
+- Blocking: no.
+- Resolve when: it happens in real use, or spec 016 brings the correction request.
+
+## G-L1-150: When hours cannot show that a check-out was forgotten
+- Spec: 018
+- Context: Without an end between two days (a flexible schedule, none, or around the clock) nobody can tell a forgotten check-out from work on the same working day, so the hours until a late
+  check-out count. The same is true for up to 4 hours after a shift when the next one begins less than an hour after its end (research D24).
+- Options: A) keep it: a person at work is never told that they forgot; B) a limit of hours per attendance, as a setting.
+- Default chosen in the docs: A. HR sees such days in Odoo's filter "Errors" (more than 16 hours).
+- Blocking: no.
+- Resolve when: a company with such schedules uses the portal.

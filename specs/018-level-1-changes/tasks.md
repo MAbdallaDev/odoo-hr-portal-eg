@@ -550,11 +550,14 @@ Decisions: research D12 to D17. The old tests that change are listed in research
   `sudo()` call, one moved inside `_hpe_account_header_values`. `website` installed over the demo database: exit code 0, no `WARNING` or `ERROR`;
   then the login from `/web/login` and `/odoo`: Mona `/my/ess`, Omar `/my?hpe_notice=no_access`, Sara `/my`, Karim `/odoo`; "Your logo" on none of
   their `/my`, the two cards only for Karim. The logo of `website` replaces ours there (G-L1-131). Not looked at in a browser: T030.
-- [ ] T044 [STRONG] Independent review of T032 to T043, T045 to T049 and T050 to T068 (fourth and fifth round) in a fresh session (`docs/implementation-guide.md` §7: templates of the native menu, a controller and
+- [X] T044 [STRONG] Independent review of T032 to T043, T045 to T049 and T050 to T068 (fourth and fifth round) in a fresh session (`docs/implementation-guide.md` §7: templates of the native menu, a controller and
   `sudo()` changed). The session that implemented them does not tick it.
   Test: the report of the review; every finding is fixed or is a gap
   Covers: SC-005.
-  Evidence: _(reviewer: date, result)_
+  Evidence: 2026-12-27, fresh session, `git diff dcc1204..ca51122`: report in `review.md`. No blocker, 2 Major (F-01, F-02), 9 Minor; decision "merge after these fixes".
+  All tests of the three addons on fresh databases: 0 failed of 1314, clean logs. The review is done; the findings are still open and are fixed or become gaps in
+  another session.
+  They were closed on 2026-12-27 (T069 to T071).
 
 ## Phase 7: third round of 2026-12-26 (C-16)
 
@@ -796,6 +799,23 @@ showed: portal users may read their own `res.company` by RPC, so a new company f
   red until the steps were those of the screen: a milestone is created with the button "Create a milestone", not in the list of the plan. Found: Odoo does not let HR refuse an
   allocation whose hours are already used.
 
+## Phase 10: findings of the review T044
+
+- [X] T069 [STRONG] F-01, F-02, F-11: an attendance stays current until its own shift has ended; the opening of the next shift counts only after that (FR-045, D24).
+  Test: `TestLeftOpen`
+  Covers: FR-045, FR-046.
+  Evidence: 2026-12-27. Red first: five of the new tests failed for the reasons of the review. Now 0 failed. Without the rule for an opening before the end,
+  `test_duty_of_24_hours` and `test_next_check_in_opens_before_the_end` are red.
+- [X] T070 F-03, F-05, F-10: a record of HR outside the hours of a shift does not use it up; the opening is a full minute; a test for each of the five rules without one.
+  Test: `TestCheckWindow`, `TestShiftAbsences`, `TestContractPdf.test_logo_formats`, `TestHeaderMenu`, `TestAuthorizationQuota`, `TestAuthorizationQuotaPages`
+  Covers: FR-037, FR-041, FR-054.
+  Evidence: 2026-12-27. Red first: the two tests of F-03 and `test_opening_is_a_full_minute`. Each of the five guards of F-10 was broken once: its test was red.
+- [X] T071 F-04, F-06 to F-09: G-L1-147 to G-L1-150, G-L1-146, both README files, `CHANGELOG.md`. Then the checks of all findings.
+  Test: `make lint`; all tests of the three addons; `make coverage ADDON=hr_portal_eg_attendance`; `make demo-test`
+  Covers: SC-005.
+  Evidence: 2026-12-27. 0 failed of 1329 (core 567, attendance 354, leave 394, release 14), clean logs; attendance 100 %; `make demo-test` 37; lint clean. Attendance and the release
+  tests again with the clock of the server moved: Friday 2027-01-01 13:00 in Cairo, and from Thursday 2026-12-31 23:58 over midnight, 0 failed of 368 each. `make reinstall-check`
+  was not run again here: the joined branch of spec 019 runs it.
 
 ## Dependencies and order
 
@@ -878,6 +898,7 @@ Names without a class in a row belong to the class before them. "exists" = alrea
 | FR-052 messages | T065 | `TestAuthorizationMessages.*` |
 | FR-053 quota of the demo | T067, T068 | `TestTimeOffDemo.test_authorization_quota`, `TestAuthorizationQuota.test_setup_of_the_quickstart` |
 | FR-054, FR-055 what is left | T066 | `TestAuthorizationQuota.*`, `TestAuthorizationQuotaPages.*`, `TestPreviewScript.test_authorization_balance_follows_the_month` |
+| FR-045 long and touching shifts | T069 | `TestLeftOpen.test_shift_of_16_hours_can_check_out`, `test_duty_of_24_hours`, `test_schedule_around_the_clock`, `test_start_at_midnight_forgotten` |
 | SC-007 never two, never invented | T053, T054, T059 | `TestLeftOpen.test_never_two_open`, `TestCheckWindow.test_ten_requests_one_attendance`; the real race in T059 |
 
 ## Design rules checklist
@@ -915,6 +936,7 @@ README.md` and the three addons.
 | 5000 m and 500 m | largest radius and accuracy, used for Minya | `hr_work_location.py` of the attendance addon | `grep -rn "Minya"` in the places |
 | 32 px, 44 px, 360 px | logo, touch height, phone width | `docs/design/design-guide.md` | `grep -rnE "(32\|44\|360) px"` in the places |
 | 60, 0 and 720 | minutes before work: default, lowest, highest | `res_company.py` of the attendance addon | `grep -rnE "(60\|720) minutes\|0 to 720"` in the places |
+| 4 hours | overtime after the end of a long shift | `HPE_OVERTIME_HOURS` | `grep -rn "4 hours after"` in the places |
 | 16 hours, 3 days | border of a forgotten check-out; forgotten days shown | `HPE_OPEN_HOURS`, `HPE_MISSED_LIMIT` | `grep -rnE "16 hours\|MISSED_LIMIT"` in the places |
 | 8 hours a month | quota of authorizations in the demo and in the setup for HR | `hr_portal_eg_leave_demo.xml` | `grep -rniE "8 (paid )?hours( of [a-z]+)?( in every| in each| a)? month"` in the places |
 | 90 % | lowest coverage | `fail_under` in `.coveragerc` | `grep -rn "90 \?%"` in the places |
@@ -948,6 +970,7 @@ README.md` and the three addons.
 | Fourth and fifth round: profile / contract / department / attendance, warm | 17 / 18 / 20 / 25 | T062, the same log lines | 2026-12-27 |
 | Fourth and fifth round: entries of `ar.po`, core / attendance / leave | 137 / 102 / 128 | T061 | 2026-12-27 |
 | Fourth and fifth round: coverage, core / attendance / leave | 99 % / 100 % / 100 % (567, 341 and 392 tests) | T062 | 2026-12-27 |
+| After the review: tests of all addons / `hpe_release` / `make demo-test`; coverage of attendance | 1329 / 14 / 37; 100 % (354 tests) | T071 | 2026-12-27 |
 
 ## Definition of done (spec 018)
 

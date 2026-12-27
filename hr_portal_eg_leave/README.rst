@@ -72,7 +72,8 @@ they are not used. Odoo counts them, the portal has no number of its own:
 
 Each month then begins with 8 hours, never more. Do not choose "At the start of the
 accrual period": Odoo then carries unused hours over (11 hours, then 19, in a test
-with 5 hours taken).
+with 5 hours taken). Use only a monthly plan: the portal calls the number "this
+month".
 
 Answer the requests before the month ends. Odoo gives back only time that was
 approved: a request that is still pending on the first day of a month also takes
