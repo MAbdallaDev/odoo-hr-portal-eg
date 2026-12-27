@@ -212,7 +212,7 @@ All times are naive UTC. A period is `(start, stop)`.
 | Method | Contract |
 |---|---|
 | `_hpe_attendance_shifts()` (sudo) | `(shifts, reasons)`: shifts of the days around today, `[{"day": date, "windows": [(opens, closes)]}]`, and for a day without one `{date: "public_holiday" \| "time_off" \| "day_off"}` |
-| `_hpe_attendance_status()` (sudo) | `{"state": "checked_in" \| "checked_out", "open": current open attendance or empty, "left_open": open attendance of an earlier day or empty, "refusal": False or (code, params), "missed": [date]}`. `refusal` is the reason why a check-in is not possible now; it does not look at the work locations. Reads only |
+| `_hpe_attendance_status()` (sudo) | `{"state": "checked_in" \| "checked_out", "open": current open attendance or empty, "left_open": open attendance of an earlier day or empty, "refusal": False or (code, params), "missed": [date], "last": last closed attendance or empty}`. `refusal` is the reason why a check-in is not possible now; it does not look at the work locations. Reads only |
 | `_hpe_attendance_end_left_open(attendance)` (sudo) | the two writes and the note of D24; called only by step 8 of the check, inside its savepoint |
 
 `resource.calendar._hpe_valid_second_calendar()` in `hr_portal_eg/models/resource_calendar.py`: the second schedule when it is active, fixed and not of two weeks, else empty.
@@ -237,10 +237,12 @@ All times are naive UTC. A period is `(start, stop)`.
 ### 12.4 Changes of `_hpe_attendance_page_values(month=None)`
 
 - New keys: `can_check_in` (locations and no refusal), `refusal` (text or `False`), `missed` (list of texts), `confirm_check_out` (`False` with several a day), `is_previous`,
-  `month_label` ("December 2026" in the language), `month_total`. Gone: `week_total`. A row gets `missed`; its check-out and hours are then `False`.
+  `month_label` ("December 2026" in the language), `month_total`, `has_history` (the employee has any attendance; without one there are no weeks and no button for the
+  other month). Gone: `week_total`. A row gets `missed`; its check-out and hours are then `False`.
 - `weeks`: the weeks of the month that have started, newest first, cut at the month; labels "This week" (هذا الأسبوع) or "Week %(number)s"
   (الأسبوع %(number)s). Today's rows always come from today, also with the previous month.
-- `month` is compared with `"previous"`; every other value, of any type, is the current month.
+- `month` is compared with `"previous"`; every other value, of any type, is the current month. The page takes the reason before the location, as the server does: `refusal`, then "No work location", then the button.
+- Rows of a forgotten day say "Missing check-out" and "-" for the hours, also before the portal has ended the attendance.
 
 ### 12.5 The card in every state
 
@@ -265,3 +267,14 @@ All times are naive UTC. A period is `(start, stop)`.
 - Note on the attendance, in the language of the company, written by the system user: "The employee did not check out and checked in again on %(date)s. This attendance counts no hours until HR
   enters the real check-out time."
 - Settings, block "Attendance": the two fields of data-model §6. The help of "Second Schedule" says that check-in uses it, too.
+
+## 13. Fifth round (2026-12-26, C-29 to C-33)
+
+- `HrPortal.home` gives `hpe_header` (`_hpe_account_header_values()`) to the page: the content is drawn before the layout, which sets it again. Template `portal_hpe_side_content` on
+  `portal.side_content`, priority 40: the name of the header, else the one of the user; the link "Edit information" only for `base.group_user`.
+- Leave addon: `_hpe_authorization_left(leave_type, day)`, `_hpe_leave_is_authorization(leave_id)`, `_hpe_authorization_check_left(new_leave)`, and the texts: `specs/005-time-off/contracts/methods.md` 1.9c,
+  1.9d, 1.10 and `routes.md` §3. `_hpe_authorization_form_values` has two more keys, `has_quota` and `left_text`; `_hpe_leave_detail_values` one, `left_text` (`""` for time off, a past
+  month and a type without an allocation).
+- `HrPortalLeave._hpe_notice_code(done, authorization)` chooses `authorization_*` or `time_off_*`. `hpe_time_off_detail` adds `left_text` to the notices of an authorization.
+- The preview answers `"balance": ""` for a past month; the script then empties the field, and the style sheet hides an empty one.
+- Arabic: "تم إرسال / سحب / إلغاء طلب الإذن."، "المتبقي لك هذا الشهر: ..."، "المتبقي لك في ...: ..."، "المتبقي لك: ..."، "مدة هذا الإذن أطول من المتبقي لك. ... يمكنك طلب إجازة بدلًا منه."

@@ -4,9 +4,11 @@ Runs only where demo data is loaded: `make demo-test`, or `make demo-ci` in Dock
 """
 
 import re
-from datetime import timedelta
+from datetime import date, datetime, time, timedelta
 from unittest import SkipTest
 
+import pytz
+from freezegun import freeze_time
 from lxml import html
 
 from odoo import fields
@@ -84,6 +86,36 @@ class TestAttendanceDemo(TransactionCase):
                     set(allowed), {self._location(location) for location in locations}
                 )
 
+    def test_any_time_schedule(self):
+        """HR sets it, and the page can be tried on a Friday night (quickstart §7)."""
+        mostafa = self._employee("mostafa")
+        schedule = self.env.ref("hr_portal_eg_attendance.hpe_calendar_any_time")
+        self.assertEqual(schedule.company_id, mostafa.company_id)
+        self.assertFalse(
+            self.env["hr.employee"].search([("resource_calendar_id", "=", schedule.id)])
+        )
+        friday = fields.Date.today()
+        friday += timedelta(days=(4 - friday.weekday()) % 7)
+        moment = pytz.timezone("Africa/Cairo").localize(
+            datetime.combine(friday, time(23))
+        )
+        employee = mostafa.with_user(mostafa.user_id)
+        with freeze_time(moment.astimezone(pytz.utc)):
+            self.assertEqual(
+                employee._hpe_attendance_status()["refusal"], ("day_off", {})
+            )
+            mostafa.resource_calendar_id = schedule
+            location = self._location("minya")
+            answer = employee._hpe_attendance_check(
+                "check_in",
+                location.hpe_latitude,
+                location.hpe_longitude,
+                10,
+                int(moment.timestamp() * 1000),
+            )
+        self.assertEqual(answer["code"], "checked_in", answer)
+        self.assertEqual(mostafa.last_attendance_id.date, friday)
+
     def test_hala_is_attendance_officer(self):
         hala = self.env.ref("hr_portal_eg.hpe_user_hala")
         self.assertTrue(hala.has_group("hr_attendance.group_hr_attendance_user"))
@@ -99,6 +131,14 @@ class TestPersonaDashboards(HpeHttpCommon):
         if cls.env["ir.module.module"]._get("hr_portal_eg_leave").state != "installed":
             raise SkipTest("needs hr_portal_eg_leave")
 
+    @staticmethod
+    def _working_moment():
+        """10:00 or 11:00 of the next working day: the card depends on the hour."""
+        day = date.today()
+        while day.weekday() in (4, 5):
+            day += timedelta(days=1)
+        return datetime.combine(day, time(8))
+
     def test_cards_of_each_persona(self):
         for login, values in (
             ("mona", ["10 days", "1", "Not checked in"]),
@@ -106,7 +146,10 @@ class TestPersonaDashboards(HpeHttpCommon):
             ("mostafa", ["14 days", "0", "Not checked in"]),
             ("ahmed", ["14 days", "0", "Not checked in"]),
         ):
-            with self.subTest(login=login):
+            with (
+                self.subTest(login=login),
+                freeze_time(self._working_moment(), tick=True),
+            ):
                 self.authenticate(login, "demo")
                 response = self.url_open("/my/ess", allow_redirects=False)
                 self.assertEqual(response.status_code, 200)

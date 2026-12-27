@@ -212,6 +212,10 @@ class HrPortal(CustomerPortal):
     @route()
     def home(self, **kw):
         response = super().home(**kw)
+        # The block of the user is drawn before the layout, which sets it again.
+        response.qcontext["hpe_header"] = request.env[
+            "hr.employee"
+        ]._hpe_account_header_values()
         code = kw.get(HPE_NOTICE_PARAM)
         notice = self._hpe_notice_text(code)
         # A stale "no access" link must not contradict the entry card shown below it.

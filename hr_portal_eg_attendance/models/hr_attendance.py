@@ -72,6 +72,12 @@ class HrAttendance(models.Model):
         groups=ATTENDANCE_OFFICER,
     )
 
+    def _hpe_is_missed(self):
+        """True for a forgotten check-out that the portal ended without hours; Odoo's
+        own absence records have the mode in both fields (spec 018, D24)."""
+        self.ensure_one()
+        return self.out_mode == "technical" and self.in_mode != "technical"
+
     @api.model
     def _cron_hpe_clear_old_locations(self):
         # sudo: scheduled cleanup, no user context; bounded by company and cutoff date

@@ -37,7 +37,7 @@ is at `http://localhost:8020/odoo`, the portal at `http://localhost:8020/my/ess`
 1. In the second browser log in as `mona` / `demo`; open `/my/ess` and tap the tile "Time Off" (calendar icon). The page
    `/my/ess/time-off` opens.
 2. Expected: a card "Annual leave" showing "10 days" (14 allocated, minus 2 approved days, minus 2 pending days; the pending
-   days count against the balance as in Odoo's own Time Off dashboard, compare with step 4.6), and a card "Casual leave" with "7 days".
+   days count against the balance as in Odoo's own Time Off dashboard, compare with step 4.6), a card "Casual leave" with "7 days" and a card "Authorization" with "8 hours".
    "Compensatory Days" is not shown.
 3. Expected: two requests, newest start date first: one "Pending", one "Approved". On a 360 px wide window the table becomes cards.
 4. Open the approved request: type, dates, duration, "Approved", native state label "Approved", no buttons (it started in the
@@ -75,8 +75,7 @@ is at `http://localhost:8020/odoo`, the portal at `http://localhost:8020/my/ess`
    11:00. Choose 10:00 and send. Expected: the detail page shows the date, "08:00 to 10:00" and "Pending".
 2. Choose a Friday, or 08:00 to 10:00 on the same day again: the form stays and shows a fixed message.
 3. On a Sunday (second allowed time 10:00 - 18:00) the latest end is still 16:00, and the form says to contact HR for another time.
-4. Monthly balance (administrator): on the type "Authorization" tick "Requires allocation", create an accrual plan that adds 4 hours
-   each month with a maximum of 4, and give Mona an allocation with that plan. Reload the form: it shows the available hours.
+4. Monthly balance: the demo gives 8 hours a month, and the form shows what is left (spec 018, quickstart §8, also the setup for HR).
 
 ## 4. Approve in the backend (Karim, then Hala)
 

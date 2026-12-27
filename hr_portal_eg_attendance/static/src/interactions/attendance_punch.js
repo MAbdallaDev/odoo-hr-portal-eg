@@ -15,7 +15,14 @@ export class HpeAttendancePunch extends Interaction {
   }
 
   async onPunch(ev) {
-    const action = ev.currentTarget.dataset.action;
+    const button = ev.currentTarget;
+    const action = button.dataset.action;
+    if (action === "check_out" && !(await this.waitFor(this.confirmCheckOut()))) {
+      // Odoo disables the button while this method runs: give the focus back.
+      button.disabled = false;
+      button.focus();
+      return;
+    }
     if (!window.isSecureContext) {
       return this.showResult(this.msg("insecure"), "danger");
     }
@@ -57,6 +64,24 @@ export class HpeAttendancePunch extends Interaction {
     if (result.ok) {
       window.location.reload();
     }
+  }
+
+  // Without the dialog (several check-ins a day) there is nothing to ask.
+  confirmCheckOut() {
+    const dialog = this.el.querySelector(".o_hpe_confirm");
+    if (!dialog) {
+      return true;
+    }
+    return new Promise((resolve) => {
+      // Escape keeps the returnValue of the last answer: forget it first.
+      dialog.returnValue = "";
+      dialog.addEventListener(
+        "close",
+        () => resolve(dialog.returnValue === "check_out"),
+        {once: true}
+      );
+      dialog.showModal();
+    });
   }
 
   readPosition() {

@@ -278,6 +278,8 @@ lists and mails. `Cache-Control: no-store` as on every page of the portal, `Cont
 
 ### D24: A forgotten check-out (C-27)
 
+Option F: confirmed by the maintainer, 2026-12-26. A forgotten check-out counts 0 hours until HR enters the real time.
+
 Odoo allows one open attendance per employee (`_check_validity`, `hr_attendance.py:209-250`). So a new check-in needs an answer for the old one:
 
 | Option | What happens | Verdict |
@@ -302,6 +304,10 @@ Odoo allows one open attendance per employee (`_check_validity`, `hr_attendance.
 - **The old one is found by** `check_out = False`, not by `last_attendance_id`: HR may have added a later record.
 - **When is it "from an earlier day"?** Check-out has no limit because of overtime, so midnight alone cannot be the border. Current are: every attendance of the working day of
   today; and after midnight those not older than 16 hours, until the next check-in opens. 16 hours is where Odoo itself suspects an error (`:105`, filter "Errors").
+- **Flexible schedule or none**: Odoo knows no hours, so no check-in "opens"; only the 16 hours count. Without this, somebody who works from 20:00 to 01:00 could not check out.
+- **Tried (T054)**: Odoo accepts the second of check-out, sets the mode to `manual` when a check-out is typed (also when the mode is in the same `write`), and shows the record in
+  red. It also logs the change of the check-out in the chatter, beside our note.
+- **Odoo's absence records** (`technical` in both modes) are no check-in: they do not use up the working day.
 - **If HR switches on Odoo's automatic check-out**: it closes first, with its own mode and note; then there is nothing for the portal to do.
 
 ### D25: Two requests at the same moment (C-28)
@@ -321,6 +327,45 @@ Odoo allows one open attendance per employee (`_check_validity`, `hr_attendance.
 - **Decision**: `month=previous` or nothing. No date is parsed, so there is nothing to guess. Weeks follow the first day of the week of the language and are cut at the month, so that
   the weeks add up to the month. Labels: "This week" and "Week 1" to "Week 6"; the newest first.
 - The second number box shows the month instead of the week: a week cut at the first of the month would be read as the whole week.
+
+### D28: The quota of authorizations (C-32)
+
+- **Decision**: type "Authorization" with `requires_allocation`; one accrual plan with one level: 8 hours, monthly on the 1st, `cap_accrued_time` with `maximum_leave` 8,
+  `accrued_gain_time = "end"`, and an allocation per employee that **starts on the first day of the month before** the first month with a quota.
+- **Why the cap**: Odoo's carry-over happens once a year (`carryover_date`), so "lost" does not work by month. The cap fills up to 8 on the 1st instead.
+- **Why not "at the start"** (`accrued_gain_time = "start"`), which looks natural: there Odoo's cap compares hours with days (the last block of `_process_accrual_plans`,
+  `hr_leave_allocation.py`, does not divide `leaves_taken` by the hours per day). Tried with 5 hours used in January: 11 hours in February, 19 in March. With "end": 8 and 8.
+- **Programmed allocations** need `lastcall = date_from`; without it `_add_lastcalls` takes today and the first month gives 0. The form and Odoo's wizard for many employees set it.
+  Then `_process_accrual_plans` (or the daily cron `_update_accrual`) gives the hours.
+- **Tried on 2026-12-27** (frozen clock, Odoo's own `get_allocation_data`), January then February then March:
+
+  | Case | January left | February | March |
+  |---|---|---|---|
+  | nothing used | 8 | 8 | 8 |
+  | 5 hours used and approved in January | 3 | 8 | 8 |
+  | 3 hours on 10 February, approved in January | 8 | 5 | 8 |
+  | 5 hours of January still pending on 1 February | 3 | 3 | 3 |
+  | 3 hours on 1 February, approved in January | 8 | 8 (3 too many) | 8 |
+
+- **Two limits of Odoo**, recorded as G-L1-146: only approved time is refilled, so HR answers requests before the month ends; and a leave on the 1st, approved before, is refilled at once.
+
+### D29: What is left in a month (C-33)
+
+- **Decision**: Odoo's `virtual_remaining_leaves` on the **last day of the month** of the request, from `_get_consumed_leaves(type, last day)`, summed over the allocations that are valid on the
+  day of the request. With today as the target Odoo leaves out every later request on an accrual plan, so a pending request of the 25th would not count on the 10th.
+- **The same number refuses** (FR-054). `_hpe_leave_has_balance` alone looks at the day of the request and leaves later ones out: with 8 hours booked for the 20th to the 22nd, 3 more on the 5th
+  would pass. The new check stands before it and only for accrual allocations; the old one stays. This is Odoo's number, not a limit engine.
+- **Texts**: this month "Left this month: %(amount)s." (المتبقي لك هذا الشهر: %(amount)s.), a later one "Left in %(month)s: %(amount)s." (المتبقي لك في %(month)s: %(amount)s.), an
+  allocation without a plan "Left: %(amount)s." (المتبقي لك: %(amount)s.), because it does not come back every month. A past month: nothing, Odoo has only the number of today.
+- **A later month** is the number that the check enforces on that month, with its name. It can rise when HR approves requests of this month (D28, row 4); it never promises too much.
+- The balance on the time off page uses the same number for this type, so that two pages never disagree.
+
+### D30: The account block and the messages (C-29, C-30)
+
+- `portal.side_content` is one template for the side column and the phone menu. The link gets `groups="base.group_user"`; the name is `hpe_header['name']` when there is one. As in
+  "Read before the code", 7, the content is drawn before the layout: `hpe_header` must be set by `HrPortal.home`, not expected.
+- New notice codes `authorization_submitted`, `authorization_withdrawn`, `authorization_cancelled`. The controller adds the text of D29 when it draws the page of the request; on any other page the code gives
+  the sentence without a number.
 
 ## 2. Existing tests that change on purpose
 
@@ -346,8 +391,12 @@ Every other test must stay green without a change (SC-005). A red test that is n
 | `TestSudoInventory` (core), `TestProfileAccess.test_private_methods_not_callable` | third round: three more methods, two with `sudo()` | T045, T046 |
 | the fixture `_hpe_attendance_setup` of the attendance addon | fourth round: the employees get a flexible schedule, so that old tests with the real clock also pass at night and on Fridays | T053 |
 | `TestCheckState.test_check_in_after_check_out_creates_second_attendance` and other tests with two check-ins a day | fourth round: they switch on several a day; the default has tests of its own | T053 |
-| `TestPageValues.test_four_weeks_shape`, `test_week_boundary`, `test_first_week_total_equals_week_total`, `test_week_total_uses_language_week_start`, `test_open_attendance_of_yesterday_has_date`, and the page tests with the four labels | fourth round: weeks of the month (D27), the forgotten check-out (D24) | T054, T056 |
-| `TestStatusCardAndTile`, `TestPersonaDashboards`, `TestPunchScript.test_server_accepts_what_the_script_sends` | fourth round: a frozen working hour, the texts of the states, the question | T055, T057, T060 |
+| `TestPageValues.test_four_weeks_shape`, `test_week_boundary`, `test_first_week_total_equals_week_total`, `test_week_total_uses_language_week_start`, `test_open_attendance_of_yesterday_has_date`, `test_query_count_independent_of_rows` (one older row), and the page tests with the four labels | fourth round: weeks of the month (D27), the forgotten check-out (D24) | T054 to T056 |
+| `TestStatusCardAndTile` (a flexible schedule; `test_card_after_check_out_is_not_checked_in` became `test_card_after_check_out`), `TestPersonaDashboards`, `TestPunchScript.test_server_accepts_what_the_script_sends` | fourth round: a frozen working hour, the texts of the states, the question | T055, T057, T060 |
+| `TestHeader*.test_edit_information_without_access` | fifth round: the link on `/my` is gone, `/my/account` itself stays guarded | T064 |
+| `TestAuthorization.test_monthly_accrual_plan`, `test_accrual_of_a_later_month`, `test_accrual_leaves_later_requests_out`, tests that expect `time_off_submitted` after an authorization, the table of notice codes in `TestTimeOffPages.test_notice_code_rendered` | fifth round: the month decides (D29), messages of their own (D30) | T065, T066 |
+| `TestAuthorization.test_form_values`, `TestDetailValues.test_shape`, `TestAuthorizationRoutes.test_form_shows_the_balance_of_an_allocation` | fifth round: new keys `has_quota` and `left_text`; the form shows the sentence of D29 | T066 |
+| `TestTimeOffDemo.test_types_of_the_demo` | fifth round: the authorization type needs an allocation | T067 |
 | `Makefile` `DEMO_TEST` | the two new classes of demo tests | T018, T019 |
 
 Tests that look as if they must change, but must **not**: `TestPortalNav.test_header_photo_on_our_pages`, `test_header_unchanged_elsewhere` (a
@@ -369,8 +418,8 @@ customer), `TestMyHomeEntry.*`, `TestPortalEmployee.test_header_values_plain`, `
 
 ## 4. Not verified
 
-- Fourth round: everything in D21 to D27 was read in Odoo's source on 2026-12-26, nothing was run yet. T054 must prove that Odoo sets `out_mode` back and that its constraint
-  accepts the second of D24. D21 to D23 were tried in T051 and T052 and are right.
+- Fourth round: everything in D21 to D27 was read in Odoo's source on 2026-12-26, T051 to T054 then tried it: the
+  facts are right; what was made more exact stands in D22, D23 and D24.
 - OAuth and passkeys were read, not tried.
 - With `website` installed, the login, the menu and the names were tried; the colours and the width of the header were not looked at.
 - The look in a browser at 360 px, in English and Arabic: T030 (MANUAL).

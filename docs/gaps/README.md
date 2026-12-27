@@ -112,7 +112,7 @@ Add one row per gap here when the level files are written:
 | G-L1-108 | [L1-part2.md](L1-part2.md) | Demo dates age | 005, 006 | no |
 | G-L1-109 | [L1-part2.md](L1-part2.md) | Password of the administrator in the demo database | 006 | no (resolved 2026-12-25) |
 | G-L1-110 | [L1-part2.md](L1-part2.md) | Arabic plural forms of "days" and "hours" on cards and balances | 005, 006 | no (resolved 2026-12-26) |
-| G-L1-114 | [L1-part2.md](L1-part2.md) | The second allowed time is information only | 003, 005 | no |
+| G-L1-114 | [L1-part2.md](L1-part2.md) | The second allowed time counts for check-in only | 003, 005, 018 | no |
 | G-L1-115 | [L1-part2.md](L1-part2.md) | Native error text could pass through `_hpe_error_message` | 001-005 | no |
 | G-L1-116 | [L1-part2.md](L1-part2.md) | The PIN marker `MARK-PIN-29` is refused by Odoo's PIN constraint | 003 | no |
 | G-L1-117 | [L1-part2.md](L1-part2.md) | `BaseModel.__getitem__` does not see dot-access field reads | 003 | no (resolved 2026-12-22) |
@@ -144,3 +144,4 @@ Add one row per gap here when the level files are written:
 | G-L1-143 | [L1-part2.md](L1-part2.md) | An SVG or WebP logo is not in the contract PDF | 018 | no |
 | G-L1-144 | [L1-part2.md](L1-part2.md) | Odoo may approve extra hours by itself | 018 (016) | no |
 | G-L1-145 | [L1-part2.md](L1-part2.md) | A forgotten check-out counts no hours until HR corrects it | 018 (016) | no |
+| G-L1-146 | [L1-part2.md](L1-part2.md) | The monthly quota of authorizations refills only approved time | 018 (005) | no |

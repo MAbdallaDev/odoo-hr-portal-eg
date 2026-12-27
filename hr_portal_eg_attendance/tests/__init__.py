@@ -3,12 +3,15 @@ from . import test_arabic_locations
 from . import test_allowed_locations
 from . import test_attendance_controller
 from . import test_attendance_demo
+from . import test_attendance_rules_security
 from . import test_attendance_security
 from . import test_attendance_settings
 from . import test_check_decision
 from . import test_check_state
 from . import test_check_validation
+from . import test_check_window
 from . import test_geo
+from . import test_left_open
 from . import test_native_guard
 from . import test_page_values
 from . import test_punch_script

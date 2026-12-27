@@ -1,7 +1,7 @@
 # Level 1: change list after the first use
 
 What the maintainer wants to change after using level 1 by hand. It is a list, not a spec. [Spec 018](../specs/018-level-1-changes/spec.md) built
-all of it on its own branch, except dark mode (C-02) and the attendance rules (C-24 to C-28). The column "Today" is the state before spec 018. New notes get the next number.
+all of it on its own branch, except dark mode (C-02), which has its own branch. The column "Today" is the state before spec 018. New notes get the next number.
 
 Status: **open** (not in a spec yet), **in 018** (being built), **later**, **done**.
 
@@ -57,15 +57,27 @@ Same branch, `018-level-1-changes`. "Today" is what the code and the demo databa
 
 ## Attendance rules, decided on 2026-12-26 after the first check-in
 
-The maintainer tried the check-in and agreed to these rules. Planned as the fourth round of spec 018 (US9 to US11, T050 to T062); not built yet.
+The maintainer tried the check-in and agreed to these rules. Built as the fourth round of spec 018 (US9 to US11, T050 to T060, 2026-12-27).
 
 | # | Wanted | Status |
 |---|---|---|
-| C-24 | One check-in and one check-out per day, the employee's day in their timezone. Before the check-out the page asks: "Check out now? You cannot check in again today." A second check-in on the same day is refused with a clear message. A company setting allows several a day, off by default. HR corrects mistakes in Odoo; the correction request is spec 016 | in 018 |
-| C-25 | Check-in only from 60 minutes before the start of work until the end of work, on a working day. The 60 minutes are a company setting. When the day has two allowed schedules, both count. A late employee can still check in. On days off, public holidays included, it is refused with a clear message, and HR records such work in Odoo. Check-out has no limit at the end of the day, because of overtime; recorded time is not approved overtime | in 018 |
-| C-26 | The history shows the weeks of the current month that have started, not the last 4 weeks, with a total for the month, and a button for the previous month | in 018 |
-| C-27 | An attendance left open from an earlier day is not closed by the portal. The employee sees "You did not check out on (date). Please contact HR" and can still check in for the new day; HR completes the old one. Open technical question: Odoo allows one open attendance per employee, so the plan must find a safe way (Odoo's own automatic check-out is one candidate) and say what is stored for the old day | in 018 |
-| C-28 | Cases that the plan of these rules must settle and write down: an approved authorization during the day (no check-out needed), approved time off for a full or half day, flexible schedules and employees without a schedule, shifts over midnight, and what the dashboard card says in each state | in 018 |
+| C-24 | One check-in and one check-out per day, the employee's day in their timezone. Before the check-out the page asks: "Check out now? You cannot check in again today." A second check-in on the same day is refused with a clear message. A company setting allows several a day, off by default. HR corrects mistakes in Odoo; the correction request is spec 016 | done |
+| C-25 | Check-in only from 60 minutes before the start of work until the end of work, on a working day. The 60 minutes are a company setting. When the day has two allowed schedules, both count. A late employee can still check in. On days off, public holidays included, it is refused with a clear message, and HR records such work in Odoo. Check-out has no limit at the end of the day, because of overtime; recorded time is not approved overtime | done |
+| C-26 | The history shows the weeks of the current month that have started, not the last 4 weeks, with a total for the month, and a button for the previous month | done |
+| C-27 | An attendance left open from an earlier day is not closed by the portal. The employee sees "You did not check out on (date). Please contact HR" and can still check in for the new day; HR completes the old one. Open technical question: Odoo allows one open attendance per employee, so the plan must find a safe way (Odoo's own automatic check-out is one candidate) and say what is stored for the old day. Answer: research D24 of spec 018, option F: when the next check-in is accepted, the old day ends with 0 hours and a mark until HR enters the real time (confirmed by the maintainer, 2026-12-26) | done |
+| C-28 | Cases that the plan of these rules must settle and write down: an approved authorization during the day (no check-out needed), approved time off for a full or half day, flexible schedules and employees without a schedule, shifts over midnight, and what the dashboard card says in each state | done |
+
+## Notes of 2026-12-26, after trying the demo
+
+Built as the fifth round of spec 018 (US12, T063 to T068, 2026-12-27). C-31 needed no code.
+
+| # | Wanted | Today | Decision | Status |
+|---|---|---|---|---|
+| C-29 | On `/my` portal users see no "Edit information" link; the name in that block is Arabic on Arabic pages | Omar and Sara see the link to `/my/account`; the block shows "Omar Nabil" | They reach the same data by "Addresses" in the menu under the name, which keeps working for Sara. The guard of the contact data stays | done |
+| C-30 | After sending an authorization: "Your authorization request was submitted." / "تم إرسال طلب الإذن." | The text for time off (`time_off_submitted`) | Withdraw, cancel, errors and titles of the same flow are checked too. The Arabic word stays "إذن" | done |
+| C-31 | "Refuse" on an approved request in the backend | Odoo shows it to HR | Nothing to build: it is Odoo's own way for HR to undo an approval | decided |
+| C-32 | Authorizations have a paid quota of their own: 8 hours a month, unused hours not carried over, at most 3 hours each. Not taken from annual leave. Used up: the portal refuses, says how much is left, and the employee can ask for normal leave | The demo type needs no allocation, so there is no limit | Odoo's allocation with an accrual plan; HR can change the numbers; no limit engine of our own (FR-024 of spec 005). Reason: Law 14/2025 as published on Arabic Wikisource has no rule on short permissions, so companies set it in their own rules; 8 hours a month are 12 days a year and would leave 2 of the 14 annual days of the demo | done |
+| C-33 | The employee sees what is left this month: on the form, in the message after sending ("تم إرسال طلب الإذن. المتبقي لك هذا الشهر: 5 ساعات.") and on the page of the request | Only a balance on the form | Pending requests count as used. A later month is named, never called "this month". Without an allocation nothing is shown | done |
 
 ## Order
 
@@ -76,4 +88,6 @@ The maintainer tried the check-in and agreed to these rules. Planned as the four
    second round and the check by hand (T044, T030 of spec 018), then make the pictures (T019, T037), the checks by hand (T034, T035), the last
    gate (T031) and the tag `v1.0.0` (T036): almost every page changes, so doing these before would mean doing them twice.
 4. C-16, the contract page and its PDF, was the third round (T045 to T049), built on 2026-12-26. The review and the pictures come after it.
-5. The attendance rules C-24 to C-28 are the fourth round (T050 to T062), planned on 2026-12-26. C-02 (dark mode) gets its own spec.
+5. The attendance rules C-24 to C-28 were the fourth round and the notes C-29 to C-33 the fifth (T050 to T068), built on 2026-12-27; T061 and T062
+   closed both. Next: the independent review of rounds two to five (T044) in a fresh session, the merge into the branch of dark mode (C-02), and the
+   check by hand of the maintainer (T030).

@@ -6,6 +6,7 @@ import psycopg2
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.fields import Domain
 from odoo.tools import SQL
 from odoo.tools.misc import format_date, format_datetime, format_duration, format_time
 
@@ -19,7 +20,6 @@ HPE_CHECK_ACTIONS = ("check_in", "check_out")
 HPE_MAX_POSITION_TS = 4102444800000
 HPE_MAX_ACCURACY_INPUT = 100000
 HPE_PAGE_ROW_LIMIT = 300
-HPE_PAGE_WEEKS = 4
 
 
 def _hpe_number_text(value):
@@ -99,6 +99,27 @@ class HrEmployee(models.Model):
             "stale_position": self.env._("Your location is too old. Please try again."),
             "already_checked_in": self.env._("You are already checked in."),
             "not_checked_in": self.env._("You are not checked in."),
+            "already_today": self.env._(
+                "You already checked in and out today. If this is a mistake, please "
+                "contact HR."
+            ),
+            "too_early": self.env._("Check-in opens at %(time)s."),
+            "too_late": self.env._("Check-in closed at %(time)s. Please contact HR."),
+            "day_off": self.env._(
+                "Today is not a working day for you. If you are working today, please "
+                "contact HR."
+            ),
+            "public_holiday": self.env._(
+                "Today is a public holiday. If you are working today, please contact "
+                "HR."
+            ),
+            "time_off": self.env._(
+                "You have approved time off today. If you are working today, please "
+                "contact HR."
+            ),
+            "missed_check_out": self.env._(
+                "You did not check out on %(date)s. Please contact HR."
+            ),
             "no_location": self.env._(
                 "No work location is set for you. Please contact HR."
             ),
@@ -254,12 +275,22 @@ class HrEmployee(models.Model):
             SQL("SELECT id FROM hr_employee WHERE id = %s FOR UPDATE", employee.id)
         )
         employee.invalidate_recordset(["last_attendance_id", "attendance_state"])
-        # 5. State against the action
-        state = employee.attendance_state
-        if action == "check_in" and state == "checked_in":
-            return self._hpe_attendance_result("already_checked_in", False, state=state)
-        if action == "check_out" and state == "checked_out":
-            return self._hpe_attendance_result("not_checked_in", False, state=state)
+        # 5. State, working day and time against the action (spec 018, D21)
+        status = self._hpe_attendance_status()
+        state = status["state"]
+        refusal = False
+        if action == "check_in":
+            refusal = status["refusal"]
+            if state == "checked_in":
+                refusal = ("already_checked_in", {})
+        elif status["left_open"]:
+            date = format_date(self.env, status["left_open"].date)
+            refusal = ("missed_check_out", {"date": date})
+        elif state == "checked_out":
+            refusal = ("not_checked_in", {})
+        if refusal:
+            code, params = refusal
+            return self._hpe_attendance_result(code, False, params=params, state=state)
         # 6. Allowed locations, then those ready for a punch
         locations = employee._hpe_allowed_work_locations()
         if not locations:
@@ -289,6 +320,9 @@ class HrEmployee(models.Model):
         prefix = "hpe_in_" if action == "check_in" else "hpe_out_"
         try:
             with self.env.cr.savepoint():
+                if status["left_open"]:
+                    # Only an accepted check-in ends a forgotten attendance (D24)
+                    self._hpe_attendance_end_left_open(status["left_open"])
                 attendance = employee._attendance_action_change(geo_information)
                 attendance.write(
                     {
@@ -334,33 +368,64 @@ class HrEmployee(models.Model):
             )
         return format_datetime(self.env, attendance.check_in, tz=tz, dt_format="short")
 
-    def _hpe_attendance_row(self, attendance, tz):
+    def _hpe_attendance_row(self, attendance, tz, missed=False):
+        """One line of the page; a forgotten check-out has no time and no hours."""
         return {
             "check_in": format_time(
                 self.env, attendance.check_in, tz=tz, time_format="short"
             ),
-            "check_out": attendance.check_out
+            "check_out": not missed
+            and attendance.check_out
             and format_time(self.env, attendance.check_out, tz=tz, time_format="short"),
-            "hours": _hpe_hours_text(attendance.worked_hours),
+            "hours": not missed and _hpe_hours_text(attendance.worked_hours),
             "location": attendance.hpe_in_work_location_id._hpe_local_name() or False,
+            "missed": missed,
         }
 
-    def _hpe_attendance_page_values(self):
-        """Plain values of the attendance page; contracts/methods.md §3.3."""
+    def _hpe_month_weeks(self, first, last, today):
+        """The weeks of the month from first to last, newest first: (label, start,
+        end). Cut at the month, so that they add up to it (spec 018, D27)."""
+        lang = self.env["res.lang"]._lang_get(self.env.lang or "en_US")
+        week_start = int(lang.week_start or 7)
+        weeks = []
+        start = first
+        while start <= last:
+            days_left = 6 - (start.weekday() + 1 - week_start) % 7
+            end = min(start + timedelta(days=days_left), last)
+            label = (
+                self.env._("This week")
+                if start <= today <= end
+                else self.env._("Week %(number)s", number=len(weeks) + 1)
+            )
+            weeks.append((label, start, end))
+            start = end + timedelta(days=1)
+        return weeks[::-1]
+
+    def _hpe_attendance_page_values(self, month=None):
+        """Plain values of the attendance page; spec 004, contracts/methods.md §3.3,
+        and spec 018, contracts/methods.md §12.4.
+
+        month is a raw request value: "previous", or else the current month.
+        """
         self.ensure_one()
         env = self.env
         # sudo: no ACL for portal employees; domain pinned to self.id
         employee = self.sudo()
         tz = employee._get_tz()
         today = self._hpe_today()
-        lang = env["res.lang"]._lang_get(env.lang or "en_US")
-        week_start = int(lang.week_start or 7)
-        first_day = today - timedelta(days=(today.weekday() + 1 - week_start) % 7)
+        status = self._hpe_attendance_status()
+        is_previous = month == "previous"
+        first, last = today.replace(day=1), today
+        if is_previous:
+            last = first - timedelta(days=1)
+            first = last.replace(day=1)
+        # Today's rows are shown with both months
         attendances = employee.env["hr.attendance"].search(
-            [
-                ("employee_id", "=", self.id),
-                ("date", ">=", first_day - timedelta(weeks=HPE_PAGE_WEEKS - 1)),
-            ],
+            Domain("employee_id", "=", self.id)
+            & (
+                Domain("date", "=", today)
+                | (Domain("date", ">=", first) & Domain("date", "<=", last))
+            ),
             order="check_in desc, id desc",
             limit=HPE_PAGE_ROW_LIMIT,
         )
@@ -368,22 +433,15 @@ class HrEmployee(models.Model):
         hours_by_day = {}
         for attendance in attendances:
             day = attendance.date
+            missed = attendance == status["left_open"] or attendance._hpe_is_missed()
             rows_by_day.setdefault(day, []).append(
-                self._hpe_attendance_row(attendance, tz)
+                self._hpe_attendance_row(attendance, tz, missed)
             )
             hours_by_day[day] = hours_by_day.get(day, 0.0) + (
-                attendance.worked_hours or 0.0
+                0.0 if missed else attendance.worked_hours or 0.0
             )
-        labels = [
-            env._("This week"),
-            env._("Last week"),
-            env._("2 weeks ago"),
-            env._("3 weeks ago"),
-        ]
         weeks = []
-        for index, label in enumerate(labels):
-            start = first_day - timedelta(weeks=index)
-            end = today if index == 0 else start + timedelta(days=6)
+        for label, start, end in self._hpe_month_weeks(first, last, today):
             days = sorted(
                 (day for day in rows_by_day if start <= day <= end), reverse=True
             )
@@ -402,52 +460,101 @@ class HrEmployee(models.Model):
                     ],
                 }
             )
-        open_attendance = (
-            employee.last_attendance_id
-            if employee.attendance_state == "checked_in"
-            else employee.env["hr.attendance"]
-        )
+        open_attendance = status["open"]
         locations = employee._hpe_allowed_work_locations()
+        messages = self._hpe_attendance_messages()
+        refusal = status["refusal"]
         return {
-            "state": employee.attendance_state or "checked_out",
+            "state": status["state"],
             "since": bool(open_attendance)
             and self._hpe_attendance_since(open_attendance, today),
             "since_location": open_attendance.hpe_in_work_location_id._hpe_local_name()
             or False,
             "can_punch": bool(locations),
+            "can_check_in": bool(locations)
+            and status["state"] == "checked_out"
+            and not refusal,
+            "refusal": refusal and messages[refusal[0]] % refusal[1],
+            "missed": [
+                messages["missed_check_out"] % {"date": format_date(env, day)}
+                for day in status["missed"]
+            ],
+            # With several a day a mistake is easy to repair: no question (FR-038)
+            "confirm_check_out": not employee.company_id.hpe_several_check_ins,
             "location_names": [location._hpe_local_name() for location in locations],
             "today_rows": rows_by_day.get(today, []),
             "today_total": _hpe_hours_text(hours_by_day.get(today, 0.0)),
-            "week_total": weeks[0]["total"],
+            "is_previous": is_previous,
+            "month_label": format_date(env, first, date_format="LLLL yyyy"),
+            "month_total": _hpe_hours_text(
+                sum(
+                    hours for day, hours in hours_by_day.items() if first <= day <= last
+                )
+            ),
+            "has_history": bool(employee.last_attendance_id),
             "weeks": weeks,
         }
 
     def _hpe_attendance_status_card(self):
-        """Dashboard card of the attendance state; contracts/methods.md §3.4."""
+        """Dashboard card of the attendance state; spec 018, contracts/methods.md
+        §12.5."""
         self.ensure_one()
-        # sudo: no ACL for portal employees; reads self's last attendance only
-        employee = self.sudo()
+        status = self._hpe_attendance_status()
         card = {
             "key": "attendance_status",
             "sequence": 30,
             "title": self.env._("Attendance"),
-            "value": self.env._("Not checked in"),
-            "subtitle": self.env._("Tap to check in"),
             "url": "/my/ess/attendance",
             "tone": "neutral",
         }
-        if employee.attendance_state == "checked_in":
-            attendance = employee.last_attendance_id
+        if status["state"] == "checked_in":
+            attendance = status["open"]
             since = self._hpe_attendance_since(attendance, self._hpe_today())
             card.update(
                 value=self.env._("Checked in since %(time)s", time=since),
                 subtitle=attendance.hpe_in_work_location_id._hpe_local_name(),
                 tone="success",
             )
-        elif not employee._hpe_allowed_work_locations():
-            # The page has no button then: do not invite to check in.
-            card["subtitle"] = ""
+            return card
+        card["value"], card["subtitle"] = self._hpe_attendance_card_texts(status)
+        if status["missed"]:
+            card.update(
+                subtitle=self._hpe_attendance_messages()["missed_check_out"]
+                % {"date": format_date(self.env, status["missed"][0])},
+                tone="warning",
+            )
         return card
+
+    def _hpe_attendance_card_texts(self, status):
+        """Value and second line of the card for somebody who is not at work."""
+        if not status["refusal"]:
+            # The page has no button without a location: do not invite to check in.
+            invite = self._hpe_allowed_work_locations()
+            return (
+                self.env._("Not checked in"),
+                self.env._("Tap to check in") if invite else "",
+            )
+        code, params = status["refusal"]
+        if code == "too_early":
+            return (
+                self.env._("Not checked in"),
+                self._hpe_attendance_messages()[code] % params,
+            )
+        if code == "too_late":
+            return (
+                self.env._("Not checked in"),
+                self.env._("Check-in is closed for today"),
+            )
+        if code == "already_today":
+            last = status["last"]
+            tz = last.employee_id._get_tz()
+            time = format_time(self.env, last.check_out, tz=tz, time_format="short")
+            return self.env._("Checked out at %(time)s", time=time), ""
+        return {
+            "day_off": self.env._("Day off"),
+            "public_holiday": self.env._("Public holiday"),
+            "time_off": self.env._("Time off"),
+        }[code], ""
 
     def _hpe_service_tiles(self):
         tiles = super()._hpe_service_tiles()

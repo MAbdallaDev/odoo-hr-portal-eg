@@ -103,9 +103,9 @@ Time off types, in `hr_portal_eg_leave/demo/` (no company, no country; "days" is
 | `hpe_leave_type_maternity` | Maternity leave | إجازة وضع | day | - | HR |
 | `hpe_leave_type_hajj` | Hajj leave | إجازة حج | day | - | HR |
 | `hpe_leave_type_bereavement` | Bereavement leave | إجازة وفاة | day | - | HR |
-| `hpe_leave_type_authorization` | Authorization | إذن | hour | - | manager |
+| `hpe_leave_type_authorization` | Authorization | إذن | hour | 8 hours a month (fifth round, D28) | manager |
 
-Mona, Youssef, Mostafa and Ahmed get both allocations. "Minya Branch" is in the extra locations of Mostafa.
+Mona, Youssef, Mostafa and Ahmed get both allocations, and one on the plan `hpe_leave_plan_authorization` that starts on the first day of the month before the installation. "Minya Branch" is in the extra locations of Mostafa.
 
 Sara is a customer and not an employee: her name stays as it is. A native speaker reads these texts in T030 (G-L1-085).
 
@@ -117,6 +117,9 @@ New fields of `res.company` in `hr_portal_eg_attendance`, with a related field o
 |---|---|---|---|
 | `hpe_check_in_early_minutes` | `Integer`, "Check-in before work (minutes)" | 60 | constraint `_hpe_check_in_early_range`: 0 to 720, "The minutes before work must be between 0 and 720." |
 | `hpe_several_check_ins` | `Boolean`, "Several check-ins a day" | off | - |
+
+Both have `groups="base.group_user"`: Odoo lets every portal user read the own company (`base/security/ir.model.access.csv:44`), and nobody there needs them. The code of
+the portal reads them with `sudo()`, from the company of the employee.
 
 No new field on `hr.attendance`. A forgotten check-out is `check_out = check_in + 1 second`, `out_mode = technical`, `in_mode != technical` (research D24).
 

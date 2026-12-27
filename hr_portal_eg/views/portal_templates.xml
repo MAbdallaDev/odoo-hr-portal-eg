@@ -457,6 +457,25 @@
         </xpath>
     </template>
 
+    <!-- The block of the user on /my, in the side column and in the menu of the phone. The
+         data of a portal user is changed by HR or on "Addresses", not on /my/account. The
+         content is drawn before the layout: HrPortal.home gives hpe_header. -->
+    <template
+    id="portal_hpe_side_content"
+    name="ESS Account Block on /my"
+    inherit_id="portal.side_content"
+    priority="40"
+  >
+        <xpath expr="//h5[@t-out='user_id.name']" position="attributes">
+            <attribute
+        name="t-out"
+      >(hpe_header and hpe_header['name']) or user_id.name</attribute>
+        </xpath>
+        <xpath expr="//a[@href='/my/account']" position="attributes">
+            <attribute name="groups">base.group_user</attribute>
+        </xpath>
+    </template>
+
     <!-- Show the notice on /my (the target of the "no access" redirect). -->
     <template id="portal_my_home_hpe_notice" inherit_id="portal.portal_my_home">
         <xpath expr="//div[@id='oe_structure_portal_my_home_1']" position="before">

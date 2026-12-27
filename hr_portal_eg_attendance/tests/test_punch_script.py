@@ -169,3 +169,34 @@ class TestPunchScript(HpeAttendancePageMixin, HpeAttendanceHttpCommon):
                 self.assertEqual(seen["results"][-1]["text"], "<network>")
                 self.assertIn("alert-danger", seen["results"][-1]["classes"])
                 self.assertEqual(seen["reloads"], 0)
+
+    def test_confirmed_check_out(self):
+        seen = self._punch("check_out", answer="check_out")
+        self.assertEqual(seen["dialogs"], 1)
+        # The location is read after the answer, never before it (FR-040)
+        self.assertEqual(seen["position_before_answer"], 0)
+        [sent] = seen["requests"]
+        self.assertEqual(sent["fields"]["action"], "check_out")
+        self.assertEqual(seen["reloads"], 1)
+
+    def test_cancel_and_escape_send_nothing(self):
+        # The runner starts with the answer of an earlier press still in the dialog
+        for answer in ("cancel", "escape"):
+            with self.subTest(answer=answer):
+                seen = self._punch("check_out", answer=answer)
+                self.assertEqual(seen["dialogs"], 1)
+                self.assertEqual(seen["geolocation"], [])
+                self.assertEqual(seen["requests"], [])
+                self.assertEqual(seen["results"], [])
+                self.assertEqual(seen["reloads"], 0)
+                self.assertEqual(seen["focused"], 1)
+
+    def test_no_question_without_dialog(self):
+        seen = self._punch("check_out")
+        self.assertEqual(seen["dialogs"], 0)
+        self.assertEqual(len(seen["requests"]), 1)
+
+    def test_no_question_for_check_in(self):
+        seen = self._punch("check_in", answer="cancel")
+        self.assertEqual(seen["dialogs"], 0)
+        self.assertEqual(len(seen["requests"]), 1)

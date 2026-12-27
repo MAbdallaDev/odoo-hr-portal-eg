@@ -25,9 +25,48 @@
     background-color: var(--success);
   }
 
+  .o_hpe_confirm {
+    inline-size: calc(100% - 2rem);
+    max-inline-size: 24rem;
+    padding: 1.25rem;
+    border: 1px solid var(--border-color-translucent);
+    border-radius: 0.75rem;
+    background-color: var(--o-hpe-surface);
+    color: var(--body-color);
+
+    button {
+      min-block-size: 2.75rem;
+    }
+  }
+
+  .o_hpe_confirm_buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .o_hpe_month {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    margin-block-end: 0.5rem;
+
+    .o_hpe_section {
+      margin: 0;
+    }
+  }
+
+  .o_hpe_month_link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding-inline: 0;
+  }
+
   .o_hpe_weeks {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
     gap: 0.125rem;
     margin-block-end: 0.75rem;
     padding: 0.25rem;

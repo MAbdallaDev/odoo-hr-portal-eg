@@ -52,6 +52,9 @@ Checked again after the design (contracts): no violation, so no "Complexity" tab
 | `hr_portal_eg/models/hr_employee.py` | `_hpe_get_portal_employee`, `_hpe_today`, `_hpe_portal_header_values` | unchanged (spec 002) | unchanged; the last one also reads `hpe_name_ar` and the job |
 | `hr_portal_eg/models/hr_employee_profile.py` | the three `_hpe_*_values` | unchanged (spec 003) | the same records; one more field, `hpe_name_ar` |
 | `hr_portal_eg_attendance/models/hr_employee.py` | the four methods of spec 004 | unchanged | the same records; one more field, `hpe_name_ar` of the location |
+| `hr_portal_eg_attendance/models/hr_employee_shifts.py` | `_hpe_attendance_shifts` (new, fourth round) | portal users cannot read schedules, companies and absences | the employee itself: its version of today, its company, the lines of its resource and the holidays of its company |
+| `hr_portal_eg_attendance/models/hr_employee_shifts.py` | `_hpe_attendance_status` (new, fourth round) | portal users cannot read `hr.attendance` | domain `employee_id = self.id`; reads only |
+| `hr_portal_eg_attendance/models/hr_employee_shifts.py` | `_hpe_attendance_end_left_open` (new, fourth round) | portal users cannot write `hr.attendance` | the open attendance that `_hpe_attendance_status` found for `self`; two fixed values and a note, called only by step 8 of the check |
 
 `_hpe_local_name`, `_hpe_job_title_text` and `HpeHome` hold no `sudo()`.
 
@@ -74,6 +77,14 @@ Fourth round, in `hr_portal_eg_attendance/models/hr_employee_shifts.py` (new):
 | `_hpe_attendance_shifts` | portal users cannot read schedules, time off lines and settings of the company | `self`: own version, own resource, own company |
 | `_hpe_attendance_status` | the same, and `hr.attendance` | domain `employee_id = self.id` |
 | `_hpe_attendance_end_left_open` | the same | one open attendance of `self`, found by the method above; only inside an accepted check-in |
+
+Fifth round, in `hr_portal_eg_leave/models/hr_employee.py`:
+
+| Method | Why sudo | Bound by |
+|---|---|---|
+| `_hpe_authorization_left` | portal users cannot read allocations and time off | `self`; the authorization type of its company, or the type of an own request |
+
+`HrPortal.home` calls `_hpe_account_header_values`; no new `sudo()` in the core addon.
 
 ## Project Structure
 
@@ -137,6 +148,7 @@ the demo file, `tests/test_shifts.py`, `test_check_window.py`, `test_left_open.p
 8. `make demo` loads Arabic with `i18n loadlang` (D9).
 9. Second round: research D12 to D17.
 10. Third round: research D18 to D20; the PDF has no report record, so no generic route can print it.
+12. Fifth round: research D28 to D30. The quota is Odoo's accrual plan; the portal shows and enforces Odoo's number of the last day of the month.
 11. Fourth round: research D21 to D27. One method decides for server, page and card; a forgotten check-out is stored in Odoo's own way, with no hours and no new field.
 
 ## Risks

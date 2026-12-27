@@ -28,8 +28,8 @@ make run DB=hrp_demo
 4. Press Password, change the password and log in with the new one.
 5. Open `/my`: the card "Employee Self-Service" is there, "Addresses" and "Connection & Security" are not.
 6. As `omar` and as `sara.customer` open `/my`: the logo and the name of the company, and no such cards. The menu under the name: My Account, Addresses,
-   Connection & Security, Logout; each one opens. In Arabic Omar's name is عمر نبيل, Sara's stays as typed. Omar presses "Edit information": "Your
-   contact details are managed by HR."
+   Connection & Security, Logout; each one opens. In Arabic Omar's name is عمر نبيل, Sara's stays as typed. The block with their data, at the side and in the
+   menu of the phone, shows the same name and no "Edit information". Sara still changes her address with "Addresses". As administrator the link is there.
 7. At 360 px width, with a company name of 60 letters: the name is cut or wrapped, nothing scrolls sideways.
 
 ## 3. Arabic (US3)
@@ -51,7 +51,7 @@ make run DB=hrp_demo
 ## 5. Second round (US5 to US7)
 
 1. As `mostafa`, in Arabic: the dashboard shows job and department in one line, the company below them. My Contract: the first row is الأحد.
-2. Time Off: two balances, 14 يومًا and 7 أيام. The form offers seven types: سنوية, عارضة, مرضية, بدون أجر, وضع, حج, وفاة. The authorization is إذن.
+2. Time Off: three balances, 14 يومًا, 7 أيام and 8 ساعات (إذن). The form offers seven types: سنوية, عارضة, مرضية, بدون أجر, وضع, حج, وفاة. The authorization is إذن.
 3. Request an authorization for next Sunday, 09:00 to 11:00: the list says ساعتان. Then ask for annual leave on that Sunday: the message names the
    authorization with its date, hours and قيد الموافقة.
 4. Ask for half a day of unpaid leave: the preview and the list say نصف يوم. Switch to English: "Half a day".
@@ -82,7 +82,30 @@ attendance in Attendances, or switch on Settings > Employee Portal > Several che
 6. History: the weeks of this month and its total; Previous month; This month.
 7. In the company of real use: if Odoo counts extra hours, set "Extra Hours Validation" to "Approved by Manager".
 
-## 8. Checklist
+## 8. Authorizations with a quota (US12)
+
+**Try it.** In the demo each employee with access has 8 paid hours a month, at most 3 at a time, apart from annual leave.
+
+1. As `mona` request an authorization of 3 hours on a working day of this month. The form says "Left this month: 8 hours."; after sending: "Your authorization request was submitted. Left this
+   month: 5 hours.", and the page of the request says the same. In Arabic: "تم إرسال طلب الإذن. المتبقي لك هذا الشهر: 5 ساعات."
+2. Choose a date of next month on the form: the text names that month. Choose a date of last month: the text is gone.
+3. Send more until 1 or 2 hours are left, then ask for 3: nothing is created, and the message says what is left and that she can request time off instead.
+4. Withdraw one request: "Your authorization request was withdrawn.", and its hours are back.
+
+**Set it up in a real company** (HR, a Time Off administrator). Odoo counts; the portal has no number of its own. `TestAuthorizationQuota.test_setup_of_the_quickstart` does these
+steps with Odoo's own forms.
+
+1. Time Off > Configuration > Time Off Types > the authorization type: tick "Requires allocation". Keep "Duration Type" on Hours.
+2. Time Off > Configuration > Accrual Plans > New: a title, and leave "At the end of the accrual period". "Create a milestone": 8 Hours, Monthly, on day 1. Tick "Define a balance cap?" and
+   enter 8. The cap is what takes unused hours away: each month begins with 8, never more. Do not choose "At the start of the accrual period": there Odoo carries unused hours over.
+3. One employee: Time Off > Management > Allocations > New: the employee, the type, "Accrual Allocation", the plan. **The start date is the first day of the month before** the first month
+   with a quota, because the hours arrive when a month ends: for January choose 1 December. Leave the end date empty and approve.
+4. Many employees: in the same list "New Group Allocation": By Employee, By Company, By Department or By Employee Tag, the same type, plan and start date; leave "Allocation" on 0.
+5. A new employee: step 3 with the first day of the month before they start.
+6. Other numbers: change the milestone, the hours **and** the cap. The hours already given stay until the next month. The longest single authorization is in Settings > Employee Portal.
+7. Answer every request before the month ends. Odoo gives back only approved time: a request that is still pending on the 1st also takes its hours from the new month (G-L1-146).
+
+## 9. Checklist
 
 - [ ] Section 1 in English; steps 1 and 4 also in Arabic.
 - [ ] Section 2 with and without a logo, at 360 px and at 1200 px, in both languages.
@@ -90,4 +113,5 @@ attendance in Attendances, or switch on Settings > Employee Portal > Several che
 - [ ] Section 4, step 1.
 - [ ] Section 5 in both languages.
 - [ ] Section 7 in both languages, and once with the keyboard only.
+- [ ] Section 8, "Try it", in both languages.
 - [ ] `make demo` again at the end: the steps above changed the demo data.

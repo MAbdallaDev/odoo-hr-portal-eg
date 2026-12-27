@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-    <!-- Attendance page: status, the punch button, today and the last four weeks. -->
+    <!-- Attendance page: status, the punch button, today and the weeks of a month. -->
     <template id="portal_hpe_attendance" name="ESS: Attendance">
         <t t-call="hr_portal_eg.portal_hpe_layout">
             <section
@@ -8,6 +8,12 @@
         t-att-data-hpe-state="hpe_att['state']"
       >
                 <h2 class="h4 mb-3">Attendance</h2>
+                <p
+          t-foreach="hpe_att['missed']"
+          t-as="hpe_missed"
+          class="alert alert-warning"
+          t-out="hpe_missed"
+        />
                 <div class="o_hpe_columns">
                     <div>
                         <div class="card mb-3">
@@ -27,7 +33,13 @@
                                     </p>
                                 </t>
                                 <p t-else="" class="o_hpe_status">Not checked in</p>
-                                <t t-if="not hpe_att['can_punch']">
+                                <!-- The same order as the server: the reason first, then the location. -->
+                                <p
+                  t-if="hpe_att['refusal']"
+                  class="mt-2 mb-0 o_hpe_refusal"
+                  t-out="hpe_att['refusal']"
+                />
+                                <t t-elif="not hpe_att['can_punch']">
                                     <t t-call="hr_portal_eg.portal_hpe_empty_state">
                                         <t t-set="empty_title">No work location</t>
                                         <t
@@ -72,11 +84,10 @@
                                 </t>
                             </div>
                         </div>
-                        <t
-              t-set="hpe_has_rows"
-              t-value="any(week['days'] for week in hpe_att['weeks'])"
-            />
-                        <div t-if="hpe_has_rows" class="o_hpe_totals row g-2 mb-3">
+                        <div
+              t-if="hpe_att['has_history']"
+              class="o_hpe_totals row g-2 mb-3"
+            >
                             <div class="col-6">
                                 <div class="o_hpe_card">
                                     <span class="o_hpe_card_title">Today</span>
@@ -88,10 +99,13 @@
                             </div>
                             <div class="col-6">
                                 <div class="o_hpe_card">
-                                    <span class="o_hpe_card_title">This week</span>
+                                    <span
+                    class="o_hpe_card_title"
+                    t-out="hpe_att['month_label']"
+                  />
                                     <span
                     class="o_hpe_card_value mb-0"
-                    t-out="hpe_att['week_total']"
+                    t-out="hpe_att['month_total']"
                   />
                                 </div>
                             </div>
@@ -114,8 +128,16 @@
                       t-as="row"
                     >
                                             <td t-out="row['check_in']" />
-                                            <td t-out="row['check_out'] or '-'" />
-                                            <td t-out="row['hours']" />
+                                            <td>
+                                                <t
+                          t-if="row['missed']"
+                        >Missing check-out</t>
+                                                <t
+                          t-else=""
+                          t-out="row['check_out'] or '-'"
+                        />
+                                            </td>
+                                            <td t-out="row['hours'] or '-'" />
                                             <td>
                                                 <bdi t-out="row['location'] or ''" />
                                             </td>
@@ -128,12 +150,29 @@
                     <div>
                         <div class="card mb-3">
                             <div class="card-body">
-                                <h3 class="o_hpe_section">Last 4 weeks</h3>
-                                <t t-if="hpe_has_rows">
+                                <div class="o_hpe_month">
+                                    <h3
+                    class="o_hpe_section"
+                    t-out="hpe_att['month_label']"
+                  />
+                                    <t t-if="hpe_att['has_history']">
+                                        <a
+                      t-if="hpe_att['is_previous']"
+                      class="btn btn-link o_hpe_month_link"
+                      href="/my/ess/attendance"
+                    >This month</a>
+                                        <a
+                      t-else=""
+                      class="btn btn-link o_hpe_month_link"
+                      href="/my/ess/attendance?month=previous"
+                    >Previous month</a>
+                                    </t>
+                                </div>
+                                <t t-if="hpe_att['has_history']">
                                     <div
                     class="o_hpe_weeks"
                     role="tablist"
-                    aria-label="Last 4 weeks"
+                    t-att-aria-label="hpe_att['month_label']"
                   >
                                         <t t-foreach="hpe_att['weeks']" t-as="week">
                                             <button
@@ -182,14 +221,17 @@
                                                             <span>
                                                                 <t
                                   t-out="row['check_in']"
-                                /> - <t t-out="row['check_out'] or '-'" />
+                                /> - <t t-if="row['missed']">Missing check-out</t><t
+                                  t-else=""
+                                  t-out="row['check_out'] or '-'"
+                                />
                                                                 <t
                                   t-if="row['location']"
                                 > · <bdi t-out="row['location']" /></t>
                                                             </span>
                                                             <span
                                 class="fw-bold"
-                                t-out="row['hours']"
+                                t-out="row['hours'] or '-'"
                               />
                                                         </li>
                                                     </t>
@@ -210,6 +252,30 @@
                         </div>
                     </div>
                 </div>
+                <!-- Escape and "Cancel" send nothing. The focus starts on "Cancel", so that
+                     pressing Enter twice does not check out (spec 018, D26). -->
+                <dialog
+          t-if="hpe_att['state'] == 'checked_in' and hpe_att['can_punch'] and hpe_att['confirm_check_out']"
+          class="o_hpe_confirm"
+          aria-labelledby="hpe_confirm_title"
+          aria-describedby="hpe_confirm_text"
+        >
+                    <form method="dialog">
+                        <h3 id="hpe_confirm_title" class="h5">Check out now?</h3>
+                        <p id="hpe_confirm_text">You cannot check in again today.</p>
+                        <div class="o_hpe_confirm_buttons">
+                            <button
+                class="btn btn-outline-primary"
+                value="cancel"
+                autofocus="autofocus"
+              >Cancel</button>
+                            <button
+                class="btn btn-primary"
+                value="check_out"
+              >Check out</button>
+                        </div>
+                    </form>
+                </dialog>
                 <div class="d-none">
                     <span
             class="o_hpe_msg"

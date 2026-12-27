@@ -79,6 +79,7 @@ class TestDetailValues(HpeLeaveCommon):
                 "date_to": format_date(self.env, self._hpe_day(1)),
                 "period_text": "",
                 "is_authorization": False,
+                "left_text": "",
                 "duration": "2 days",
                 "portal_status": "pending",
                 "status_label": "Pending",

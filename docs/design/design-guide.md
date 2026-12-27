@@ -84,7 +84,7 @@ attendance, `fa-calendar` time off, `fa-map-marker` check in/out. Decorative ico
 |---|---|
 | 002 | Band, cards, tiles, navigation, notice, empty state; creates the shared SCSS of sections 1 to 4 |
 | 003 | Blocks in white `.card`s; label above value on phones, beside it from 576 px. Profile: photo beside name and job title, their labels only for screen readers. Contract from 992 px: Job beside Contract; working schedule below as five day boxes (`o_hpe_week`), rows on phones. Department beside colleagues. |
-| 004 | Order: status, button, result, information lines, totals, today, last 4 weeks; the weeks are four tabs (`o_hpe_weeks`, Bootstrap tabs) with dates and total, in a second column from 992 px |
+| 004 | Order: forgotten day (a warning), status, button or the reason why a check-in is not possible, result, information lines, totals (today, month), today, the month; a question (`<dialog>`, focus on "Cancel") before the check-out; the weeks of the month are tabs (`o_hpe_weeks`, Bootstrap tabs) with dates and total, in a second column from 992 px |
 | 005 | List as cards below 768 px, table above; balances fill the row. Form: type with read-only balance, full or half day, dates (or date and half), duration, reason, document |
 | 006 | Card order of section 8 (decision 2); Arabic and 360 px check of every page. Its "no dark mode in 1.0" was changed by spec 019 |
 | 019 | Dark mode: follows the device, Appearance in the account menu changes it; text 4.5:1, field edges and focus 3:1 in both modes |
@@ -111,4 +111,4 @@ rows 1 to 9. The decisions on hours, balance and names are in the [brief](spec-c
 | 13 | Spec 005 FR-006: no full or half day choice | Choice for half-day types; half day = one date, morning or afternoon |
 | 14 | Spec 005: balance in the type's label; document only when required | Read-only balance field; document field always shown |
 | 15 | Spec 005: hour types in the time off form | Separate "Authorization" (إذن) form, from 1 to 3 hours |
-| 16 | Spec 004: one list of the last 30 days | Four calendar weeks in tabs, this week first |
+| 16 | Spec 004: one list of the last 30 days | Four calendar weeks in tabs, this week first. Since spec 018 (C-26) the weeks of the month, and the month before |

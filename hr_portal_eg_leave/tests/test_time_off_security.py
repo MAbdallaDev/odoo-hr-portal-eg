@@ -360,6 +360,7 @@ class TestSudoInventory(TransactionCase):
             "_hpe_leave_form_values",
             "_hpe_working_hours",
             "_hpe_authorization_limits",
+            "_hpe_authorization_left",
             "_hpe_leave_check",
             "_hpe_leave_check_document",
             "_hpe_leave_create",

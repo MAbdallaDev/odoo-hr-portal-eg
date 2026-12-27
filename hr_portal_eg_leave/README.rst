@@ -38,34 +38,49 @@ Select them in Time Off > Configuration > Time Off Types, and keep the few that
 your company uses.
 
 The demo data shows such a list for Egypt: annual, casual, sick, unpaid,
-maternity, Hajj and bereavement leave, and the authorization. Its 14 days of
-annual and 7 days of casual leave are examples, not advice. Egyptian Labour Law
-14 of 2025 counts casual leave (at most 7 days a year, 2 at a time) as part of the
-annual leave (15 days in the first year, 21 from the second, 30 after ten years or
-above the age of 50). Odoo has no shared balance for two types, so the demo splits
-21 days into 14 and 7. The limit of 2 days at a time is not checked. Read the law,
+maternity, Hajj and bereavement leave, and the authorization with 8 hours a
+month, also an example: read your own rules. Its 14 days of annual and 7 days
+of casual leave are examples, not advice. Egyptian Labour Law 14 of 2025 counts
+casual leave (at most 7 days a year, 2 at a time) as part of the annual leave
+(15 days in the first year, 21 from the second, 30 after ten years or above the
+age of 50). Odoo has no shared balance for two types, so the demo splits 21
+days into 14 and 7. The limit of 2 days at a time is not checked. Read the law,
 or ask a lawyer, before you set your own numbers. Source read on 2026-12-26:
 https://wageindicator.org/ar-eg/work-in-egypt/labour-law/annual-leave-and-holidays
 
 Monthly authorization balance
 =============================
 
-For example 4 hours each month, lost when they are not used:
+For example 8 paid hours in each month, apart from annual leave and lost when
+they are not used. Odoo counts them, the portal has no number of its own:
 
 1. On the authorization type (Time Off > Configuration > Time Off Types), tick
    "Requires allocation".
 2. In Time Off > Configuration > Accrual Plans, create a plan and keep "At the
-   end of the accrual period". Create one milestone: 4 Hours, Monthly, on day 1
+   end of the accrual period". Create one milestone: 8 Hours, Monthly, on day 1
    of the month (Odoo proposes 1 Days, Daily). Tick "Define a balance cap?" and
-   enter 4.
+   enter 8.
 3. In Time Off > Management > Allocations, create an "Accrual Allocation" for the
-   employee with this type and this plan, and approve it. Use the first day of a
-   month as start date: Odoo gives only a part of the hours for a part of a month.
+   employee with this type and this plan, and approve it. The start date is the
+   first day of the month before the first month with a quota: for January,
+   1 December. The hours arrive when a month ends, so with 1 January the
+   employee has nothing until February.
+4. For many employees, use "New Group Allocation" in the same list, with the same
+   type, plan and start date, and leave "Allocation" on 0.
+5. For a new employee, repeat step 3. For other numbers, change the hours of the
+   milestone and its cap; hours that were already given stay until the next month.
 
-The first 4 hours arrive on the first day of the next month. After that the
-balance goes back to 4 hours each month and never above it. Do not choose "At the
-start of the accrual period": Odoo then goes above the cap (6 hours, then 10, in a
-test with 2 hours taken).
+Each month then begins with 8 hours, never more. Do not choose "At the start of the
+accrual period": Odoo then carries unused hours over (11 hours, then 19, in a test
+with 5 hours taken).
+
+Answer the requests before the month ends. Odoo gives back only time that was
+approved: a request that is still pending on the first day of a month also takes
+its hours from the new month.
+
+The employee sees what is left in the month of the request on the form, after
+sending and on the page of the request. Pending requests count as used. A longer
+request is refused with the number of hours that are left.
 
 On the portal
 =============

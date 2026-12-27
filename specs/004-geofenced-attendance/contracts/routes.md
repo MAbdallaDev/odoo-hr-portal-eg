@@ -9,7 +9,7 @@ Controller: `addons/hr_portal_eg_attendance/controllers/portal.py`, class `HrPor
 | Item | Value |
 |---|---|
 | Method name | `hpe_attendance(self, **kwargs)`, `@route("/my/ess/attendance", type="http", auth="user", methods=["GET"], website=True, readonly=True)` |
-| Parameters | none are read (`hpe_notice` is handled by `_hpe_render`) |
+| Parameters | `month`, where only `previous` has an effect (spec 018, FR-048); `hpe_notice` is handled by `_hpe_render` |
 | Ownership | the page shows only the session employee's data (`_hpe_attendance_page_values()` is pinned to the employee) |
 | Success | HTTP 200, `self._hpe_render("hr_portal_eg_attendance.portal_hpe_attendance", {"employee": employee, "hpe_att": employee._hpe_attendance_page_values()}, "attendance")` |
 | No employee (anonymous is redirected by `auth="user"`; customer or revoked) | redirect `/my?hpe_notice=no_access` (from `_hpe_employee_or_redirect`) |

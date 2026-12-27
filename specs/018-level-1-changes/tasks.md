@@ -550,7 +550,7 @@ Decisions: research D12 to D17. The old tests that change are listed in research
   `sudo()` call, one moved inside `_hpe_account_header_values`. `website` installed over the demo database: exit code 0, no `WARNING` or `ERROR`;
   then the login from `/web/login` and `/odoo`: Mona `/my/ess`, Omar `/my?hpe_notice=no_access`, Sara `/my`, Karim `/odoo`; "Your logo" on none of
   their `/my`, the two cards only for Karim. The logo of `website` replaces ours there (G-L1-131). Not looked at in a browser: T030.
-- [ ] T044 [STRONG] Independent review of T032 to T043, T045 to T049 and T050 to T062 in a fresh session (`docs/implementation-guide.md` §7: templates of the native menu, a controller and
+- [ ] T044 [STRONG] Independent review of T032 to T043, T045 to T049 and T050 to T068 (fourth and fifth round) in a fresh session (`docs/implementation-guide.md` §7: templates of the native menu, a controller and
   `sudo()` changed). The session that implemented them does not tick it.
   Test: the report of the review; every finding is fixed or is a gap
   Covers: SC-005.
@@ -644,66 +644,158 @@ UTC; `self._hpe_check` with a position of the frozen moment. Reference day: Wedn
   18, clean log, with real requests of `hr_holidays` (approved, pending, refused, cancelled, half a day, authorization, flexible). `make test
   ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestShiftAbsences,/hr_portal_eg_attendance:TestShifts`: 0 failed of 29. One test
   more than planned: `test_cut_and_extend`.
-- [ ] T053 [US9] [STRONG] The check: `_hpe_attendance_status` (without `left_open` and `missed`) and step 5 of `_hpe_attendance_check`; the fixture of the old tests (research §2). New file
+- [X] T053 [US9] [STRONG] The check: `_hpe_attendance_status` (without `left_open` and `missed`) and step 5 of `_hpe_attendance_check`; the fixture of the old tests (research §2). New file
   `tests/test_check_window.py`, class `TestCheckWindow(HpeShiftCommon)`: `test_edges_to_the_second` (06:59:59, 07:00:00, 16:00:00, 16:00:01), `test_minutes_of_the_setting` (0, 60, 90),
   `test_late_check_in`, `test_reasons_and_messages`, `test_second_check_in_refused`, `test_check_in_of_hr_counts`, `test_several_a_day`, `test_several_keeps_the_window`,
   `test_day_in_the_timezone_of_the_employee`, `test_late_for_the_night_shift_then_next_evening`, `test_check_out_after_work`, `test_ten_requests_one_attendance`,
   `test_refusal_writes_nothing`. Break the once-a-day check and the window once.
   Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestCheckWindow`, then the whole addon
   Covers: FR-037 to FR-039, FR-041 to FR-045, SC-007.
-  Evidence: _(command, result, date)_
-- [ ] T054 [US11] [STRONG] The forgotten check-out (D24): `left_open`, `missed`, `_hpe_attendance_end_left_open`, step 8. New file `tests/test_left_open.py`, class
+  Evidence: 2026-12-26. Red with a guard broken, each restored: the once-a-day rule off: 6 failed of 15; the window off: 26 failures in the 15 tests.
+  `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestCheckWindow`: 0 failed of 15, clean log (two more than planned:
+  `test_absence_record_of_odoo_does_not_count`, `test_between_two_windows`). The whole addon in six parallel parts on clones of one installed
+  database: 302 tests, 1 failed, `TestTranslations.test_template_is_current`: the new texts enter the catalogs in T061. Only
+  `test_check_in_after_check_out_creates_second_attendance` and the inventory of `TestSudoInventory` had to change.
+- [X] T054 [US11] [STRONG] The forgotten check-out (D24): `left_open`, `missed`, `_hpe_attendance_end_left_open`, step 8. New file `tests/test_left_open.py`, class
   `TestLeftOpen(HpeShiftCommon)`: `test_new_day_can_start`, `test_old_day_has_no_hours_and_a_mark`, `test_note_for_hr` (language of the company, no coordinates),
   `test_hr_enters_the_time` (mode back to manual, message gone), `test_not_touched_before_an_accepted_check_in` (page, refused position, day off), `test_check_out_refused`,
   `test_overtime_after_midnight`, `test_border_next_check_in`, `test_border_16_hours`, `test_night_shift_is_not_forgotten`, `test_later_record_of_hr`,
   `test_automatic_check_out_of_odoo_first`, `test_failure_undoes_both`, `test_never_two_open`, `test_message_shows_three_days`. Break the savepoint once.
   Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestLeftOpen`
   Covers: FR-045, FR-046, SC-007.
-  Evidence: _(command, result, date)_
-- [ ] T055 [US9] The page and the question (D26): `can_check_in`, `refusal`, `missed`, `confirm_check_out`; template, script, styles. `TestPageValues`, `TestAttendanceTemplate`:
+  Evidence: 2026-12-26. Red first: 11 failed, 9 errors in the 19 tests. Red with a guard broken, each restored: the old attendance ended before the
+  savepoint: `test_failure_undoes_both`; the mode in the same `write` as the check-out: 4 failed. `make test ADDON=hr_portal_eg_attendance
+  TEST_TAGS=/hr_portal_eg_attendance:TestLeftOpen`: 0 failed of 19, clean log (four more than planned: the same day has no limit, a flexible schedule,
+  a start at midnight, Odoo's absence records). Whole addon in six parallel parts: 321 tests, red were only the catalogs (T061) and the place of two
+  `# sudo:` comments, corrected and green after. The facts of D24 are right: Odoo accepts the second, sets the mode back to `manual`, and its own
+  automatic check-out comes first without a mark.
+- [X] T055 [US9] The page and the question (D26): `can_check_in`, `refusal`, `missed`, `confirm_check_out`; template, script, styles. `TestPageValues`, `TestAttendanceTemplate`:
   `test_reason_instead_of_the_button`, `test_missed_day_is_shown`, `test_dialog_only_with_one_a_day`, `test_dialog_markup` (`<dialog>`, `aria-labelledby`, focus on Cancel, 44 px).
   `TestPunchScript`: `test_confirmed_check_out`, `test_cancel_and_escape_send_nothing`, `test_no_question_without_dialog`, `test_no_question_for_check_in`.
   Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestPageValues,/hr_portal_eg_attendance:TestAttendanceTemplate,/hr_portal_eg_attendance:TestPunchScript`
   Covers: FR-040, FR-046, FR-049.
-  Evidence: _(command, result, date)_
-- [ ] T056 [US10] The month (D27): `month` in the controller and in `_hpe_attendance_page_values`, weeks, total, buttons. `TestPageValues`: `test_weeks_of_the_month`,
+  Evidence: 2026-12-27. Red first: 9 failed, 10 errors of 48. `TestPageValues`, the new `TestPageStates(HpeShiftCommon)` in the same file,
+  `TestAttendanceTemplate`, `TestAttendanceAssets` and `TestPunchScript` on a clone of an installed database, updated: 0 failed of 45, clean log;
+  `TestLeftOpen` 0 failed of 19. Six tests more than planned, for the values. The button is disabled while the script waits, so after "Cancel" the
+  script gives the focus back. `test_query_count_independent_of_rows` got one older row: the status reads the last days first, so the page needs one
+  more read as soon as an older row exists, and then no more. Not looked at in a browser: T030.
+- [X] T056 [US10] The month (D27): `month` in the controller and in `_hpe_attendance_page_values`, weeks, total, buttons. `TestPageValues`: `test_weeks_of_the_month`,
   `test_first_day_of_a_month`, `test_month_of_six_weeks`, `test_previous_month_in_january`, `test_weeks_add_up_to_the_month`, `test_week_start_of_the_language`,
   `test_missed_day_has_no_hours`, `test_other_values_of_month` (list, date, "next", 5000 characters, HTML).
   Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestPageValues`
   Covers: FR-048.
-  Evidence: _(command, result, date)_
-- [ ] T057 [US9] The card in every state (contracts §12.5). `TestStatusCardAndTile`: `test_card_in_every_state` (one subtest per row), `test_card_and_server_agree`.
+  Evidence: 2026-12-27. Red with the new tests on the old four weeks: 3 failed, 9 errors of 27. `TestPageValues` and `TestPageStates`: 0 failed of 27;
+  `TestAttendanceTemplate`, `TestAttendanceAssets` and `TestAttendanceController`: 0 failed of 34; clean logs. Added to the plan: `has_history`, so
+  that the first of a month does not say "no attendance yet" to somebody with older rows; `test_previous_month`, `test_value_of_month_is_not_shown`;
+  `test_rows_and_four_week_tabs` is now `test_rows_and_week_tabs`. `test_missed_day_has_no_hours` stands in `TestPageStates`.
+- [X] T057 [US9] The card in every state (contracts §12.5). `TestStatusCardAndTile`: `test_card_in_every_state` (one subtest per row), `test_card_and_server_agree`.
   Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestStatusCardAndTile`
   Covers: FR-049.
-  Evidence: _(command, result, date)_
-- [ ] T058 [US11] Backend: filter, warning on the form (contracts §12.6), help of "Second Schedule". Class `TestLeftOpenBackend` in `tests/test_left_open.py`:
+  Evidence: 2026-12-27. Red on the old card: 30 failed (subtests) of 22 tests. `TestStatusCardAndTile` and the new `TestCardStates(HpeShiftCommon)` in
+  the same file, which holds `test_card_in_every_state`, `test_card_with_a_forgotten_day` and `test_card_and_server_agree` (30 moments of five days:
+  card, page and server say the same): 0 failed of 22; `TestSudoInventory` 0 failed, one method less in the inventory, because the card has no
+  `sudo()` of its own any more; `TestLeftOpen`, `TestCheckWindow`: 0 failed of 34; clean logs.
+- [X] T058 [US11] Backend: filter, warning on the form (contracts §12.6), help of "Second Schedule". Class `TestLeftOpenBackend` in `tests/test_left_open.py`:
   `test_filter_finds_old_open_and_marked`, `test_filter_leaves_absence_records_out`, `test_form_warning`.
   Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestLeftOpenBackend`
   Covers: FR-047.
-  Evidence: _(command, result, date)_
-- [ ] T059 [US9] [STRONG] Security. New file `tests/test_attendance_rules_security.py`, class `TestAttendanceRulesSecurity` (`hpe_security`): `test_data_of_a_colleague_has_no_effect`
+  Evidence: 2026-12-27. Red first: 3 errors of 3 (no filter, no warning). `TestLeftOpenBackend`, `TestLeftOpen` and `/hr_portal_eg:TestSecondSchedule`
+  on a clone with both addons updated: 0 failed of 32, clean log. The help of "Second Schedule" names check-in; time off and overtime keep the main
+  schedule.
+- [X] T059 [US9] [STRONG] Security. New file `tests/test_attendance_rules_security.py`, class `TestAttendanceRulesSecurity` (`hpe_security`): `test_data_of_a_colleague_has_no_effect`
   (attendance, time off, schedule), `test_settings_of_another_company_have_no_effect`, `test_values_of_the_request_ignored` (`employee_id`, `company_id`, `date`, `several`, `now`),
   `test_customer_visitor_and_revoked`, `test_private_methods_not_callable`, `test_settings_not_readable_or_writable_by_rpc`, `test_opening_the_page_writes_nothing`,
   `test_nothing_personal_in_logs`; `TestSudoInventory`; the query bound of the dashboard. Break three guards. Then the real race: a server of its own on a
   free port with a throw-away database, two check-ins at once, 20 times, by a script in the scratch folder: always one attendance (G-L1-046).
   Test: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=hpe_security`
   Covers: FR-050, SC-004, SC-005, SC-007.
-  Evidence: _(command, result, date)_
-- [ ] T060 [US9] Demo data: `hpe_calendar_any_time` (data-model §6) and the demo tests with a frozen working hour. `TestAttendanceDemo.test_any_time_schedule` (a check-in on a Friday at 23:00 for
+  Evidence: 2026-12-27. `TestAttendanceRulesOwner` (frozen clock) and `TestAttendanceRulesSecurity` (HTTP): 0 failed of 8; `hpe_security` of the addon
+  with `TestAttendanceSettings`: 0 failed of 49, clean logs; `TestSudoInventory` green. Found by the new test: every portal user could read the two
+  settings of the own company by RPC (8 red subtests); both fields now need `base.group_user`. Red with a guard broken on a copy: absences of every
+  resource: `test_data_of_a_colleague_has_no_effect`; attendances of every employee: the same; the company of the session:
+  `test_settings_of_another_company_have_no_effect`; the forgotten attendance ended by opening the page: `test_opening_the_page_writes_nothing`. Real
+  race, own server on port 8046 and a database made for it, two check-ins at once, 20 times: 0 rounds without exactly one attendance; every time one
+  `checked_in` and one `already_checked_in`, after Odoo repeated the request. The query bound is measured in T062.
+- [X] T060 [US9] Demo data: `hpe_calendar_any_time` (data-model §6) and the demo tests with a frozen working hour. `TestAttendanceDemo.test_any_time_schedule` (a check-in on a Friday at 23:00 for
   Mostafa after HR sets it).
   Test: `make demo-test TEST_DB=<own database>`
   Covers: the quickstart §7.
-  Evidence: _(command, result, date)_
-- [ ] T061 [US9] Documents: `make i18n` with the Arabic of contracts §12, `CHANGELOG.md` under `[1.0.0]`, `docs/level-1-changes.md` (done), `docs/security-model.md`, `docs/architecture.md` if
+  Evidence: 2026-12-27. Red first: `test_any_time_schedule` (no such record). `TestAttendanceDemo` and `TestPersonaDashboards` on a clone of a
+  database with demo data, updated: 0 failed of 8, clean log. The cards of the personas are read at 10:00 of the next working day, so the test passes
+  on Fridays and at night. `make demo-test` itself runs in the final gate (T062).
+- [X] T061 [US9] Documents: `make i18n` with the Arabic of contracts §12, `CHANGELOG.md` under `[1.0.0]`, `docs/level-1-changes.md` (done), `docs/security-model.md`, `docs/architecture.md` if
   it lists the methods, `docs/translation-glossary.md`, `docs/design/design-guide.md` (row 004), README of the addon and `static/description/index.html`, G-L1-046, G-L1-114. Attendance is spec
   **004**: spec, contracts, data model, quickstart and numbers register there; spec 003 FR-024, D17 and data model: the second schedule is no longer information only.
   Test: `make test TEST_TAGS=/hr_portal_eg:TestTranslations,/hr_portal_eg_attendance:TestTranslations`
   Covers: FR-018, FR-023.
-  Evidence: _(command, result, date)_
-- [ ] T062 Final gate of the fourth round: the checks of T049 again. Fill "Measured numbers"; drop every test database of this round.
+  Evidence: 2026-12-27, for the fourth and the fifth round. `make i18n I18N_DB=<own database>`: 137, 102 and 128 entries, 0 without Arabic; compared with the catalogs before: no text lost its
+  Arabic, five old texts of the four weeks are gone. By hand: 29 texts of the attendance, and the help of "Second Schedule", where the export had kept the Arabic of the old sentence.
+  `TestTranslations` of the three addons on a clone of an installed database: 0 failed of 24, clean log. `make lint`: clean. Documents: those named above, the README of the core
+  addon, `docs/gaps/L1.md` and `L1-part2.md` (G-L1-046, G-L1-114: check-in counts the second schedule), specs 003, 004 and 005. The quickstart of spec 004 now says how to repeat its steps
+  on one day.
+- [X] T062 Final gate of the fourth and the fifth round: the checks of T049 again. Fill "Measured numbers"; drop every test database of this round.
   Test: `make coverage ADDON=<addon>` for each addon, and the commands of T043
   Covers: SC-004, SC-005, SC-006.
-  Evidence: _(command, result, date)_
+  Evidence: 2026-12-27, on the commit of T061. Each addon installed alone with a clean log, its tests in five parts on clones under `coverage run`, the parts combined (in place of `make coverage
+  ADDON=<addon>`, which does the same in one process): core 0 failed of 567, 99 %; attendance 0 of 341, 100 %; leave 0 of 392, 100 %; clean logs. The three addons together, installed once with a
+  clean log, all test classes in nine parts on clones: 0 failed of 1314. `hpe_security`: 0 of 551 (282 + 45 + 224); `hpe_release`: 0 of 14. `make demo-test`: 0 failed of 37, clean log.
+  `scripts/check_reinstall.sh hrp_reinstall018c`: OK, three clean logs. `make lint`: clean. `website` installed over a fresh demo database: clean log; Mona gets her pages and the PDF, Omar, Sara
+  and Karim `/my?hpe_notice=no_access`, a visitor the login page; "Edit information" is on `/my` of Karim only.
+  Any hour and weekday: the runs above were on a Sunday between 01:55 and 02:22 in Cairo. Again with the clock of the whole server moved (`freeze_time` with `tick`, before Odoo starts): from Thursday
+  2026-12-31 23:55 over midnight, the three addons, 0 failed of 1314; Wednesday 2026-12-30 10:00 and Friday 2027-01-01 15:00, attendance and leave, 0 failed of 747 each; clean logs.
+  The attendance addon on the older commit `1d9c6e7`: 3 failed of 273, `TestSudoInventory.test_sudo_calls_are_documented`, `test_sudo_only_in_inventory_methods` and
+  `TestTranslations.test_template_is_current`: inventory and catalog came after the code (T053, T061), not a matter of the clock; all three are green now. The dashboard needs 4 queries more than in
+  the third round (schedule and absences for the card), the same at every moment tried and with 25 rows, under the bound of 80. No check was red, so no code was changed. The databases of this
+  gate are dropped. Not looked at in a live browser: T030.
+
+## Phase 9: fifth round of 2026-12-26 (C-29 to C-33)
+
+Read first: research D28 to D30. Tests freeze the clock where a month matters. T061 and T062 come after this phase and cover rounds four and five. What the tests of the fourth round
+showed: portal users may read their own `res.company` by RPC, so a new company field needs a group.
+
+- [X] T063 [US12] Write C-29 to C-33 into `docs/level-1-changes.md`, `spec.md` (US12, FR-051 to FR-055), `research.md` (D28 to D30, with the plan tried) and this file; G-L1-146.
+  Test: none (documents)
+  Covers: C-31, which needs no code.
+  Evidence: 2026-12-27. The five settings of D28 were tried in an Odoo shell on a database with demo data, everything rolled back; the results are the table of D28.
+- [X] T064 [US12] The block on `/my` (D30): template on `portal.side_content`, `HrPortal.home`. `tests/test_header.py`: `test_no_edit_link_for_portal_users` (Omar's and Sara's case, both
+  copies of the block), `test_edit_link_for_internal_user`, `test_block_shows_the_arabic_name`, `test_hostile_name_in_the_block`, `test_customer_still_edits_an_address`.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestAccountBlock`
+  Covers: FR-051.
+  Evidence: 2026-12-27. Class `TestAccountBlock`. Red first: 3 of its 5 tests failed (the link for three logins, the login name in place of the employee's name, the hostile name). Then
+  0 failed of 5; the whole core addon (567 tests, in three parts at once on copies of one database): only `TestTranslations.test_template_is_current`, red until T061 (a text of T058).
+  Choice: `HrPortal.home` gives `hpe_header`, and the layout sets it again after the content.
+- [X] T065 [US12] The messages of an authorization (D30) in `hr_portal_eg_leave/controllers/portal.py` and the fixed text of a refused create. `TestAuthorizationMessages`: `test_submitted`, `test_withdrawn`,
+  `test_cancelled`, `test_refused_create`, `test_time_off_texts_unchanged`, in English and Arabic.
+  Test: `make test ADDON=hr_portal_eg_leave TEST_TAGS=/hr_portal_eg_leave:TestAuthorizationMessages`
+  Covers: FR-052.
+  Evidence: 2026-12-27. Red first: `test_submitted`, `test_withdrawn`, `test_cancelled` and both languages of `test_refused_create` failed. Then 0 failed of 5; the whole leave addon with T066.
+  New: `_hpe_leave_is_authorization`, asked before the change, because a withdrawn request is gone.
+- [X] T066 [US12] [STRONG] What is left in a month (D29): one method in `models/hr_employee.py`, used by the check, the form, the preview, the balances, the page of the request and the message. New file
+  `tests/test_authorization_quota.py`, class `TestAuthorizationQuota`: `test_pending_counts`, `test_later_request_of_the_month_counts`, `test_refused_with_the_amount`, `test_used_up`, `test_exactly_the_rest`,
+  `test_later_month_is_named`, `test_past_month_shows_nothing`, `test_no_allocation_shows_nothing`, `test_allocation_without_a_plan`, `test_last_day_and_december`, `test_withdrawn_comes_back`; with HTTP
+  `test_message_after_sending`, `test_number_in_the_address_ignored`, `test_same_number_everywhere`, `test_colleague_has_no_effect`. Sudo inventory of spec 005. Break two guards.
+  Test: `make test ADDON=hr_portal_eg_leave TEST_TAGS=/hr_portal_eg_leave:TestAuthorizationQuota`, then the whole addon
+  Covers: FR-054, FR-055.
+  Evidence: 2026-12-27. `TestAuthorizationQuota` and, for the tests with HTTP, `TestAuthorizationQuotaPages`: written before the code but first run after it, so each guard was broken in a
+  copy of the addon: (1) the day of the request in place of the last day of its month: 8 failed (`test_later_request_of_the_month_counts`, `test_pending_counts` ...); (2) the new check
+  left out: 7 failed (`test_refused_with_the_amount`, `test_used_up` ...); (3) no limit for past months, the text taken from the address, and the script keeping the old text:
+  `test_past_month_shows_nothing`, `test_number_in_the_address_ignored`, `TestPreviewScript.test_authorization_balance_follows_the_month` failed. Then the whole addon: 0 failed of 392 (three parts at once), clean logs.
+  More tests than planned: `test_new_month_is_full_again`, `test_type_that_allows_a_negative_balance`, `test_time_off_request_has_no_number`. Choice: a type that HR lets go below zero
+  (Odoo's own setting) is refused only below that limit.
+- [X] T067 [US12] Demo data (D28): the type with an allocation, the plan, one allocation for Mona, Youssef, Mostafa and Ahmed. `TestTimeOffDemo.test_authorization_quota` (8 hours this month, 8 next month
+  after 5 used, at most 3 each, annual balances unchanged).
+  Test: `make demo-test TEST_DB=<own database>`
+  Covers: FR-053.
+  Evidence: 2026-12-27. Red first on the old demo data: `test_authorization_quota` (four employees) and `test_types_of_the_demo`. Then a fresh database with demo data:
+  `TestTimeOffDemo` and `TestPersonaDashboards`, 0 failed of 10, clean log. `make demo-test` runs in the final gate (T062).
+- [X] T068 [US12] The setup for HR: quickstart part 8 and the README of the leave addon: type, plan, "at the end", the cap, the start one month earlier, Odoo's form for many employees, new employees, other
+  numbers, answer requests before the month ends. Every step tried in the backend form by a test or a shell, not from memory.
+  Test: `TestAuthorizationQuota.test_setup_of_the_quickstart` (with `Form`, as HR does it)
+  Covers: FR-053.
+  Evidence: 2026-12-27. The test does steps 1 to 4 and 6 with the forms of Odoo as a Time Off administrator, and shows the mistake of a start in the same month (0 hours): 0 failed of 1. It was
+  red until the steps were those of the screen: a milestone is created with the button "Create a milestone", not in the list of the plan. Found: Odoo does not let HR refuse an
+  allocation whose hours are already used.
+
 
 ## Dependencies and order
 
@@ -713,8 +805,8 @@ UTC; `self._hpe_check` with a position of the frozen moment. Reference day: Wedn
 - T025 after every text is final -> T026 -> T027 -> T028 -> T029. T030 and T031 after T029, in any order.
 - Second round: T032 -> T033 -> T034 -> T035; T036; T037 -> T038; T039 -> T040 -> T041 (after T037); T042 -> T043.
 - Third round: T045 -> T046 -> T047 -> T048 -> T049.
-- Fourth round: T050 -> T051 -> T052 -> T053 -> T054 -> T055 -> T056 (same files), T057 and T058 after T054, T059 after T058, then T060 -> T061 -> T062 -> T044
-  (the review of rounds two to four). T030 after T044.
+- Fourth round: T050 -> T051 -> T052 -> T053 -> T054 -> T055 -> T056 (same files), T057 and T058 after T054, T059 after T058, then T060.
+- Fifth round: T063 -> T064, T065 -> T066 -> T067 -> T068, then T061 -> T062 once for both rounds -> T044 (the review of rounds two to five). T030 after T044.
 - Then, in `specs/006-dashboard-release-1-0/tasks.md`: T019, T037, T031, T034, T035 and, last, T036.
 
 **Expected work sessions of the first round: 4.** (1) T001 to T010; (2) T011 to T020; (3) T021 to T029; (4) T031, a fresh session. A session that reaches its context
@@ -782,6 +874,10 @@ Names without a class in a row belong to the class before them. "exists" = alrea
 | SC-004 80 queries, no growth | T010, T016, T026 | `TestReleaseDashboardQueries.*`, `TestArabicPagesSecurity.test_queries_do_not_grow_with_colleagues`, `TestHeaderSecurity.test_header_adds_few_queries` |
 | SC-005 nobody sees more | T003, T010, T012, T016, T028, T029, T031 | every `hpe_security` test |
 | SC-006 coverage 90 % | T029 | the numbers in "Measured numbers" (not a test) |
+| FR-051 account block | T064 | `TestAccountBlock.test_no_edit_link_for_portal_users`, `test_block_shows_the_arabic_name` |
+| FR-052 messages | T065 | `TestAuthorizationMessages.*` |
+| FR-053 quota of the demo | T067, T068 | `TestTimeOffDemo.test_authorization_quota`, `TestAuthorizationQuota.test_setup_of_the_quickstart` |
+| FR-054, FR-055 what is left | T066 | `TestAuthorizationQuota.*`, `TestAuthorizationQuotaPages.*`, `TestPreviewScript.test_authorization_balance_follows_the_month` |
 | SC-007 never two, never invented | T053, T054, T059 | `TestLeftOpen.test_never_two_open`, `TestCheckWindow.test_ten_requests_one_attendance`; the real race in T059 |
 
 ## Design rules checklist
@@ -820,6 +916,7 @@ README.md` and the three addons.
 | 32 px, 44 px, 360 px | logo, touch height, phone width | `docs/design/design-guide.md` | `grep -rnE "(32\|44\|360) px"` in the places |
 | 60, 0 and 720 | minutes before work: default, lowest, highest | `res_company.py` of the attendance addon | `grep -rnE "(60\|720) minutes\|0 to 720"` in the places |
 | 16 hours, 3 days | border of a forgotten check-out; forgotten days shown | `HPE_OPEN_HOURS`, `HPE_MISSED_LIMIT` | `grep -rnE "16 hours\|MISSED_LIMIT"` in the places |
+| 8 hours a month | quota of authorizations in the demo and in the setup for HR | `hr_portal_eg_leave_demo.xml` | `grep -rniE "8 (paid )?hours( of [a-z]+)?( in every| in each| a)? month"` in the places |
 | 90 % | lowest coverage | `fail_under` in `.coveragerc` | `grep -rn "90 \?%"` in the places |
 | `19.0.1.0.0`, `1.0.0` | versions; not changed here | the three manifests, `CHANGELOG.md` | `grep -rn "19\.0\.1\.0\.0"` in the places |
 
@@ -846,6 +943,11 @@ README.md` and the three addons.
 | Third round: entries of `ar.po`, core / attendance / leave | 137 / 78 / 120 | T048 | 2026-12-26 |
 | Third round: coverage, core / attendance / leave | 99 % / 100 % / 100 % (562, 240 and 367 tests) | T049 | 2026-12-26 |
 | Third round: the contract PDF of Mona, English / Arabic, without the wage | 24 / 41 kB, one page, about 1.2 s | download from an own demo database | 2026-12-26 |
+| Fourth and fifth round: tests of all addons / `hpe_security` / `hpe_release` / `make demo-test` | 1314 / 551 / 14 / 37 | T062 | 2026-12-27 |
+| Fourth and fifth round: dashboard, warm, 1 and 25 records / 1 and 25 colleagues | 36 / 36 (English) and 35 / 35 (Arabic); bound 80 | T062, the same log lines | 2026-12-27 |
+| Fourth and fifth round: profile / contract / department / attendance, warm | 17 / 18 / 20 / 25 | T062, the same log lines | 2026-12-27 |
+| Fourth and fifth round: entries of `ar.po`, core / attendance / leave | 137 / 102 / 128 | T061 | 2026-12-27 |
+| Fourth and fifth round: coverage, core / attendance / leave | 99 % / 100 % / 100 % (567, 341 and 392 tests) | T062 | 2026-12-27 |
 
 ## Definition of done (spec 018)
 
@@ -853,7 +955,7 @@ README.md` and the three addons.
 - [ ] Mona, Omar, Sara and Karim land where contracts/routes.md §1 says, from `/web/login`, `/` and `/odoo`; the second factor and the invitation too.
 - [ ] "Your logo" is on no portal page of a logged-in user; the menu of an employee with access has three items; both cards are gone for every portal user, and
   whoever has Odoo's menu finds both pages there.
-- [ ] Second round: T032 to T043, third round: T045 to T049, and fourth round: T050 to T062, are ticked with evidence, and the independent review T044
+- [ ] Second round: T032 to T043, third round: T045 to T049, fourth round: T050 to T062, and fifth round: T063 to T068, are ticked with evidence, and the independent review T044
   is done.
 - [ ] The five pages of Mona are Arabic with the demo data; an empty Arabic name shows the normal name.
 - [ ] Only HR reads and writes the Arabic name of an employee; the stored location of an attendance is the normal name.

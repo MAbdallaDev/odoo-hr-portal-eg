@@ -135,7 +135,7 @@ setting ignored (D12). 13. Browser texts rendered by QWeb (D13). 14. Validation 
 - else the button `<button type="button" class="btn btn-primary btn-lg w-100 o_hpe_punch" t-att-data-action="'check_out' if hpe_att['state'] == 'checked_in' else 'check_in'">` with `fa fa-map-marker me-2` and text "Check in" / "Check out".
 - result area `<div class="alert d-none o_hpe_result" role="status" aria-live="polite"/>`.
 - information lines: "Your location is read only when you press the button." and "A GPS position can be faked, so this check reduces mistakes but is not proof of presence." and, when `location_names`, "Allowed locations: ..." (joined with `, `).
-- summary: "Today" total, "This week" total; table (`portal_table` classes `table table-sm`) for today rows; "Last 4 weeks" as four Bootstrap tabs (`o_hpe_weeks`, `role="tablist"`, `data-bs-toggle="tab"`, first tab active), one per `weeks[*]` with `dates`, `total` and its days; markup and CSS from `docs/design/portal-level-1.html`; empty state when there are no attendances at all ("You have no attendance yet. Press Check in to start.").
+- summary (since spec 018 the month in place of the four weeks, its contracts/methods.md §12.4): "Today" total, "This week" total; table (`portal_table` classes `table table-sm`) for today rows; "Last 4 weeks" as four Bootstrap tabs (`o_hpe_weeks`, `role="tablist"`, `data-bs-toggle="tab"`, first tab active), one per `weeks[*]` with `dates`, `total` and its days; markup and CSS from `docs/design/portal-level-1.html`; empty state when there are no attendances at all ("You have no attendance yet. Press Check in to start.").
 - hidden browser messages: `<div class="d-none"><span class="o_hpe_msg" data-key="denied">...</span> ...</div>` for the seven keys of `contracts/routes.md`.
 
 ### Interaction `static/src/interactions/attendance_punch.js` (final code)
@@ -247,11 +247,10 @@ Only `.o_hpe_attendance .o_hpe_punch { min-height: 4rem; font-size: 1.25rem; }` 
 |---|---|---|---|
 | `models/hr_employee.py` | `_hpe_attendance_check` | portal employees have no ACL on `hr.employee`, `hr.attendance`, `hr.work.location` | `self.id`, row lock, allowed-location check, state/action check |
 | `models/hr_employee.py` | `_hpe_allowed_work_locations` | read work locations without ACL | the employee's own `work_location_id`, extra locations and company |
-| `models/hr_employee.py` | `_hpe_attendance_page_values` | read own attendances | domain `employee_id = self.id`, `date` from the first day of the week three weeks ago |
-| `models/hr_employee.py` | `_hpe_attendance_status_card` | read own last attendance | `employee_id = self.id` |
+| `models/hr_employee.py` | `_hpe_attendance_page_values` | read own attendances | domain `employee_id = self.id`, `date` of the month that is shown or today (spec 018) |
 | `models/hr_attendance.py` | `_cron_hpe_clear_old_locations` | scheduled cleanup without user | company retention setting and cutoff date |
 
-`grep -rn "sudo(" addons/hr_portal_eg_attendance` must list exactly these five methods.
+`grep -rn "sudo(" addons/hr_portal_eg_attendance` must list exactly these four methods and the three of `models/hr_employee_shifts.py` (sudo inventory of spec 018); the card has none of its own since spec 018.
 
 ## Test fixtures
 

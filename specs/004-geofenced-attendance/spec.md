@@ -133,8 +133,9 @@ the geofence disabled by default and that the map link points to the coordinates
 ### User Story 4 - Attendance history and worked hours (Priority: P2)
 
 Mona sees on the attendance page her current status, her attendances of today, the total worked
-hours of today and of this week, and her attendances of the last four calendar weeks, one tab per
-week with its dates and total, this week first.
+hours of today and of the month, and her attendances of the weeks of the current month that have
+started, one tab per week with its dates and total, this week first; a button shows the month before
+(since spec 018, C-26; before: the last four calendar weeks).
 
 **Why this priority**: Gives the employee confidence that the punch was recorded and reduces
 questions to HR, but the check-in itself works without it.
@@ -149,9 +150,9 @@ the employee's local date and sums the worked hours.
    listed under "Today" with check-in and check-out times in her timezone and the total of today.
 2. **Given** an attendance started at 00:30 Cairo time (22:30 UTC the day before), **When** she
    opens the page, **Then** it is counted under today, not yesterday.
-3. **Given** Mona has attendances older than the first day of the week three weeks ago, **When** she
-   opens the page, **Then** they are not listed; a week without attendance keeps its tab with the
-   total "0:00".
+3. **Given** Mona has attendances of earlier months, **When** she opens the page, **Then** they are not
+   listed; "Previous month" shows the month before and nothing older; a week without attendance keeps
+   its tab with the total "0:00".
 4. **Given** Mona has no attendance yet, **When** she opens the page, **Then** she sees an empty
    state explaining how to check in.
 5. **Given** Youssef has attendances, **When** Mona opens her page, **Then** none of Youssef's
@@ -223,16 +224,17 @@ remain.
   locations, keeping only active locations of the employee's company.
 - **FR-006**: The portal page `/my/ess/attendance` MUST show the current status (checked in since
   a local time at a location, or checked out), one button for the next action, today's
-  attendances with total worked hours, the total of this week and the last four calendar weeks (four
-  tabs: "This week", "Last week", "2 weeks ago", "3 weeks ago", each with its dates and total),
-  all in the employee's timezone.
+  attendances with total worked hours, the total of the month and its weeks (tabs: "This week" and
+  "Week 1" to "Week 6", each with its dates and total), and the previous month on request, all in the
+  employee's timezone (spec 018, FR-048).
 - **FR-007**: The browser MUST read the position only after the employee presses the button, with
   high accuracy, a 15 second timeout and no cached position, and MUST send latitude, longitude,
   accuracy, the position timestamp and the requested action with the CSRF token.
 - **FR-008**: The server MUST validate in this order and stop at the first failure: action is
   `check_in` or `check_out`; latitude, longitude and accuracy are finite numbers in range; the
   position is not older than 120 s and not more than 60 s in the future; the employee's current
-  state matches the action; at least one allowed location exists; at least one allowed location
+  state matches the action; a check-in is possible now (one a day, working time, no day off: spec 018,
+  FR-037 to FR-046); at least one allowed location exists; at least one allowed location
   is usable; accuracy is within the maximum of the nearest location; distance is within its radius.
   A location with the geofence disabled accepts any valid position.
 - **FR-009**: The server MUST lock the employee before reading the current attendance state so

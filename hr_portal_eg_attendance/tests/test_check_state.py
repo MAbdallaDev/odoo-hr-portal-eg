@@ -47,6 +47,7 @@ class TestCheckState(HpeAttendanceCommon):
         self.assertFalse(attendances.check_out)
 
     def test_check_in_after_check_out_creates_second_attendance(self):
+        self.company_a.hpe_several_check_ins = True
         self.assertEqual(self._hpe_check(self.employee_a)["code"], "checked_in")
         result = self._hpe_check(self.employee_a, action="check_out")
         self.assertEqual(result["code"], "checked_out")

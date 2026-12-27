@@ -76,6 +76,9 @@ _hpe_location_retention_range = models.Constraint(
 `hpe_location_retention_days = fields.Integer(related="company_id.hpe_location_retention_days", readonly=False)`.
 Written only through the settings view, restricted to `group_hpe_manager` (settings `<app>` of spec 002).
 
+Since spec 018 also `hpe_check_in_early_minutes` (0 to 720, default 60) and `hpe_several_check_ins` (off), both with
+`groups="base.group_user"`: data model of spec 018, §6.
+
 ## 5. State machine of the employee's attendance state (native, read only here)
 
 ```text
@@ -83,6 +86,9 @@ checked_out --check_in accepted--> checked_in --check_out accepted--> checked_ou
 checked_in  --check_in--> already_checked_in (no change)
 checked_out --check_out--> not_checked_in (no change)
 ```
+
+Since spec 018 a check-in is also refused outside the working time and after a check-out on the same day, and an open attendance of an
+earlier day counts as `checked_out` for the portal (its contracts/methods.md §12.2 and §12.3).
 
 The state comes from the native `attendance_state` after the employee row lock. Nothing else holds state; rejected
 attempts are not stored.

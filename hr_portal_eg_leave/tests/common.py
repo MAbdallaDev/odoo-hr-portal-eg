@@ -100,6 +100,45 @@ class HpeLeaveMixin:
         )
 
     @classmethod
+    def _hpe_quota(cls, employee, leave_type, hours=8):
+        """Give the employee these hours in every month: the setup of the quickstart.
+
+        They are added at the end of a month and never pile up, so the allocation
+        starts one month before the first month with a quota (spec 018, D28).
+        """
+        plan = cls.env["hr.leave.accrual.plan"].create(
+            {
+                "name": f"HPE quota {employee.name}",
+                "accrued_gain_time": "end",
+                "level_ids": [
+                    Command.create(
+                        {
+                            "added_value": hours,
+                            "added_value_type": "hour",
+                            "frequency": "monthly",
+                            "first_day": "1",
+                            "cap_accrued_time": True,
+                            "maximum_leave": hours,
+                        }
+                    )
+                ],
+            }
+        )
+        this_month = fields.Date.today().replace(day=1)
+        start = (this_month - timedelta(days=1)).replace(day=1)
+        allocation = cls._hpe_allocate(
+            employee,
+            leave_type,
+            0,
+            allocation_type="accrual",
+            accrual_plan_id=plan.id,
+            date_from=start,
+            lastcall=start,
+        )
+        allocation._process_accrual_plans()
+        return allocation
+
+    @classmethod
     def _hpe_monday(cls, weeks=1):
         """Return the Monday `weeks` weeks after the current week."""
         today = fields.Date.today()

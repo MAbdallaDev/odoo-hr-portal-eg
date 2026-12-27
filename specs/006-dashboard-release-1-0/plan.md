@@ -51,7 +51,7 @@ This spec adds no `sudo()`. The cards use methods of specs 004 and 005, listed i
 
 | File | Method | Why sudo | Bound by |
 |---|---|---|---|
-| `hr_portal_eg_attendance/models/hr_employee.py` | `_hpe_attendance_status_card` | portal employee cannot read `hr.employee`/`hr.attendance` | spec 004: `self.sudo()` on the session employee; reads only `last_attendance_id` of that record |
+| `hr_portal_eg_attendance/models/hr_employee.py` | `_hpe_attendance_status_card` | none of its own since spec 018 | delegated to `_hpe_attendance_status()` and `_hpe_allowed_work_locations()` (plans of specs 018 and 004) |
 | `hr_portal_eg_leave/models/hr_employee_dashboard.py` | `_hpe_pending_requests_card` | none of its own: the count comes from 005 `_hpe_pending_leave_count()` (its sudo is in the 005 plan inventory) | delegated |
 | `hr_portal_eg_leave/models/hr_employee_dashboard.py` | `_hpe_leave_balance_card` | balance computed by 005 helper under its own sudo | delegated to `_hpe_annual_leave_balance()` (listed in plan 005) |
 
