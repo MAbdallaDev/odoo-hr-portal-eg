@@ -86,6 +86,8 @@ class HpeContractSheetMixin(HpeArabicMixin):
             image_format == "WEBP"
         ):  # Odoo stores it as it is, Pillow cannot write it here
             content = b"RIFF\x1a\x00\x00\x00WEBPVP8L\x0d\x00\x00\x00/\x00\x00\x00"
+        elif image_format == "SVG":
+            content = b'<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>'
         else:
             image = BytesIO()
             Image.new("RGB", (40, 40), (10, 90, 160)).save(image, image_format)
@@ -287,7 +289,12 @@ class TestContractPdf(HpeContractSheetMixin, HpeProfileHttpCommon):
         self.assertFalse(self.rendered)
 
     def test_logo_formats(self):
-        for image_format, drawn in (("PNG", True), ("JPEG", True), ("WEBP", False)):
+        for image_format, drawn in (
+            ("PNG", True),
+            ("JPEG", True),
+            ("WEBP", False),
+            ("SVG", False),
+        ):
             with self.subTest(format=image_format):
                 self._set_logo(image_format)
                 sheet = self._sheet(self._pdf_html())

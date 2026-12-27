@@ -379,6 +379,8 @@ class TestHeaderMenu(HpeHeaderPageMixin, HpeAccessHttpCommon):
         self.assertEqual(("Apps", "/odoo") in items, backend)
         # Internal users keep both cards of /my instead.
         self.assertEqual(("Addresses", "/my/addresses") in items, not backend)
+        security = ("Connection & Security", "/my/security")
+        self.assertEqual(security in items, not backend)
         self.assertNotIn("/my/ess/profile", [address for _text, address in items])
         [toggle] = header.xpath(".//a[@data-bs-toggle='dropdown']")
         # Odoo cuts a long user name.
