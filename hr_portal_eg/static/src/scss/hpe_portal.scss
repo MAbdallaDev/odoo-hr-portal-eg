@@ -254,8 +254,7 @@ body:has(.o_hpe_page, .o_hpe_brand_name) header .navbar a.o_hpe_account:focus-vi
 }
 
 .o_hpe_welcome .o_hpe_welcome_title,
-.o_hpe_welcome .o_hpe_welcome_job,
-.o_hpe_welcome .o_hpe_welcome_company {
+.o_hpe_welcome .o_hpe_welcome_job {
   font-size: 0.75rem;
   font-weight: 400;
 }
@@ -588,8 +587,7 @@ a.o_hpe_card:hover {
   }
 
   .o_hpe_welcome .o_hpe_welcome_title,
-  .o_hpe_welcome .o_hpe_welcome_job,
-  .o_hpe_welcome .o_hpe_welcome_company {
+  .o_hpe_welcome .o_hpe_welcome_job {
     font-size: 0.875rem;
   }
 

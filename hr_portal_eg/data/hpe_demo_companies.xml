@@ -117,8 +117,8 @@
         <field name="address_id" ref="base.main_partner" />
     </record>
     <record id="hpe_work_location_minya" model="hr.work.location">
-        <field name="name">Minya Branch</field>
-        <field name="hpe_name_ar">فرع المنيا</field>
+        <field name="name">Minya</field>
+        <field name="hpe_name_ar">المنيا</field>
         <field name="location_type">office</field>
         <field name="company_id" ref="hpe_company_nile_heights" />
         <field name="address_id" ref="base.main_partner" />

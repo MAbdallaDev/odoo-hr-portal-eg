@@ -55,7 +55,7 @@ make run DB=hrp_demo
 3. Request an authorization for next Sunday, 09:00 to 11:00: the list says ساعتان. Then ask for annual leave on that Sunday: the message names the
    authorization with its date, hours and قيد الموافقة.
 4. Ask for half a day of unpaid leave: the preview and the list say نصف يوم. Switch to English: "Half a day".
-5. Attendance: the allowed locations are Cairo HQ and Minya Branch. In Minya, or with the sensor on 28.1099, 30.7503, check-in works.
+5. Attendance: the allowed locations are Cairo HQ and Minya. In Minya, or with the sensor on 28.1099, 30.7503, check-in works.
 
 ## 6. The contract as a sheet and a PDF (US8)
 

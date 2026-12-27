@@ -110,6 +110,20 @@ their English or Arabic form from the language of the page until T008. Tests are
   Evidence: before the change 3 failed of 2 tests (with subtests); after it the whole core addon in three parallel parts, 616 tests, 0 failed
   (the 12 tests of the theme colours and contrast ran on the installed database: a copy has no files of the assets). `make lint` passed. 2026-12-27
 
+- [X] T017 [US4] The welcome box without the company (spec.md, decision 13): `hr_portal_eg/views/portal_templates.xml`, `hpe_portal.scss`.
+  Test: `test_welcome_values`, `test_job_in_its_own_line`, `test_company_b_header`, `TestLogicalProperties`
+  Covers: the maintainer's note C-38 of 2026-12-27.
+  Evidence: 2026-12-27. All tests of the core addon with the gate below; on the demo the box says "بوابة الموظف", the greeting and the job.
+- [X] T018 The demo location "Minya" (C-37): `hr_portal_eg/data/hpe_demo_companies.xml`. The record is `noupdate`: an older demo database keeps the old name.
+  Test: `make demo-test`
+  Covers: the maintainer's note C-37 of 2026-12-27.
+  Evidence: 2026-12-27. `make demo-test`: 0 failed of 37.
+- [X] T019 A balance goes down with the approval (spec.md, decision 14): `hr_portal_eg_leave/models/hr_employee.py`, `hr_employee_dashboard.py`, `views/portal_templates.xml`.
+  Test: `TestBalances`, `TestAnnualBalance`, `TestDashboardCard`, `test_pending_days_on_the_page_and_the_form`, `test_pending_days_cannot_be_asked_for_twice`
+  Covers: the maintainer's note C-39 of 2026-12-27; resolves G-L1-081.
+  Evidence: 2026-12-27. Gate of T017 to T019 on clones of one fresh database: 1389 tests of the three addons (623, 398, 368), clean logs, coverage 99 / 100 / 100 %. Two old tests had the
+  old number (`test_same_number_everywhere`, `test_cards_of_each_persona` of the demo): changed, then 0 failed of 21 and of 37. `make lint` clean.
+
 ## Phase 4: After 018
 
 Only after `018-level-1-changes` has been merged into this branch.

@@ -72,7 +72,7 @@ The first release: level 1, the three addons `hr_portal_eg`, `hr_portal_eg_atten
 - `hr_portal_eg_attendance`: company setting "Location retention" (0-3650 days, default 0 keeps) and a daily
   scheduled action that clears the coordinates, location text, IP address and accuracy of older attendances
   (times, browser, matched location and distance stay; G-L1-120).
-- `hr_portal_eg_attendance`: demo geofences of Cairo HQ, Alexandria Branch, Riyadh Office and Minya Branch (an extra
+- `hr_portal_eg_attendance`: demo geofences of Cairo HQ, Alexandria Branch, Riyadh Office and Minya (an extra
   location of Mostafa), the attendance officer group for Hala, closed portal attendances of Mona and Youssef on the three previous working
   days, and the schedule "Demo: every day, any time", given to nobody, to try the page on a day off or at night.
 - Demo data: an older demo database is not completed by an update. Make a new one with `make demo`; real data is not affected.
@@ -87,6 +87,8 @@ The first release: level 1, the three addons `hr_portal_eg`, `hr_portal_eg_atten
   length (default 1 to 3 hours); the field "Available on Employee Portal" on the time off type.
 - `hr_portal_eg_leave`: the dashboard tile "Time Off" and two cards: the balance of the annual leave type (no card
   without one) and the number of requests that wait for approval.
+- `hr_portal_eg_leave`: a balance goes down when a request is approved. Until then the card names the pending amount ("5 days pending approval"), and
+  the form shows what can still be requested.
 - `hr_portal_eg_leave`: durations and balances are written as people say them, with the right Arabic form: "Half a day", "2 days", "1:30
   hours" (يومان, 3 أيام, 11 يومًا).
 - `hr_portal_eg_leave`: a request on time that is taken is refused with the name of the own request in the way: its type or

@@ -286,4 +286,4 @@ Demo data is loaded only with demo data enabled. Passwords are `demo` in the dem
 Companies: "Nile Heights Developments" (Cairo, EGP) and "Nile Heights KSA" (Riyadh, SAR).
 Work locations (`hr.work.location`, geofence enabled unless noted):
 Cairo HQ `30.0712, 31.0175` radius 150 m; Alexandria Branch `31.2001, 29.9187` radius 200 m;
-Riyadh Office `24.7136, 46.6753` radius 150 m; Minya Branch `28.1099, 30.7503` radius 5000 m; Home (`location_type = 'home'`, geofence disabled).
+Riyadh Office `24.7136, 46.6753` radius 150 m; Minya `28.1099, 30.7503` radius 5000 m; Home (`location_type = 'home'`, geofence disabled).

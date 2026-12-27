@@ -129,7 +129,7 @@ Mostafa reads durations in correct Arabic, and a refused request tells him which
    leave and nothing else; the authorization has its own form.
 2. **Then** Mona, Youssef, Mostafa and Ahmed have a balance for annual and for casual leave.
 3. **Then** both demo companies show the wave logo of the mockup; a company without a logo still shows its initials.
-4. **Then** Mostafa may check in at Cairo HQ and at the Minya Branch.
+4. **Then** Mostafa may check in at Cairo HQ and at Minya.
 
 ### User Story 8 - My contract as one sheet and as a PDF (Priority: P2, third round)
 
@@ -253,7 +253,7 @@ As an employee I want to read my contract details as one document and download i
 - **FR-024**: Entries that other addons add to Odoo's own account menu MUST stay for customers and employees without access.
 - **FR-025**: The name in the header MUST follow FR-013 for every employee, with or without access. A person without an employee record keeps the
   name of the login.
-- **FR-026**: The dashboard MUST show the company in a line of its own, apart from job and department.
+- **FR-026**: The dashboard MUST show the company in a line of its own, apart from job and department. (Replaced by spec 019, decisions 12 and 13: the job only.)
 - **FR-027**: The rows of the working schedule MUST begin with the first day of the week of the language (`res.lang.week_start`).
 - **FR-028**: Durations and balances of time off MUST be built from the numbers when the page is shown, in the language of the page, with the
   correct Arabic form for half a unit, 1, 2, 3 to 10 and 11 or more.
@@ -262,7 +262,7 @@ As an employee I want to read my contract details as one document and download i
 - **FR-030**: The demo MUST offer only annual, casual, sick, unpaid, maternity, Hajj and bereavement leave and the authorization on the portal, with
   Arabic names. No native type is deleted or archived. Each demo employee with access MUST have a balance for annual and casual leave.
 - **FR-031**: Both demo companies MUST have the logo of the mockup, drawn by a script.
-- **FR-032**: The demo MUST have the work location "Minya Branch" with the largest allowed radius and accuracy, as extra location of Mostafa.
+- **FR-032**: The demo MUST have the work location "Minya" with the largest allowed radius and accuracy, as extra location of Mostafa.
 - **FR-033**: My Contract MUST be one sheet: company, date of issue, title, five numbered parts (parties, job, contract period, working hours as a
   table in the order of FR-027 with the second hours after "or", wage) and the note. The wage part MUST be absent, heading included, when
   `hpe_show_wage` is off or no wage is recorded. It MUST fit a screen of 360 px.

@@ -66,11 +66,6 @@
                     <p t-if="header['job_title']" class="o_hpe_welcome_job mb-0">
                         <bdi t-out="header['job_title']" />
                     </p>
-                    <!-- On its own: company names are not translated, and two directions in one
-                         line read in the wrong order. -->
-                    <p t-if="header['company']" class="o_hpe_welcome_company mb-0">
-                        <bdi t-out="header['company']" />
-                    </p>
                 </div>
                 <div class="o_hpe_cards row g-2 mb-3" t-if="hpe_cards">
                     <div class="col-6" t-foreach="hpe_cards" t-as="card">

@@ -140,6 +140,8 @@ Internal users, visitors and pages drawn by `website` keep the header and footer
 | 10 | Names of the languages | Odoo's own ("English (US)") | short names of ours |
 | 11 | A choice in the menu | the menu stays open | it closes after each press |
 | 12 | The welcome line of the dashboard | the job only (the maintainer, 2026-12-27); the department has a page of its own | job and department, as in FR-026 of spec 018 |
+| 13 | The company in the welcome box | not shown (the maintainer, 2026-12-27): the header names it. Replaces FR-026 of spec 018 | a line of its own |
+| 14 | When a balance goes down | when the request is approved (the maintainer, 2026-12-27); the pending amount stands below it, and the form shows what can still be requested. Replaces a part of FR-002 and FR-018 of spec 005 | when it is sent |
 
 ## Out of scope
 

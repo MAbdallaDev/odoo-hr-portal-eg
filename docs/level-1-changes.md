@@ -91,6 +91,9 @@ Built in [spec 019](../specs/019-dark-mode/spec.md) (decisions 7 to 12, tasks T0
 | C-34 | The header menu in one design (design A) | A button for dark mode in the header, the name with a caret, the language in the footer | One round button "My account"; its menu has the name and job, My Profile, Password, Language, Appearance (Light, Dark, Auto) and Log out. Omar and Sara have the same button with Odoo's menu and Language | done |
 | C-35 | A footer of one line | Two blocks, with the language | "© company · Powered by Odoo" for a portal user; visitors keep the language in the footer | done |
 | C-36 | The welcome line without the department | Job, department and company | The job only, and the company in its own line | done |
+| C-37 | The demo location is called "Minya" (المنيا) | "Minya Branch" (فرع المنيا), from C-23 | Only the name; radius and accuracy stay | done |
+| C-38 | The welcome box without the company | The company under the job, and in the header above it | The header names it on every page | done |
+| C-39 | A balance is reduced when a request is approved, not when it is sent | Pending requests were taken off at once: 14 days became 9 | The cards show 14 days and "5 days pending approval"; the form shows what can still be requested (9), because Odoo refuses the same days twice. "Left this month" of an authorization still counts pending requests (C-33) | done |
 
 ## Order
 
