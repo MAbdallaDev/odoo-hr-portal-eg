@@ -107,16 +107,45 @@ class TestCheckWindow(HpeShiftCommon):
         self.assertEqual(len(self._hpe_attendances()), 1)
         self.assertCode(self._hpe_check_at("2026-12-17 08:00"), "checked_in")
 
-    def test_check_in_of_hr_counts(self):
-        # Before the window opens: the date of the attendance decides
+    def _hr_record(self, start, stop):
         self.env["hr.attendance"].create(
             {
                 "employee_id": self.employee_a.id,
-                "check_in": self._hpe_at("2026-12-16 05:00"),
-                "check_out": self._hpe_at("2026-12-16 06:00"),
+                "check_in": self._hpe_at(start),
+                "check_out": self._hpe_at(stop),
             }
         )
-        self.assertCode(self._hpe_check_at("2026-12-16 08:00"), "already_today")
+
+    def test_check_in_of_hr_counts(self):
+        self._hr_record("2026-12-16 07:30", "2026-12-16 09:00")
+        self.assertCode(self._hpe_check_at("2026-12-16 10:00"), "already_today")
+
+    def test_record_outside_the_window_keeps_the_shift(self):
+        # A training before work does not use up the shift (F-03 of the review)
+        self._hr_record("2026-12-16 05:00", "2026-12-16 06:00")
+        self.assertCode(self._hpe_check_at("2026-12-16 08:00"), "checked_in")
+        self._hpe_check_at("2026-12-16 16:00", "check_out")
+        self.assertCode(self._hpe_check_at("2026-12-16 16:00"), "already_today")
+
+    def test_corrected_check_in_before_the_window_counts(self):
+        # HR moved the check-in to 06:50; the shift is still the same one
+        self._hr_record("2026-12-16 06:50", "2026-12-16 12:00")
+        self.assertCode(self._hpe_check_at("2026-12-16 13:00"), "already_today")
+
+    def test_training_at_noon_before_a_night_shift(self):
+        self.employee_a.resource_calendar_id = self._hpe_schedule(NIGHT_LINES)
+        self._hr_record("2026-12-14 12:00", "2026-12-14 14:00")
+        self.assertCode(self._hpe_check_at("2026-12-14 21:50"), "checked_in")
+
+    def test_records_are_read_in_order_of_time(self):
+        # Around the clock: 23:30 belongs to Wednesday, because 10:00 took Tuesday,
+        # also when HR enters 10:00 afterwards
+        self.employee_a.resource_calendar_id = self._hpe_schedule(
+            [(day, 0, 24) for day in "0123456"]
+        )
+        self._hr_record("2026-12-15 23:30", "2026-12-15 23:40")
+        self._hr_record("2026-12-15 10:00", "2026-12-15 11:00")
+        self.assertCode(self._hpe_check_at("2026-12-16 10:00"), "already_today")
 
     def test_absence_record_of_odoo_does_not_count(self):
         self.env["hr.attendance"].create(

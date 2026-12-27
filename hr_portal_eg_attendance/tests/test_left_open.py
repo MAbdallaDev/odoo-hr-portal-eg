@@ -14,6 +14,7 @@ from .common import NIGHT_LINES, HpeShiftCommon
 
 TUESDAY = "2026-12-15"
 WEDNESDAY = "2026-12-16"
+DAILY_MORNINGS = [(day, 0, 9) for day in "0123456"]
 HR_EMPLOYEE = "odoo.addons.hr_attendance.models.hr_employee.HrEmployee"
 
 
@@ -187,6 +188,105 @@ class TestLeftOpen(HpeLeftOpenCase):
         old = self._forget(f"{TUESDAY} 23:10")
         self.assertEqual(self._status(f"{TUESDAY} 23:20")["open"], old)
         self.assertEqual(self._status(f"{WEDNESDAY} 20:00")["open"], old)
+
+    def _schedule(self, *lines):
+        self.employee_a.resource_calendar_id = self._hpe_schedule(list(lines))
+
+    def assertOpen(self, moment, attendance):
+        """At this moment the person is at work and may check out."""
+        status = self._status(moment)
+        self.assertEqual(status["open"], attendance, moment)
+        self.assertFalse(status["missed"], moment)
+
+    def test_shift_of_16_hours_can_check_out(self):
+        # 17:00 to 09:00 of the next day (F-01 of the review)
+        self._schedule(*[(day, 17, 24) for day in "0123456"], *DAILY_MORNINGS)
+        old = self._forget("2026-12-14 16:45")
+        for moment in ("2026-12-15 08:50", "2026-12-15 09:00", "2026-12-15 09:10"):
+            self.assertOpen(moment, old)
+        self.assertEqual(
+            self._hpe_check_at("2026-12-15 09:10", "check_out")["code"], "checked_out"
+        )
+        self.assertEqual(self._hpe_check_at("2026-12-15 16:30")["code"], "checked_in")
+
+    def test_shift_of_16_hours_forgotten(self):
+        # Four hours of overtime after a long shift; then it is forgotten
+        self._schedule(*[(day, 17, 24) for day in "0123456"], *DAILY_MORNINGS)
+        old = self._forget("2026-12-14 16:45")
+        self.assertOpen("2026-12-15 13:00:00", old)
+        self.assertEqual(self._status("2026-12-15 13:00:01")["left_open"], old)
+
+    def test_duty_of_24_hours(self):
+        # 08:00 to 08:00 of the next day, on Monday and Wednesday
+        self._schedule(("0", 8, 24), ("1", 0, 8), ("2", 8, 24), ("3", 0, 8))
+        old = self._forget("2026-12-14 07:30")
+        for moment in ("2026-12-15 00:30", "2026-12-15 08:00", "2026-12-15 12:00:00"):
+            self.assertOpen(moment, old)
+        self.assertEqual(self._status("2026-12-15 12:00:01")["left_open"], old)
+        self.assertEqual(
+            self._hpe_check_at("2026-12-15 08:15", "check_out")["code"], "checked_out"
+        )
+        self.assertEqual(self._hpe_check_at("2026-12-15 08:20")["code"], "too_late")
+        self.assertEqual(self._hpe_check_at("2026-12-16 08:00")["code"], "checked_in")
+
+    def test_shift_of_20_hours_forgotten(self):
+        # 08:00 to 04:00: the next check-in opens three hours after the end
+        self._schedule(
+            *[(day, *hours) for day in "0123456" for hours in ((8, 24), (0, 4))]
+        )
+        old = self._forget("2026-12-14 08:00")
+        for moment in ("2026-12-15 04:00", "2026-12-15 06:59:59"):
+            self.assertOpen(moment, old)
+        self.assertEqual(self._status("2026-12-15 07:00")["left_open"], old)
+        self.assertEqual(self._hpe_check_at("2026-12-15 07:30")["code"], "checked_in")
+        self.assertLess(old.worked_hours, 0.001)
+
+    def test_next_check_in_opens_before_the_end(self):
+        # 08:00 to 07:30: the next one opens at 07:00, while the person is at work
+        self._schedule(
+            *[(day, *hours) for day in "0123456" for hours in ((8, 24), (0, 7.5))]
+        )
+        old = self._forget("2026-12-14 08:00")
+        for moment in ("2026-12-15 07:10", "2026-12-15 07:40"):
+            self.assertOpen(moment, old)
+        self.assertEqual(
+            self._hpe_check_at("2026-12-15 07:40", "check_out")["code"], "checked_out"
+        )
+
+    def test_schedule_around_the_clock(self):
+        # The demo schedule "every day, any time"
+        self._schedule(*[(day, 0, 24) for day in "0123456"])
+        old = self._forget("2026-12-14 23:50")
+        for moment in ("2026-12-15 00:01", "2026-12-15 08:00", "2026-12-15 15:50:00"):
+            self.assertOpen(moment, old)
+        self.assertEqual(self._status("2026-12-15 15:50:01")["left_open"], old)
+        # On the working day itself there is no limit, as with a flexible schedule
+        self.assertEqual(
+            self._hpe_check_at("2026-12-15 07:00", "check_out")["code"], "checked_out"
+        )
+
+    def test_start_at_midnight_forgotten(self):
+        # The next shift opens at 23:00, still on the working day of the last one (F-02)
+        self._schedule(*[(day, 0, 8) for day in "0123456"])
+        old = self._forget("2026-12-13 23:10")
+        self.assertOpen("2026-12-14 12:00", old)
+        self.assertOpen("2026-12-14 22:59:59", old)
+        status = self._status("2026-12-14 23:05")
+        self.assertEqual((status["left_open"], status["refusal"]), (old, False))
+        self.assertEqual(
+            self._hpe_check_at("2026-12-14 23:05", "check_out")["code"],
+            "missed_check_out",
+        )
+        self.assertEqual(self._hpe_check_at("2026-12-14 23:05")["code"], "checked_in")
+        self.assertEqual(old.out_mode, "technical")
+        self.assertLess(old.worked_hours, 0.001)
+
+    def test_overtime_when_the_next_day_opens_early(self):
+        # With 720 minutes the shift of tomorrow opens at 20:00 today
+        self.company_a.hpe_check_in_early_minutes = 720
+        old = self._forget(f"{TUESDAY} 08:00")
+        self.assertOpen(f"{TUESDAY} 21:30", old)
+        self.assertEqual(self._status(f"{WEDNESDAY} 00:00:01")["left_open"], old)
 
     def test_later_record_of_hr(self):
         old = self._forget("2026-12-14 08:00")

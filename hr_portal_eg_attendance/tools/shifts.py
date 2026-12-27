@@ -77,14 +77,46 @@ def work_days(check_ins, shifts):
     It is the day of the first shift whose window holds the check-in and that has
     no attendance yet, else of the first one that holds it, else the date (D22).
     """
-    days = []
+    days, taken = [], set()
     for check_in, day in check_ins:
         held = [shift["day"] for shift in shifts if holds(shift, check_in)]
-        free = [shift_day for shift_day in held if shift_day not in days]
+        free = [shift_day for shift_day in held if shift_day not in taken]
+        taken.update((free or held)[:1])
         days.append((free or held or [day])[0])
     return days
+
+
+def work_end(day, shifts, early):
+    """The end of the work that begins with the shift of a day; None without a shift.
+
+    A duty of 24 hours is two shifts that touch, so the next ones are followed as long
+    as they do. `early` is the time that a window opens before the work.
+    """
+    end = None
+    for shift in shifts:
+        opens, closes = shift["windows"][0][0], shift["windows"][-1][1]
+        if shift["day"] == day:
+            end = closes
+        elif end and opens + early - end > TOUCH:
+            break
+        elif end:
+            end = closes
+    return end
+
+
+def next_minute(moment):
+    """The moment itself when it is a full minute, else the next one."""
+    full = moment.replace(second=0, microsecond=0)
+    return moment if moment == full else full + timedelta(minutes=1)
 
 
 def holds(shift, moment):
     """True when a window of the shift holds the moment, both ends included."""
     return any(opens <= moment <= closes for opens, closes in shift["windows"])
+
+
+def overlaps(shift, start, stop):
+    """True when an attendance begins or goes on inside a window of the shift."""
+    return holds(shift, start) or any(
+        start < opens < (stop or start) for opens, _closes in shift["windows"]
+    )

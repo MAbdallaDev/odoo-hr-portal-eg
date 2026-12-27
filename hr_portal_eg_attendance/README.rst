@@ -39,9 +39,15 @@ When a check-in is possible:
   work on such a day in the Attendances app.
 - With a flexible schedule or without one there is no fixed time; a public
   holiday and a full day of approved time off still count.
-- Check-out has no limit at the end of the day, because of overtime. Recorded
-  time is not approved overtime: when Odoo counts extra hours, set "Extra Hours
-  Validation" to "Approved by Manager".
+- The timezone of the employee and of the working schedule must be the same.
+  Otherwise a day off does not cover the day, and check-in stays open.
+- For a night shift enter time off for both dates: Odoo takes away only the hours
+  of the date.
+- Check-out has no limit at the end of the day, because of overtime: it is possible
+  until the shift has ended, and then until the next check-in opens (at most 16
+  hours after the check-in or 4 hours after a long shift). Recorded time is not
+  approved overtime: when Odoo counts extra hours, set "Extra Hours Validation" to
+  "Approved by Manager".
 
 Forgotten check-out:
 

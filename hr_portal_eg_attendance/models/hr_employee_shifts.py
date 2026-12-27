@@ -17,11 +17,16 @@ from ..tools.shifts import (
     group_shifts,
     holds,
     merge_periods,
+    next_minute,
+    overlaps,
     work_days,
+    work_end,
 )
 
 # Odoo itself suspects an error in an attendance that is longer (D24)
 HPE_OPEN_HOURS = 16
+# After the end of a long shift a check-out stays possible for this time (D24)
+HPE_OVERTIME_HOURS = 4
 HPE_MISSED_LIMIT = 3
 HPE_SHIFT_DAYS = 2
 # The first shift that is read may open up to two days before its own day
@@ -95,12 +100,19 @@ class HrEmployee(models.Model):
                 current = attendance
             else:
                 left_open = attendance
+        # A record of HR outside the hours of a shift does not use it up (FR-037)
+        used = {
+            shift["day"]
+            for shift in shifts[0]
+            for attendance, day in zip(attendances, days, strict=True)
+            if shift["day"] == day
+            and overlaps(shift, attendance.check_in, attendance.check_out)
+        }
         return {
             "state": "checked_in" if current else "checked_out",
             "open": current,
             "left_open": left_open,
-            "refusal": not current
-            and employee._hpe_check_in_refusal(*shifts, set(days)),
+            "refusal": not current and employee._hpe_check_in_refusal(*shifts, used),
             "missed": employee._hpe_missed_dates(left_open),
             "last": attendances.filtered("check_out")[-1:],
         }
@@ -108,20 +120,36 @@ class HrEmployee(models.Model):
     def _hpe_is_current(self, attendance, day, shifts):
         """True while an open attendance of a working day can be checked out (D24).
 
-        On its working day always; after it at most HPE_OPEN_HOURS and only until the
-        next check-in opens. A flexible schedule has no such opening.
+        Always until its shift has ended. After that a check-out is overtime until
+        the next check-in opens, and at most HPE_OPEN_HOURS after the check-in; on
+        the working day itself only both together end it.
         """
-        if day >= self._hpe_today():
-            return True
         now = fields.Datetime.now()
-        if now - attendance.check_in > timedelta(hours=HPE_OPEN_HOURS):
-            return False
+        same_day = day >= self._hpe_today()
+        limit = attendance.check_in + timedelta(hours=HPE_OPEN_HOURS)
+        early = timedelta(minutes=self.company_id.hpe_check_in_early_minutes)
         calendar = self._hpe_today_calendar()
-        if not calendar or calendar.flexible_hours:
-            return True
-        return not any(
-            shift["day"] > day and shift["windows"][0][0] <= now for shift in shifts
+        end = work_end(day, shifts, early)
+        # Without hours, or around the clock, no end says when the work is over
+        endless = end and end - attendance.check_in > DAY + early
+        if not calendar or calendar.flexible_hours or endless:
+            return same_day or now <= limit
+        overtime = attendance.check_in
+        if end:
+            if now <= end:
+                return True
+            overtime = end + timedelta(hours=HPE_OVERTIME_HOURS)
+            limit = max(limit, overtime)
+        # A check-in that opens before the end of this shift says nothing yet
+        opened = any(
+            shift["day"] > day
+            and shift["windows"][0][0] <= now
+            and (not end or shift["windows"][0][0] > end or now > overtime)
+            for shift in shifts
         )
+        if same_day:
+            return now <= limit or not opened
+        return now <= limit and not opened
 
     def _hpe_missed_dates(self, left_open):
         """The dates of the last forgotten check-outs, the newest first.
@@ -263,12 +291,12 @@ class HrEmployee(models.Model):
             if not left:
                 result.append(self._hpe_absence_reason(hours, absences))
                 continue
-            windows = [(left[0][0] - early, left[-1][1])]
+            windows = [(next_minute(left[0][0]) - early, left[-1][1])]
             more = second.get(day)
             if more:
                 more = cut(more, extend_absences(periods, hours, more))
             if more:
-                windows.append((more[0][0] - early, more[-1][1]))
+                windows.append((next_minute(more[0][0]) - early, more[-1][1]))
             result.append(merge_periods(windows))
         return result
 

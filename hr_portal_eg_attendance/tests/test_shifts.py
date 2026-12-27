@@ -390,6 +390,15 @@ class TestShiftAbsences(HpeShiftCase):
         self.assertEqual(self._wednesday(), "public_holiday")
 
     @freeze_time(NOON)
+    def test_opening_is_a_full_minute(self):
+        # The rest of a night shift after a day off: 11:00 PM, not 10:59 PM (F-05)
+        self.employee_a.resource_calendar_id = self._hpe_schedule(NIGHT_LINES)
+        self._absence("2026-12-16 00:00", "2026-12-16 23:59:59")
+        self.assertEqual(
+            self._wednesday(), [self._window("2026-12-16 23:00", "2026-12-17 06:00")]
+        )
+
+    @freeze_time(NOON)
     def test_holiday_of_another_schedule_or_company_ignored(self):
         other = self._hpe_schedule([("2", 8, 16)])
         day = ("2026-12-16 00:00", "2026-12-17 00:00")
