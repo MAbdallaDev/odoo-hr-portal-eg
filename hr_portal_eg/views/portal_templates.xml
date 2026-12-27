@@ -63,17 +63,8 @@
                     <p class="o_hpe_welcome_name mb-1">
                         Welcome, <bdi t-out="header['name']" />
                     </p>
-                    <p
-            t-if="header['job_title'] or header['department']"
-            class="o_hpe_welcome_job mb-0"
-          >
-                        <t t-if="header['job_title']">
-                            <bdi t-out="header['job_title']" />
-                        </t>
-                        <t t-if="header['department']">
-                            <t t-if="header['job_title']"> · </t>
-                            <bdi t-out="header['department']" />
-                        </t>
+                    <p t-if="header['job_title']" class="o_hpe_welcome_job mb-0">
+                        <bdi t-out="header['job_title']" />
                     </p>
                     <!-- On its own: company names are not translated, and two directions in one
                          line read in the wrong order. -->

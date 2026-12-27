@@ -103,6 +103,12 @@ their English or Arabic form from the language of the page until T008. Tests are
   744 values, 0 failures, lowest text contrast 6.24, rows at least 44 px, button 44 by 44 px, footer on one line, nothing wider than the
   screen. The page run again -> 94 views, 3304 values, 0 failures, 4.53. They found the stylesheet not compiling (`min()` in SCSS; the
   contrast tests now fail on that) and the Arabic footer on two lines, both fixed. 2026-12-27
+- [X] T016 [US4] The welcome line of the dashboard names the job only (spec.md, decision 12): `hr_portal_eg/views/portal_templates.xml`.
+  `_hpe_portal_header_values` keeps its four values: they are a contract of spec 001.
+  Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg.test_welcome_values,/hr_portal_eg.test_company_in_its_own_line`
+  Covers: the maintainer's note of 2026-12-27; replaces a part of FR-026 of spec 018.
+  Evidence: before the change 3 failed of 2 tests (with subtests); after it the whole core addon in three parallel parts, 616 tests, 0 failed
+  (the 12 tests of the theme colours and contrast ran on the installed database: a copy has no files of the assets). `make lint` passed. 2026-12-27
 
 ## Phase 4: After 018
 

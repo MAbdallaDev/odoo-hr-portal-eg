@@ -139,6 +139,7 @@ Internal users, visitors and pages drawn by `website` keep the header and footer
 | 9 | Appearance on a page that stays light (`/my/account`, 404) | not shown: the choice would change nothing there | shown everywhere |
 | 10 | Names of the languages | Odoo's own ("English (US)") | short names of ours |
 | 11 | A choice in the menu | the menu stays open | it closes after each press |
+| 12 | The welcome line of the dashboard | the job only (the maintainer, 2026-12-27); the department has a page of its own | job and department, as in FR-026 of spec 018 |
 
 ## Out of scope
 

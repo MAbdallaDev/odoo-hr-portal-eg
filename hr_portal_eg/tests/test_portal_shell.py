@@ -431,6 +431,7 @@ class TestPortalShell(HpeAccessHttpCommon):
 
         page, _response = self._render()
 
+        # The department has a page of its own; the welcome names the job only.
         welcome = page.xpath(_has_class("div", "o_hpe_welcome"))
         self.assertEqual(len(welcome), 1)
         text = " ".join(welcome[0].text_content().split())
@@ -438,17 +439,15 @@ class TestPortalShell(HpeAccessHttpCommon):
         self.assertIn("Welcome", text)
         self.assertIn(self.employee_a.name, text)
         self.assertIn("HPE Welcome Job", text)
-        self.assertIn("HPE Welcome Dept", text)
+        self.assertNotIn("HPE Welcome Dept", text)
         self.assertIn(self.company_a.name, text)
 
     def test_company_in_its_own_line(self):
         """An English company name between Arabic words would look reversed."""
         department = self.env["hr.department"].create({"name": "HPE Welcome Dept"})
         cases = (
-            ("HPE Welcome Job", department, "HPE Welcome Job · HPE Welcome Dept"),
-            (False, department, "HPE Welcome Dept"),
-            ("HPE Welcome Job", self.env["hr.department"], "HPE Welcome Job"),
-            (False, self.env["hr.department"], None),
+            ("HPE Welcome Job", department, "HPE Welcome Job"),
+            (False, department, None),
         )
         self._hpe_login("hpe_emp_a")
         for job, own_department, expected in cases:
