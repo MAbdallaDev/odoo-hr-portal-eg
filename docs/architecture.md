@@ -857,7 +857,8 @@ Mobile-first, one column on phones, centred and wider on desktop:
 
 - The look (colours, sizes, card tones) is in `docs/design/design-guide.md`.
 - Cards: `row g-2` with `col-6` per card; tiles: `row g-2` with `col-4` per tile (three columns
-  also on phones, icon above label). Logical spacing classes only.
+  also on phones, icon above label; from level 2 two columns below 768 px, label beside the icon).
+  Logical spacing classes only.
 - The mockup's "documents" counter needs the Enterprise Documents app (level 4); levels 1-3 show
   three cards (gap G-GEN-014), and from level 2 the "My Assets" tile has the number of assets as
   its badge (G-GEN-018). Level 3 adds "Requests to correct" on the days it is needed (spec 015).

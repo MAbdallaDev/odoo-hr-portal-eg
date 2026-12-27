@@ -1502,7 +1502,7 @@ function renderScreen({page, lang, state, theme}) {
         <p class="o_hpe_welcome_name mb-1">${t("Welcome,", "مرحبًا،")} ${bdi("Mostafa Abdalla")}</p>
         <p class="o_hpe_welcome_job mb-0">${(level > 1 ? ["Sales Representative"] : ["Sales Representative", "Sales", "Nile Heights Developments"]).map(bdi).join(" · ")}</p></div>
       ${cards.length ? `<div class="o_hpe_cards row g-2 mb-3">${cards.join("")}</div>` : ""}
-      ${tiles.length ? `<div class="o_hpe_tiles row g-2${level > 1 ? ` o_hpe_tiles_${state}` : ""}">${tiles.map(([i, n, k, count, tone]) => `<div class="col-4"><a href="#" data-go="${k}" class="o_hpe_tile"><i class="fa ${i}" aria-hidden="true"></i><span>${n}</span>${count ? `<span class="badge text-bg-${tone} o_hpe_count">${count}</span>` : ""}</a></div>`).join("")}</div>`
+      ${tiles.length ? `<div class="o_hpe_tiles row g-2${level > 1 ? " o_hpe_tiles_beside" : ""}">${tiles.map(([i, n, k, count, tone]) => `<div class="col-4"><a href="#" data-go="${k}" class="o_hpe_tile"><i class="fa ${i}" aria-hidden="true"></i><span>${n}</span>${count ? `<span class="badge text-bg-${tone} o_hpe_count">${count}</span>` : ""}</a></div>`).join("")}</div>`
         : empty(t("Nothing to show yet", "لا يوجد ما يُعرض بعد"), t("No services are available for you yet. Please contact HR.", "لا توجد خدمات متاحة لك حتى الآن. تواصل مع الموارد البشرية."))}
     </div>`;
   }
@@ -1639,13 +1639,12 @@ function renderScreen({page, lang, state, theme}) {
 }
 // Only the planned dashboards use these rules; the specs of levels 2 and 3 decide what becomes real.
 const PLAN_CSS = `.o_hpe_tile .o_hpe_count{position:absolute;inset-block-start:.375rem;inset-inline-start:calc(50% + .75rem);min-inline-size:1.375rem;border:2px solid var(--o-hpe-surface);border-radius:1rem}
-@media (max-width:767.98px){.o_hpe_tiles_two>*,.o_hpe_tiles_beside>*{flex:0 0 50%;inline-size:50%}.o_hpe_tiles_two>:last-child:nth-child(odd){flex:0 0 100%;inline-size:100%}
-.o_hpe_tiles_two .o_hpe_tile{font-size:.875rem}.o_hpe_tiles_two .o_hpe_tile .fa{inline-size:2.75rem;block-size:2.75rem;font-size:1.25rem}.o_hpe_tiles_two .o_hpe_count{inset-inline-start:calc(50% + .875rem)}
+@media (max-width:767.98px){.o_hpe_tiles_beside>*{flex:0 0 50%;inline-size:50%}
 .o_hpe_tiles_beside .o_hpe_tile{flex-direction:row;gap:.625rem;padding:.5rem;text-align:start;font-size:.875rem}.o_hpe_tiles_beside .o_hpe_tile .fa{flex:none}.o_hpe_tiles_beside .o_hpe_tile .o_hpe_count{position:static;margin-inline-start:auto;border:0}}
 @media (min-width:992px){.o_hpe_tile .o_hpe_count{inset-inline-start:calc(50% + 1.125rem)}}`;
 const PAGES = {
   dashboard: ["Dashboard", {normal: "Checked in, 2 pending", start: "Start of day", attention: "Negative balance, old check-in", notice: "With a notice", core: "Core addon only", empty: "Empty: no services"}],
-  dashboard_l2: ["Level 2 dashboard (plan)", {two: "Phone: two tiles per row", beside: "Phone: two per row, name beside the icon", three: "Phone: three tiles per row, as in level 1"}],
+  dashboard_l2: ["Level 2 dashboard (plan)", {normal: "Usual day"}],
   dashboard_l3: ["Level 3 dashboard (plan)", {normal: "Usual day", returned: "A request returned for correction"}],
   attendance: ["Attendance", {out: "Not checked in", in: "Checked in", done: "Checked out", checking: "Checking location", outside: "Error: outside the area", accuracy: "Error: low accuracy", out_denied: "Error: location blocked", no_location: "Empty: no work location", first: "Empty: first day"}],
   time_off: ["Time off: list", {list: "With requests", submitted: "Notice: request submitted", pages: "More than one page", none: "Empty: no requests"}],

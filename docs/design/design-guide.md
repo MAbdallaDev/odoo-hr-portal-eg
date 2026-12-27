@@ -28,7 +28,8 @@ Odoo portal it is a light orange.
 - **Card tones** (`o_hpe_card_<tone>`): the card stays white; the tone colours a dot before the title and the
   subtitle label. `neutral` has no dot; `danger` also colours the value. The text must be clear without colour.
 - **Cards:** two per row on phones; a last odd card takes the full row. One row from 992 px.
-- **Tiles:** three per row on every width, inside one white panel without borders between tiles.
+- **Tiles:** three per row on every width, inside one white panel without borders between tiles. From level 2, below
+  768 px: two per row, the name beside the icon and the number at the end of the row (maintainer, 2026-12-27).
 - **Status badges:** the specs' classes (`text-bg-success`, ...); the SCSS gives them soft colours.
 - **Alerts:** `alert-success` done, `alert-info` working, `alert-warning` notice, `alert-danger` error.
   A page notice goes under the breadcrumbs; a form error goes above the form.
