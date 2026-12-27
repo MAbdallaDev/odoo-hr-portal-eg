@@ -202,6 +202,7 @@ Format and rules: [README.md](README.md). Level gaps are in `L1.md`, `L2.md`, `L
   half a row and attendance loses its wide place.
 - Options: A) four equal cards, two per row; B) attendance always takes the full row and the others
   share the rest; C) no card for assets, only the count on the "My Assets" tile.
+- All three are drawn in `docs/design/portal-level-1.html`, page "Level 2 dashboard (plan)" (2026-12-27).
 - Default chosen in the docs: none yet; level 1 is not affected.
 - Blocking: no.
 - Resolve when: spec 010 is written.

@@ -1,7 +1,8 @@
 # Design guide: employee portal, level 1
 
 The look is [portal-level-1.html](portal-level-1.html) (open it in a browser). The maintainer approved
-all pages on 2026-12-17. Copy the CSS from that file, after the comment `Proposed
+all pages of level 1 on 2026-12-17. Its pages "Level 2 dashboard (plan)" and "Level 3 dashboard (plan)", added on
+2026-12-27, only preview the plan (tiles of `docs/architecture.md` section 7): not approved, and nothing to build from yet. Copy the CSS from that file, after the comment `Proposed
 hpe_portal.scss, compiled`; `o_hpe_` classes missing in the specs are safe to add. The specs decide behaviour, texts and class names; this guide only the look.
 
 ## 1. Colours
