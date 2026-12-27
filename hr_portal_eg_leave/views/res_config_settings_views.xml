@@ -19,6 +19,18 @@
             />
                     </setting>
                     <setting
+            id="hpe_time_off_today_setting"
+            string="Time Off for Today"
+            company_dependent="1"
+            help="Later on the day, an employee can only choose the next days. Days that have passed are always closed."
+          >
+                        <div>
+                            Possible until <field
+                name="hpe_time_off_today_hours"
+              /> hours before the end of work
+                        </div>
+                    </setting>
+                    <setting
             id="hpe_authorization_setting"
             string="Authorization"
             company_dependent="1"

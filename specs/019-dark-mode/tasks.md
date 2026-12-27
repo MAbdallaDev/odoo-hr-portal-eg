@@ -137,6 +137,12 @@ their English or Arabic form from the language of the page until T008. Tests are
   Test: `make demo-test`
   Covers: the maintainer's note C-42.
   Evidence: 2026-12-27. `make demo-test`: 0 failed of 37. The demo database of the hand check was changed by hand.
+- [X] T023 Closed days in the calendar (spec.md, decision 18): `hr_portal_eg_leave/models/hr_employee.py`, `res_company.py`, `views/`, `static/src/interactions/time_off_preview.js`.
+  Test: `TestOpenDays`, `TestOpenDaysPage`, `test_hidden_dates_do_not_stop_the_form`, `test_end_calendar_begins_at_the_start`
+  Covers: the maintainer's note C-43; FR-028 of spec 005; resolves G-L1-064.
+  Evidence: 2026-12-27. Gate on clones of one fresh database: leave 425 tests, attendance 368; two translation tests failed first (the new line had no Arabic), after it was filled their class and the
+  new tests passed again (18). `make demo-test`: 0 failed of 37. Coverage 100 / 100 %, `make lint` clean, clean logs. The core addon was not changed, so its tests did not run again. On the demo at
+  18:15 the calendar of the three dates begins tomorrow, in English and Arabic; with the clock on the next working day, undone afterwards: the second half accepted at 12:00 after a check-in, refused at 13:15.
 
 ## Phase 4: After 018
 

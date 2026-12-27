@@ -86,11 +86,7 @@ class TestAttendedDays(HpeAttendedCommon):
             self.assertRefused(WORKED, self._ask, self.type_free)
             self.assertRefused(WORKED_HALF, self._ask, self.type_half)
             # Also as one day of a longer request
-            week = (
-                self.type_free,
-                TODAY - timedelta(days=1),
-                TODAY + timedelta(days=2),
-            )
+            week = (self.type_free, TODAY, TODAY + timedelta(days=2))
             self.assertRefused(WORKED, self._ask, *week)
             self.assertTrue(self._ask(self.type_free, *[TODAY + timedelta(days=1)] * 2))
 
@@ -113,13 +109,13 @@ class TestAttendedDays(HpeAttendedCommon):
 
     def test_half_after_the_check_out(self):
         self._attend(8, 11.5)
-        with freeze_time(at(15)):
+        with freeze_time(at(13.5)):
             self.assertTrue(self._ask_half("pm"))
 
     def test_what_is_no_work(self):
         self._attend(8, 8.01, in_mode="technical", out_mode="technical")
         self._attend(8, 16, employee=self.employee_b)
-        with freeze_time(at(16)):
+        with freeze_time(at(13.5)):
             self.assertTrue(self._ask(self.type_free))
 
     def test_forgotten_check_out_does_not_reach_later_days(self):

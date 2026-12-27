@@ -18,6 +18,7 @@ from . import test_authorization
 from . import test_authorization_messages
 from . import test_authorization_quota
 from . import test_attended_days
+from . import test_open_days
 from . import test_preview
 from . import test_withdraw_cancel
 from . import test_tiles

@@ -155,6 +155,18 @@
           role="alert"
           t-out="hpe_error"
         />
+                <div
+          t-if="today_closed and not hpe_error"
+          class="o_hpe_today_closed alert alert-info"
+        >
+                    <span
+          >It is too late to request time off for today, so the calendar begins tomorrow.</span>
+                    <a
+            t-if="can_authorize_today"
+            class="alert-link"
+            href="/my/ess/time-off/authorization"
+          >Request authorization</a>
+                </div>
                 <div class="card mb-3">
                     <div class="card-body">
                         <form
@@ -227,6 +239,7 @@
                     class="form-control"
                     id="hpe_date_from"
                     name="request_date_from"
+                    t-att-min="first_day"
                     t-att-value="form.get('request_date_from')"
                   />
                                 </div>
@@ -240,6 +253,7 @@
                     class="form-control"
                     id="hpe_date_to"
                     name="request_date_to"
+                    t-att-min="first_day"
                     t-att-value="form.get('request_date_to')"
                   />
                                 </div>
@@ -255,6 +269,7 @@
                     class="form-control"
                     id="hpe_half_date"
                     name="half_day_date"
+                    t-att-min="first_day"
                     t-att-value="form.get('half_day_date')"
                   />
                                 </div>
@@ -368,7 +383,7 @@
                   class="form-control"
                   id="hpe_authorization_date"
                   name="request_date_from"
-                  t-att-min="today"
+                  t-att-min="first_day"
                   required="required"
                   t-att-value="form.get('request_date_from')"
                 />

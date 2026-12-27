@@ -193,8 +193,7 @@ disappears from the form and that the balance method returns the chosen type's b
 - Employee without working schedule: the native computation uses the company schedule; the preview
   shows what Odoo computes. A duration of 0 (only non-working days) is refused with "The selected
   dates contain no working time."
-- Requests for past dates are allowed only if Odoo allows them for an employee (native behaviour is
-  kept; the employee's manager decides), up to 366 days ago (gaps G-L1-064, G-L1-124).
+- Requests for past dates are not possible on the portal (FR-028); HR records them in Odoo (gap G-L1-064).
 - A first day more than 366 days from today, before or after, is refused with "Please enter a valid date." (gap G-L1-124).
 - A request over the change of year uses the allocation of each year for its own days, as Odoo does.
 - Types counted in hours other than the authorization type (for example Odoo's own "Unpaid") are not
@@ -238,6 +237,11 @@ disappears from the form and that the balance method returns the chosen type's b
 - **FR-027** (spec 019, decision 15): Time off MUST NOT cover time that the employee has already worked, when Odoo's attendance app is
   installed: a full day is refused as soon as it has an attendance, half a day when at least 15 minutes were worked in that half. HR can
   still create such a request in Odoo, and sees a warning on a waiting request whose days have attendance.
+- **FR-028** (spec 019, decision 18): Time off MUST NOT start on a day that has passed, nor today when less than the hours of the company
+  setting "Time Off for Today" (default 3) are left until the end of work, half a day included. With a second allowed schedule the later end
+  counts; on a day without fixed hours today stays open. These days MUST be closed in the calendar of the form, a line says why today is
+  closed and links to the authorization while one is still possible today, and the server refuses them with the same meaning. The calendar
+  of the authorization begins tomorrow when none is possible any more today.
 - **FR-024**: The monthly balance of authorizations MUST stay native: HR may make the type need an allocation
   with an accrual plan; the addon adds no monthly limit of its own.
 - **FR-002**: The Time Off page MUST show, for each offered type that requires an allocation, the
@@ -263,7 +267,7 @@ disappears from the form and that the balance method returns the chosen type's b
 - **FR-007**: The system MUST show a duration preview computed on the server from the same values
   and the employee's working schedule, without creating any record.
 - **FR-008**: On submission the system MUST check, in this order, and stop at the first failure
-  with its fixed message: type offered; dates valid and ordered; half day allowed by the type, or
+  with its fixed message: type offered; dates valid and ordered; first day open (FR-028); half day allowed by the type, or
   authorization length and working hours (FR-023); duration greater than zero; the time before an authorization (FR-026); no overlap
   with the employee's pending or approved requests; no time already worked (FR-027); enough balance for allocation types; no mandatory day; supporting document
   present when the type requires one, and valid whenever one is attached (time off form only).

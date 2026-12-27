@@ -62,6 +62,16 @@ export class HpeTimeOffPreview extends Interaction {
       // The style sheet shows the dates of the checked length.
       this.field("leave_length").value = "full";
     }
+    // A date nobody can see must not stop the form with a message of the browser.
+    const isHalf = this.field("leave_length").value === "half";
+    const start = this.field("request_date_from");
+    const end = this.field("request_date_to");
+    this.field("half_day_date").disabled = !isHalf;
+    start.disabled = isHalf;
+    end.disabled = isHalf;
+    // Days before the start are closed in the calendar of the end.
+    this.firstDay = this.firstDay || start.min;
+    end.min = start.value > this.firstDay ? start.value : this.firstDay;
     show(".o_hpe_balance", balance);
     this.el.querySelector(".o_hpe_balance output").textContent = balance || "";
     show(".o_hpe_support", support === "1");

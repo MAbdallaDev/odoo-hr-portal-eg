@@ -97,6 +97,7 @@ Built in [spec 019](../specs/019-dark-mode/spec.md) (decisions 7 to 12, tasks T0
 | C-40 | Clear rules for time off on a day with attendance | A full day was accepted after hours of work; after the approval the same hours counted as work and as time off | Time off cannot cover time already worked. The second half can be asked for before it begins. HR sees a warning on a waiting request and decides | done |
 | C-41 | An authorization starts at least one hour after the request | Accepted for hours that were over, also of last week | One hour, a company setting; never in the past | done |
 | C-42 | Casual and sick leave as half a day | Full days only in the demo | An emergency or an illness can begin during the day. Annual leave stays in full days | done |
+| C-43 | Closed days in the calendar | Past days could be requested, and today at any hour | Past days are closed; today closes when less than 3 hours of work are left (a company setting), half days too, and the form points to the authorization | done |
 
 ## Order
 

@@ -110,7 +110,7 @@ class TestAuthorization(HpeLeaveCommon):
                 "has_quota": False,
                 "remaining_text": "",
                 "left_text": "",
-                "today": self.employee_a._hpe_today().isoformat(),
+                "first_day": self.employee_a._hpe_authorization_open_from().isoformat(),
                 "description_max": 1000,
             },
         )

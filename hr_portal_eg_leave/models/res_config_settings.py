@@ -19,3 +19,6 @@ class ResConfigSettings(models.TransientModel):
     hpe_authorization_notice_hours = fields.Float(
         related="company_id.hpe_authorization_notice_hours", readonly=False
     )
+    hpe_time_off_today_hours = fields.Float(
+        related="company_id.hpe_time_off_today_hours", readonly=False
+    )

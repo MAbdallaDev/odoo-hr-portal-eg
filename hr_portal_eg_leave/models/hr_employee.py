@@ -509,6 +509,7 @@ class HrEmployee(models.Model):
         }
         # sudo: no ACL on the company settings; one number of the own company is read
         max_upload_mb = self.sudo().company_id.hpe_max_upload_mb
+        first_day = self._hpe_leave_open_from()
         return {
             "types": [
                 {
@@ -522,7 +523,9 @@ class HrEmployee(models.Model):
                 for leave_type in leave_types
             ],
             "half_day_hours": self._hpe_half_day_hours(),
-            "today": self._hpe_today().isoformat(),
+            "first_day": first_day.isoformat(),
+            "today_closed": first_day > self._hpe_today(),
+            "can_authorize_today": self._hpe_can_authorize_today(),
             "description_max": HPE_LEAVE_DESCRIPTION_MAX,
             "max_upload_mb": max_upload_mb,
         }
@@ -554,6 +557,54 @@ class HrEmployee(models.Model):
         """Return how many hours before its start an authorization is asked for."""
         # sudo: no ACL on the company settings; one number of the own company is read
         return self.sudo().company_id.hpe_authorization_notice_hours
+
+    def _hpe_hours_left_today(self, with_second=False):
+        """Return the hours until the end of today's work, or None without an end.
+
+        `with_second` counts the second allowed schedule too: its later end is used.
+        """
+        # sudo: no ACL on resource.calendar; only the hours of the own schedule are read
+        employee = self.sudo()
+        calendars = employee.resource_calendar_id.filtered(
+            lambda calendar: not calendar.flexible_hours
+        )
+        if with_second and calendars:
+            calendars |= calendars._hpe_valid_second_calendar()
+        tz = pytz.timezone(employee._get_tz())
+        now = datetime.now(tz).replace(second=0, microsecond=0)
+        start, stop = (
+            tz.localize(datetime.combine(now.date() + timedelta(days=days), time.min))
+            for days in (0, 1)
+        )
+        ends = [
+            interval[1]
+            for calendar in calendars
+            for interval in calendar._attendance_intervals_batch(start, stop, tz=tz)[
+                False
+            ]
+        ]
+        return (max(ends) - now).total_seconds() / 3600 if ends else None
+
+    def _hpe_leave_open_from(self):
+        """Return the first day on which time off can start: today or tomorrow."""
+        # sudo: no ACL on the company settings; one number of the own company is read
+        needed = self.sudo().company_id.hpe_time_off_today_hours
+        left = self._hpe_hours_left_today(with_second=True)
+        closed = left is not None and (left < needed or left <= 0)
+        return self._hpe_today() + timedelta(days=closed)
+
+    def _hpe_authorization_open_from(self):
+        """Return the first day of the calendar of the authorization form."""
+        needed = self._hpe_authorization_notice() + self._hpe_authorization_limits()[0]
+        left = self._hpe_hours_left_today()
+        return self._hpe_today() + timedelta(days=left is not None and left < needed)
+
+    def _hpe_can_authorize_today(self):
+        """Tell if an authorization can still be requested for today."""
+        return bool(
+            self._hpe_authorization_type()
+            and self._hpe_authorization_open_from() == self._hpe_today()
+        )
 
     def _hpe_authorization_form_values(self):
         """Return the plain values of the authorization form, or None without a type."""
@@ -588,7 +639,7 @@ class HrEmployee(models.Model):
             "has_quota": leave_type.requires_allocation,
             "remaining_text": left["amount_text"] if left else "",
             "left_text": left["text"] if left else "",
-            "today": self._hpe_today().isoformat(),
+            "first_day": self._hpe_authorization_open_from().isoformat(),
             "description_max": HPE_LEAVE_DESCRIPTION_MAX,
         }
 
@@ -616,6 +667,32 @@ class HrEmployee(models.Model):
             raise HpeUserError(self.env._("Please enter a valid date."))
         return day
 
+    def _hpe_leave_check_open(self, day):
+        """Refuse time off that starts before the first day of the calendar."""
+        first_day = self._hpe_leave_open_from()
+        if day >= first_day:
+            return
+        if day < self._hpe_today():
+            raise HpeUserError(
+                self.env._(
+                    "Time off cannot start on a day that has passed. For earlier days, "
+                    "please contact HR."
+                )
+            )
+        if self._hpe_can_authorize_today():
+            raise HpeUserError(
+                self.env._(
+                    "It is too late to request time off for today. You can request an "
+                    "authorization instead, or choose another day."
+                )
+            )
+        raise HpeUserError(
+            self.env._(
+                "It is too late to request time off for today. Please choose another "
+                "day or contact HR."
+            )
+        )
+
     def _hpe_leave_check_dates(self, values, leave_type):
         """Return the native date and period values of a full or half day request."""
         period_error = self.env._("The selected period is not valid.")
@@ -642,6 +719,7 @@ class HrEmployee(models.Model):
             if (date_to - date_from).days >= HPE_LEAVE_MAX_DAYS:
                 raise HpeUserError(self.env._("Please enter a valid date."))
             period_from, period_to = "am", "pm"
+        self._hpe_leave_check_open(date_from)
         vals = {"request_date_from": date_from, "request_date_to": date_to}
         if leave_type.request_unit == "half_day":
             vals["request_date_from_period"] = period_from

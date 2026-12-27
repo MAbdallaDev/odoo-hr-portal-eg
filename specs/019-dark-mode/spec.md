@@ -145,6 +145,7 @@ Internal users, visitors and pages drawn by `website` keep the header and footer
 | 15 | Time off on a day with attendance | it cannot cover time already worked (the maintainer, 2026-12-27): a full day is refused after a check-in, half a day only when at least 15 minutes were worked in that half. The second half can be asked for before it begins. HR sees a warning and decides; nothing is changed by itself | accepting it and correcting later; closing the attendance by itself |
 | 16 | When an authorization can start | at least one hour after the request (the maintainer, 2026-12-27), a company setting from 0 to 24 hours; never in the past | today's rule: any time, also last week |
 | 17 | Half days in the demo | casual and sick leave too, because an emergency or an illness can begin during the day; annual leave stays in full days | full days only |
+| 18 | Days on which time off can start | not a day that has passed, and today only while at least 3 hours of the working day are left (the maintainer, 2026-12-27), a company setting from 0 to 24 hours; half days too. These days are closed in the calendar, and a line on the form says why and links to the authorization. A sickness of past days goes through HR. Replaces the answer A of G-L1-064 | a message after sending only |
 
 ## Out of scope
 

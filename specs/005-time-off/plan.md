@@ -231,7 +231,7 @@ The classes `o_hpe_choice`, `o_hpe_half`, `o_hpe_balance`,
 | File | Method | Why sudo | Bound by |
 |---|---|---|---|
 | `models/hr_employee.py` | `_hpe_offered_leave_types` | portal employee has no ACL on `hr.leave.type` / allocations | domain on the employee's company; employee fixed in the context |
-| `models/hr_employee.py` | `_hpe_authorization_type`, `_hpe_authorization_limits`, `_hpe_authorization_notice`, `_hpe_working_hours`, `_hpe_half_day_hours` | no ACL on company settings, types, `resource.calendar` | company and schedule of `self`; plain values leave the method |
+| `models/hr_employee.py` | `_hpe_authorization_type`, `_hpe_authorization_limits`, `_hpe_authorization_notice`, `_hpe_leave_open_from`, `_hpe_hours_left_today`, `_hpe_working_hours`, `_hpe_half_day_hours` | no ACL on company settings, types, `resource.calendar` | company and schedule of `self`; plain values leave the method |
 | `models/hr_employee.py` | `_hpe_time_off_balances` | same | types of the previous method; employee is `self` |
 | `models/hr_employee.py` | `_hpe_authorization_left` (spec 018) | no ACL on allocations and `hr.leave` | employee is `self`; the type of the settings or of an own request; one number and two texts leave the method |
 | `models/hr_employee.py` | `_hpe_time_off_page_values` | no ACL on `hr.leave` | `employee_id = self.id` |

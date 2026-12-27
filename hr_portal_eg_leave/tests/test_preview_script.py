@@ -61,6 +61,7 @@ def read_form(page):
             fields[name] = {
                 "value": node.get("value") or "",
                 "required": "required" in node.attrib,
+                "min": node.get("min") or "",
             }
     nodes = {
         selector: {"classes": found[0].get("class"), "text": found[0].text_content()}
@@ -175,6 +176,29 @@ class TestPreviewScript(HpeLeaveHttpCommon):
         self.assertEqual(
             [state["values"]["leave_length"] for state in seen["states"]],
             ["full", "half", "full", "full"],
+        )
+
+    def test_hidden_dates_do_not_stop_the_form(self):
+        full = ["request_date_from", "request_date_to"]
+        seen = self._run(
+            self._type(self.type_half, leave_length="half"), self._type(self.type_free)
+        )
+        self.assertEqual(
+            [state["disabled"] for state in seen["states"]],
+            [["half_day_date"], full, ["half_day_date"]],
+        )
+
+    def test_end_calendar_begins_at_the_start(self):
+        first_day = self._form()["fields"]["request_date_from"]["min"]
+        self.assertEqual(first_day, self.employee_a._hpe_leave_open_from().isoformat())
+        start = self._hpe_day(0).isoformat()
+        seen = self._run(
+            self._type(self.type_free, request_date_from=start),
+            {"set": {"request_date_from": "2020-01-01"}},
+        )
+        self.assertEqual(
+            [state["end_min"] for state in seen["states"]],
+            [first_day, start, first_day],
         )
 
     def test_document_required_follows_the_type(self):

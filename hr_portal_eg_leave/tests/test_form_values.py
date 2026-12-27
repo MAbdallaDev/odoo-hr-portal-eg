@@ -65,9 +65,10 @@ class TestFormValues(HpeLeaveCommon):
                 self.employee_a.resource_calendar_id = value
                 self.assertEqual(self._form()["half_day_hours"], {})
 
-    def test_today_is_iso_date_of_employee_timezone(self):
+    def test_first_day_is_an_iso_date(self):
         self.assertEqual(
-            self._form()["today"], self.employee_a._hpe_today().isoformat()
+            self._form()["first_day"],
+            self.employee_a._hpe_leave_open_from().isoformat(),
         )
 
     def test_description_max(self):

@@ -167,7 +167,7 @@ class TestLeaveCheckInput(HpeLeaveCheckMixin, HpeLeaveCommon):
     def test_first_day_too_far_away_refused(self):
         """Odoo works out an accrual plan day by day up to the first day."""
         today = self.employee_a._hpe_today()
-        for days, accepted in ((366, True), (367, False), (-366, True), (-367, False)):
+        for days, accepted in ((366, True), (367, False), (-367, False)):
             day = today + timedelta(days=days)
             for values in (
                 # Two more days, so that the request never is only a weekend.

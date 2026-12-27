@@ -85,6 +85,12 @@ is at `http://localhost:8020/odoo`, the portal at `http://localhost:8020/my/ess`
 2. In the morning, request half a day of "Casual leave" for this afternoon: accepted, and the check-out stays possible.
 3. Send a request for today first, then check in: Karim and Hala see a yellow warning on the request in Odoo and decide.
 
+## 3d. Closed days (Mona)
+
+1. In both forms the days before today cannot be chosen in the calendar.
+2. On a working day, when less than 3 hours are left of the later schedule (08:00 - 16:00: after 13:00; on a Sunday Mona may work until 18:00: after
+   15:00), today is closed too and a line says so, with a link to "Request authorization" while one is still possible today.
+
 ## 4. Approve in the backend (Karim, then Hala)
 
 1. In the first browser log in as `karim` / `demo`, open `/odoo`, Time Off > Management > Time Off. Mona's new request is in

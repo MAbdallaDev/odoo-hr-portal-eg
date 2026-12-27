@@ -35,6 +35,13 @@ class ResCompany(models.Model):
         help="An authorization on the portal must be asked for at least this long "
         "before it starts. 0: until it starts.",
     )
+    hpe_time_off_today_hours = fields.Float(
+        string="Time Off for Today Until (hours before the end)",
+        default=3.0,
+        help="On the portal, time off can start today as long as this many hours of "
+        "the working day are left. Later, the day is closed in the calendar. "
+        "0: until the end of the working day.",
+    )
 
     _hpe_authorization_hours_check = models.Constraint(
         "CHECK(hpe_authorization_min_hours > 0"
@@ -46,6 +53,10 @@ class ResCompany(models.Model):
         "CHECK(hpe_authorization_notice_hours >= 0"
         " AND hpe_authorization_notice_hours <= 24)",
         "The time before an authorization must be from 0 to 24 hours.",
+    )
+    _hpe_time_off_today_check = models.Constraint(
+        "CHECK(hpe_time_off_today_hours >= 0 AND hpe_time_off_today_hours <= 24)",
+        "The hours left for time off today must be from 0 to 24.",
     )
 
     @api.constrains("hpe_annual_leave_type_id")

@@ -361,6 +361,8 @@ class TestSudoInventory(TransactionCase):
             "_hpe_working_hours",
             "_hpe_authorization_limits",
             "_hpe_authorization_notice",
+            "_hpe_hours_left_today",
+            "_hpe_leave_open_from",
             "_hpe_authorization_left",
             "_hpe_leave_check",
             "_hpe_leave_check_document",
