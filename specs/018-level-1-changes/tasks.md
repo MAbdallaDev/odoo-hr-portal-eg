@@ -730,13 +730,23 @@ UTC; `self._hpe_check` with a position of the frozen moment. Reference day: Wedn
   Covers: FR-018, FR-023.
   Evidence: 2026-12-27, for the fourth and the fifth round. `make i18n I18N_DB=<own database>`: 137, 102 and 128 entries, 0 without Arabic; compared with the catalogs before: no text lost its
   Arabic, five old texts of the four weeks are gone. By hand: 29 texts of the attendance, and the help of "Second Schedule", where the export had kept the Arabic of the old sentence.
-  `TestTranslations` of the three addons (with `TestGeo`) on a clone of an installed database: 0 failed of 24, clean log. `make lint`: clean. Documents: those named above, the README of the core
+  `TestTranslations` of the three addons on a clone of an installed database: 0 failed of 24, clean log. `make lint`: clean. Documents: those named above, the README of the core
   addon, `docs/gaps/L1.md` and `L1-part2.md` (G-L1-046, G-L1-114: check-in counts the second schedule), specs 003, 004 and 005. The quickstart of spec 004 now says how to repeat its steps
   on one day.
-- [ ] T062 Final gate of the fourth round: the checks of T049 again. Fill "Measured numbers"; drop every test database of this round.
+- [X] T062 Final gate of the fourth and the fifth round: the checks of T049 again. Fill "Measured numbers"; drop every test database of this round.
   Test: `make coverage ADDON=<addon>` for each addon, and the commands of T043
   Covers: SC-004, SC-005, SC-006.
-  Evidence: _(command, result, date)_
+  Evidence: 2026-12-27, on the commit of T061. Each addon installed alone with a clean log, its tests in five parts on clones under `coverage run`, the parts combined (in place of `make coverage
+  ADDON=<addon>`, which does the same in one process): core 0 failed of 567, 99 %; attendance 0 of 341, 100 %; leave 0 of 392, 100 %; clean logs. The three addons together, installed once with a
+  clean log, all test classes in nine parts on clones: 0 failed of 1314. `hpe_security`: 0 of 551 (282 + 45 + 224); `hpe_release`: 0 of 14. `make demo-test`: 0 failed of 37, clean log.
+  `scripts/check_reinstall.sh hrp_reinstall018c`: OK, three clean logs. `make lint`: clean. `website` installed over a fresh demo database: clean log; Mona gets her pages and the PDF, Omar, Sara
+  and Karim `/my?hpe_notice=no_access`, a visitor the login page; "Edit information" is on `/my` of Karim only.
+  Any hour and weekday: the runs above were on a Sunday between 01:55 and 02:22 in Cairo. Again with the clock of the whole server moved (`freeze_time` with `tick`, before Odoo starts): from Thursday
+  2026-12-31 23:55 over midnight, the three addons, 0 failed of 1314; Wednesday 2026-12-30 10:00 and Friday 2027-01-01 15:00, attendance and leave, 0 failed of 747 each; clean logs.
+  The attendance addon on the older commit `1d9c6e7`: 3 failed of 273, `TestSudoInventory.test_sudo_calls_are_documented`, `test_sudo_only_in_inventory_methods` and
+  `TestTranslations.test_template_is_current`: inventory and catalog came after the code (T053, T061), not a matter of the clock; all three are green now. The dashboard needs 4 queries more than in
+  the third round (schedule and absences for the card), the same at every moment tried and with 25 rows, under the bound of 80. No check was red, so no code was changed. The databases of this
+  gate are dropped. Not looked at in a live browser: T030.
 
 ## Phase 9: fifth round of 2026-12-26 (C-29 to C-33)
 
@@ -933,6 +943,11 @@ README.md` and the three addons.
 | Third round: entries of `ar.po`, core / attendance / leave | 137 / 78 / 120 | T048 | 2026-12-26 |
 | Third round: coverage, core / attendance / leave | 99 % / 100 % / 100 % (562, 240 and 367 tests) | T049 | 2026-12-26 |
 | Third round: the contract PDF of Mona, English / Arabic, without the wage | 24 / 41 kB, one page, about 1.2 s | download from an own demo database | 2026-12-26 |
+| Fourth and fifth round: tests of all addons / `hpe_security` / `hpe_release` / `make demo-test` | 1314 / 551 / 14 / 37 | T062 | 2026-12-27 |
+| Fourth and fifth round: dashboard, warm, 1 and 25 records / 1 and 25 colleagues | 36 / 36 (English) and 35 / 35 (Arabic); bound 80 | T062, the same log lines | 2026-12-27 |
+| Fourth and fifth round: profile / contract / department / attendance, warm | 17 / 18 / 20 / 25 | T062, the same log lines | 2026-12-27 |
+| Fourth and fifth round: entries of `ar.po`, core / attendance / leave | 137 / 102 / 128 | T061 | 2026-12-27 |
+| Fourth and fifth round: coverage, core / attendance / leave | 99 % / 100 % / 100 % (567, 341 and 392 tests) | T062 | 2026-12-27 |
 
 ## Definition of done (spec 018)
 
