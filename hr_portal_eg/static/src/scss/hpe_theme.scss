@@ -247,6 +247,13 @@ html:has(.o_hpe_theme) .o_footer_copyright .js_language_selector .btn {
     --btn-disabled-color: var(--secondary-color);
   }
 
+  // The question before the check-out: the browser dims by a tenth, which does not
+  // show here. Declared on the backdrop itself: older browsers give it nothing else.
+  .o_hpe_confirm::backdrop {
+    --o-hpe-backdrop: rgba(0, 0, 0, 0.65);
+    background-color: var(--o-hpe-backdrop);
+  }
+
   .btn-close {
     filter: var(--btn-close-white-filter);
   }
@@ -307,5 +314,3 @@ html:has(.o_hpe_theme) .o_footer_copyright .js_language_selector .btn {
     @include hpe-dark;
   }
 }
-
-// The button of the header.

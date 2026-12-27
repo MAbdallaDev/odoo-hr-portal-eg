@@ -92,6 +92,14 @@ class TestThemeColours(TransactionCase):
         self.assertGreater(len(chosen.get("", {})), 20)
         self.assertEqual(sheet.dark_block(DARK_AUTO), chosen)
 
+    def test_dark_dims_behind_a_question(self):
+        """The browser dims by a tenth: that does not show on a dark page."""
+        sheet = _theme_stylesheet(self.env)
+        for prefix in (DARK_AUTO, DARK_CHOSEN):
+            with self.subTest(prefix=prefix):
+                rule = sheet.dark_block(prefix).get(" .o_hpe_confirm::backdrop", {})
+                self.assertEqual(rule.get("background-color"), "var(--o-hpe-backdrop)")
+
     def test_dark_only_on_screens(self):
         """Paper stays light; the device is followed by a media query."""
         sheet = _theme_stylesheet(self.env)

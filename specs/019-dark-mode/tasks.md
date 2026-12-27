@@ -114,11 +114,17 @@ their English or Arabic form from the language of the page until T008. Tests are
 
 Only after `018-level-1-changes` has been merged into this branch.
 
-- [ ] T007 [US1] Attendance pages and the check-out dialog of 018 in dark: pictures and contrast as in T004; fix what they show (colours to
-  variables only).
-  Test: `node .tools/dark-preview/shoot.js`
+- [X] T007 [US1] Attendance pages and the check-out dialog of 018 in dark, with the other new parts of 018 (reasons, weeks of the
+  month, forgotten check-out, hours left of an authorization, `/my`): pictures and contrast as in T004; fix what they show (colours in
+  the theme file only).
+  Test: `sh .tools/dark-preview/run.sh new <database> <address>` with a demo server on a port of its own, after
+  `.tools/dark-preview/seed.py` in an Odoo shell (both outside the repository)
   Covers: FR-011, SC-003.
-  Evidence: (fill)
+  Evidence: after the merge of 018 (7db163f) `make test` -> `hr_portal_eg` 621 tests and the attendance and leave addons 747 tests,
+  0 failed. On `hrp_dark_pics` -> 105 views (English and Arabic, light and dark, desktop and 360 px), 3817 values, 0 failures, lowest text
+  contrast 6.24 light and 4.7 dark, nothing wider than the screen. By eye: the browser's dimming behind the check-out question did not
+  show in dark; `test_dark_dims_behind_a_question` failed first (2 subtests) and passes after the rule (13 theme tests, 0 failed).
+  2026-12-27
 - [ ] T008 [US2] The texts chosen by language become translatable texts ("My account", "Language", "Appearance", "Light", "Dark",
   "Auto"): remove every `hpe_arabic` choice from the templates, then `make i18n ADDON=hr_portal_eg`; glossary row "Appearance / المظهر".
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestThemeChoice,/hr_portal_eg:TestTranslations`
