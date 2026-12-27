@@ -12,7 +12,7 @@ Attendances).
 
 > **Status: level 1 is implemented (version 1.0.0, see the [changelog](CHANGELOG.md)).**
 > Three addons work today: the portal with its dashboard, profile and contract pages, geofenced
-> attendance, and time off, in English and Arabic. Expenses, equipment, maintenance, the
+> attendance, and time off, in English and Arabic, with a dark mode. Expenses, equipment, maintenance, the
 > conversation with HR and the request catalog belong to levels 2 and 3, which exist as
 > specifications only, some of them unfinished ([docs/README.md](docs/README.md#specifications)).
 > The addons are not on the Odoo Apps Store yet.
@@ -127,7 +127,7 @@ uninstall and install again).
 المديرين والـ HR بيوافقوا من شاشات أودو العادية.
 
 - **الحالة دلوقتي:** المستوى الأول خلص (إصدار 1.0.0) وفيه تلات إضافات شغالة: البوابة نفسها
-  والداشبورد والبروفايل والعقد، والحضور بالموقع، والإجازات، بالعربي والإنجليزي. المصروفات والعُهد
+  والداشبورد والبروفايل والعقد، والحضور بالموقع، والإجازات، بالعربي والإنجليزي، وفيها وضع داكن. المصروفات والعُهد
   والصيانة والمحادثة مع الـ HR وكتالوج الطلبات لسه مواصفات بس، وجزء منها لسه مكملش.
 - **المستويات:** المستوى 1 (إصدار 1.0، حوالي أسبوع): الأساس والصلاحيات والبروفايل والعقد والحضور
   بالموقع والإجازات والداشبورد. المستوى 2 (1.1، حوالي أسبوعين): طلباتي والمحادثة مع الـ HR

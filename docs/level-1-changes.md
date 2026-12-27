@@ -1,7 +1,7 @@
 # Level 1: change list after the first use
 
 What the maintainer wants to change after using level 1 by hand. It is a list, not a spec. [Spec 018](../specs/018-level-1-changes/spec.md) built
-all of it on its own branch, except dark mode (C-02), which has its own branch. The column "Today" is the state before spec 018. New notes get the next number.
+all of it on its own branch, except dark mode (C-02), which [spec 019](../specs/019-dark-mode/spec.md) built. The column "Today" is the state before spec 018. New notes get the next number.
 
 Status: **open** (not in a spec yet), **in 018** (being built), **later**, **done**.
 
@@ -10,7 +10,7 @@ Status: **open** (not in a spec yet), **in 018** (being built), **later**, **don
 | # | Wanted | Today | Notes | Status |
 |---|---|---|---|---|
 | C-01 | The header of the agreed mockup: company logo **and** company name | Only the logo. A company without a logo shows Odoo's placeholder "Your logo" | `docs/design/portal-level-1.html` shows both. Without a logo: the initials and the name of the company. The other portal pages (`/my`, account) need the same header; our style covers only pages with `o_hpe_page` | done |
-| C-02 | Dark mode | Only a preview in the mockup; `design-guide.md` §7 and D-13 of spec 006 say "not in 1.0" | Changes that decision. Odoo Community has no dark mode for portal pages, so every colour of our pages, and Odoo's header, forms and messages on them, need a dark value. Largest item of this list | later: own spec after 018 |
+| C-02 | Dark mode | Only a preview in the mockup; `design-guide.md` §7 and D-13 of spec 006 say "not in 1.0" | Changes that decision. Built in spec 019. Odoo Community has no dark mode for portal pages, so every colour of our pages, and Odoo's header, forms and messages on them, need a dark value. Largest item of this list | done (spec 019) |
 | C-03 | "Addresses" and "Connection & Security" are not on the first page; they are reached from the account menu | Both cards are on `/my` | Menu under the user name: My profile, Password, Log out. Employees need no "Addresses": HR manages their contact data (G-L1-023). Keep `/my/security` reachable, because it is the only place to change the password | done |
 | C-04 | An employee with portal access lands on `/my/ess` right after the login | Lands on `/my` and has to press "Employee Self-Service" | Odoo sends portal users to `/my` in `_login_redirect` (`portal/controllers/web.py:18-21`). Keep an explicit `redirect=`. Touches the login: `[STRONG]` | done |
 | C-05 | A person without access sees a clear message after the login | The message appears only when they open `/my/ess` | Two cases: an employee without the flag (Omar), and a customer (Sara), who may use `/my` for quotations and invoices | done |
@@ -79,6 +79,16 @@ Built as the fifth round of spec 018 (US12, T063 to T068, 2026-12-27). C-31 need
 | C-32 | Authorizations have a paid quota of their own: 8 hours a month, unused hours not carried over, at most 3 hours each. Not taken from annual leave. Used up: the portal refuses, says how much is left, and the employee can ask for normal leave | The demo type needs no allocation, so there is no limit | Odoo's allocation with an accrual plan; HR can change the numbers; no limit engine of our own (FR-024 of spec 005). Reason: Law 14/2025 as published on Arabic Wikisource has no rule on short permissions, so companies set it in their own rules; 8 hours a month are 12 days a year and would leave 2 of the 14 annual days of the demo | done |
 | C-33 | The employee sees what is left this month: on the form, in the message after sending ("تم إرسال طلب الإذن. المتبقي لك هذا الشهر: 5 ساعات.") and on the page of the request | Only a balance on the form | Pending requests count as used. A later month is named, never called "this month". Without an allocation nothing is shown | done |
 
+## Notes of 2026-12-27, after trying dark mode
+
+Built in [spec 019](../specs/019-dark-mode/spec.md) (decisions 7 to 12, tasks T011 to T016).
+
+| # | Wanted | Today | Decision | Status |
+|---|---|---|---|---|
+| C-34 | The header menu in one design (design A) | A button for dark mode in the header, the name with a caret, the language in the footer | One round button "My account"; its menu has the name and job, My Profile, Password, Language, Appearance (Light, Dark, Auto) and Log out. Omar and Sara have the same button with Odoo's menu and Language | done |
+| C-35 | A footer of one line | Two blocks, with the language | "© company · Powered by Odoo" for a portal user; visitors keep the language in the footer | done |
+| C-36 | The welcome line without the department | Job, department and company | The job only, and the company in its own line | done |
+
 ## Order
 
 1. Spec 006 is merged without the pictures (2026-12-25); T019, T037, T031, T034 and T035 stay open.
@@ -91,3 +101,5 @@ Built as the fifth round of spec 018 (US12, T063 to T068, 2026-12-27). C-31 need
 5. The attendance rules C-24 to C-28 were the fourth round and the notes C-29 to C-33 the fifth (T050 to T068), built on 2026-12-27; T061 and T062
    closed both. Next: the independent review of rounds two to five (T044) in a fresh session, the merge into the branch of dark mode (C-02), and the
    check by hand of the maintainer (T030).
+6. Dark mode (C-02) and the notes C-34 to C-36 are spec 019; spec 018 was merged into its branch on 2026-12-27. Left: the fixes of the review,
+   the final gate (T010 of spec 019) and the check by hand (T006).

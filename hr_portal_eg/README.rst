@@ -66,9 +66,15 @@ to the second schedule would count as overtime.
 Usage
 =====
 
-The employee signs in and lands on ``/my/ess``. The menu under the user name
-holds the profile, the password and the log out. With two active languages, the list
-in the page footer changes the language; Arabic pages run from right to left.
+The employee signs in and lands on ``/my/ess``. The round button of the header
+opens the menu of the account: the profile, the password, the language (with two
+active languages or more), the appearance and the log out. Arabic pages run from
+right to left.
+
+The pages turn dark when the device asks for it. In *Appearance* the employee
+chooses *Light*, *Dark* or *Auto* (the default); the browser remembers the choice.
+PDF and print stay light. Without JavaScript the device decides. Visitors and the
+login page stay light.
 
 Known limits
 ============

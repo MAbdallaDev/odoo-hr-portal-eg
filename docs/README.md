@@ -17,7 +17,7 @@ and 3 are specifications only. Read in the order given in the root [README.md](.
 | [session-guide.md](session-guide.md) | The fixed shape of a Claude Code session: main and work sessions, opening message, closing checklist, review. | When opening or closing a session |
 | [dev-environment.md](dev-environment.md) | WSL setup, `make` targets, ports, databases, geolocation testing, troubleshooting. | Before the first run |
 | [roadmap.md](roadmap.md) | Milestones, levels 4-5 outline, risks. | Planning |
-| [level-1-changes.md](level-1-changes.md) | Changes wanted after the first use of level 1, with their state (built by spec 018, except dark mode). | Before a new change of level 1 |
+| [level-1-changes.md](level-1-changes.md) | Changes wanted after the first use of level 1, with their state (built by spec 018; dark mode and the menu by spec 019). | Before a new change of level 1 |
 | [translation-glossary.md](translation-glossary.md) | English to Arabic terms for every screen and message. | While writing templates or `ar.po` |
 | [gaps/README.md](gaps/README.md) | How open decisions are recorded, id scheme, index of all gaps. | Before a spec, and whenever a decision is missing |
 

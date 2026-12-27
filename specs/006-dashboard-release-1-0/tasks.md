@@ -612,7 +612,7 @@ Source: `docs/design/design-guide.md` (sections 1 to 8). Tests marked "exists" a
 | D-10 | Names and data in `<bdi>` (section 6) | T001 `test_card_text_in_bdi`, T016 |
 | D-11 | Every button, field and navigation link at least 44 px high (section 4) | MANUAL T035 |
 | D-12 | No sideways scroll at 360 px, English and Arabic; mirrored layout (sections 6, 7) | MANUAL T035 |
-| D-13 | Dark mode is not in 1.0 (section 7, row 006) | nothing to build |
+| D-13 | Dark mode is not in 1.0 (section 7, row 006); changed later: spec 019 builds it | nothing to build |
 
 ## Numbers register
 

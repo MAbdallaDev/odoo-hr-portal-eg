@@ -133,9 +133,11 @@ Only after `018-level-1-changes` has been merged into this branch.
   texts and they have their Arabic. `make test ADDON=hr_portal_eg` on `hrp_dark_test` -> 623 tests, 0 failed, clean log. The menu run on
   an upgraded database -> 24 views, 712 values, 0 failures, keyboard and language switch as in T013; the Arabic words on screen come from
   the catalog. `make lint` passed. 2026-12-27
-- [ ] T009 `CHANGELOG.md`, `docs/level-1-changes.md` (C-02), the READMEs, D-13 of spec 006 and `docs/README.md` where they say "not in 1.0".
+- [X] T009 `CHANGELOG.md`, `docs/level-1-changes.md` (C-02, and C-34 to C-36 for the notes of 2026-12-27), the READMEs, D-13 of spec 006
+  and `docs/README.md` where they say "not in 1.0".
   Covers: FR-001.
-  Evidence: (fill)
+  Evidence: the changelog has the menu, the footer, dark mode and the welcome line under 1.0.0 (not tagged yet); C-02 is done and C-34 to
+  C-36 are new rows; root and core README and the store page name dark mode; `make lint` passed. 2026-12-27
 - [ ] T010 Final gate: `make test` of the three addons, `make demo-test`, `make coverage`, `make lint`, `make reinstall-check`.
   Covers: SC-001, SC-002.
   Evidence: (fill)
@@ -190,9 +192,8 @@ T001 → T002 → T003 → T004 → T005 → T011 → T012 → T013 → T014 →
 
 | Number | Value | Command, date |
 |---|---|---|
-| Tests of `hr_portal_eg` | 616, 0 failed | `make test` of the three addons, 2026-12-27 |
-| Tests of `hr_portal_eg_leave` | 367, 0 failed | the same run |
-| Tests of `hr_portal_eg_attendance` | 287, 3 failed: code of 018 at the branch point, not touched here (T007) | the same run |
+| Tests of `hr_portal_eg` | 623, 0 failed | `make test ADDON=hr_portal_eg` after T008, 2026-12-27 |
+| Tests of `hr_portal_eg_attendance` and `hr_portal_eg_leave` | 747, 0 failed | `make test` of both after the merge of 018, 2026-12-27 |
 | Lowest measured contrast on the pages | 4.53 on the pages, 6.24 in the open menu, light and dark | `sh .tools/dark-preview/run.sh`, 2026-12-27 |
 
 ## Definition of done
@@ -201,5 +202,6 @@ T001 → T002 → T003 → T004 → T005 → T011 → T012 → T013 → T014 →
 - [X] Tests of the core and leave addons pass; `make lint` passes.
 - [X] Pictures made; the databases `hrp_dark_*` dropped.
 - [X] T011 to T015 ticked with evidence.
-- [ ] After 018: T007 to T010.
+- [X] After 018: T007 to T009.
+- [ ] After the review of 018 is merged: T010.
 - [ ] [MANUAL] The maintainer approves the look (T006) and the pull request.

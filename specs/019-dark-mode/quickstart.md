@@ -14,7 +14,7 @@ All steps are `[MANUAL]` (tasks.md T006). Build the demo (`make demo DEMO_DB=hrp
 | 7 | Use only the keyboard: Tab to the round button, Enter, Tab to Dark, Space, then Escape | A ring shows where you are; the page is dark; the menu closes |
 | 8 | In the menu choose the other language | The same page in that language |
 | 9 | Open the request form, choose a type, pick dates in the date picker | The fields, the choices and the picker are readable |
-| 10 | Open a pending request and press Withdraw | The question and its button are readable |
+| 10 | Open a pending request and press Withdraw; then check in and press Check out | Both questions and their buttons are readable, and the page behind the second is dimmed |
 | 11 | Download the contract as PDF; print the contract page | Both are light |
 | 12 | Do steps 1 to 6 on a phone and in Arabic | The same; the menu fits, nothing is cut at the sides |
 | 13 | Log in as **omar**, then **sara.customer** (password **demo**) | Light; the menu has Addresses, Connection & Security and Language, no Appearance |

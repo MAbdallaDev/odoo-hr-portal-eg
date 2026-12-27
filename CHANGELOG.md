@@ -26,8 +26,15 @@ The first release: level 1, the three addons `hr_portal_eg`, `hr_portal_eg_atten
   opens `/my` with the notice. An explicit target of the login link is kept; customers and internal users see no change.
 - `hr_portal_eg`: every portal page of a logged-in user shows the logo and the name of the company (without a logo: its initials). A portal
   employee with access has one menu with My Profile, Password and Log out. Every other portal user finds "Addresses" and "Connection &
-  Security" in Odoo's own menu under the name; the two cards are on no `/my` of a portal user. The block with the name on `/my` shows the
+  Security" in Odoo's own menu; the two cards are on no `/my` of a portal user. The block with the name on `/my` shows the
   Arabic name on an Arabic page and has no link "Edit information" for portal users.
+- `hr_portal_eg`: the header of a portal user holds the company and one round button, "My account". Its menu shows, for an employee
+  with access, the name and job, My Profile, Password, Language, Appearance and Log out. The footer is one line with the company and
+  "Powered by Odoo". Internal users and pages drawn by the Website app keep Odoo's header and footer.
+- `hr_portal_eg`: dark mode on the pages of an employee with access, `/my` and the password page included. It follows the device; in
+  Appearance the employee chooses Light, Dark or Auto, remembered in that browser. PDF and print stay light. Customers, employees
+  without access, internal users and the login page stay light.
+- `hr_portal_eg`: the line under the welcome of the dashboard names the job only, without the department.
 - `hr_portal_eg`: the company has its own line under the welcome of the dashboard, and the working week on the contract page begins with the
   first day of the week of the language.
 - `hr_portal_eg`: the optional field "Arabic Name" on the employee (HR only) and on the work location, shown on Arabic pages in all three
