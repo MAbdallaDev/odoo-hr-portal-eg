@@ -49,7 +49,7 @@ that cite it.
 
 | File | Content | Status |
 |---|---|---|
-| [general.md](general.md) | G-GEN-001 to G-GEN-018 | Written with the foundation documents |
+| [general.md](general.md) | G-GEN-001 to G-GEN-019 | Written with the foundation documents |
 | [L1.md](L1.md) | `G-L1-nnn`, specs 001-006 | Written by the level 1 agent |
 | [L2.md](L2.md) | `G-L2-nnn`, specs 007-011 | Written by the level 2 agent |
 | [L3.md](L3.md) | `G-L3-nnn`, specs 012-017 | Written by the level 3 agent |
@@ -76,6 +76,7 @@ that cite it.
 | G-GEN-016 | Forgotten check-out safeguard beyond native auto check-out | no |
 | G-GEN-017 | Local mail catcher | no |
 | G-GEN-018 | Place of the attendance card when level 2 adds a fourth card | no (resolved 2026-12-27) |
+| G-GEN-019 | The Apps Store rule on portal users and HR content | yes, for the Apps Store |
 
 ### Level gaps
 

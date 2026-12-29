@@ -207,3 +207,16 @@ Format and rules: [README.md](README.md). Level gaps are in `L1.md`, `L2.md`, `L
   not affected. The mockup page "Level 2 dashboard (plan)" follows it. In level 3 the card "Requests to correct" (spec
   015) is a fourth card on the days it appears.
 - Blocking: no.
+
+## G-GEN-019: The Apps Store rule on portal users and HR content
+- Spec: all; roadmap M2-M4
+- Context: Odoo's vendor guidelines (https://apps.odoo.com/apps/vendor-guidelines, read 2026-12-29) say that an app
+  "should not alter the separation between portal and internal functionalities" and give HR content as an example of what a
+  portal user cannot modify, as a part of not breaking the Enterprise Subscription Agreement. This suite lets portal users
+  create attendances and time off. They also refuse a clone of an Enterprise module, which matters for the approval
+  engine of level 3. Several apps of the same kind are listed for 19.0, so the rule is not always applied.
+- Options: A) ask Odoo (apps support) before the first publication; B) publish and accept that the app may be removed;
+  C) publish on GitHub only.
+- Default chosen in the docs: A, and C until there is an answer.
+- Blocking: yes for the Apps Store; no for development or GitHub.
+- Resolve when: before release 1.0 is sent to the Apps Store.
