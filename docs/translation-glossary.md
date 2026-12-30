@@ -102,7 +102,7 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Not checked in / Tap to check in | لم يتم تسجيل الحضور / اضغط لتسجيل الحضور | Card |
 | Checked out at %(time)s | تم تسجيل الانصراف الساعة %(time)s | Card |
 | Day off / Public holiday | يوم راحة / عطلة رسمية | Card; "Time off" there: إجازة |
-| Check-in opens at / closed at | يبدأ / انتهى وقت تسجيل الحضور الساعة | |
+| Check-in opens at / closed at | يبدأ / ينتهي وقت تسجيل الحضور الساعة | |
 | Missing check-out | انصراف غير مسجّل | Page and filter of HR |
 | Several check-ins a day | تسجيل الحضور أكثر من مرة في اليوم | Setting |
 | Attendance records | سجلات الحضور | |

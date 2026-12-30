@@ -231,7 +231,7 @@ All times are naive UTC. A period is `(start, stop)`.
 |---|---|---|
 | `already_today` | You already checked in and out today. If this is a mistake, please contact HR. | لقد سجّلت الحضور والانصراف اليوم بالفعل. إذا كان هناك خطأ، يُرجى التواصل مع الموارد البشرية. |
 | `too_early` | Check-in opens at %(time)s. | يبدأ تسجيل الحضور الساعة %(time)s. |
-| `too_late` | Check-in closed at %(time)s. Please contact HR. | انتهى وقت تسجيل الحضور الساعة %(time)s. يُرجى التواصل مع الموارد البشرية. |
+| `too_late` | Check-in closed at %(time)s. Please contact HR. | ينتهي وقت تسجيل الحضور الساعة %(time)s. يُرجى التواصل مع الموارد البشرية. |
 | `day_off` | Today is not a working day for you. If you are working today, please contact HR. | اليوم ليس يوم عمل لك. إذا كنت تعمل اليوم، يُرجى التواصل مع الموارد البشرية. |
 | `public_holiday` | Today is a public holiday. If you are working today, please contact HR. | اليوم عطلة رسمية. إذا كنت تعمل اليوم، يُرجى التواصل مع الموارد البشرية. |
 | `time_off` | You have approved time off today. If you are working today, please contact HR. | لديك إجازة معتمدة اليوم. إذا كنت تعمل اليوم، يُرجى التواصل مع الموارد البشرية. |

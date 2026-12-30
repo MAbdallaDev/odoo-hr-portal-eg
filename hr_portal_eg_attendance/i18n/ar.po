@@ -140,7 +140,7 @@ msgstr "تسجيل الحضور قبل العمل (بالدقائق)"
 #: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
 msgid "Check-in closed at %(time)s. Please contact HR."
 msgstr ""
-"انتهى وقت تسجيل الحضور الساعة %(time)s. يُرجى التواصل مع الموارد البشرية."
+"ينتهي وقت تسجيل الحضور الساعة %(time)s. يُرجى التواصل مع الموارد البشرية."
 
 #. module: hr_portal_eg_attendance
 #: model:ir.model.fields,field_description:hr_portal_eg_attendance.field_hr_attendance__hpe_in_distance_m
