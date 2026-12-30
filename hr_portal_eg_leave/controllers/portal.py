@@ -78,20 +78,21 @@ class HrPortalLeave(HrPortal):
             "authorization_cancelled": "success",
         }
 
+    # The pager of Odoo links to /page/2
     @route(
-        HPE_TIME_OFF_URL,
+        [HPE_TIME_OFF_URL, f"{HPE_TIME_OFF_URL}/page/<int:page>"],
         type="http",
         auth="user",
         methods=["GET"],
         website=True,
         readonly=True,
     )
-    def hpe_time_off(self, **kwargs):
+    def hpe_time_off(self, page=1, **kwargs):
         employee = self._hpe_employee_or_redirect()
         if not isinstance(employee, models.BaseModel):
             return employee
         try:
-            page = parse_int(kwargs.get("page"), 1, 100000)
+            page = parse_int(str(page), 1, 100000)
         except HpeUserError:
             page = 1
         values = employee._hpe_time_off_page_values(page=page)

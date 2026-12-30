@@ -178,6 +178,10 @@ their English or Arabic form from the language of the page until T008. Tests are
   Covers: the maintainer's notes C-49 to C-51.
   Evidence: 2026-12-30. Attendance 377 tests (all), core 191 and time off 166 (style, page and text tests), 0 failed; `make lint` clean. The other tests of core and time off did not run again:
   their Python code was not changed. Pictures at 390 and 1280 px, Arabic in Cairo, English as before, dark too: nothing scrolls sideways.
+- [X] T030 Two testers, one as employees and one as HR, used the demo at the same time; the small findings are fixed.
+  Covers: C-52 to C-54. The findings that change a rule wait for the maintainer (C-55).
+  Evidence: 2026-12-30. All 1,427 tests of the three addons in six parts: 2 failed (the shape of a row, one Arabic term), corrected, their classes ran again with 0 failed. Pager,
+  double click, console, labels of HR tried in Chrome; seven number settings refuse values out of range. Not tried: real phones, password change, public holidays, flexible schedules.
 
 ## Phase 4: After 018
 

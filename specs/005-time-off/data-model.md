@@ -27,8 +27,9 @@ Visible to everyone who can open the type form (native: Time Off managers).
 | `hpe_authorization_notice_hours` | Float | `string="Ask for an Authorization Before (hours)"`, `default=1.0`; constraint `_hpe_authorization_notice_check`: 0 to 24 (spec 019, decision 16) |
 | `hpe_time_off_today_hours` | Float | `string="Time Off for Today Until (hours before the end)"`, `default=3.0`; constraint `_hpe_time_off_today_check`: 0 to 24 (spec 019, decision 18) |
 
-`hr.leave` has one computed field that is not stored: `hpe_attendance_warning` (Char), shown on the native form by
-`views/hr_leave_views.xml` (spec 019, decision 15).
+`hr.leave` has computed fields that are not stored, shown by `views/hr_leave_views.xml` (spec 019, decisions 15 and 21):
+`hpe_attendance_warning` and `hpe_past_warning` (Char) on the native form, `hpe_attendance_label` and `hpe_past_label` (Char) in the list and
+on the cards.
 
 `_hpe_authorization_hours_check = models.Constraint("CHECK(hpe_authorization_min_hours > 0 AND hpe_authorization_max_hours >= hpe_authorization_min_hours AND hpe_authorization_max_hours <= 24)", "The authorization hours are not valid.")`.
 `_check_hpe_authorization_type`: same company rule as below ("The authorization type must be shared or belong to this company.")

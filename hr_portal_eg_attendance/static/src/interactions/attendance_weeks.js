@@ -17,7 +17,8 @@ export class HpeAttendanceWeeks extends Interaction {
   setup() {
     // 0 is this week; a higher number is an older week
     this.index = 0;
-    this.start = null;
+    // Not "start": that is a method of Interaction
+    this.touch = null;
   }
 
   onMove(ev) {
@@ -47,17 +48,17 @@ export class HpeAttendanceWeeks extends Interaction {
 
   onTouchStart(ev) {
     const touch = ev.touches.length === 1 && ev.touches[0];
-    this.start = touch ? {x: touch.clientX, y: touch.clientY} : null;
+    this.touch = touch ? {x: touch.clientX, y: touch.clientY} : null;
   }
 
   onTouchEnd(ev) {
-    if (!this.start) {
+    if (!this.touch) {
       return;
     }
     const touch = ev.changedTouches[0];
-    const x = touch.clientX - this.start.x;
-    const y = touch.clientY - this.start.y;
-    this.start = null;
+    const x = touch.clientX - this.touch.x;
+    const y = touch.clientY - this.touch.y;
+    this.touch = null;
     if (Math.abs(x) < SWIPE_PX || Math.abs(x) < 2 * Math.abs(y)) {
       return;
     }

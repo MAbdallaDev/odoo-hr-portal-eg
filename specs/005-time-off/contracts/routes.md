@@ -12,7 +12,7 @@ Anonymous visitors are redirected to `/web/login` by `auth='user'`.
 
 ## 1. Page routes
 
-### 1.1 `GET /my/ess/time-off` (method `hpe_time_off`)
+### 1.1 `GET /my/ess/time-off` and `GET /my/ess/time-off/page/<int:page>` (method `hpe_time_off`; the pager links to the second)
 
 | Item | Value |
 |---|---|

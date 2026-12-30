@@ -52,8 +52,10 @@ class HrEmployee(models.Model):
         )
         return tiles
 
-    def _hpe_offered_leave_types(self):
+    def _hpe_offered_leave_types(self, used_up=False):
         """Return the types this employee may request, as a sudo recordset.
+
+        With `used_up` also those without a day left: their balance stays on the page.
 
         A type that needs an allocation counts when one is valid today or later: in
         December an employee asks for January. The balance check looks at the dates.
@@ -87,9 +89,28 @@ class HrEmployee(models.Model):
         dated_types = leave_types.with_context(
             default_date_from=date.max, default_date_to=self._hpe_today()
         )
+        allocated = (
+            used_up
+            and employee.env["hr.leave.allocation"]
+            .search(
+                [
+                    ("employee_id", "=", employee.id),
+                    ("holiday_status_id", "in", leave_types.ids),
+                    ("state", "=", "validate"),
+                    ("number_of_days", ">", 0),
+                    ("date_from", "<=", self._hpe_today()),
+                    "|",
+                    ("date_to", "=", False),
+                    ("date_to", ">=", self._hpe_today()),
+                ]
+            )
+            .holiday_status_id
+        )
         return leave_types & dated_types.filtered(
             lambda leave_type: (
-                not leave_type.requires_allocation or leave_type.has_valid_allocation
+                not leave_type.requires_allocation
+                or leave_type.has_valid_allocation
+                or (used_up and leave_type in allocated)
             )
             and (
                 leave_type.request_unit != "hour"
@@ -100,7 +121,9 @@ class HrEmployee(models.Model):
     def _hpe_time_off_balances(self):
         """Return one plain dict per offered type that needs an allocation."""
         self.ensure_one()
-        leave_types = self._hpe_offered_leave_types().filtered("requires_allocation")
+        leave_types = self._hpe_offered_leave_types(used_up=True).filtered(
+            "requires_allocation"
+        )
         if not leave_types:
             return []
         # sudo: no ACL on allocations; offered types only, and the employee is self
@@ -382,6 +405,7 @@ class HrEmployee(models.Model):
             "date_from": format_date(self.env, leave.request_date_from),
             "date_to": format_date(self.env, leave.request_date_to),
             "duration": self._hpe_leave_duration_text(leave),
+            "period_text": self._hpe_leave_period_text(leave),
             "portal_status": portal_status,
             "status_label": self._hpe_status_labels()[portal_status],
             "state_label": leave._hpe_time_off_state_labels()[leave.state],
@@ -475,7 +499,6 @@ class HrEmployee(models.Model):
         )
         return {
             **self._hpe_leave_row(leave),
-            "period_text": self._hpe_leave_period_text(leave),
             "is_authorization": leave.request_unit_hours,
             "left_text": left["text"] if left else "",
             "description": leave.private_name or "",

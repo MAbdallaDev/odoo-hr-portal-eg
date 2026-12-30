@@ -41,6 +41,7 @@ from . import test_login_landing
 from . import test_header
 from . import test_arabic_names
 from . import test_arabic_demo
+from . import test_submit_once
 from . import test_theme
 from . import test_theme_script
 from . import test_arabic_font

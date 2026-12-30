@@ -303,6 +303,42 @@ class TestPageValues(HpeAttendanceCommon):
         self.assertEqual(self._day(name)["status"], "Test Sick Leave")
 
     @freeze_time(NOW)
+    def test_half_day_says_which_half(self):
+        if "hr.leave" not in self.env:
+            self.skipTest("needs hr_holidays")
+        self._attend(self.employee_a, "2026-12-08 06:00:00", 1)
+        leave_type = self.env["hr.leave.type"].create(
+            {
+                "name": "Test Casual",
+                "requires_allocation": False,
+                "request_unit": "half_day",
+            }
+        )
+        for day, period, name in (
+            (14, "am", "Monday 14 December"),
+            (15, "pm", "Tuesday 15 December"),
+        ):
+            leave = (
+                self.env["hr.leave"]
+                .sudo()
+                .create(
+                    {
+                        "employee_id": self.employee_a.id,
+                        "holiday_status_id": leave_type.id,
+                        "request_date_from": date(2026, 12, day),
+                        "request_date_to": date(2026, 12, day),
+                        "request_date_from_period": period,
+                        "request_date_to_period": period,
+                    }
+                )
+            )
+            leave._action_validate(check_state=False)
+            half = {"am": "morning", "pm": "afternoon"}[period]
+            found = self._day(name)
+            self.assertEqual(found["status"], "No attendance")
+            self.assertEqual(found["absences"], [f"Test Casual ({half})"])
+
+    @freeze_time(NOW)
     def test_flexible_schedule(self):
         self.employee_a.sudo().resource_calendar_id = False
         self._attend(self.employee_a, "2026-12-08 06:00:00", 1)

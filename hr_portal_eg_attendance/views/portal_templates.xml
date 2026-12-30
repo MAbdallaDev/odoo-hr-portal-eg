@@ -218,8 +218,13 @@
                                     <t t-call="hr_portal_eg.portal_hpe_empty_state">
                                         <t t-set="empty_title">No attendance yet</t>
                                         <t
+                      t-if="hpe_att['can_check_in']"
                       t-set="empty_message"
                     >You have no attendance yet. Press Check in to start.</t>
+                                        <t
+                      t-else=""
+                      t-set="empty_message"
+                    >Your check-ins will be shown here.</t>
                                     </t>
                                 </t>
                             </div>

@@ -45,6 +45,26 @@ class TestBalances(HpeLeaveCommon):
         leave._action_validate(check_state=False)
         self.assertEqual(texts(), ["8 days", "", "8 days"])
 
+    def test_balance_stays_when_every_day_is_asked_for(self):
+        """Not one day is left to ask for, but the employee still sees why."""
+        for week in (0, 1):
+            leave = self._hpe_make_leave(
+                self.employee_a,
+                self.type_paid,
+                self._hpe_day(0, weeks=week),
+                self._hpe_day(4, weeks=week),
+            )
+        [balance] = self._balances(self.employee_a)
+        self.assertEqual(
+            [balance[f"{key}_text"] for key in ("remaining", "pending", "available")],
+            ["10 days", "10 days pending approval", "0 days"],
+        )
+        portal = self.employee_a.with_user(self.user_a)
+        self.assertNotIn(self.type_paid, portal._hpe_offered_leave_types())
+        leave._action_validate(check_state=False)
+        [balance] = self._balances(self.employee_a)
+        self.assertEqual(balance["remaining_text"], "5 days")
+
     def test_pending_authorization_is_named(self):
         self.type_hours.requires_allocation = True
         self.company_a.hpe_authorization_type_id = self.type_hours

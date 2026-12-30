@@ -72,6 +72,12 @@ class TestPastLabel(HpeAttendedCommon):
                 "01/10/2027 to 01/11/2027. Please check the dates before you approve "
                 "it.",
             )
+        leave.sudo().action_refuse()
+        self.assertEqual(
+            self._leave(TODAY - DAY, TODAY - DAY).hpe_past_warning,
+            "This request is for a past day: it was made on 01/12/2027 for "
+            "01/11/2027. Please check the date before you approve it.",
+        )
         for view_type, view in (
             ("list", "hr_holidays.hr_leave_view_tree"),
             ("kanban", "hr_holidays.hr_leave_view_kanban"),

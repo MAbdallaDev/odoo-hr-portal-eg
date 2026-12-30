@@ -6,6 +6,7 @@ The clock stands on Tuesday 12 January 2027 in Cairo; the schedule of the fixtur
 
 from datetime import date, datetime, timedelta
 from unittest import SkipTest
+from unittest.mock import patch
 
 import pytz
 from freezegun import freeze_time
@@ -153,6 +154,33 @@ class TestAttendedDays(HpeAttendedCommon):
         # HR decides: the approval is not blocked, and then the warning is over
         leave._action_validate(check_state=False)
         self.assertFalse(leave.hpe_attendance_warning)
+        self.assertFalse(leave.hpe_attendance_label)
+
+    def test_label_in_the_list_and_on_the_cards(self):
+        """There a request is approved without opening it; one query for all rows."""
+        day = timedelta(days=1)
+        worked = self._hpe_make_leave(self.employee_a, self.type_free, TODAY, TODAY)
+        free = self._hpe_make_leave(
+            self.employee_a, self.type_free, TODAY + day, TODAY + day
+        )
+        other = self._hpe_make_leave(self.employee_b, self.type_free, TODAY, TODAY)
+        self._attend(8, 16)
+        leaves = worked | free | other
+        leaves.invalidate_recordset()
+        attendances = type(self.env["hr.attendance"])
+        with patch.object(
+            attendances, "search", autospec=True, side_effect=attendances.search
+        ) as search:
+            labels = leaves.mapped(lambda leave: leave.hpe_attendance_label)
+        self.assertEqual(labels, ["Has attendance", False, False])
+        self.assertEqual(search.call_count, 1)
+        for view_type, view in (
+            ("list", "hr_holidays.hr_leave_view_tree"),
+            ("kanban", "hr_holidays.hr_leave_view_kanban"),
+        ):
+            with self.subTest(view=view_type):
+                arch = self.env["hr.leave"].get_view(self.env.ref(view).id, view_type)
+                self.assertIn('name="hpe_attendance_label"', arch["arch"])
 
 
 @tagged("post_install", "-at_install")

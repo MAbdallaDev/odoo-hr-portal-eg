@@ -19,6 +19,7 @@ PREVIEW = f"{PAGE}/preview"
 # Every route of the addon; {id} is a request of employee A, {file} its document.
 GET_ROUTES = (
     PAGE,
+    f"{PAGE}/page/2",
     f"{PAGE}/new",
     f"{PAGE}/authorization",
     f"{PAGE}/{{id}}",
@@ -115,6 +116,7 @@ class TestTimeOffSecurity(HpeTimeOffPageMixin, HpeLeaveHttpCommon):
                 self.assertEqual(rule.endpoint.routing["auth"], "user", rule.rule)
                 [method] = rule.methods - {"HEAD", "OPTIONS"}
                 path = rule.rule.replace("<int:leave_id>", "{id}")
+                path = path.replace("<int:page>", "2")
                 found[method].add(path.replace("<int:attachment_id>", "{file}"))
         self.assertEqual(found, {"GET": set(GET_ROUTES), "POST": set(POST_ROUTES)})
 
@@ -436,7 +438,7 @@ class TestSudoInventory(TransactionCase):
             "_hpe_leave_create",
             "_hpe_leave_attach",
         },
-        "models/hr_leave.py": {"_hpe_worked_days"},
+        "models/hr_leave.py": {"_hpe_attendances"},
         "models/res_company.py": {
             "_check_hpe_annual_leave_type_company",
             "_check_hpe_authorization_type",

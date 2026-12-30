@@ -38,6 +38,9 @@ class HrLeave(models.Model):
     hpe_attendance_warning = fields.Char(
         string="Attendance Warning", compute="_compute_hpe_attendance_warning"
     )
+    hpe_attendance_label = fields.Char(
+        string="Attendance on These Days", compute="_compute_hpe_attendance_warning"
+    )
 
     hpe_past_label = fields.Char(
         string="Past Days", compute="_compute_hpe_past_label", compute_sudo=True
@@ -59,12 +62,22 @@ class HrLeave(models.Model):
             if not start or start >= requested:
                 continue
             leave.hpe_past_label = self.env._("Past days")
+            dates = {
+                "requested": format_date(self.env, requested),
+                "start": format_date(self.env, start),
+                "end": format_date(self.env, end or start),
+            }
+            if dates["start"] == dates["end"]:
+                leave.hpe_past_warning = self.env._(
+                    "This request is for a past day: it was made on %(requested)s for "
+                    "%(start)s. Please check the date before you approve it.",
+                    **dates,
+                )
+                continue
             leave.hpe_past_warning = self.env._(
                 "This request is for past days: it was made on %(requested)s for "
                 "%(start)s to %(end)s. Please check the dates before you approve it.",
-                requested=format_date(self.env, requested),
-                start=format_date(self.env, start),
-                end=format_date(self.env, end or start),
+                **dates,
             )
 
     @api.depends(
@@ -77,43 +90,71 @@ class HrLeave(models.Model):
         "request_date_to_period",
     )
     def _compute_hpe_attendance_warning(self):
-        for leave in self:
-            days = leave._hpe_worked_days() if leave.state != "validate" else []
-            if leave.state not in ("confirm", "validate1") or not days:
-                leave.hpe_attendance_warning = False
+        self.hpe_attendance_warning = self.hpe_attendance_label = False
+        waiting = self.filtered(lambda leave: leave.state in ("confirm", "validate1"))
+        attendances = waiting._hpe_attendances()
+        for leave in waiting:
+            days = leave._hpe_worked_days(attendances)
+            if not days:
                 continue
+            leave.hpe_attendance_label = self.env._("Has attendance")
             leave.hpe_attendance_warning = self.env._(
                 "The employee has attendance on %(dates)s. If you approve this "
                 "request, the same time counts as work and as time off.",
                 dates=", ".join(format_date(self.env, day) for day in days),
             )
 
-    def _hpe_worked_days(self):
-        """Return the days on which the employee worked in the time of this request.
+    def _hpe_attendances(self):
+        """Return the attendances of these employees in the days of these requests.
 
-        A full day counts as soon as it has an attendance, half a day only with work in
-        that half. Nobody checks out for an authorization, so it is not compared.
+        One search for all of them: the list and the cards show many requests.
         """
-        self.ensure_one()
-        first, last = self.request_date_from, self.request_date_to
-        unit = self.holiday_status_id.request_unit
-        # The portal does not need Odoo's attendance app
-        if "hr.attendance" not in self.env or unit == "hour" or not (first and last):
-            return []
+        leaves = self.filtered(lambda leave: leave._hpe_compares_attendance())
+        if not leaves:
+            return None
         # sudo: who approves time off may not read attendances; only dates are used
-        attendances = (
+        return (
             self.env["hr.attendance"]
             .sudo()
             .search(
-                Domain("employee_id", "=", self.employee_id._origin.id)
-                & Domain("date", ">=", first)
-                & Domain("date", "<=", last)
+                Domain("employee_id", "in", leaves.employee_id._origin.ids)
+                & Domain("date", ">=", min(leaves.mapped("request_date_from")))
+                & Domain("date", "<=", max(leaves.mapped("request_date_to")))
                 # Odoo's own records of an absence
                 & Domain("in_mode", "!=", "technical")
             )
         )
+
+    def _hpe_compares_attendance(self):
+        """Nobody checks out for an authorization, so it is not compared."""
+        self.ensure_one()
+        # The portal does not need Odoo's attendance app
+        return (
+            "hr.attendance" in self.env
+            and self.holiday_status_id.request_unit != "hour"
+            and self.request_date_from
+            and self.request_date_to
+        )
+
+    def _hpe_worked_days(self, attendances=None):
+        """Return the days on which the employee worked in the time of this request.
+
+        A full day counts as soon as it has an attendance, half a day only with work in
+        that half.
+        """
+        self.ensure_one()
+        if not self._hpe_compares_attendance():
+            return []
+        first, last = self.request_date_from, self.request_date_to
+        employee = self.employee_id._origin
+        if attendances is None:
+            attendances = self._hpe_attendances()
+        attendances = attendances.filtered(
+            lambda attendance: attendance.employee_id == employee
+            and first <= attendance.date <= last
+        )
         half_days = set()
-        if unit == "half_day":
+        if self.holiday_status_id.request_unit == "half_day":
             if self.request_date_from_period == "pm":
                 half_days.add(first)
             if self.request_date_to_period == "am":

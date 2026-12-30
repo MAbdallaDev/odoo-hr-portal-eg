@@ -150,6 +150,15 @@ class TestCheckDecision(HpeAttendanceCommon):
         )
         self.assertEqual(result["location_name"], "Cairo HQ Test")
 
+    def test_distance_text(self):
+        for metres, text in (
+            (151, "151 m"),
+            (999, "999 m"),
+            (2449, "2.4 km"),
+            (163732, "164 km"),
+        ):
+            self.assertEqual(self.employee_a._hpe_distance_text(metres), text)
+
     def test_exactly_on_radius_accepted(self):
         lat = self._hpe_offset_lat(CAIRO[0], 150)
         result = self._hpe_check(self.employee_a, lat=lat)

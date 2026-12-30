@@ -6,14 +6,38 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 13:43+0000\n"
-"PO-Revision-Date: 2026-12-30 13:43+0000\n"
+"POT-Creation-Date: 2026-12-30 14:26+0000\n"
+"PO-Revision-Date: 2026-12-30 14:26+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid "%(kilometres)s km"
+msgstr ""
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid "%(metres)s m"
+msgstr ""
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee_shifts.py:0
+msgid "%(name)s (afternoon)"
+msgstr ""
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee_shifts.py:0
+msgid "%(name)s (morning)"
+msgstr ""
 
 #. module: hr_portal_eg_attendance
 #: model:ir.model.fields,help:hr_portal_eg_attendance.field_res_company__hpe_location_retention_days
@@ -366,7 +390,6 @@ msgstr ""
 #. module: hr_portal_eg_attendance
 #. odoo-python
 #: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
 msgid "Not checked in"
 msgstr ""
 
@@ -575,7 +598,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
 msgid ""
-"You are %(distance)s m away from %(location)s. The allowed distance is "
+"You are %(distance)s away from %(location)s. The allowed distance is "
 "%(radius)s m."
 msgstr ""
 
@@ -625,6 +648,11 @@ msgstr ""
 #. module: hr_portal_eg_attendance
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
 msgid "You have no attendance yet. Press Check in to start."
+msgstr ""
+
+#. module: hr_portal_eg_attendance
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
+msgid "Your check-ins will be shown here."
 msgstr ""
 
 #. module: hr_portal_eg_attendance

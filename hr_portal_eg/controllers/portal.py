@@ -52,6 +52,7 @@ class HrPortal(CustomerPortal):
         notice = request.httprequest.args.get(HPE_NOTICE_PARAM)
         qcontext.update(
             page_name="hpe_" + page_key,
+            title=title or request.env._("Employee Self-Service"),
             hpe_page_key=page_key,
             hpe_employee=employee._hpe_portal_header_values(),
             hpe_nav_items=self._hpe_sort_items(

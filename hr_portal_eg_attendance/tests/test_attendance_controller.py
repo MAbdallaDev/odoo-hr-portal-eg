@@ -321,6 +321,11 @@ class TestAttendanceTemplate(HpeAttendancePageMixin, HpeAttendanceHttpCommon):
         self._hpe_login("hpe_emp_a")
         section = self._section()
         self.assertIn("You have no attendance yet. Press Check in to start.", section)
+        # Without the button the page does not name it
+        self.employee_a.work_location_id = False
+        section = self._section()
+        self.assertNotIn("Press Check in", section)
+        self.assertIn("Your check-ins will be shown here.", section)
         self.assertNotIn("o_hpe_weeks", section)
         self.assertNotIn("o_hpe_week_move", section)
 

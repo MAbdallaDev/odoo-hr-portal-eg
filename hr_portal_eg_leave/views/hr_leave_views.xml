@@ -37,6 +37,11 @@
           widget="badge"
           decoration-warning="hpe_past_label"
         />
+                <field
+          name="hpe_attendance_label"
+          widget="badge"
+          decoration-danger="hpe_attendance_label"
+        />
             </field>
         </field>
     </record>
@@ -52,6 +57,9 @@
       >
                 <div t-if="record.hpe_past_label.raw_value">
                     <field name="hpe_past_label" class="badge text-bg-warning" />
+                </div>
+                <div t-if="record.hpe_attendance_label.raw_value">
+                    <field name="hpe_attendance_label" class="badge text-bg-danger" />
                 </div>
             </xpath>
         </field>

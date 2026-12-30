@@ -129,6 +129,13 @@ class TestTimeOffPages(HpeTimeOffPageMixin, HpeLeaveHttpCommon):
                     len(tree.xpath("//table[@id='hpe_time_off_table']/tbody/tr")), rows
                 )
                 self.assertTrue(tree.xpath("//ul[contains(@class, 'pagination')]"))
+        # The way a person gets there: the link of the pager
+        links = self._tree(PAGE).xpath("//ul[contains(@class, 'pagination')]//a/@href")
+        [link] = {link for link in links if link.endswith("2")}
+        tree = self._tree(link)
+        self.assertEqual(
+            len(tree.xpath("//table[@id='hpe_time_off_table']/tbody/tr")), 5
+        )
 
     def test_notice_code_rendered(self):
         self._hpe_login("hpe_emp_a")
@@ -322,7 +329,7 @@ class TestTimeOffTemplates(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
                 "To": values["date_to"],
                 "Duration": "2 days",
                 "Status": "Pending To Approve",
-                "Description": "Family <b>visit</b>",
+                "Reason": "Family <b>visit</b>",
                 "Requested on": values["created"],
             },
         )

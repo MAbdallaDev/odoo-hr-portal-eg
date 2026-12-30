@@ -91,6 +91,11 @@
                                         </td>
                                         <td>
                                             <bdi t-out="row['duration']" />
+                                            <bdi
+                        t-if="row['period_text']"
+                        class="d-block text-muted small"
+                        t-out="row['period_text']"
+                      />
                                         </td>
                                         <td>
                                             <t
@@ -123,6 +128,9 @@
                                     - <bdi dir="ltr" t-out="row['date_to']" />
                                 </t>
                                 · <bdi t-out="row['duration']" />
+                                <t t-if="row['period_text']">
+                                    · <bdi t-out="row['period_text']" />
+                                </t>
                             </span>
                         </a>
                     </div>
@@ -550,7 +558,9 @@
                                 <t
                   t-call="hr_portal_eg_leave.portal_hpe_time_off_status"
                 />
+                                <!-- "To Approve" says more than "Pending"; "Refused" twice does not. -->
                                 <span
+                  t-if="leave['state_label'] != leave['status_label']"
                   class="text-muted small ms-1"
                   t-out="leave['state_label']"
                 />
@@ -559,7 +569,7 @@
                 t-if="leave['description']"
                 t-call="hr_portal_eg.portal_hpe_info_row"
               >
-                                <t t-set="label">Description</t>
+                                <t t-set="label">Reason</t>
                                 <t t-set="value" t-value="leave['description']" />
                             </t>
                             <t t-if="leave['attachments']">

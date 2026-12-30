@@ -249,7 +249,7 @@ class HrEmployee(models.Model):
                     hours.get(day, []) if fixed else [self._hpe_whole_day(day, tz)]
                 )
                 names = [
-                    self._hpe_absence_name(line)
+                    self._hpe_absence_name(line, day)
                     for line in lines
                     if any(
                         line.date_from < stop and line.date_to > start
@@ -260,13 +260,27 @@ class HrEmployee(models.Model):
                 result[day] = reason, list(dict.fromkeys(names))
         return result
 
-    def _hpe_absence_name(self, line):
-        """The name that the employee knows: the holiday or the time off type."""
+    def _hpe_absence_name(self, line, day):
+        """The name that the employee knows: the holiday or the time off type.
+
+        Half a day says which half, else "No attendance" beside it looks wrong.
+        """
         if not line.resource_id:
             return line.name or self.env._("Public holiday")
         # The field belongs to Odoo's time off app, which this addon does not need
         leave = "holiday_id" in line._fields and line.holiday_id
-        return leave.holiday_status_id.name if leave else self.env._("Time off")
+        if not leave:
+            return self.env._("Time off")
+        name = leave.holiday_status_id.name
+        if leave.request_unit_half:
+            if (
+                day == leave.request_date_from
+                and leave.request_date_from_period == "pm"
+            ):
+                return self.env._("%(name)s (afternoon)", name=name)
+            if day == leave.request_date_to and leave.request_date_to_period == "am":
+                return self.env._("%(name)s (morning)", name=name)
+        return name
 
     def _hpe_absences(self, calendar, days, tz):
         """Approved time off and public holidays: [(start, stop, is_public)] (D23)."""

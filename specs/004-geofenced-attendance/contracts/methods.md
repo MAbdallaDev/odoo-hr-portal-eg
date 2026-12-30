@@ -72,7 +72,7 @@ Pure, no ORM. `haversine_m(a, b, a, b) == 0.0`. Raises nothing for finite inputs
 | `no_location` | False | `No work location is set for you. Please contact HR.` |
 | `location_not_configured` | False | `Your work location is not set up for check-in yet. Please contact HR.` |
 | `low_accuracy` | False | `Your location is not accurate enough (%(accuracy)s m, maximum %(max)s m). Move to an open area and try again.` |
-| `outside` | False | `You are %(distance)s m away from %(location)s. The allowed distance is %(radius)s m.` |
+| `outside` | False | `You are %(distance)s away from %(location)s. The allowed distance is %(radius)s m.` |
 | `error` | False | `Something went wrong. Please try again or contact HR.` |
 
 - Algorithm (order is binding; stop at the first failure; no record is written before step 8):

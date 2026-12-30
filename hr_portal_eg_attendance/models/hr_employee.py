@@ -132,7 +132,7 @@ class HrEmployee(models.Model):
                 "%(max)s m). Move to an open area and try again."
             ),
             "outside": self.env._(
-                "You are %(distance)s m away from %(location)s. "
+                "You are %(distance)s away from %(location)s. "
                 "The allowed distance is %(radius)s m."
             ),
             "error": self.env._(
@@ -236,7 +236,7 @@ class HrEmployee(models.Model):
                 ),
             )
         params = {
-            "distance": distance,
+            "distance": self._hpe_distance_text(distance),
             "location": nearest._hpe_local_name(),
             "radius": nearest.hpe_radius_m,
         }
@@ -245,6 +245,14 @@ class HrEmployee(models.Model):
             distance,
             self._hpe_attendance_result("outside", False, params=params, **refusal),
         )
+
+    def _hpe_distance_text(self, metres):
+        """Return "350 m", "2.4 km" or "164 km"."""
+        if metres < 1000:
+            return self.env._("%(metres)s m", metres=metres)
+        kilometres = metres / 1000
+        digits = 1 if kilometres < 10 else 0
+        return self.env._("%(kilometres)s km", kilometres=f"{kilometres:.{digits}f}")
 
     def _hpe_attendance_check(
         self,
