@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 17:45+0000\n"
-"PO-Revision-Date: 2026-12-30 17:45+0000\n"
+"POT-Creation-Date: 2026-12-30 18:30+0000\n"
+"PO-Revision-Date: 2026-12-30 18:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ar\n"
@@ -151,8 +151,8 @@ msgid ""
 "An authorization must be asked for at least %(amount)s before it starts. It "
 "is too late for today: please choose another day or contact HR."
 msgstr ""
-"يجب طلب الإذن قبل بدايته بمدة لا تقل عن %(amount)s. فات الوقت لليوم: اختر "
-"يومًا آخر أو تواصل مع الموارد البشرية."
+"أقل مدة بين طلب الإذن وبدايته: %(amount)s. فات الوقت لليوم: اختر يومًا آخر "
+"أو تواصل مع الموارد البشرية."
 
 #. module: hr_portal_eg_leave
 #. odoo-python
@@ -161,8 +161,8 @@ msgid ""
 "An authorization must be asked for at least %(amount)s before it starts. The"
 " first one can start at %(time)s."
 msgstr ""
-"يجب طلب الإذن قبل بدايته بمدة لا تقل عن %(amount)s. أقرب وقت لبداية الإذن هو"
-" %(time)s."
+"أقل مدة بين طلب الإذن وبدايته: %(amount)s. أقرب وقت لبداية الإذن هو "
+"%(time)s."
 
 #. module: hr_portal_eg_leave
 #. odoo-python
@@ -209,7 +209,7 @@ msgstr "طلب الإذن قبل بدايته (ساعات)"
 #. odoo-python
 #: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
 msgid "Ask for it at least %(amount)s before it starts."
-msgstr "اطلبه قبل بدايته بمدة لا تقل عن %(amount)s."
+msgstr "أقل مدة بين الطلب وبداية الإذن: %(amount)s."
 
 #. module: hr_portal_eg_leave
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.res_config_settings_view_form_hpe_leave
@@ -842,7 +842,8 @@ msgstr "عدد أيام العمل للإذن يجب أن يكون من 0 إلى
 msgid ""
 "The working hours change during this time off, so it was replaced by one "
 "request for each working schedule."
-msgstr "تتغير مواعيد العمل خلال هذه الإجازة، لذلك استُبدلت بطلب منفصل لكل جدول عمل."
+msgstr ""
+"تتغير مواعيد العمل خلال هذه الإجازة، لذلك استُبدلت بطلب منفصل لكل جدول عمل."
 
 #. module: hr_portal_eg_leave
 #. odoo-python
@@ -910,8 +911,8 @@ msgid ""
 "This time off type can start at most %(amount)s ago. For earlier days, "
 "please contact HR."
 msgstr ""
-"يمكن أن يبدأ هذا النوع من الإجازات قبل %(amount)s على الأكثر. للأيام الأقدم،"
-" تواصل مع الموارد البشرية."
+"أقصى مدة سابقة لهذا النوع من الإجازات: %(amount)s. للأيام الأقدم، تواصل مع "
+"الموارد البشرية."
 
 #. module: hr_portal_eg_leave
 #. odoo-python
