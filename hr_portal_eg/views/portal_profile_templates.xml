@@ -287,6 +287,18 @@
                     tbody th { width: 25%; }
                     tr, dt, dd, .o_hpe_sheet_note { page-break-inside: avoid; }
                     h4 { page-break-after: avoid; }
+                    <t t-if="fonts">
+                    <t
+              t-foreach="fonts"
+              t-as="font"
+            >@font-face { font-family: "Cairo"; font-weight: <t
+                t-out="font[0]"
+              />; src: url("<t t-out="font[1]" />") format("truetype"); }</t>
+                    body, dt, dd { font-family: "Cairo", sans-serif; }
+                    h3, h4 { font-weight: bold; }
+                    /* Its spaces have no size: with the new font the engine makes them wide */
+                    dl { font-family: sans-serif; }
+                    </t>
                     .o_hpe_sheet_note { margin-top: 22px; padding: 9px 12px; border: 1px solid #dee2e6; background: #f8f9fa; color: #6c757d; font-size: 12px; text-align: center; }
                 </style>
             </head>

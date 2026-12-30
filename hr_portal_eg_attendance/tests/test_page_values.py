@@ -511,6 +511,20 @@ class TestPageStates(HpeShiftCommon):
         self.assertIs(values["can_check_in"], False)
         self.assertIs(values["refusal"], False)
 
+    def test_heading_says_what_the_card_says(self):
+        self.assertEqual(
+            self._values_at("2026-12-16 08:00")["status"], "Not checked in"
+        )
+        self.assertTrue(self._hpe_check_at("2026-12-16 08:00")["ok"])
+        self.assertIs(self._values_at("2026-12-16 09:00")["status"], False)
+        result = self._hpe_check_at("2026-12-16 15:30", action="check_out")
+        self.assertTrue(result["ok"])
+        # Not "Not checked in": the day is done
+        values = self._values_at("2026-12-16 15:40")
+        self.assertEqual(values["status"], "Checked out at 15:30")
+        self.assertIn("You already checked in and out today.", values["refusal"])
+        self.assertEqual(self._values_at("2026-12-18 09:00")["status"], "Day off")
+
     def test_checked_in_has_no_refusal(self):
         self.assertTrue(self._hpe_check_at("2026-12-16 08:00")["ok"])
         values = self._values_at("2026-12-16 21:00")

@@ -106,6 +106,8 @@ Built in [spec 019](../specs/019-dark-mode/spec.md) (decisions 7 to 12, tasks T0
 | C-49 | The history of attendance is easier to read | Tabs for the weeks of a month; days without attendance were missing | One week at a time, with a button on both sides and a swipe: "This week", "Last week", "Third week of December". Every day has a line: the hours, the name of the approved time off or holiday, or "No attendance". Days off, such as Friday and Saturday, are left out, except when the employee worked | done |
 | C-50 | The way back is above the form | "Back" beside "Send request" | A round arrow beside the title, like the one of the weeks, on the two forms and on the page of one request | done |
 | C-51 | Another Arabic font, a little bolder | The font of the device: Segoe UI on Windows, another one on each phone | Three were compared on the contract and attendance pages: Tajawal, Cairo, IBM Plex Sans Arabic. Cairo was chosen; the files are in the addon, normal text has the weight 500, titles 700 | done |
+| C-52 | The PDF of the contract in Cairo too | Noto Sans | The font is inside the document, in Arabic only, because the PDF engine loads nothing | done |
+| C-53 | After the check-out the page does not say "Not checked in" | "Not checked in" above "You already checked in and out today" | The heading says the same as the card of the dashboard: "Checked out at 16:03", "Day off", "Public holiday", "Time off" | done |
 
 ## Order
 

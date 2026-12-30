@@ -32,7 +32,11 @@
                                         <bdi t-out="hpe_att['since_location']" />
                                     </p>
                                 </t>
-                                <p t-else="" class="o_hpe_status">Not checked in</p>
+                                <p
+                  t-else=""
+                  class="o_hpe_status"
+                  t-out="hpe_att['status']"
+                />
                                 <!-- The same order as the server: the reason first, then the location. -->
                                 <p
                   t-if="hpe_att['refusal']"

@@ -228,6 +228,15 @@ class TestContractPdf(HpeContractSheetMixin, HpeProfileHttpCommon):
         [source] = document.xpath("//@src")
         self.assertTrue(source.startswith("data:image/"))
         self.assertNotIn("url(", document.xpath("string(//style)"))
+        self.assertNotIn("Cairo", document.xpath("string(//style)"))
+
+    def test_arabic_document_brings_its_font(self):
+        self._hpe_arabic_setup(["hr_portal_eg"], self.user_a)
+        style = html.fromstring(self._pdf_html(f"/ar{PDF}")).xpath("string(//style)")
+        urls = re.findall(r'url\("([^"]*)"\)', style)
+        self.assertEqual(len(urls), 2)
+        for url in urls:
+            self.assertTrue(url.startswith("data:font/ttf;base64,AAEAAA"), url[:40])
 
     def test_headers_and_file_name(self):
         with self._fake_engine():

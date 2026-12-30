@@ -529,6 +529,9 @@ class HrEmployee(models.Model):
         refusal = status["refusal"]
         return {
             "state": status["state"],
+            # The words of the card: "Checked out at 16:03", "Day off", ...
+            "status": status["state"] == "checked_out"
+            and self._hpe_attendance_card_texts(status)[0],
             "since": bool(open_attendance)
             and self._hpe_attendance_since(open_attendance, today),
             "since_location": open_attendance.hpe_in_work_location_id._hpe_local_name()

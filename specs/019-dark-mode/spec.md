@@ -152,7 +152,7 @@ Internal users, visitors and pages drawn by `website` keep the header and footer
 | 22 | How many apps people see | one (the maintainer, 2026-12-30): the addon `hr_portal_eg_suite` has no code and installs the others; level 2 adds its addons to it | three apps; one addon with all the code |
 | 23 | The history on the attendance page | one whole week at a time, by two buttons or a swipe (the maintainer, 2026-12-30), back to the week with the first day of last month; a week over two months is named after its middle day. Every day up to today has a line: attendance, approved time off or a public holiday by name, or no attendance; a day off of the schedule only when the employee worked. A request that waits is not shown. Replaces FR-048 and D27 of spec 018 | tabs for the weeks of one month, a button for the other month, only days with attendance |
 | 24 | The way back from a form | a round arrow beside the title, with the name "Back" for screen readers (the maintainer, 2026-12-30) | a link beside "Send request" |
-| 25 | The font of right-to-left pages | Cairo, weight 500, titles 700 (the maintainer, 2026-12-30), from the addon and not from Google; SIL Open Font License. English pages and the PDF stay | the font of the device; Tajawal; IBM Plex Sans Arabic |
+| 25 | The font of right-to-left pages | Cairo, weight 500, titles 700 (the maintainer, 2026-12-30), from the addon and not from Google; SIL Open Font License. The Arabic contract PDF has it too. English pages stay | the font of the device; Tajawal; IBM Plex Sans Arabic |
 
 ## Out of scope
 

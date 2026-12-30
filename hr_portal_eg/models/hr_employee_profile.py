@@ -1,9 +1,11 @@
 # pylint: disable=consider-merging-classes-inherited
 import logging
+from base64 import b64encode
 from subprocess import SubprocessError
 
 from odoo import models
 from odoo.exceptions import AccessError, UserError
+from odoo.tools import file_open
 from odoo.tools.image import image_data_uri
 from odoo.tools.misc import format_amount, format_date, get_lang
 
@@ -13,6 +15,7 @@ from ..tools.validation import HpeUserError
 _logger = logging.getLogger(__name__)
 
 # What wkhtmltopdf can draw: not SVG, whose content may load other files, and not WebP.
+HPE_PDF_FONT = "hr_portal_eg/static/fonts/cairo/cairo-%s.ttf"
 HPE_PDF_LOGO_TYPES = ("data:image/png;", "data:image/jpg;", "data:image/gif;")
 
 
@@ -165,6 +168,15 @@ class HrEmployee(models.Model):
         source = image_data_uri(logo if isinstance(logo, bytes) else logo.encode())
         return source if source.startswith(HPE_PDF_LOGO_TYPES) else ""
 
+    def _hpe_contract_fonts(self):
+        """Return the Arabic font as (weight, data address): the PDF loads nothing."""
+        fonts = []
+        for weight, number in (("normal", 500), ("bold", 700)):
+            with file_open(HPE_PDF_FONT % number, "rb") as font:
+                data = b64encode(font.read()).decode()
+            fonts.append((weight, f"data:font/ttf;base64,{data}"))
+        return fonts
+
     def _hpe_contract_document(self):
         """Return the HTML of the contract PDF, "" when there is no contract version.
 
@@ -182,6 +194,7 @@ class HrEmployee(models.Model):
             "logo_src": self._hpe_contract_logo(),
             "html_lang": lang.code.replace("_", "-"),
             "html_dir": lang.direction,
+            "fonts": lang.direction == "rtl" and self._hpe_contract_fonts(),
         }
         return self.env["ir.qweb"]._render("hr_portal_eg.report_hpe_contract", values)
 
