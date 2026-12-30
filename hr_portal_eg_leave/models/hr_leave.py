@@ -34,11 +34,37 @@ HPE_WORKED_OPEN = timedelta(hours=16)
 HPE_AUTHORIZATION_ANSWER = timedelta(hours=1)
 
 
+def float_to_time_text(hour):
+    """Return 8.5 as "08:30"."""
+    hours, minutes = divmod(round(hour * 60), 60)
+    return f"{hours:02d}:{minutes:02d}"
+
+
 class HrLeave(models.Model):
     _inherit = "hr.leave"
 
     hpe_closed_unanswered = fields.Boolean(
         string="Closed Without an Answer", readonly=True, copy=False
+    )
+
+    # What a new working schedule did to this request, and its hours before that
+    hpe_schedule_change = fields.Selection(
+        [("moved", "Moved"), ("refused", "Refused")],
+        string="Changed by a New Schedule",
+        readonly=True,
+        copy=False,
+    )
+    hpe_schedule_hour_from = fields.Float(
+        string="Start Before the New Schedule", readonly=True, copy=False
+    )
+    hpe_schedule_hour_to = fields.Float(
+        string="End Before the New Schedule", readonly=True, copy=False
+    )
+    hpe_schedule_label = fields.Char(
+        string="Working Hours", compute="_compute_hpe_schedule_note"
+    )
+    hpe_schedule_note = fields.Char(
+        string="Change of the Working Hours", compute="_compute_hpe_schedule_note"
     )
 
     hpe_attendance_warning = fields.Char(
@@ -175,6 +201,142 @@ class HrLeave(models.Model):
             if attendance.date not in half_days or worked >= HPE_WORKED_TOLERANCE:
                 days.add(attendance.date)
         return sorted(days)
+
+    @api.depends(
+        "state",
+        "hpe_schedule_change",
+        "hpe_schedule_hour_from",
+        "hpe_schedule_hour_to",
+        "date_from",
+        "date_to",
+    )
+    @api.depends_context("lang")
+    def _compute_hpe_schedule_note(self):
+        """Say what a new working schedule did to this request."""
+        for leave in self:
+            note = False
+            hours = [leave.hpe_schedule_hour_from, leave.hpe_schedule_hour_to]
+            before = [float_to_time_text(hour) for hour in hours]
+            if leave.hpe_schedule_change == "refused" and leave.state == "refuse":
+                if leave.request_unit_hours:
+                    note = self.env._(
+                        "Refused because the working hours changed: %(start)s to "
+                        "%(end)s is not in the new working hours.",
+                        start=before[0],
+                        end=before[1],
+                    )
+                else:
+                    note = self.env._(
+                        "Refused because the working hours changed: there is no work "
+                        "in this time any more."
+                    )
+            elif (
+                leave.hpe_schedule_change == "moved"
+                and leave.state in HPE_LEAVE_ACTIVE_STATES
+            ):
+                now = [float_to_time_text(hour) for hour in leave._hpe_local_hours()]
+                if now != before:
+                    note = self.env._(
+                        "The working hours changed: this time off was from %(start)s "
+                        "to %(end)s and is now from %(new_start)s to %(new_end)s.",
+                        start=before[0],
+                        end=before[1],
+                        new_start=now[0],
+                        new_end=now[1],
+                    )
+            leave.hpe_schedule_note = note
+            leave.hpe_schedule_label = note and self.env._("Working hours changed")
+
+    def _hpe_local_times(self):
+        """Return the start and end of this request in the timezone of the employee."""
+        self.ensure_one()
+        tz = pytz.timezone(self.employee_id.tz or self.tz or "UTC")
+        return [
+            pytz.utc.localize(moment).astimezone(tz)
+            for moment in (self.date_from, self.date_to)
+        ]
+
+    def _hpe_local_hours(self):
+        """Return the start and end hour of this request, such as 8.5."""
+        return [time.hour + time.minute / 60 for time in self._hpe_local_times()]
+
+    def _hpe_is_half_day(self):
+        self.ensure_one()
+        return bool(
+            self.request_unit_half
+            and self.request_date_from == self.request_date_to
+            and self.request_date_from_period == self.request_date_to_period
+        )
+
+    def _hpe_work_inside(self):
+        """Return the hours of the schedule of the employee inside this request.
+
+        None without fixed hours. Public holidays count: they are not a new schedule.
+        """
+        self.ensure_one()
+        start, stop = self._hpe_local_times()
+        calendar = self.employee_id._hpe_calendar_on(self.request_date_from)
+        if not calendar or calendar.flexible_hours:
+            return None
+        intervals = calendar._attendance_intervals_batch(start, stop, tz=start.tzinfo)
+        return sum(
+            (end - begin).total_seconds() / 3600
+            for begin, end, _line in intervals[False]
+        )
+
+    @api.model
+    def _hpe_before_new_schedule(self, employee_ids):
+        """Return the hours and the work of the coming requests of these employees."""
+        # sudo: who changes a schedule may not read time off; nothing is shown
+        leaves = self.sudo().search(
+            Domain("employee_id", "in", employee_ids)
+            & Domain("state", "in", HPE_LEAVE_ACTIVE_STATES)
+            & Domain("date_from", ">", fields.Datetime.now())
+        )
+        return {
+            leave: (leave._hpe_local_hours(), leave._hpe_work_inside())
+            for leave in leaves
+        }
+
+    @api.model
+    def _hpe_after_new_schedule(self, before):
+        """Refuse what has no work any more, and tell who has other hours now.
+
+        Odoo itself moves full and half days to the hours of the new schedule. It
+        leaves an authorization where it was (spec 019, decisions 31 and 32).
+        """
+        for leave, (hours, work) in before.items():
+            leave = leave.exists()
+            # Odoo splits a request over two schedules: the parts are full days
+            if not leave or leave.state not in HPE_LEAVE_ACTIVE_STATES or not work:
+                continue
+            new_work = leave._hpe_work_inside()
+            if new_work is None:
+                continue
+            lost = new_work < work if leave.request_unit_hours else not new_work
+            moved = leave._hpe_is_half_day() and leave._hpe_local_hours() != hours
+            if not lost and not moved:
+                continue
+            leave.write(
+                {
+                    "hpe_schedule_change": "refused" if lost else "moved",
+                    "hpe_schedule_hour_from": hours[0],
+                    "hpe_schedule_hour_to": hours[1],
+                }
+            )
+            if lost:
+                leave.action_refuse()
+            employee = leave.employee_id
+            leave = leave.with_context(lang=employee.lang or self.env.lang)
+            leave.message_post(
+                body=" ".join(
+                    [
+                        leave.hpe_schedule_note or "",
+                        leave.env._("If this is a problem, please contact HR."),
+                    ]
+                ),
+                partner_ids=employee.user_id.partner_id.ids,
+            )
 
     @api.model
     def _cron_hpe_close_unanswered(self):

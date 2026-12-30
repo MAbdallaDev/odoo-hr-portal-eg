@@ -21,6 +21,12 @@
           role="alert"
           invisible="not hpe_attendance_warning"
         />
+                <field
+          name="hpe_schedule_note"
+          class="alert alert-warning d-flex mt-2"
+          role="alert"
+          invisible="not hpe_schedule_note"
+        />
             </xpath>
         </field>
     </record>
@@ -42,6 +48,11 @@
           widget="badge"
           decoration-danger="hpe_attendance_label"
         />
+                <field
+          name="hpe_schedule_label"
+          widget="badge"
+          decoration-warning="hpe_schedule_label"
+        />
             </field>
         </field>
     </record>
@@ -60,6 +71,9 @@
                 </div>
                 <div t-if="record.hpe_attendance_label.raw_value">
                     <field name="hpe_attendance_label" class="badge text-bg-danger" />
+                </div>
+                <div t-if="record.hpe_schedule_label.raw_value">
+                    <field name="hpe_schedule_label" class="badge text-bg-warning" />
                 </div>
             </xpath>
         </field>

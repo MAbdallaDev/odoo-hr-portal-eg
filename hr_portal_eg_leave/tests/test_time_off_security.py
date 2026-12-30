@@ -427,7 +427,8 @@ class TestSudoInventory(TransactionCase):
             "_hpe_leave_detail_values",
             "_hpe_half_day_hours",
             "_hpe_leave_form_values",
-            "_hpe_working_hours",
+            "_hpe_calendar_on",
+            "_hpe_authorization_days_ahead",
             "_hpe_authorization_limits",
             "_hpe_authorization_notice",
             "_hpe_hours_left_today",
@@ -438,7 +439,11 @@ class TestSudoInventory(TransactionCase):
             "_hpe_leave_create",
             "_hpe_leave_attach",
         },
-        "models/hr_leave.py": {"_hpe_attendances", "_cron_hpe_close_unanswered"},
+        "models/hr_leave.py": {
+            "_hpe_attendances",
+            "_hpe_before_new_schedule",
+            "_cron_hpe_close_unanswered",
+        },
         "models/res_company.py": {
             "_check_hpe_annual_leave_type_company",
             "_check_hpe_authorization_type",

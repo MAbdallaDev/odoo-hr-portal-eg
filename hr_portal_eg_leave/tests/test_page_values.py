@@ -63,6 +63,8 @@ class TestPageValues(HpeLeaveCommon):
                     "portal_status": "pending",
                     "status_label": "Pending",
                     "state_label": "To Approve",
+                    "schedule_label": "",
+                    "schedule_note": "",
                     "url": f"/my/ess/time-off/{leave.id}",
                 }
             ],

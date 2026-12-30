@@ -27,6 +27,7 @@ from .hr_leave import (
     HPE_LEAVE_MAX_DISTANCE,
     HPE_LEAVE_PAGE_SIZE,
     HPE_LEAVE_REASON_MAX,
+    float_to_time_text,
 )
 
 _logger = logging.getLogger(__name__)
@@ -306,6 +307,9 @@ class HrEmployee(models.Model):
         """
         unit = leave.holiday_status_id.request_unit
         amount = leave.number_of_hours if unit == "hour" else leave.number_of_days
+        if leave.request_unit_hours and leave.hpe_schedule_change == "refused":
+            # Outside the new working hours Odoo counts 0 hours
+            amount = leave.request_hour_to - leave.request_hour_from
         return self._hpe_amount_text(amount, unit)
 
     def _hpe_annual_leave_balance(self):
@@ -413,6 +417,8 @@ class HrEmployee(models.Model):
             "portal_status": portal_status,
             "status_label": status_label,
             "state_label": state_label,
+            "schedule_label": leave.hpe_schedule_label or "",
+            "schedule_note": leave.hpe_schedule_note or "",
         }
 
     def _hpe_time_off_page_values(self, page=1):
@@ -459,8 +465,7 @@ class HrEmployee(models.Model):
 
     def _hpe_hour_text(self, hour):
         """Return 8.5 as "08:30"."""
-        hours, minutes = divmod(round(hour * 60), 60)
-        return f"{hours:02d}:{minutes:02d}"
+        return float_to_time_text(hour)
 
     def _hpe_leave_period_text(self, leave):
         """Return the part of the day of a half day or an authorization, else ""."""
@@ -470,11 +475,7 @@ class HrEmployee(models.Model):
                 start=self._hpe_hour_text(leave.request_hour_from),
                 end=self._hpe_hour_text(leave.request_hour_to),
             )
-        if (
-            leave.request_unit_half
-            and leave.request_date_from == leave.request_date_to
-            and leave.request_date_from_period == leave.request_date_to_period
-        ):
+        if leave._hpe_is_half_day():
             if leave.request_date_from_period == "am":
                 return self.env._("Morning")
             return self.env._("Afternoon")
@@ -585,14 +586,13 @@ class HrEmployee(models.Model):
             "max_upload_mb": max_upload_mb,
         }
 
-    def _hpe_working_hours(self):
+    def _hpe_working_hours(self, day=None):
         """Return the first and last half hour of the own schedule, as float hours.
 
         Only for the choices and the hint of the form: the check is Odoo's own count.
         """
         self.ensure_one()
-        # sudo: no ACL on resource.calendar; only the hours of the own schedule are read
-        calendar = self.sudo().resource_calendar_id
+        calendar = self._hpe_calendar_on(day or self._hpe_today())
         lines = calendar.attendance_ids.filtered(
             lambda line: not line.display_type and line.day_period != "lunch"
         )
@@ -659,9 +659,58 @@ class HrEmployee(models.Model):
         left = self._hpe_hours_left_today()
         return self._hpe_today() + timedelta(days=left is not None and left < needed)
 
+    def _hpe_calendar_on(self, day):
+        """Return the schedule of this day (sudo): a new one can start tomorrow."""
+        # sudo: no ACL on resource.calendar; only the hours of the own schedule are read
+        employee = self.sudo()
+        return (
+            employee._get_calendars(day).get(employee.id)
+            or self.env["resource.calendar"].sudo()
+        )
+
+    def _hpe_is_working_day(self, day):
+        """Return whether the schedule has work on this day (not a public holiday)."""
+        calendar = self._hpe_calendar_on(day)
+        if not calendar or calendar.flexible_hours:
+            return True
+        tz = pytz.timezone(calendar.tz or "UTC")
+        start, stop = (
+            tz.localize(datetime.combine(day + timedelta(days=days), time.min))
+            for days in (0, 1)
+        )
+        return bool(calendar._work_intervals_batch(start, stop, tz=tz)[False])
+
+    def _hpe_authorization_days_ahead(self):
+        """Return for how many working days after today an authorization can be."""
+        # sudo: no ACL on the company settings; one number of the own company is read
+        return self.sudo().company_id.hpe_authorization_days_ahead
+
     def _hpe_authorization_last_day(self):
-        """Return the last day of this month: every month has its own authorizations."""
-        return date_utils.end_of(self._hpe_today(), "month")
+        """Return the last day of an authorization: a later one is time off."""
+        day = last = self._hpe_today()
+        ahead = self._hpe_authorization_days_ahead()
+        # A long public holiday does not make the search endless
+        for _step in range(ahead and ahead * 2 + 30):
+            day += timedelta(days=1)
+            if self._hpe_is_working_day(day):
+                last, ahead = day, ahead - 1
+                if not ahead:
+                    break
+        return last
+
+    def _hpe_authorization_days_text(self):
+        """Say for which days an authorization can be requested."""
+        last = self._hpe_authorization_last_day()
+        if last == self._hpe_today():
+            return self.env._(
+                "You can request an authorization for today only. For a later day, "
+                "please request time off."
+            )
+        return self.env._(
+            "You can request an authorization until %(date)s. For a later day, please "
+            "request time off.",
+            date=format_date(self.env, last),
+        )
 
     def _hpe_authorization_form_values(self):
         """Return the plain values of the authorization form, or None without a type."""
@@ -670,16 +719,29 @@ class HrEmployee(models.Model):
         if not leave_type:
             return None
         left = self._hpe_authorization_left(leave_type, self._hpe_today())
-        start, end = self._hpe_working_hours()
         shortest, longest = self._hpe_authorization_limits()
         notice = self._hpe_authorization_notice()
+        last_day = self._hpe_authorization_last_day()
+        first_day = min(self._hpe_authorization_open_from(), last_day)
+        work_start, work_end = self._hpe_working_hours(first_day)
+        # The last day can have a new schedule: its hours can be chosen too
+        last_hours = self._hpe_working_hours(last_day)
+        start, end = min(work_start, last_hours[0]), max(work_end, last_hours[1])
         return {
             "hour_options": [
                 {"value": str(half / 2), "label": self._hpe_hour_text(half / 2)}
                 for half in range(int(start * 2), int(end * 2) + 1)
             ],
-            "work_start": self._hpe_hour_text(start),
-            "work_end": self._hpe_hour_text(end),
+            "work_start": self._hpe_hour_text(work_start),
+            "work_end": self._hpe_hour_text(work_end),
+            "new_hours_text": last_hours != (work_start, work_end)
+            and self.env._(
+                "On %(date)s the working hours are %(start)s to %(end)s.",
+                date=format_date(self.env, last_day),
+                start=self._hpe_hour_text(last_hours[0]),
+                end=self._hpe_hour_text(last_hours[1]),
+            )
+            or "",
             "min_hours": shortest,
             "max_hours": longest,
             "length_text": self.env._(
@@ -696,9 +758,9 @@ class HrEmployee(models.Model):
             "has_quota": leave_type.requires_allocation,
             "remaining_text": left["amount_text"] if left else "",
             "left_text": left["text"] if left else "",
-            "first_day": self._hpe_authorization_open_from().isoformat(),
-            "last_day": self._hpe_authorization_last_day().isoformat(),
-            "month_text": self._hpe_authorization_month_text(),
+            "first_day": first_day.isoformat(),
+            "last_day": last_day.isoformat(),
+            "days_text": self._hpe_authorization_days_text(),
             "description_max": HPE_LEAVE_DESCRIPTION_MAX,
         }
 
@@ -795,14 +857,11 @@ class HrEmployee(models.Model):
             vals["request_date_to_period"] = period_to
         return vals
 
-    def _hpe_authorization_month_text(self):
-        return self.env._("You can request an authorization for this month only.")
-
     def _hpe_leave_check_hours(self, values):
         """Return the native date and hour values of an authorization."""
         day = self._hpe_leave_first_day(values.get("request_date_from"))
         if day > self._hpe_authorization_last_day():
-            raise HpeUserError(self._hpe_authorization_month_text())
+            raise HpeUserError(self._hpe_authorization_days_text())
         try:
             start, end = (
                 parse_float(values.get(key), 0, HPE_LAST_HALF_HOUR)

@@ -76,7 +76,7 @@ is at `http://localhost:8020/odoo`, the portal at `http://localhost:8020/my/ess`
 2. Choose a Friday, or 08:00 to 10:00 on the same day again: the form stays and shows a fixed message.
 3. On a Sunday (second allowed time 10:00 - 18:00) the latest end is still 16:00, and the form says to contact HR for another time.
 4. Today, for a time that begins in less than one hour: refused, with the first time that is possible. For yesterday: "An authorization cannot
-   start in the past. For an earlier time, please contact HR."
+   start in the past. For an earlier time, please contact HR." A day after the next working day cannot be chosen (spec 019, decision 30).
 5. Monthly balance: the demo gives 8 hours a month, and the form shows what is left (spec 018, quickstart §8, also the setup for HR).
 
 ## 3c. Time off on a day with attendance (Mona)

@@ -157,7 +157,10 @@ Internal users, visitors and pages drawn by `website` keep the header and footer
 | 27 | Who reads latitude and longitude | HR officers (`hr.group_hr_user`) only (the maintainer, 2026-12-30); names stay readable for every internal user, as in Odoo | every internal user |
 | 28 | Withdrawing a request for past days | possible for a type with past days (sick leave) until somebody approves it (the maintainer, 2026-12-30). Odoo lets only HR delete such a request, so the portal does it after its own checks | only through HR |
 | 29 | An authorization that nobody approved | closed one hour after its start, by a job every 15 minutes (the maintainer, 2026-12-30): state cancelled, "Closed without an answer" for the employee, the reason in the messages; its hours come back | stays pending for ever and lowers the hours of later months |
-| 30 | The days of an authorization | this month only, in the form and on the server (the maintainer, 2026-12-30). Time off can still be asked for months ahead | up to a year ahead |
+| 30 | The days of an authorization | today and the next working day, in the form and on the server (the maintainer, 2026-12-30): a company setting from 0 (today only) to 20 working days; days off and public holidays are not counted. Time off can still be asked for months ahead | up to a year ahead; the current month |
+| 31 | An authorization outside the hours of a new schedule | refused, also when it was approved, with the reason for the employee and HR (the maintainer, 2026-12-30). It counts as outside when it has less working time than before. The same for time off on a day that has no work any more | stays approved in time without work |
+| 32 | Half a day when a new schedule starts | Odoo moves it to the new hours; the employee and HR see the hours before and after (the maintainer, 2026-12-30). A full day moves without a message | moved without a word |
+| 33 | New hours typed into the schedule in use | nothing happens to requests, and old days show the new hours, as in Odoo; the guide for HR says to make a new schedule with a start date (C-55) | watching every change of a schedule |
 
 ## Out of scope
 

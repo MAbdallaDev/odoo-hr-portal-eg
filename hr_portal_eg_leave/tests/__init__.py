@@ -16,7 +16,8 @@ from . import test_leave_create
 from . import test_overlap_message
 from . import test_authorization
 from . import test_authorization_messages
-from . import test_authorization_month
+from . import test_authorization_days
+from . import test_new_schedule
 from . import test_authorization_quota
 from . import test_attended_days
 from . import test_open_days

@@ -96,6 +96,11 @@
                         class="d-block text-muted small"
                         t-out="row['period_text']"
                       />
+                                            <span
+                        t-if="row['schedule_label']"
+                        class="badge text-bg-warning"
+                        t-out="row['schedule_label']"
+                      />
                                         </td>
                                         <td>
                                             <t
@@ -131,6 +136,11 @@
                                 <t t-if="row['period_text']">
                                     · <bdi t-out="row['period_text']" />
                                 </t>
+                                <span
+                  t-if="row['schedule_label']"
+                  class="badge text-bg-warning"
+                  t-out="row['schedule_label']"
+                />
                             </span>
                         </a>
                     </div>
@@ -442,7 +452,7 @@
                                 </div>
                             </div>
                             <div class="form-text mb-3" id="hpe_hours_help">
-                                <div t-out="month_text" />
+                                <div t-out="days_text" />
                                 <div t-out="length_text" />
                                 <div t-if="notice_text" t-out="notice_text" />
                                 <div>Working hours: <bdi
@@ -452,6 +462,7 @@
                     dir="ltr"
                     t-out="work_end"
                   />. For another time, please contact HR.</div>
+                                <div t-if="new_hours_text" t-out="new_hours_text" />
                             </div>
                             <!-- Hidden while empty: the script changes it with the date. -->
                             <div t-if="has_quota" class="o_hpe_left mb-3">
@@ -565,6 +576,10 @@
                   class="text-muted small ms-1"
                   t-out="leave['state_label']"
                 />
+                                <div t-if="leave['schedule_note']" class="mt-1">
+                                    <bdi t-out="leave['schedule_note']" />
+                                    If this is a problem, please contact HR.
+                                </div>
                             </dd>
                             <t
                 t-if="leave['description']"

@@ -138,7 +138,7 @@ class TestTimeOffDemo(TransactionCase):
     def _book(self, name, day, hours):
         """An approved authorization, made by the portal, on a working day of all."""
         employee = self._employee(name)
-        # The portal takes this month only; the test needs whole weeks of one month
+        # The portal takes the next working day only; the test needs whole weeks
         with patch.object(
             type(employee), "_hpe_authorization_last_day", lambda employee: day
         ):

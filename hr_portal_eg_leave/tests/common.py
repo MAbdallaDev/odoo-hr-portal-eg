@@ -139,16 +139,16 @@ class HpeLeaveMixin:
         allocation._process_accrual_plans()
         return allocation
 
-    # The days of most tests are in the next week, which can be in the next month
-    hpe_this_month_only = False
+    # The days of most tests are in the next weeks, later than an authorization can be
+    hpe_real_last_day = False
 
     def setUp(self):
         super().setUp()
-        if not self.hpe_this_month_only:
-            self._hpe_any_month()
+        if not self.hpe_real_last_day:
+            self._hpe_any_day()
 
-    def _hpe_any_month(self):
-        """Allow authorizations of later months."""
+    def _hpe_any_day(self):
+        """Allow authorizations for every later day."""
         patcher = patch.object(
             self.registry["hr.employee"],
             "_hpe_authorization_last_day",

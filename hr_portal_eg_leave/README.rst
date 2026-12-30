@@ -24,7 +24,9 @@ Settings
 - Settings > Employee Portal > "Authorization": a type counted in hours for a
   short absence, with its shortest and longest length (1 and 3 hours by
   default) and how long before its start it must be asked for (1 hour by
-  default, 0 to 24). Without this type, employees do not see "Request authorization".
+  default, 0 to 24). It is for today and the next working day; the setting takes 0
+  (today only) to 20 working days. Without this type, employees do not see "Request
+  authorization".
   See "Monthly authorization balance" below.
 - Settings > Employee Portal > "Time Off for Today": time off can start today
   while at least this many hours of work are left (3 by default, 0 to 24).
@@ -86,6 +88,27 @@ The employee sees what is left in the month of the request on the form, after
 sending and on the page of the request. Pending requests count as used. A longer
 request is refused with the number of hours that are left.
 
+New working hours from a date
+=============================
+
+For example the hours of Ramadan. Do not type new hours into the schedule in use: it
+has no start date, so past days would show the new hours too, and requests that are
+already there would not move. The steps need the right "Administrator" of the
+Employees app.
+
+1. In Employees > Configuration > Working Schedules, open the schedule in use and
+   choose "Duplicate" in the actions menu. Give the copy a name and change its hours.
+   If it names a second schedule, change or empty that field too.
+2. Open the employee. Press the plus sign beside the dates at the top and choose the
+   first day of the new hours.
+3. The new date is now selected. In the tab "Payroll", choose the new schedule in
+   "Working Hours" and save.
+4. For the end of the period, press the plus sign again, choose the first day after
+   it, choose the old schedule and save.
+
+Repeat steps 2 to 4 for each employee. The employee needs a contract start date:
+without one, Odoo does not move half days.
+
 On the portal
 =============
 
@@ -95,8 +118,13 @@ On the portal
 - ``/my/ess/time-off`` lists the balances and the employee's own requests.
 - A request is one or more full days, or one half day. An absence in hours is
   an authorization: one date, in half-hour steps, inside the working hours.
-  It is for the current month only. One that nobody approves is closed one hour
-  after its start by a scheduled job, and its hours come back.
+  It is for today or the next working day. A later day is a request for time off.
+  One that nobody approves is closed one hour after its start by a scheduled job,
+  and its hours come back.
+- When a new working schedule starts, an authorization outside the new working
+  hours is refused, and so is time off on a day without work. Half a day moves to
+  the new hours. The employee gets a message, and the request has the label
+  "Working hours changed" on the portal and in Odoo. A full day only moves.
 - Time off starts today or later. Past days are closed in the calendar, and
   today is closed too when few hours of work are left. "Past Days on Employee
   Portal" on a time off type opens that many past days, for example 7 for sick

@@ -1,4 +1,4 @@
-"""Authorizations are for this month, and one that nobody approves in time is closed.
+"""Authorizations are for the next days, and one without an answer is closed.
 
 The clock stands on Tuesday 12 January 2027 in Cairo; the schedule of the fixtures is
 08:00 - 12:00 and 13:00 - 17:00.
@@ -7,21 +7,20 @@ The clock stands on Tuesday 12 January 2027 in Cairo; the schedule of the fixtur
 from datetime import date
 
 from freezegun import freeze_time
+from psycopg2.errors import CheckViolation
 
 from odoo.tests import tagged
-
-from odoo.addons.hr_portal_eg.tools.validation import HpeUserError
+from odoo.tools import mute_logger
 
 from .test_attended_days import TODAY, HpeAttendedCommon, at
 
-MONTH = "You can request an authorization for this month only."
 CLOSED = "Closed without an answer"
 
 
 @tagged("post_install", "-at_install", "hpe_security")
 @freeze_time(at(9))
-class TestAuthorizationMonth(HpeAttendedCommon):
-    hpe_this_month_only = True
+class TestAuthorizationDays(HpeAttendedCommon):
+    hpe_real_last_day = True
 
     def _posted(self, day):
         return {
@@ -30,23 +29,77 @@ class TestAuthorizationMonth(HpeAttendedCommon):
             "request_hour_to": "15.0",
         }
 
-    def test_this_month_only(self):
-        values = self.employee._hpe_authorization_form_values()
-        self.assertEqual(values["last_day"], "2027-01-31")
-        for day in (date(2027, 2, 1), date(2027, 3, 10)):
-            with self.subTest(day=day):
-                posted = self._posted(day)
-                with self.assertRaises(HpeUserError) as caught:
-                    self.employee._hpe_leave_create(posted, authorization=True)
-                self.assertEqual(str(caught.exception), MONTH)
-                self.assertEqual(
-                    self.employee._hpe_leave_preview(posted, authorization=True),
-                    {"ok": False, "message": MONTH},
-                )
-        last_working_day = self._posted(date(2027, 1, 29))
-        self.assertTrue(
-            self.employee._hpe_leave_create(last_working_day, authorization=True)
+    def _authorize(self, day):
+        return self.employee._hpe_leave_create(self._posted(day), authorization=True)
+
+    def _last_day(self, hour=9, day=TODAY):
+        with freeze_time(at(hour, day)):
+            return self.employee._hpe_authorization_last_day()
+
+    def test_today_and_the_next_working_day(self):
+        tomorrow = date(2027, 1, 13)
+        text = (
+            "You can request an authorization until 01/13/2027. For a later day, "
+            "please request time off."
         )
+        values = self.employee._hpe_authorization_form_values()
+        self.assertEqual(
+            (values["first_day"], values["last_day"], values["days_text"]),
+            ("2027-01-12", "2027-01-13", text),
+        )
+        for day in (date(2027, 1, 14), date(2027, 3, 10)):
+            with self.subTest(day=day):
+                self.assertRefused(text, self._authorize, day)
+                self.assertEqual(
+                    self.employee._hpe_leave_preview(
+                        self._posted(day), authorization=True
+                    ),
+                    {"ok": False, "message": text},
+                )
+        for day in (TODAY, tomorrow):
+            with self.subTest(day=day):
+                self.assertTrue(self._authorize(day))
+
+    def test_days_without_work_are_not_counted(self):
+        friday, monday = date(2027, 1, 15), date(2027, 1, 18)
+        self.assertEqual(self._last_day(day=friday), monday)
+        self.assertEqual(self._last_day(day=date(2027, 1, 16)), monday)
+        self.env["resource.calendar.leaves"].create(
+            {
+                "name": "HPE Public Holiday",
+                "calendar_id": self.employee_a.resource_calendar_id.id,
+                "company_id": self.company_a.id,
+                "date_from": at(0, monday),
+                "date_to": at(23.9, monday),
+            }
+        )
+        self.assertEqual(self._last_day(day=friday), date(2027, 1, 19))
+
+    def test_company_number(self):
+        self.company_a.hpe_authorization_days_ahead = 0
+        self.assertEqual(self._last_day(), TODAY)
+        text = (
+            "You can request an authorization for today only. For a later day, please "
+            "request time off."
+        )
+        self.assertEqual(self.employee._hpe_authorization_days_text(), text)
+        self.assertRefused(text, self._authorize, date(2027, 1, 13))
+        # Too late for today: the form still has one day, and the server says why
+        with freeze_time(at(16.5)):
+            values = self.employee._hpe_authorization_form_values()
+        self.assertEqual(values["first_day"], values["last_day"])
+        self.company_a.hpe_authorization_days_ahead = 5
+        self.assertEqual(self._last_day(), date(2027, 1, 19))
+
+    def test_number_is_checked(self):
+        for number in (-1, 21):
+            with (
+                self.subTest(number=number),
+                self.assertRaises(CheckViolation),
+                mute_logger("odoo.sql_db"),
+                self.cr.savepoint(),
+            ):
+                self.company_a.hpe_authorization_days_ahead = number
 
     def test_time_off_of_a_later_month_stays_possible(self):
         day = date(2027, 3, 10)

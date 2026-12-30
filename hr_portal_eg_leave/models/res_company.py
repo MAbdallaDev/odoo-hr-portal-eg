@@ -35,6 +35,12 @@ class ResCompany(models.Model):
         help="An authorization on the portal must be asked for at least this long "
         "before it starts. 0: until it starts.",
     )
+    hpe_authorization_days_ahead = fields.Integer(
+        string="Authorization Up To (working days ahead)",
+        default=1,
+        help="How many working days after today an authorization on the portal can be "
+        "for. 0: today only. A later day is a request for time off.",
+    )
     hpe_time_off_today_hours = fields.Float(
         string="Time Off for Today Until (hours before the end)",
         default=3.0,
@@ -53,6 +59,11 @@ class ResCompany(models.Model):
         "CHECK(hpe_authorization_notice_hours >= 0"
         " AND hpe_authorization_notice_hours <= 24)",
         "The time before an authorization must be from 0 to 24 hours.",
+    )
+    _hpe_authorization_days_check = models.Constraint(
+        "CHECK(hpe_authorization_days_ahead >= 0"
+        " AND hpe_authorization_days_ahead <= 20)",
+        "The working days of an authorization must be from 0 to 20.",
     )
     _hpe_time_off_today_check = models.Constraint(
         "CHECK(hpe_time_off_today_hours >= 0 AND hpe_time_off_today_hours <= 24)",

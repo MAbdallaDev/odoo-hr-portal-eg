@@ -50,6 +50,11 @@
                 name="hpe_authorization_notice_hours"
               /> hours before it starts
                         </div>
+                        <div>
+                            For today and the next <field
+                name="hpe_authorization_days_ahead"
+              /> working days (0: today only)
+                        </div>
                     </setting>
                 </block>
             </xpath>

@@ -190,6 +190,11 @@ their English or Arabic form from the language of the page until T008. Tests are
   Covers: C-57, decisions 29 and 30.
   Evidence: 2026-12-30. All 1,438 tests of the three addons in six parts: 1 failed (a comment that the sudo inventory asks for), corrected, its class ran again with 0 failed;
   37 tests on the demo data, 0 failed. The job tried on the demo database with a waiting authorization, then rolled back.
+- [X] T033 Authorizations for today and the next working day; requests of the days after a new working schedule are refused or say their new hours.
+  Covers: C-55, C-57, C-58, decisions 30 to 33.
+  Evidence: 2026-12-30. The core addon 628 tests and attendance 375 tests, 0 failed. Time off: 450 tests, 4 failures in 3 new or changed tests, corrected, all 450 ran again with
+  0 failed; 37 tests on the demo data, 0 failed. Tried in Odoo with a schedule for March made and given to an employee by hand: half a day moved from 12:00-16:00 to 14:00-18:00,
+  an authorization 08:00-10:00 was refused, one from 14:00 to 16:00 stayed.
 
 ## Phase 4: After 018
 

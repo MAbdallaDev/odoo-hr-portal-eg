@@ -243,6 +243,9 @@ disappears from the form and that the balance method returns the chosen type's b
   them. A time off type can allow a number of past days ("Past Days on Employee Portal", default 0): it can then start that many days ago, today
   included at any hour (decision 19). The calendar
   of the authorization begins tomorrow when none is possible any more today.
+- **FR-056** (spec 019, decisions 30 to 32): An authorization MUST be for today or one of the next working days, as many as the
+  company setting says (default 1, 0 to 20). When a new working schedule starts, an authorization outside its hours MUST be
+  refused with the reason, and half a day MUST show its hours before and after.
 - **FR-024**: The monthly balance of authorizations MUST stay native: HR may make the type need an allocation
   with an accrual plan; the addon adds no monthly limit of its own.
 - **FR-002**: The Time Off page MUST show, for each offered type that requires an allocation, the
