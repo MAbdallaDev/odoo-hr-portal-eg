@@ -217,8 +217,8 @@ class TestCheckDecision(HpeAttendanceCommon):
         self._assert_refused(result, "low_accuracy")
         self.assertEqual(
             result["message"],
-            "Your location is not accurate enough (120 m, maximum 50 m). "
-            "Move to an open area and try again.",
+            "The reading of your location is weak and may be wrong by about 120 m. "
+            "At most 50 m is allowed. Move to an open area and try again.",
         )
         self.assertEqual(result["location_name"], "Cairo HQ Test")
         self.assertEqual(result["distance_m"], 0)
@@ -230,12 +230,16 @@ class TestCheckDecision(HpeAttendanceCommon):
     def test_accuracy_rounded_in_message(self):
         result = self._hpe_check(self.employee_a, accuracy=50.6)
         self._assert_refused(result, "low_accuracy")
-        self.assertIn("(51 m, maximum 50 m)", result["message"])
+        self.assertIn("about 51 m. At most 50 m", result["message"])
 
-    def test_accuracy_checked_before_distance(self):
-        lat = self._hpe_offset_lat(CAIRO[0], 900)
-        result = self._hpe_check(self.employee_a, lat=lat, accuracy=120)
-        self._assert_refused(result, "low_accuracy")
+    def test_weak_position_far_away_says_the_distance(self):
+        """An open area helps only somebody who can be inside the 150 m."""
+        for metres, code in ((260, "low_accuracy"), (280, "outside"), (900, "outside")):
+            with self.subTest(metres=metres):
+                lat = self._hpe_offset_lat(CAIRO[0], metres)
+                result = self._hpe_check(self.employee_a, lat=lat, accuracy=120)
+                self._assert_refused(result, code)
+        self.assertIn("You are 900 m away", result["message"])
 
     def test_extra_location_accepted(self):
         self.employee_b.hpe_extra_work_location_ids = self.loc_cairo

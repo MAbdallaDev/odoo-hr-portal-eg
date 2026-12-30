@@ -92,7 +92,7 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Current location | الموقع الحالي | |
 | Allow location access | اسمح بالوصول إلى الموقع | Browser prompt; the page explains why |
 | Outside the allowed area | خارج النطاق المسموح | |
-| Location is not accurate enough | دقة الموقع غير كافية | |
+| The reading of the location is weak | قراءة الموقع ضعيفة | |
 | Location is out of date | الموقع قديم، حاول مرة أخرى | Stale position (over 120 s) |
 | No work location is configured for you | لم يتم تحديد موقع عمل لك | |
 | Home / Remote | المنزل / عن بُعد | `location_type = 'home'` |
@@ -240,7 +240,7 @@ Error messages are full sentences that say what is wrong and what to do. Example
 | English | Arabic |
 |---|---|
 | You are outside the allowed area for check-in. | أنت خارج النطاق المسموح لتسجيل الحضور. |
-| Your location is not accurate enough. Move to an open area and try again. | دقة موقعك غير كافية. انتقل إلى مكان مفتوح وحاول مرة أخرى. |
+| The reading of your location is weak. Move to an open area and try again. | قراءة موقعك ضعيفة. انتقل إلى مكان مفتوح وحاول مرة أخرى. |
 | This request was not found. | لم يتم العثور على هذا الطلب. |
 | You do not have a portal employee profile. Contact HR. | ليس لديك ملف موظف على البوابة. تواصل مع الموارد البشرية. |
 | The file is too large or its type is not allowed. | الملف كبير جدًا أو نوعه غير مسموح. |

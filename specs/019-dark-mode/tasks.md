@@ -206,6 +206,11 @@ their English or Arabic form from the language of the page until T008. Tests are
   Covers: C-61, decision 23.
   Evidence: 2026-12-30. Attendance and time off in eight parts and 37 tests on the demo data: 1 failed (a new test with a schedule without fixed hours), corrected, its
   class ran again with 0 failed.
+- [X] T036 Notes of the check by hand of the attendance page: the words before a check-out, for an old and for a weak location reading, "Off-site check-out", no
+  cards with hours, the distance for somebody who is surely outside.
+  Covers: C-62 to C-66, decisions 41, 44 and 45.
+  Evidence: 2026-12-31. All 384 attendance tests in six parts and 37 tests on the demo data, 0 failed. Tried on the demo as mona and rolled back: 21 km away with a
+  weak reading gives the distance, at the location with a weak reading the new words, with a good one a check-in.
 
 ## Phase 4: After 018
 

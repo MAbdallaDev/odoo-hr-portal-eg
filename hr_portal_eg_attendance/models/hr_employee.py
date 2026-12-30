@@ -134,8 +134,9 @@ class HrEmployee(models.Model):
                 "Your work location is not set up for check-in yet. Please contact HR."
             ),
             "low_accuracy": self.env._(
-                "Your location is not accurate enough (%(accuracy)s m, maximum "
-                "%(max)s m). Move to an open area and try again."
+                "The reading of your location is weak and may be wrong by about "
+                "%(accuracy)s m. At most %(max)s m is allowed. Move to an open area "
+                "and try again."
             ),
             "outside": self.env._(
                 "You are %(distance)s away from %(location)s. "
@@ -227,14 +228,16 @@ class HrEmployee(models.Model):
         open_locations = usable - geofenced
         if open_locations:
             return open_locations[0], 0, False
+        # Surely outside: a weak position near the location is not
+        outside = distance > nearest.hpe_radius_m + (not accuracy_ok) * accuracy
         refusal = {
             "state": state,
             "location_name": nearest._hpe_local_name(),
             "distance_m": distance,
-            # Surely outside: a weak position near the location is not
-            "external": distance > nearest.hpe_radius_m + (not accuracy_ok) * accuracy,
+            "external": outside,
         }
-        if not accuracy_ok:
+        # An open area helps only somebody who can be at the location
+        if not outside:
             params = {"accuracy": round(accuracy), "max": nearest.hpe_max_accuracy_m}
             return (
                 False,

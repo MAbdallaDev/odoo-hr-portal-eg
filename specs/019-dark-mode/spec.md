@@ -172,6 +172,7 @@ Internal users, visitors and pages drawn by `website` keep the header and footer
 | 42 | New hours for many employees | one window: schedule, first day, last day, and all employees, departments or chosen ones (the maintainer, 2026-12-30: level 1 should not go out without it). Each employee is changed by itself, so one that fails is named and does not stop the others | by hand on each employee, twice for Ramadan; level 2 |
 | 43 | Time off over the first day of new hours | one request for each schedule, with the same status and documents; the old one is refused and says why | as Odoo: with two schedules in one contract it stops with an error, so this employee could not get the new hours |
 | 44 | Totals on the attendance page | only the total of each week, below its days (the maintainer, 2026-12-31): the hours of today are in the table of today, and an employee with a fixed salary needs the days, not a sum of the month. HR has all hours in Odoo | two cards, "Today" and the month, with hours that did not say what they are |
+| 45 | A weak position far from every location | the message says the distance when the employee is outside even with the error of the reading (the maintainer, 2026-12-31); near the location it says that the reading is weak | always the weak reading first: "move to an open area" does not help 21 km away |
 
 ## Out of scope
 

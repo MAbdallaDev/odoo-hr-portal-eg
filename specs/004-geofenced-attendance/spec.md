@@ -235,6 +235,7 @@ remain.
   state matches the action; a check-in is possible now (one a day, working time, no day off: spec 018,
   FR-037 to FR-046); at least one allowed location exists; at least one allowed location
   is usable; accuracy is within the maximum of the nearest location; distance is within its radius.
+  With a weak accuracy the answer is the distance when the position is outside also with that error (spec 019, decision 45).
   A location with the geofence disabled accepts any valid position.
 - **FR-009**: The server MUST lock the employee before reading the current attendance state so
   that concurrent requests cannot create two open attendances.

@@ -71,7 +71,7 @@ Pure, no ORM. `haversine_m(a, b, a, b) == 0.0`. Raises nothing for finite inputs
 | `already_today`, `too_early`, `too_late`, `day_off`, `public_holiday`, `time_off`, `missed_check_out` | False | since spec 018, contracts/methods.md §12.3 |
 | `no_location` | False | `No work location is set for you. Please contact HR.` |
 | `location_not_configured` | False | `Your work location is not set up for check-in yet. Please contact HR.` |
-| `low_accuracy` | False | `Your location is not accurate enough (%(accuracy)s m, maximum %(max)s m). Move to an open area and try again.` |
+| `low_accuracy` | False | `The reading of your location is weak and may be wrong by about %(accuracy)s m. At most %(max)s m is allowed. Move to an open area and try again.` |
 | `outside` | False | `You are %(distance)s away from %(location)s. The allowed distance is %(radius)s m.` |
 | `error` | False | `Something went wrong. Please try again or contact HR.` |
 
@@ -95,7 +95,7 @@ Pure, no ORM. `haversine_m(a, b, a, b) == 0.0`. Raises nothing for finite inputs
      distance then id; `open_locations = usable - geofenced`. If `geofenced`: `nearest = geofenced[0]`,
      `distance = round(d)`; `accuracy_ok = accuracy <= nearest.hpe_max_accuracy_m`; `inside = distance <= nearest.hpe_radius_m`;
      accepted when both. Else if `open_locations`: accepted with `open_locations[0]`, `distance = 0`
-     (accuracy not checked). Else refusal: `low_accuracy` if not `accuracy_ok` (placeholders `accuracy` rounded, `max`) else `outside`
+     (accuracy not checked). Else refusal: `low_accuracy` if not `accuracy_ok` and the distance is at most the radius plus the accuracy, so the employee can be at the location (placeholders `accuracy` rounded, `max`) else `outside`
      (placeholders `distance`, `location`, `radius`). For `low_accuracy` and `outside` the result carries the nearest
      `location_name` and `distance_m`.
   8. Write inside `with self.env.cr.savepoint():` (a check-in first ends a forgotten attendance, `_hpe_attendance_end_left_open`, spec 018)

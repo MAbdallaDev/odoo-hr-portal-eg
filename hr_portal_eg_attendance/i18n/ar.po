@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 23:09+0000\n"
-"PO-Revision-Date: 2026-12-30 23:09+0000\n"
+"POT-Creation-Date: 2026-12-30 23:32+0000\n"
+"PO-Revision-Date: 2026-12-30 23:32+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ar\n"
@@ -563,6 +563,16 @@ msgstr "يجب ألا تزيد دقة الموقع التي يرسلها اله�
 #. odoo-python
 #: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
 msgid ""
+"The reading of your location is weak and may be wrong by about %(accuracy)s "
+"m. At most %(max)s m is allowed. Move to an open area and try again."
+msgstr ""
+"قراءة موقعك ضعيفة، وقد تكون خاطئة بنحو %(accuracy)s م. المسموح حتى %(max)s "
+"م. انتقل إلى مكان مفتوح وحاول مرة أخرى."
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid ""
 "The time of your device looks wrong. Please check the date and time of your "
 "device and try again."
 msgstr ""
@@ -718,16 +728,6 @@ msgstr "أرسل جهازك قراءة قديمة لموقعك، ولم يتم �
 #: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
 msgid "Your location could not be read correctly. Please try again."
 msgstr "تعذرت قراءة موقعك بشكل صحيح. حاول مرة أخرى."
-
-#. module: hr_portal_eg_attendance
-#. odoo-python
-#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
-msgid ""
-"Your location is not accurate enough (%(accuracy)s m, maximum %(max)s m). "
-"Move to an open area and try again."
-msgstr ""
-"دقة موقعك غير كافية (%(accuracy)s م، والحد الأقصى %(max)s م). انتقل إلى مكان"
-" مفتوح وحاول مرة أخرى."
 
 #. module: hr_portal_eg_attendance
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance

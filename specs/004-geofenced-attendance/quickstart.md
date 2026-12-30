@@ -53,7 +53,7 @@ Portal > "Several check-ins a day" (then there is no question before the check-o
 | Clear Mona's work location and extras as Hala | "No work location is set for you. Please contact HR." |
 | Block the permission in the site settings | "Location permission is blocked ..." and nothing sent (Network tab shows no POST) |
 | Alexandria coordinates `31.2001, 29.9187` for Mona | refused (outside Cairo HQ) |
-| Sensors: choose a location with high accuracy error (set accuracy > 50) | "Your location is not accurate enough ..." |
+| Sensors: choose a location with high accuracy error (set accuracy > 50) | "The reading of your location is weak ..." near the location; far away the distance |
 | Set the device clock 5 minutes ahead (or wait > 120 s between reading and sending using DevTools throttling) | stale or invalid time message |
 
 Youssef: log in as `youssef`; Alexandria coordinates are accepted; Cairo HQ is refused unless Hala adds Cairo HQ to his extra
