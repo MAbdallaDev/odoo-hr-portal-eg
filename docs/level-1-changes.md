@@ -103,6 +103,9 @@ Built in [spec 019](../specs/019-dark-mode/spec.md) (decisions 7 to 12, tasks T0
 | C-46 | Who approves sees that a request is for past days | Only the dates | A label "Past days" in the list and on the cards, and a warning with the dates on the form | done |
 | C-47 | The project is one app, not three | Three addons, none marked as an app | `hr_portal_eg_suite` installs all of them and is the only app; level 2 becomes an update of it | done |
 | C-48 | A plain message when time off is refused because of attendance | "Time off cannot cover time that you worked. Please choose another time or contact HR." | "You have attendance on (date). You cannot request a full day of time off when you have already checked in." Half a day has its own sentence; the rule of C-40 stays | done |
+| C-49 | The history of attendance is easier to read | Tabs for the weeks of a month; days without attendance were missing | One week at a time, with a button on both sides and a swipe: "This week", "Last week", "Third week of December". Every day has a line: the hours, the name of the approved time off or holiday, "Day off", or "No attendance" | done |
+| C-50 | The way back is above the form | "Back" beside "Send request" | A button "Back" above the two forms, and in the same place on the page of one request | done |
+| C-51 | Another Arabic font, a little bolder | The font of the device: Segoe UI on Windows, another one on each phone | Three were compared on the contract and attendance pages: Tajawal, Cairo, IBM Plex Sans Arabic | waits for the choice |
 
 ## Order
 

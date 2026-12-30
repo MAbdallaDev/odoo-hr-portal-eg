@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 01:08+0000\n"
-"PO-Revision-Date: 2026-12-27 01:08+0000\n"
+"POT-Creation-Date: 2026-12-30 12:54+0000\n"
+"PO-Revision-Date: 2026-12-30 12:54+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ar\n"
@@ -134,6 +134,11 @@ msgstr "الحضور والانصراف والإجازات والطلبات وب
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_menu_appearance
 msgid "Auto"
 msgstr "تلقائي"
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_back
+msgid "Back"
+msgstr "رجوع"
 
 #. module: hr_portal_eg
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.hr_portal_access_wizard_view_form

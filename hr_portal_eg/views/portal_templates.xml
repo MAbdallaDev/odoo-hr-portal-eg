@@ -12,6 +12,14 @@
         </t>
     </template>
 
+    <!-- The way back above a form or a record; "back_url" says where to. -->
+    <template id="portal_hpe_back" name="ESS Back Button">
+        <a
+      t-att-href="back_url"
+      class="btn btn-outline-primary o_hpe_back mb-3"
+    >Back</a>
+    </template>
+
     <!-- Our own breadcrumbs: portal.portal_breadcrumbs only knows the page names of the portal itself. -->
     <template id="portal_hpe_breadcrumbs" name="ESS Portal Breadcrumbs">
         <ol t-if="hpe_breadcrumbs" class="breadcrumb o_hpe_breadcrumbs px-0 mb-2">

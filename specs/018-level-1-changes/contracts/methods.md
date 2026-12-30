@@ -239,6 +239,8 @@ All times are naive UTC. A period is `(start, stop)`.
 
 ### 12.4 Changes of `_hpe_attendance_page_values(month=None)`
 
+The weeks, `month` and `is_previous` were replaced by decision 23 of spec 019; see spec 004, contracts/methods.md §3.3.
+
 - New keys: `can_check_in` (locations and no refusal), `refusal` (text or `False`), `missed` (list of texts), `confirm_check_out` (`False` with several a day), `is_previous`,
   `month_label` ("December 2026" in the language), `month_total`, `has_history` (the employee has any attendance; without one there are no weeks and no button for the
   other month). Gone: `week_total`. A row gets `missed`; its check-out and hours are then `False`.

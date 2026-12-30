@@ -166,6 +166,13 @@ their English or Arabic form from the language of the page until T008. Tests are
   of the release script holds the four folders, LICENSE and README. Tried in a throw-away database: an installed app without the time off addon, updated to a version that needs it, installed it. The code of
   the attendance and leave addons was not changed, so their tests did not run again. Not tried: Docker, and hiding the other addons on the store.
 
+- [X] T028 One week at a time on the attendance page, and "Back" above the forms (spec.md, decisions 23 and 24): `hr_employee.py`, `hr_employee_shifts.py`, `attendance_weeks.js`, the templates.
+  Test: `TestPageValues`, `TestWeeksScript`, `TestAttendancePage`, `make test` of the three addons, `make demo-test`
+  Covers: the maintainer's notes C-49 and C-50.
+  Evidence: 2026-12-30. Core 624 tests, attendance 375 and time off 433 in parallel parts; the 5 failures of the first runs (glossary, a word in two style files, the sudo
+  inventory, one query too many) were fixed and their parts ran again: attendance 222 and core 173 tests, then 0 failed. `make demo-test` 37, `make lint` clean. Pictures of the page
+  and the form in Arabic at 390 and 1280 px, light and dark: nothing scrolls sideways. A swipe was tried only by the script test, not on a phone.
+
 ## Phase 4: After 018
 
 Only after `018-level-1-changes` has been merged into this branch.

@@ -59,8 +59,8 @@ The first release: level 1, the addons `hr_portal_eg`, `hr_portal_eg_attendance`
 - `hr_portal_eg_attendance`: the page `/my/ess/attendance` with one Check in / Check out button; the browser reads
   the position only on the button press and the server decides (allowed location, radius, accuracy, a position at
   most 120 s old, the employee row locked), then stores the matched location, distance and accuracy on the native
-  attendance (mode "Employee Portal"); today, the weeks of the current month with a total for the month, and a button for the
-  previous month; the dashboard tile "Attendance" and a card that names every state of the working day: checked in since when, not
+  attendance (mode "Employee Portal"); today, the totals of this and last month, and one week at a time (buttons or a swipe)
+  with a line for every day: hours, time off or holiday by name, day off, no attendance; the dashboard tile "Attendance" and a card that names every state of the working day: checked in since when, not
   checked in ("Tap to check in", only when a check-in is possible now), too early, closed for today, checked out, day off, public holiday
   or time off.
 - `hr_portal_eg_attendance`: one check-in and one check-out a day, in the timezone of the employee; the page asks before the check-out.

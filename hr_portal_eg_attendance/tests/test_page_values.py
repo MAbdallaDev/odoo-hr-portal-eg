@@ -28,6 +28,7 @@ class TestPageValues(HpeAttendanceCommon):
             employee.sudo().write(
                 {"resource_calendar_id": calendar.id, "tz": "Africa/Cairo"}
             )
+            employee.sudo().version_id.date_version = date(2026, 1, 1)
         cls.lang = cls.env["res.lang"]._lang_get("en_US")
         # en_US ships with a 12-hour clock; times follow the language format.
         cls.lang.write({"week_start": "7", "time_format": "%H:%M:%S"})
@@ -43,11 +44,9 @@ class TestPageValues(HpeAttendanceCommon):
         }
         return self.env["hr.attendance"].sudo().create(values)
 
-    def _values(self, employee=None, **kwargs):
+    def _values(self, employee=None):
         employee = employee or self.employee_a
-        return employee.with_user(employee.user_id)._hpe_attendance_page_values(
-            **kwargs
-        )
+        return employee.with_user(employee.user_id)._hpe_attendance_page_values()
 
     @freeze_time(NOW)
     def test_empty_state(self):
@@ -61,9 +60,8 @@ class TestPageValues(HpeAttendanceCommon):
         self.assertEqual(values["today_total"], "0:00")
         self.assertEqual(values["month_total"], "0:00")
         self.assertIs(values["has_history"], False)
-        self.assertEqual(len(values["weeks"]), 3)
         for week in values["weeks"]:
-            self.assertEqual(week["days"], [])
+            self.assertFalse(any(day["rows"] for day in week["days"]))
             self.assertEqual(week["total"], "0:00")
 
     @freeze_time(NOW)
@@ -116,7 +114,7 @@ class TestPageValues(HpeAttendanceCommon):
     def test_hours_without_leading_zero(self):
         # 8:06 hours on Sunday 13 December (no working day, so no lunch break)
         self._attend(self.employee_a, "2026-12-13 05:00:00", 8.1)
-        day = self._values()["weeks"][0]["days"][0]
+        day = self._values()["weeks"][0]["days"][-1]
         self.assertEqual(day["rows"][0]["hours"], "8:06")
         self.assertEqual(day["total"], "8:06")
 
@@ -132,121 +130,202 @@ class TestPageValues(HpeAttendanceCommon):
     def _dates(self, start, end):
         return f"{format_date(self.env, start)} - {format_date(self.env, end)}"
 
+    def _weeks(self, values):
+        return [
+            (week["label"], week["dates"], week["total"]) for week in values["weeks"]
+        ]
+
     @freeze_time(NOW)
-    def test_weeks_of_the_month(self):
-        # The language starts the week on Sunday; 1 December 2026 is a Tuesday
+    def test_weeks(self):
+        # The language starts the week on Sunday; 1 November 2026 is a Sunday
         self._attend(self.employee_a, "2026-12-16 06:00:00", 2)
         self._attend(self.employee_a, "2026-12-14 06:00:00", 1)
         self._attend(self.employee_a, "2026-12-01 06:00:00", 3)
         self._attend(self.employee_a, "2026-11-30 06:00:00", 4)
-        values = self._values()
-        self.assertIs(values["is_previous"], False)
-        self.assertIs(values["has_history"], True)
-        self.assertEqual(values["month_label"], "December 2026")
-        self.assertEqual(
-            [(week["label"], week["dates"], week["total"]) for week in values["weeks"]],
-            [
-                (label, self._dates(date(2026, 12, start), date(2026, 12, end)), total)
-                for label, start, end, total in (
-                    ("This week", 13, 16, "3:00"),
-                    ("Week 2", 6, 12, "0:00"),
-                    ("Week 1", 1, 5, "3:00"),
-                )
-            ],
-        )
-        self.assertEqual(values["month_total"], "6:00")
-        self.assertEqual(values["today_total"], "2:00")
-        # Days newest first, each with its own rows and total
-        week = values["weeks"][0]
-        self.assertEqual(
-            [(day["date"], day["total"]) for day in week["days"]],
-            [
-                (format_date(self.env, TODAY), "2:00"),
-                (format_date(self.env, date(2026, 12, 14)), "1:00"),
-            ],
-        )
-        self.assertEqual(len(week["days"][0]["rows"]), 1)
-        self.assertEqual(values["weeks"][1]["days"], [])
-
-    @freeze_time(NOW)
-    def test_previous_month(self):
-        self._attend(self.employee_a, "2026-12-16 06:00:00", 2)
-        self._attend(self.employee_a, "2026-12-01 06:00:00", 3)
-        self._attend(self.employee_a, "2026-11-30 06:00:00", 4)
         self._attend(self.employee_a, "2026-11-01 06:00:00", 1)
         self._attend(self.employee_a, "2026-10-31 06:00:00", 5)
-        values = self._values(month="previous")
-        self.assertIs(values["is_previous"], True)
-        self.assertEqual(values["month_label"], "November 2026")
+        values = self._values()
+        starts = [date(2026, 12, 13) - timedelta(weeks=n) for n in range(7)]
+        labels = (
+            ("This week", "3:00"),
+            ("Last week", "0:00"),
+            # From 29 November to 5 December: most of it is in December
+            ("First week of December", "7:00"),
+            ("Fourth week of November", "0:00"),
+            ("Third week of November", "0:00"),
+            ("Second week of November", "0:00"),
+            ("First week of November", "1:00"),
+        )
         self.assertEqual(
-            [(week["label"], week["dates"], week["total"]) for week in values["weeks"]],
+            self._weeks(values),
             [
-                (label, self._dates(date(2026, 11, start), date(2026, 11, end)), total)
-                for label, start, end, total in (
-                    ("Week 5", 29, 30, "4:00"),
-                    ("Week 4", 22, 28, "0:00"),
-                    ("Week 3", 15, 21, "0:00"),
-                    ("Week 2", 8, 14, "0:00"),
-                    ("Week 1", 1, 7, "1:00"),
-                )
+                (label, self._dates(start, start + timedelta(days=6)), total)
+                for start, (label, total) in zip(starts, labels, strict=True)
             ],
         )
-        self.assertEqual(values["month_total"], "5:00")
-        # Today stays today
-        self.assertEqual(len(values["today_rows"]), 1)
+        self.assertEqual(values["month_label"], "December 2026")
+        self.assertEqual(values["month_total"], "6:00")
+        self.assertEqual(values["previous_month_label"], "November 2026")
+        self.assertEqual(values["previous_month_total"], "5:00")
         self.assertEqual(values["today_total"], "2:00")
 
-    @freeze_time("2026-12-01 10:00:00")
-    def test_first_day_of_a_month(self):
-        self._attend(self.employee_a, "2026-11-30 06:00:00", 4)
-        values = self._values()
-        [week] = values["weeks"]
-        day = date(2026, 12, 1)
-        self.assertEqual(week["label"], "This week")
-        self.assertEqual(week["dates"], self._dates(day, day))
-        self.assertEqual(week["days"], [])
-        self.assertEqual(values["month_total"], "0:00")
-        # An empty month is not an empty history: November is one button away
-        self.assertIs(values["has_history"], True)
+    @freeze_time(NOW)
+    def test_days_of_a_week(self):
+        self._attend(self.employee_a, "2026-12-16 06:00:00", 2)
+        self._attend(self.employee_a, "2026-12-14 06:00:00", 1)
+        this_week, last_week = self._values()["weeks"][:2]
+        # Up to today, the newest first; an earlier week has all its days
+        self.assertEqual(
+            [
+                (day["date"], day["total"], day["status"], day["tone"])
+                for day in this_week["days"]
+            ],
+            [
+                ("Wednesday 16 December", "2:00", False, False),
+                ("Tuesday 15 December", False, "No attendance", "absent"),
+                ("Monday 14 December", "1:00", False, False),
+                ("Sunday 13 December", False, "Day off", "free"),
+            ],
+        )
+        self.assertEqual(len(last_week["days"]), 7)
 
-    @freeze_time("2026-05-31 10:00:00")
-    def test_month_of_six_weeks(self):
-        values = self._values()
-        self.assertEqual(
-            [week["label"] for week in values["weeks"]],
-            ["This week", "Week 5", "Week 4", "Week 3", "Week 2", "Week 1"],
+    @freeze_time(NOW)
+    def test_today_without_attendance(self):
+        self._attend(self.employee_a, "2026-12-14 06:00:00", 1)
+        today = self._values()["weeks"][0]["days"][0]
+        self.assertEqual((today["status"], today["tone"]), ("Not checked in", "free"))
+
+    def _absence(self, start, stop, employee=None, **values):
+        """An absence of the schedule in UTC text; a public holiday without employee."""
+        return (
+            self.env["resource.calendar.leaves"]
+            .sudo()
+            .create(
+                {
+                    "name": "Secret note",
+                    "date_from": start,
+                    "date_to": stop,
+                    "time_type": "leave",
+                    "company_id": self.company_a.id,
+                    "calendar_id": self.employee_a.resource_calendar_id.id,
+                    "resource_id": employee and employee.resource_id.id,
+                    **values,
+                }
+            )
         )
-        self.assertEqual(
-            values["weeks"][-1]["dates"],
-            self._dates(date(2026, 5, 1), date(2026, 5, 2)),
+
+    def _day(self, name):
+        [day] = [
+            day
+            for week in self._values()["weeks"]
+            for day in week["days"]
+            if day["date"] == name
+        ]
+        return day
+
+    @freeze_time(NOW)
+    def test_days_with_absences(self):
+        self._attend(self.employee_a, "2026-12-08 06:00:00", 1)
+        whole = ("2026-12-{0} 00:00:00", "2026-12-{0} 21:00:00")
+        for day, employee, values in (
+            ("15", self.employee_a, {}),
+            ("14", None, {"name": "Test Holiday"}),
+            ("10", self.employee_b, {}),
+            ("08", self.employee_a, {}),
+        ):
+            self._absence(*(text.format(day) for text in whole), employee, **values)
+        # The words of somebody else are never shown, only what kind of day it was
+        for name, status, tone in (
+            ("Tuesday 15 December", "Time off", "off"),
+            ("Monday 14 December", "Test Holiday", "off"),
+            ("Thursday 10 December", "No attendance", "absent"),
+        ):
+            with self.subTest(name=name):
+                day = self._day(name)
+                self.assertEqual((day["status"], day["tone"]), (status, tone))
+                self.assertEqual(day["absences"], [])
+        # Attendance and time off on one day: both are shown
+        day = self._day("Tuesday 8 December")
+        self.assertEqual((day["status"], day["total"]), (False, "1:00"))
+        self.assertEqual(day["absences"], ["Time off"])
+
+    @freeze_time(NOW)
+    def test_part_of_a_day_off(self):
+        # 08:00 to 10:00 in Cairo: the rest of the day is still a day of work
+        self._attend(self.employee_a, "2026-12-08 06:00:00", 1)
+        self._absence("2026-12-15 06:00:00", "2026-12-15 08:00:00", self.employee_a)
+        day = self._day("Tuesday 15 December")
+        self.assertEqual((day["status"], day["tone"]), ("No attendance", "absent"))
+        self.assertEqual(day["absences"], ["Time off"])
+
+    @freeze_time(NOW)
+    def test_time_off_type_is_named(self):
+        if "hr.leave" not in self.env:
+            self.skipTest("needs hr_holidays")
+        self._attend(self.employee_a, "2026-12-08 06:00:00", 1)
+        leave_type = self.env["hr.leave.type"].create(
+            {"name": "Test Sick Leave", "requires_allocation": False}
         )
+        leave = (
+            self.env["hr.leave"]
+            .sudo()
+            .create(
+                {
+                    "employee_id": self.employee_a.id,
+                    "holiday_status_id": leave_type.id,
+                    "request_date_from": date(2026, 12, 15),
+                    "request_date_to": date(2026, 12, 15),
+                }
+            )
+        )
+        name = "Tuesday 15 December"
+        # A request that waits is no time off yet
+        self.assertEqual(self._day(name)["status"], "No attendance")
+        leave._action_validate(check_state=False)
+        self.assertEqual(self._day(name)["status"], "Test Sick Leave")
+
+    @freeze_time(NOW)
+    def test_flexible_schedule(self):
+        self.employee_a.sudo().resource_calendar_id = False
+        self._attend(self.employee_a, "2026-12-08 06:00:00", 1)
+        # Without hours no day is a day off
+        self.assertEqual(self._day("Sunday 13 December")["status"], "No attendance")
+
+    @freeze_time(NOW)
+    def test_history_begins_with_the_employee(self):
+        self.employee_a.sudo().version_id.date_version = date(2026, 12, 9)
+        weeks = self._values()["weeks"]
+        self.assertEqual([week["label"] for week in weeks], ["This week", "Last week"])
+        self.assertEqual(weeks[-1]["days"][-1]["date"], "Wednesday 9 December")
+        self.assertEqual(len(weeks[-1]["days"]), 4)
+        # An attendance from before is part of the history
+        self._attend(self.employee_a, "2026-12-01 06:00:00", 3)
+        weeks = self._values()["weeks"]
+        self.assertEqual(len(weeks), 3)
+        self.assertEqual(weeks[-1]["days"][-1]["date"], "Tuesday 1 December")
 
     @freeze_time("2027-01-05 10:00:00")
-    def test_previous_month_in_january(self):
-        self._attend(self.employee_a, "2026-12-31 06:00:00", 1)
-        values = self._values(month="previous")
-        self.assertEqual(values["month_label"], "December 2026")
-        self.assertEqual(values["weeks"][0]["label"], "Week 5")
+    def test_week_over_two_months(self):
+        weeks = self._values()["weeks"]
         self.assertEqual(
-            values["weeks"][0]["dates"],
-            self._dates(date(2026, 12, 27), date(2026, 12, 31)),
+            [week["label"] for week in weeks[:4]],
+            [
+                "This week",
+                "Last week",
+                "Fourth week of December",
+                "Third week of December",
+            ],
         )
-        self.assertEqual(values["month_total"], "1:00")
+        # The week of 1 December begins in November
+        self.assertEqual(weeks[-1]["label"], "First week of December")
+        self.assertEqual(weeks[-1]["days"][-1]["date"], "Sunday 29 November")
 
-    @freeze_time("2026-12-31 10:00:00")
-    def test_weeks_add_up_to_the_month(self):
-        for day in range(1, 32):
-            self._attend(self.employee_a, f"2026-12-{day:02d} 04:00:00", 1.25)
-        self._attend(self.employee_a, "2026-11-30 04:00:00", 8)
-        values = self._values()
-        rows = sum(len(week["days"]) for week in values["weeks"])
-        self.assertEqual(rows, 31)
-        minutes = 0
-        for week in values["weeks"]:
-            hours, rest = week["total"].split(":")
-            minutes += int(hours) * 60 + int(rest)
-        self.assertEqual(minutes, 31 * 75)
-        self.assertEqual(values["month_total"], "38:45")
+    @freeze_time("2027-01-20 10:00:00")
+    def test_fifth_week(self):
+        labels = [week["label"] for week in self._values()["weeks"]]
+        self.assertEqual(
+            labels[2:4], ["First week of January", "Fifth week of December"]
+        )
 
     @freeze_time(NOW)
     def test_week_start_of_the_language(self):
@@ -255,34 +334,10 @@ class TestPageValues(HpeAttendanceCommon):
         self.assertEqual(self._values()["weeks"][0]["total"], "3:00")
         self.lang.week_start = "1"
         weeks = self._values()["weeks"]
-        self.assertEqual([week["total"] for week in weeks], ["2:00", "1:00", "0:00"])
+        self.assertEqual([week["total"] for week in weeks[:2]], ["2:00", "1:00"])
         self.assertEqual(
-            [week["dates"] for week in weeks],
-            [
-                self._dates(date(2026, 12, 14), TODAY),
-                self._dates(date(2026, 12, 7), date(2026, 12, 13)),
-                self._dates(date(2026, 12, 1), date(2026, 12, 6)),
-            ],
+            weeks[0]["dates"], self._dates(date(2026, 12, 14), date(2026, 12, 20))
         )
-
-    @freeze_time(NOW)
-    def test_other_values_of_month(self):
-        expected = self._values()
-        for value in (
-            ["previous"],
-            {"previous": 1},
-            "2026-11",
-            "next",
-            "Previous",
-            "previous ",
-            "previous" * 625,
-            "<script>alert(1)</script>",
-            True,
-            1,
-            "",
-        ):
-            with self.subTest(value=str(value)[:30]):
-                self.assertEqual(self._values(month=value), expected)
 
     @freeze_time(NOW)
     def test_other_employee_rows_not_listed(self):
@@ -293,7 +348,9 @@ class TestPageValues(HpeAttendanceCommon):
         self.assertEqual(values["today_total"], "0:00")
         self.assertEqual(values["month_total"], "0:00")
         self.assertIs(values["has_history"], False)
-        self.assertTrue(all(week["days"] == [] for week in values["weeks"]))
+        self.assertFalse(
+            any(day["rows"] for week in values["weeks"] for day in week["days"])
+        )
         self.assertEqual(len(self._values(self.employee_b)["today_rows"]), 1)
 
     @freeze_time(NOW)

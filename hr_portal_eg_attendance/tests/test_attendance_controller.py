@@ -322,10 +322,10 @@ class TestAttendanceTemplate(HpeAttendancePageMixin, HpeAttendanceHttpCommon):
         section = self._section()
         self.assertIn("You have no attendance yet. Press Check in to start.", section)
         self.assertNotIn("o_hpe_weeks", section)
-        self.assertNotIn("o_hpe_month_link", section)
+        self.assertNotIn("o_hpe_week_move", section)
 
-    def test_rows_and_week_tabs(self):
-        # In the middle of a month, so that three weeks have started
+    def test_one_week_at_a_time(self):
+        self.employee_a.version_id.date_version = date(2026, 1, 1)
         with patch.object(
             type(self.env["hr.employee"]),
             "_hpe_today",
@@ -340,23 +340,23 @@ class TestAttendanceTemplate(HpeAttendancePageMixin, HpeAttendanceHttpCommon):
             )
             self._hpe_login("hpe_emp_a")
             section = self._section()
-            previous = html.fromstring(
-                self.url_open(PAGE + "?month=previous", allow_redirects=False).text
-            )
-        self.assertEqual(section.count('role="tab"'), 3)
-        self.assertEqual(section.count('class="tab-pane active"'), 1)
-        for label in ("This week", "Week 2", "Week 1", "December 2026"):
-            self.assertIn(label, section)
         self.assertIn('class="table table-sm mb-0"', section)
         self.assertNotIn("You have no attendance yet.", section)
-        self.assertIn('href="/my/ess/attendance?month=previous"', section)
-        self.assertIn("Previous month", section)
-        [section] = previous.find_class("o_hpe_attendance")
-        self.assertEqual(len(section.xpath(".//*[@role='tab']")), 5)
-        self.assertIn("November 2026", section.text_content())
-        [link] = section.find_class("o_hpe_month_link")
-        self.assertEqual(link.get("href"), PAGE)
-        self.assertEqual(link.text_content().strip(), "This month")
+        section = html.fromstring(section + "</section>")
+        for name in ("o_hpe_week", "o_hpe_week_title"):
+            with self.subTest(name=name):
+                nodes = section.find_class(name)
+                self.assertEqual(len(nodes), 7)
+                hidden = ["d-none" in node.get("class") for node in nodes]
+                self.assertEqual(hidden, [False] + 6 * [True])
+        older, newer = section.find_class("o_hpe_week_move")
+        self.assertEqual(older.get("aria-label"), "Previous week")
+        self.assertEqual(older.get("aria-disabled"), "false")
+        self.assertEqual(newer.get("aria-label"), "Next week")
+        self.assertEqual(newer.get("aria-disabled"), "true")
+        text = section.text_content()
+        for label in ("This week", "Last week", "November 2026", "Wednesday 16"):
+            self.assertIn(label, text)
 
     def test_value_of_month_is_not_shown(self):
         self._hpe_login("hpe_emp_a")

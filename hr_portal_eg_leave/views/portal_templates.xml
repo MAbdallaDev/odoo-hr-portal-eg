@@ -148,6 +148,9 @@
             <t t-set="not_needed">Not needed</t>
             <t t-set="is_half" t-value="form.get('leave_length') == 'half'" />
             <section class="o_hpe_time_off o_hpe_narrow">
+<t t-call="hr_portal_eg.portal_hpe_back">
+<t t-set="back_url" t-value="'/my/ess/time-off'" />
+</t>
                 <h2 class="h4 mb-3">Request time off</h2>
                 <div
           t-if="hpe_error"
@@ -328,7 +331,6 @@
                   type="submit"
                   class="btn btn-primary"
                 >Send request</button>
-                                <a href="/my/ess/time-off" class="btn btn-link">Back</a>
                             </div>
                         </form>
                     </div>
@@ -341,6 +343,9 @@
     <template id="portal_hpe_time_off_authorization" name="ESS: Request Authorization">
         <t t-call="hr_portal_eg.portal_hpe_layout">
             <section class="o_hpe_time_off o_hpe_narrow">
+<t t-call="hr_portal_eg.portal_hpe_back">
+<t t-set="back_url" t-value="'/my/ess/time-off'" />
+</t>
                 <h2 class="h4 mb-3">Request authorization</h2>
                 <div
           t-if="hpe_error"
@@ -466,7 +471,6 @@
                   type="submit"
                   class="btn btn-primary"
                 >Send request</button>
-                                <a href="/my/ess/time-off" class="btn btn-link">Back</a>
                             </div>
                         </form>
                     </div>
@@ -479,6 +483,9 @@
     <template id="portal_hpe_time_off_detail" name="ESS: Time Off Request">
         <t t-call="hr_portal_eg.portal_hpe_layout">
             <section class="o_hpe_time_off o_hpe_narrow">
+<t t-call="hr_portal_eg.portal_hpe_back">
+<t t-set="back_url" t-value="'/my/ess/time-off'" />
+</t>
                 <h2 class="h4 mb-3">
                     <t t-if="leave['is_authorization']">Authorization</t>
                     <t t-else="">Time off request</t>
@@ -637,7 +644,6 @@
                         </div>
                     </div>
                 </div>
-                <a href="/my/ess/time-off" class="btn btn-link px-0">Back</a>
             </section>
         </t>
     </template>

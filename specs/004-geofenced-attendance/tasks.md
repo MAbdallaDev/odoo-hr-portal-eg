@@ -224,8 +224,8 @@ A number written in more than one place. Change it only after running its grep i
 | 10 to 5000 m, 5 to 500 m | allowed radius and maximum accuracy | constraints in `models/hr_work_location.py` | `grep -rnE "10\.\.5000\|5\.\.500\|\b5000\b"` in the places |
 | 0 to 3650 days | retention setting | constraint in `models/res_company.py` | `grep -rnw 3650` in the places |
 | 5000 rows | cleaned per company and run | `HPE_CRON_BATCH` in `models/hr_attendance.py` | `grep -rnw 5000` in the places |
-| 300 rows | attendances read for the page | `HPE_PAGE_ROW_LIMIT` in `models/hr_employee.py` | `grep -rnw 300` in the places |
-| 4 weeks (until spec 018; now the weeks of the month) | history on the page | was `HPE_PAGE_WEEKS`, now `_hpe_month_weeks` in `models/hr_employee.py` | `grep -rniE "4 weeks\|four (calendar )?weeks\|four week"` in the places |
+| 700 rows (300 until spec 019) | attendances read for the page | `HPE_PAGE_ROW_LIMIT` in `models/hr_employee.py` | `grep -rnw 700` in the places |
+| 4 weeks (until spec 018; since spec 019 the weeks of this and last month) | history on the page | was `HPE_PAGE_WEEKS`, now `_hpe_attendance_periods` in `models/hr_employee.py` | `grep -rniE "4 weeks\|four (calendar )?weeks\|four week"` in the places |
 | 7 | browser messages | `contracts/routes.md` | `MESSAGE_KEYS` in `tests/test_attendance_controller.py`; `grep -rn "seven"` in the spec folder |
 | 5 (7 since spec 018) | `sudo()` methods | sudo inventory of `plan.md`, and of spec 018 | `INVENTORY` in `tests/test_attendance_security.py`; `grep -rn "five methods\|five documented"` in the places |
 

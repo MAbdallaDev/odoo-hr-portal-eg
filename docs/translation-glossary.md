@@ -108,7 +108,10 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Attendance records | سجلات الحضور | |
 | Today | اليوم | |
 | Allowed locations | المواقع المسموحة | |
-| Week %(number)s / Previous month | الأسبوع %(number)s / الشهر السابق | "This week" and "This month" as above |
+| This week / Last week | هذا الأسبوع / الأسبوع الماضي | |
+| First week of %(month)s (to Fifth) | الأسبوع الأول من %(month)s | |
+| Previous week / Next week | الأسبوع السابق / الأسبوع التالي | Names of the two buttons |
+| No attendance | لا يوجد حضور | A day of work without a check-in |
 
 ## Time off
 

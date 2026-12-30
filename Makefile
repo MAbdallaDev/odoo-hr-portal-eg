@@ -128,7 +128,8 @@ demo-test: ## Same as make demo-ci without Docker: demo data and its tests on a 
 
 # No demo data: its names must not enter the catalogs. "i18n" is an odoo-bin subcommand
 # too, and the module names stand before -l, which takes every word after it.
-i18n: ## Export the .pot and ar.po of ADDON (default: all three)
+i18n: SELECTED := $(filter-out hr_portal_eg_suite,$(SELECTED))
+i18n: ## Export the .pot and ar.po of ADDON (default: the three with texts)
 	$(DROPDB) $(I18N_DB)
 	@mkdir -p $(I18N_OLD); for addon in $(SELECTED); do \
 		if [ -f $$addon/i18n/ar.po ]; then cp $$addon/i18n/ar.po $(I18N_OLD)/$$addon.po; fi; \

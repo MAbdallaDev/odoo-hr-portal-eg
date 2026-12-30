@@ -64,8 +64,8 @@ Mostafa (`mostafa`): Cairo HQ and Minya `28.1099, 30.7503` are accepted; Minya u
 
 ## 4. History
 
-As Mona: the page shows Today, the total of the month and one tab for each week of the month that has started (this week first) with dates and
-totals; "Previous month" shows the month before; demo attendances of earlier days are listed; nothing of Youssef is visible.
+As Mona: the page shows Today, the total of the month and one week with a line for every day; the round buttons show earlier weeks,
+back to last month; demo attendances of earlier days are listed; nothing of Youssef is visible.
 
 ## 5. Negative security checks
 

@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 23:53+0000\n"
-"PO-Revision-Date: 2026-12-26 23:53+0000\n"
+"POT-Creation-Date: 2026-12-30 12:52+0000\n"
+"PO-Revision-Date: 2026-12-30 12:52+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ar\n"
@@ -263,6 +263,24 @@ msgid "Extra allowed work locations"
 msgstr "مواقع عمل إضافية مسموحة"
 
 #. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid "Fifth week of %(month)s"
+msgstr "الأسبوع الخامس من %(month)s"
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid "First week of %(month)s"
+msgstr "الأسبوع الأول من %(month)s"
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid "Fourth week of %(month)s"
+msgstr "الأسبوع الرابع من %(month)s"
+
+#. module: hr_portal_eg_attendance
 #: model:ir.model.fields,field_description:hr_portal_eg_attendance.field_hr_work_location__hpe_geofence_enabled
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.hr_work_location_view_form_hpe
 msgid "Geofence"
@@ -287,6 +305,12 @@ msgstr "الساعات"
 #: model:ir.model.fields,field_description:hr_portal_eg_attendance.field_res_config_settings__id
 msgid "ID"
 msgstr "المُعرف"
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid "Last week"
+msgstr "الأسبوع الماضي"
 
 #. module: hr_portal_eg_attendance
 #: model:ir.model.fields,field_description:hr_portal_eg_attendance.field_hr_work_location__hpe_latitude
@@ -329,6 +353,17 @@ msgstr "انصراف غير مسجّل"
 #: model:ir.model.fields,field_description:hr_portal_eg_attendance.field_hr_attendance__in_mode
 msgid "Mode"
 msgstr "الوضع"
+
+#. module: hr_portal_eg_attendance
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
+msgid "Next week"
+msgstr "الأسبوع التالي"
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid "No attendance"
+msgstr "لا يوجد حضور"
 
 #. module: hr_portal_eg_attendance
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
@@ -376,14 +411,21 @@ msgstr "تسجيل الانصراف من البوابة"
 
 #. module: hr_portal_eg_attendance
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
-msgid "Previous month"
-msgstr "الشهر السابق"
+msgid "Previous week"
+msgstr "الأسبوع السابق"
 
 #. module: hr_portal_eg_attendance
 #. odoo-python
 #: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+#: code:addons/hr_portal_eg_attendance/models/hr_employee_shifts.py:0
 msgid "Public holiday"
 msgstr "عطلة رسمية"
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid "Second week of %(month)s"
+msgstr "الأسبوع الثاني من %(month)s"
 
 #. module: hr_portal_eg_attendance
 #. odoo-python
@@ -488,13 +530,14 @@ msgstr ""
 #. module: hr_portal_eg_attendance
 #. odoo-python
 #: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
-msgid "This action is not valid."
-msgstr "هذا الإجراء غير صحيح."
+msgid "Third week of %(month)s"
+msgstr "الأسبوع الثالث من %(month)s"
 
 #. module: hr_portal_eg_attendance
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
-msgid "This month"
-msgstr "هذا الشهر"
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid "This action is not valid."
+msgstr "هذا الإجراء غير صحيح."
 
 #. module: hr_portal_eg_attendance
 #. odoo-python
@@ -505,6 +548,7 @@ msgstr "هذا الأسبوع"
 #. module: hr_portal_eg_attendance
 #. odoo-python
 #: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+#: code:addons/hr_portal_eg_attendance/models/hr_employee_shifts.py:0
 msgid "Time off"
 msgstr "إجازة"
 
@@ -534,12 +578,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
 msgid "Total"
 msgstr "الإجمالي"
-
-#. module: hr_portal_eg_attendance
-#. odoo-python
-#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
-msgid "Week %(number)s"
-msgstr "الأسبوع %(number)s"
 
 #. module: hr_portal_eg_attendance
 #: model:ir.model,name:hr_portal_eg_attendance.model_hr_work_location

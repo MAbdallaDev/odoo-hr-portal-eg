@@ -109,7 +109,7 @@ Pure, no ORM. `haversine_m(a, b, a, b) == 0.0`. Raises nothing for finite inputs
 - Idempotence: a repeated call with the same action answers `already_checked_in` / `not_checked_in`.
 - Test proof: see `tasks.md` (`TestAttendanceCheck*`).
 
-### 3.3 `_hpe_attendance_page_values(self, month=None)`
+### 3.3 `_hpe_attendance_page_values(self)`
 
 Returns a plain dict for the template (no recordsets, all strings already formatted in the employee's timezone and
 the user's language):
@@ -123,16 +123,17 @@ the user's language):
     "location_names": [str],       # names of the allowed locations, for the info line (the same)
     "today_rows": [row],
     "today_total": str,            # sum of worked_hours dated today as "H:MM" (format_duration without the leading zero, G-L1-121)
-    "month_label": str, "month_total": str, "is_previous": bool, "has_history": bool,
+    "month_label": str, "month_total": str, "previous_month_label": str, "previous_month_total": str, "has_history": bool,
     "can_check_in": bool, "refusal": str | False, "missed": [str], "confirm_check_out": bool,  # these eight: spec 018 §12.4
-    "weeks": [{"label": str, "dates": str, "total": str, "days": [{"date": str, "total": str, "rows": [row]}]}],
-    # the weeks of the month that have started, newest first; labels "This week" and "Week 1" to "Week 6"; dates are cut at
-    # the month, this week ends today; days newest first, days without attendance omitted; the totals add up to month_total
+    "weeks": [{"label": str, "dates": str, "total": str, "days": [{"date": str, "total": str | False, "rows": [row],
+               "status": str | False, "tone": "off" | "free" | "absent" | False, "absences": [str]}]}],
+    # whole weeks, newest first, back to the one with the first day of last month (spec 019, decision 23); every day up to
+    # today, newest first; without rows "status" says why: time off or holiday by name, day off, not checked in, no attendance
 }
 row = {"check_in": "08:57", "check_out": "17:03" | False, "hours": "8:06" | False, "location": str | False, "missed": bool}
 ```
 
-- Source: `hr.attendance` of `employee_id = self.id`, `date` in the month that is shown or today, `order="check_in desc, id desc"`, `limit=300`, read
+- Source: `hr.attendance` of `employee_id = self.id`, `date` in the weeks and months that are shown, `order="check_in desc, id desc"`, `limit=700`, read
   under sudo (`# sudo: no ACL for portal employees; domain pinned to self.id`). `today = self._hpe_today()`. Grouping by
   the native stored `date`. Hours = native `worked_hours` (open attendance = 0).
 - Never raises for an employee without attendances (empty lists, totals `"0:00"`).

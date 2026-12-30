@@ -233,6 +233,20 @@ body:has(.o_hpe_page, .o_hpe_brand_name) header .navbar a.o_hpe_account:focus-vi
   font-weight: 700;
 }
 
+.o_hpe_back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.75rem;
+
+  // The browser mirrors this sign in Arabic; it is not read aloud
+  &::before {
+    content: "\2039" / "";
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+}
+
 .o_hpe_page .o_hpe_breadcrumbs {
   flex-wrap: wrap;
 }
