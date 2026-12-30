@@ -16,8 +16,9 @@
     <template id="portal_hpe_back" name="ESS Back Button">
         <a
       t-att-href="back_url"
-      class="btn btn-outline-primary o_hpe_back mb-3"
-    >Back</a>
+      class="o_hpe_round o_hpe_round_back"
+      aria-label="Back"
+    />
     </template>
 
     <!-- Our own breadcrumbs: portal.portal_breadcrumbs only knows the page names of the portal itself. -->

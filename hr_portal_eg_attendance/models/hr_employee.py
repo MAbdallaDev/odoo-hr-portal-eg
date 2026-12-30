@@ -437,8 +437,6 @@ class HrEmployee(models.Model):
             if reason in ("time_off", "public_holiday"):
                 status, tone = ", ".join(names), "off"
                 names = []
-            elif reason:
-                status, tone = env._("Day off"), "free"
             elif is_today:
                 status, tone = env._("Not checked in"), "free"
             else:
@@ -487,11 +485,22 @@ class HrEmployee(models.Model):
         plans = employee._hpe_attendance_days(
             [day for _label, _start, days in periods for day in days]
         )
+        # A day off is a line only when the employee worked on it
+        periods = [
+            (label, shown)
+            for label, _start, days in periods
+            if (
+                shown := [
+                    day
+                    for day in days
+                    if day in rows_by_day or plans[day][0] != "day_off"
+                ]
+            )
+        ]
         weeks = [
             {
                 "label": label,
-                "dates": f"{format_date(env, start)} - "
-                f"{format_date(env, start + 6 * DAY)}",
+                "dates": f"{format_date(env, days[-1])} - {format_date(env, days[0])}",
                 "total": _hpe_hours_text(
                     sum(hours_by_day.get(day, 0.0) for day in days)
                 ),
@@ -506,7 +515,7 @@ class HrEmployee(models.Model):
                     for day in days
                 ],
             }
-            for label, start, days in periods
+            for label, days in periods
         ]
 
         def month_hours(start, end):

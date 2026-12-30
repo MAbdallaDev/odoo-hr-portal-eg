@@ -145,7 +145,10 @@ class TestPageValues(HpeAttendanceCommon):
         self._attend(self.employee_a, "2026-11-01 06:00:00", 1)
         self._attend(self.employee_a, "2026-10-31 06:00:00", 5)
         values = self._values()
-        starts = [date(2026, 12, 13) - timedelta(weeks=n) for n in range(7)]
+        # From Monday to Friday; this week up to today, and 1 November was worked
+        starts = [date(2026, 12, 14) - timedelta(weeks=n) for n in range(7)]
+        ends = [start + timedelta(days=4) for start in starts]
+        ends[0], starts[-1] = TODAY, date(2026, 11, 1)
         labels = (
             ("This week", "3:00"),
             ("Last week", "0:00"),
@@ -159,8 +162,8 @@ class TestPageValues(HpeAttendanceCommon):
         self.assertEqual(
             self._weeks(values),
             [
-                (label, self._dates(start, start + timedelta(days=6)), total)
-                for start, (label, total) in zip(starts, labels, strict=True)
+                (label, self._dates(start, end), total)
+                for start, end, (label, total) in zip(starts, ends, labels, strict=True)
             ],
         )
         self.assertEqual(values["month_label"], "December 2026")
@@ -174,7 +177,7 @@ class TestPageValues(HpeAttendanceCommon):
         self._attend(self.employee_a, "2026-12-16 06:00:00", 2)
         self._attend(self.employee_a, "2026-12-14 06:00:00", 1)
         this_week, last_week = self._values()["weeks"][:2]
-        # Up to today, the newest first; an earlier week has all its days
+        # Up to today, the newest first; Saturday and Sunday are days off
         self.assertEqual(
             [
                 (day["date"], day["total"], day["status"], day["tone"])
@@ -184,10 +187,25 @@ class TestPageValues(HpeAttendanceCommon):
                 ("Wednesday 16 December", "2:00", False, False),
                 ("Tuesday 15 December", False, "No attendance", "absent"),
                 ("Monday 14 December", "1:00", False, False),
-                ("Sunday 13 December", False, "Day off", "free"),
             ],
         )
-        self.assertEqual(len(last_week["days"]), 7)
+        self.assertEqual(len(last_week["days"]), 5)
+
+    @freeze_time(NOW)
+    def test_day_off(self):
+        sunday = "Sunday 13 December"
+        dates = [day["date"] for day in self._values()["weeks"][0]["days"]]
+        self.assertNotIn(sunday, dates)
+        # Work on a day off is part of the history
+        self._attend(self.employee_a, "2026-12-13 06:00:00", 2)
+        day = self._day(sunday)
+        self.assertEqual((day["status"], day["total"]), (False, "2:00"))
+
+    @freeze_time("2026-12-13 10:00:00")
+    def test_week_of_days_off_only(self):
+        # Sunday: the week has begun, but no day of work has
+        self._attend(self.employee_a, "2026-12-09 06:00:00", 2)
+        self.assertEqual(self._values()["weeks"][0]["label"], "Last week")
 
     @freeze_time(NOW)
     def test_today_without_attendance(self):
@@ -297,7 +315,7 @@ class TestPageValues(HpeAttendanceCommon):
         weeks = self._values()["weeks"]
         self.assertEqual([week["label"] for week in weeks], ["This week", "Last week"])
         self.assertEqual(weeks[-1]["days"][-1]["date"], "Wednesday 9 December")
-        self.assertEqual(len(weeks[-1]["days"]), 4)
+        self.assertEqual(len(weeks[-1]["days"]), 3)
         # An attendance from before is part of the history
         self._attend(self.employee_a, "2026-12-01 06:00:00", 3)
         weeks = self._values()["weeks"]
@@ -318,7 +336,7 @@ class TestPageValues(HpeAttendanceCommon):
         )
         # The week of 1 December begins in November
         self.assertEqual(weeks[-1]["label"], "First week of December")
-        self.assertEqual(weeks[-1]["days"][-1]["date"], "Sunday 29 November")
+        self.assertEqual(weeks[-1]["days"][-1]["date"], "Monday 30 November")
 
     @freeze_time("2027-01-20 10:00:00")
     def test_fifth_week(self):
@@ -336,7 +354,11 @@ class TestPageValues(HpeAttendanceCommon):
         weeks = self._values()["weeks"]
         self.assertEqual([week["total"] for week in weeks[:2]], ["2:00", "1:00"])
         self.assertEqual(
-            weeks[0]["dates"], self._dates(date(2026, 12, 14), date(2026, 12, 20))
+            [week["dates"] for week in weeks[:2]],
+            [
+                self._dates(date(2026, 12, 14), TODAY),
+                self._dates(date(2026, 12, 7), date(2026, 12, 13)),
+            ],
         )
 
     @freeze_time(NOW)

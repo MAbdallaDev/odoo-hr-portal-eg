@@ -65,39 +65,6 @@
     }
   }
 
-  .o_hpe_week_move {
-    display: grid;
-    place-items: center;
-    padding: 0 0 0.25rem;
-    inline-size: 2.75rem;
-    block-size: 2.75rem;
-    border: 0;
-    border-radius: 50%;
-    background-color: var(--primary-bg-subtle);
-    color: var(--primary-text-emphasis);
-    font-size: 1.5rem;
-    line-height: 1;
-
-    // The browser mirrors these signs in Arabic
-    &[data-step="1"]::before {
-      content: "\2039" / "";
-    }
-
-    &[data-step="-1"]::before {
-      content: "\203a" / "";
-    }
-
-    &[aria-disabled="true"] {
-      opacity: 0.35;
-      cursor: default;
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--primary);
-      outline-offset: 2px;
-    }
-  }
-
   .o_hpe_day {
     display: flex;
     align-items: center;

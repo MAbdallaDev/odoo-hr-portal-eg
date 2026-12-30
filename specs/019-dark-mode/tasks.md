@@ -173,6 +173,12 @@ their English or Arabic form from the language of the page until T008. Tests are
   inventory, one query too many) were fixed and their parts ran again: attendance 222 and core 173 tests, then 0 failed. `make demo-test` 37, `make lint` clean. Pictures of the page
   and the form in Arabic at 390 and 1280 px, light and dark: nothing scrolls sideways. A swipe was tried only by the script test, not on a phone.
 
+- [X] T029 No days off in the weeks, the round arrow, the font Cairo (spec.md, decisions 23 to 25): `hr_employee.py`, `hpe_portal.scss`, `static/fonts/cairo/`, the templates.
+  Test: `TestPageValues`, `TestArabicFont`, all tests of the attendance addon, the style, page and text tests of the other two
+  Covers: the maintainer's notes C-49 to C-51.
+  Evidence: 2026-12-30. Attendance 377 tests (all), core 191 and time off 166 (style, page and text tests), 0 failed; `make lint` clean. The other tests of core and time off did not run again:
+  their Python code was not changed. Pictures at 390 and 1280 px, Arabic in Cairo, English as before, dark too: nothing scrolls sideways.
+
 ## Phase 4: After 018
 
 Only after `018-level-1-changes` has been merged into this branch.

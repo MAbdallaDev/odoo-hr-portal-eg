@@ -1,6 +1,51 @@
 // Employee Self-Service portal shell. Mobile first; logical properties only,
 // so RTL languages need no direction-specific rules.
 
+// Arabic pages have a font of their own, so that they look the same on every device.
+// Cairo, SIL Open Font License: static/fonts/cairo/OFL.txt.
+@font-face {
+  font-family: "Cairo";
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url("/hr_portal_eg/static/fonts/cairo/cairo-arabic.woff2") format("woff2");
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+
+@font-face {
+  font-family: "Cairo";
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url("/hr_portal_eg/static/fonts/cairo/cairo-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+2000-200B, U+2010-206F, U+20AC, U+2122, U+2212;
+}
+
+html[dir="rtl"] body:has(.o_hpe_page, .o_hpe_brand_name) {
+  --o-hpe-medium: 600;
+  font-family: "Cairo", $font-family-sans-serif;
+  font-weight: 500;
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .btn {
+    font-family: inherit;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: 700;
+  }
+}
+
 // The header is the same on every page with our brand; the grey page and the width of the
 // content belong to our own pages only.
 body:has(.o_hpe_page, .o_hpe_brand_name) {
@@ -74,7 +119,7 @@ body:has(.o_hpe_page, .o_hpe_brand_name) header .navbar .nav-link {
   min-block-size: 2.75rem;
   padding-inline: 0;
   color: var(--body-color);
-  font-weight: 500;
+  font-weight: var(--o-hpe-medium, 500);
 }
 
 body:has(.o_hpe_page, .o_hpe_brand_name) header .navbar .nav-link span {
@@ -233,18 +278,47 @@ body:has(.o_hpe_page, .o_hpe_brand_name) header .navbar a.o_hpe_account:focus-vi
   font-weight: 700;
 }
 
-.o_hpe_back {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-block-size: 2.75rem;
+// A round button with an arrow: the way back, and the weeks of the attendance page.
+.o_hpe_round {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0 0 0.25rem;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--primary-bg-subtle);
+  color: var(--primary-text-emphasis);
+  font-size: 1.5rem;
+  line-height: 1;
+  text-decoration: none;
 
-  // The browser mirrors this sign in Arabic; it is not read aloud
-  &::before {
-    content: "\2039" / "";
-    font-size: 1.5rem;
-    line-height: 1;
+  &[aria-disabled="true"] {
+    opacity: 0.35;
+    cursor: default;
   }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+// The browser mirrors these signs in Arabic; they are not read aloud.
+.o_hpe_round_back::before {
+  content: "\2039" / "";
+}
+
+.o_hpe_round_next::before {
+  content: "\203a" / "";
+}
+
+.o_hpe_title_bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block-end: 1rem;
 }
 
 .o_hpe_page .o_hpe_breadcrumbs {
@@ -325,7 +399,7 @@ body:has(.o_hpe_page, .o_hpe_brand_name) header .navbar a.o_hpe_account:focus-vi
   border-radius: 0.625rem;
   background-color: var(--secondary-bg);
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: var(--o-hpe-medium, 500);
 }
 
 .o_hpe_card .o_hpe_card_title,
@@ -411,7 +485,7 @@ body:has(.o_hpe_page, .o_hpe_brand_name) header .navbar a.o_hpe_account:focus-vi
   text-decoration: none;
   font-size: 0.8125rem;
   line-height: 1.3;
-  font-weight: 500;
+  font-weight: var(--o-hpe-medium, 500);
 }
 
 .o_hpe_tile .fa {
@@ -476,7 +550,7 @@ a.o_hpe_card:hover {
   border-radius: 0.5rem;
   color: var(--body-color);
   font-size: 0.8125rem;
-  font-weight: 500;
+  font-weight: var(--o-hpe-medium, 500);
   text-decoration: none;
 }
 
@@ -508,7 +582,7 @@ a.o_hpe_card:hover {
 
 .o_hpe_page .badge {
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: var(--o-hpe-medium, 500);
 }
 
 .o_hpe_page .badge.text-bg-success {

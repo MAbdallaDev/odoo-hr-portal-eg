@@ -61,7 +61,7 @@ Forgotten check-out:
 
 The page shows today, the totals of this and last month, and one week at a time,
 back to last month. Every day has a line: the hours, the name of the approved time
-off or public holiday, a day off, or no attendance.
+off or public holiday, or no attendance. Days off are left out.
 
 Browser rules:
 

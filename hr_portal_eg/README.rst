@@ -95,3 +95,4 @@ License
 =======
 
 LGPL-3. See https://www.gnu.org/licenses/lgpl-3.0.html.
+The font Cairo in ``static/fonts/cairo`` has the SIL Open Font License (``OFL.txt``).

@@ -154,7 +154,7 @@
 <div class="o_hpe_week_bar">
 <button
                       type="button"
-                      class="o_hpe_week_move"
+                      class="o_hpe_round o_hpe_round_back o_hpe_week_move"
                       data-step="1"
                       aria-label="Previous week"
                       t-att-aria-disabled="'false' if len(hpe_att['weeks']) > 1 else 'true'"
@@ -171,7 +171,7 @@
 </div>
 <button
                       type="button"
-                      class="o_hpe_week_move"
+                      class="o_hpe_round o_hpe_round_next o_hpe_week_move"
                       data-step="-1"
                       aria-label="Next week"
                       aria-disabled="true"

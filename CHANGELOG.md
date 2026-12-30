@@ -36,6 +36,7 @@ The first release: level 1, the addons `hr_portal_eg`, `hr_portal_eg_attendance`
   Appearance the employee chooses Light, Dark or Auto, remembered in that browser. PDF and print stay light. Customers, employees
   without access, internal users and the login page stay light.
 - `hr_portal_eg`: the line under the welcome of the dashboard names the job only, without the department.
+- `hr_portal_eg`: Arabic pages have the font Cairo (SIL Open Font License), which is part of the addon.
 - `hr_portal_eg`: the company has its own line under the welcome of the dashboard, and the working week on the contract page begins with the
   first day of the week of the language.
 - `hr_portal_eg`: the optional field "Arabic Name" on the employee (HR only) and on the work location, shown on Arabic pages in all three
@@ -60,7 +61,7 @@ The first release: level 1, the addons `hr_portal_eg`, `hr_portal_eg_attendance`
   the position only on the button press and the server decides (allowed location, radius, accuracy, a position at
   most 120 s old, the employee row locked), then stores the matched location, distance and accuracy on the native
   attendance (mode "Employee Portal"); today, the totals of this and last month, and one week at a time (buttons or a swipe)
-  with a line for every day: hours, time off or holiday by name, day off, no attendance; the dashboard tile "Attendance" and a card that names every state of the working day: checked in since when, not
+  with a line for every day: hours, time off or holiday by name, no attendance; the dashboard tile "Attendance" and a card that names every state of the working day: checked in since when, not
   checked in ("Tap to check in", only when a check-in is possible now), too early, closed for today, checked out, day off, public holiday
   or time off.
 - `hr_portal_eg_attendance`: one check-in and one check-out a day, in the timezone of the employee; the page asks before the check-out.
