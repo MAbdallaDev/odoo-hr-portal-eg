@@ -21,12 +21,13 @@ from .common import HpeLeaveCommon
 TODAY = date(2027, 1, 12)
 CAIRO = pytz.timezone("Africa/Cairo")
 WORKED = (
-    "You have attendance on 01/12/2027. Time off cannot cover time that you worked. "
-    "Please choose another time or contact HR."
+    "You have attendance on 01/12/2027. You cannot request a full day of time off "
+    "when you have already checked in."
 )
+WORKED_FULL = f"{WORKED} You can request the half day that you did not work."
 WORKED_HALF = (
-    "You have attendance on 01/12/2027. Time off cannot cover time that you worked. "
-    "Please choose the half day that you did not work, or contact HR."
+    "You have attendance on 01/12/2027. You cannot request time off for a half day in "
+    "which you already worked."
 )
 
 
@@ -84,7 +85,7 @@ class TestAttendedDays(HpeAttendedCommon):
         self._attend(8)
         with freeze_time(at(9)):
             self.assertRefused(WORKED, self._ask, self.type_free)
-            self.assertRefused(WORKED_HALF, self._ask, self.type_half)
+            self.assertRefused(WORKED_FULL, self._ask, self.type_half)
             # Also as one day of a longer request
             week = (self.type_free, TODAY, TODAY + timedelta(days=2))
             self.assertRefused(WORKED, self._ask, *week)
@@ -93,13 +94,13 @@ class TestAttendedDays(HpeAttendedCommon):
     def test_second_half_before_it_begins(self):
         self._attend(8)
         with freeze_time(at(11)):
-            self.assertRefused(WORKED, self._ask_half, "am")
+            self.assertRefused(WORKED_HALF, self._ask_half, "am")
             self.assertTrue(self._ask_half("pm"))
 
     def test_second_half_after_it_began(self):
         self._attend(8)
         with freeze_time(at(14)):
-            self.assertRefused(WORKED, self._ask_half, "pm")
+            self.assertRefused(WORKED_HALF, self._ask_half, "pm")
 
     def test_first_half_for_somebody_who_came_at_noon(self):
         # A few minutes inside the other half are no work in it

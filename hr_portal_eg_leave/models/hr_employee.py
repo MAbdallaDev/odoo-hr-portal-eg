@@ -839,23 +839,33 @@ class HrEmployee(models.Model):
         if not days:
             return
         day = format_date(self.env, days[0])
-        one_full_day = (
-            new_leave.request_date_from == new_leave.request_date_to
-            and new_leave.request_date_from_period != new_leave.request_date_to_period
+        one_day = new_leave.request_date_from == new_leave.request_date_to
+        half_days = new_leave.holiday_status_id.request_unit == "half_day"
+        first, last = (
+            new_leave.request_date_from_period,
+            new_leave.request_date_to_period,
         )
-        if new_leave.holiday_status_id.request_unit == "half_day" and one_full_day:
+        if half_days and one_day and first == last:
             raise HpeUserError(
                 self.env._(
-                    "You have attendance on %(date)s. Time off cannot cover time that "
-                    "you worked. Please choose the half day that you did not work, or "
-                    "contact HR.",
+                    "You have attendance on %(date)s. You cannot request time off for "
+                    "a half day in which you already worked.",
+                    date=day,
+                )
+            )
+        if half_days and one_day:
+            raise HpeUserError(
+                self.env._(
+                    "You have attendance on %(date)s. You cannot request a full day "
+                    "of time off when you have already checked in. You can request "
+                    "the half day that you did not work.",
                     date=day,
                 )
             )
         raise HpeUserError(
             self.env._(
-                "You have attendance on %(date)s. Time off cannot cover time that you "
-                "worked. Please choose another time or contact HR.",
+                "You have attendance on %(date)s. You cannot request a full day of "
+                "time off when you have already checked in.",
                 date=day,
             )
         )

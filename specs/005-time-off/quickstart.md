@@ -81,7 +81,7 @@ is at `http://localhost:8020/odoo`, the portal at `http://localhost:8020/my/ess`
 
 ## 3c. Time off on a day with attendance (Mona)
 
-1. Check in, then request "Annual leave" for today: "You have attendance on (date). Time off cannot cover time that you worked. ..."
+1. Check in, then request "Annual leave" for today: "You have attendance on (date). You cannot request a full day of time off when you have already checked in."
 2. In the morning, request half a day of "Casual leave" for this afternoon: accepted, and the check-out stays possible.
 3. Send a request for today first, then check in: Karim and Hala see a yellow warning on the request in Odoo and decide.
 

@@ -100,6 +100,8 @@ class TestOpenDays(HpeAttendedCommon):
             self.assertTrue(self.employee._hpe_leave_preview(self._today())["ok"])
         # Also without any attendance, and before the message about attendance
         for attended in (False, True):
+            if attended and "hr.attendance" not in self.env:
+                continue
             if attended:
                 self._attend(8)
             with self.subTest(attended=attended), freeze_time(at(14.5)):

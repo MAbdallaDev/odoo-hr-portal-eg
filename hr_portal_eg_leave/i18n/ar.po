@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 17:25+0000\n"
-"PO-Revision-Date: 2026-12-27 17:25+0000\n"
+"POT-Creation-Date: 2026-12-30 12:18+0000\n"
+"PO-Revision-Date: 2026-12-30 12:18+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ar\n"
@@ -951,21 +951,31 @@ msgstr "رصيدك لا يكفي لهذا النوع من الإجازات."
 #. odoo-python
 #: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
 msgid ""
-"You have attendance on %(date)s. Time off cannot cover time that you worked."
-" Please choose another time or contact HR."
+"You have attendance on %(date)s. You cannot request a full day of time off "
+"when you have already checked in."
 msgstr ""
-"لديك حضور مسجل في %(date)s. لا يمكن أن تغطي الإجازة وقتًا عملت فيه. اختر "
-"وقتًا آخر أو تواصل مع الموارد البشرية."
+"لديك حضور مسجل يوم %(date)s. لا يمكنك طلب إجازة يوم كامل وأنت مسجل حضور "
+"بالفعل."
 
 #. module: hr_portal_eg_leave
 #. odoo-python
 #: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
 msgid ""
-"You have attendance on %(date)s. Time off cannot cover time that you worked."
-" Please choose the half day that you did not work, or contact HR."
+"You have attendance on %(date)s. You cannot request a full day of time off "
+"when you have already checked in. You can request the half day that you did "
+"not work."
 msgstr ""
-"لديك حضور مسجل في %(date)s. لا يمكن أن تغطي الإجازة وقتًا عملت فيه. اختر نصف"
-" اليوم الذي لم تعمل فيه، أو تواصل مع الموارد البشرية."
+"لديك حضور مسجل يوم %(date)s. لا يمكنك طلب إجازة يوم كامل وأنت مسجل حضور "
+"بالفعل. يمكنك طلب نصف اليوم الذي لم تعمل فيه."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid ""
+"You have attendance on %(date)s. You cannot request time off for a half day "
+"in which you already worked."
+msgstr ""
+"لديك حضور مسجل يوم %(date)s. لا يمكنك طلب إجازة عن نصف يوم عملت فيه بالفعل."
 
 #. module: hr_portal_eg_leave
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off
