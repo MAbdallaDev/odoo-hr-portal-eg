@@ -65,7 +65,7 @@ Pure, no ORM. `haversine_m(a, b, a, b) == 0.0`. Raises nothing for finite inputs
 | `invalid_position` | False | `Your location could not be read correctly. Please try again.` |
 | `invalid_accuracy` | False | `The accuracy of your location is not valid. Please try again.` |
 | `invalid_timestamp` | False | `The time of your device looks wrong. Please check the date and time of your device and try again.` |
-| `stale_position` | False | `Your location is too old. Please try again.` |
+| `stale_position` | False | `Your device sent an old reading of your location, so nothing was recorded. Please try again.` |
 | `already_checked_in` | False | `You are already checked in.` |
 | `not_checked_in` | False | `You are not checked in.` |
 | `already_today`, `too_early`, `too_late`, `day_off`, `public_holiday`, `time_off`, `missed_check_out` | False | since spec 018, contracts/methods.md §12.3 |

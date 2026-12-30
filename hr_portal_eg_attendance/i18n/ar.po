@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 17:45+0000\n"
-"PO-Revision-Date: 2026-12-30 17:45+0000\n"
+"POT-Creation-Date: 2026-12-30 22:45+0000\n"
+"PO-Revision-Date: 2026-12-30 22:45+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ar\n"
@@ -340,8 +340,8 @@ msgstr "المُعرف"
 #. module: hr_portal_eg_attendance
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
 msgid ""
-"If you are out on an authorization and will come back today, do not check"
-" out."
+"If you are out on an authorization and will come back today, do not check "
+"out."
 msgstr "إذا كنت خارجًا بإذن وستعود اليوم، فلا تسجّل الانصراف."
 
 #. module: hr_portal_eg_attendance
@@ -716,6 +716,14 @@ msgstr "سيظهر سجل حضورك هنا."
 #. module: hr_portal_eg_attendance
 #. odoo-python
 #: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid ""
+"Your device sent an old reading of your location, so nothing was recorded. "
+"Please try again."
+msgstr "أرسل جهازك قراءة قديمة لموقعك، ولم يتم التسجيل. حاول مرة أخرى."
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
 msgid "Your location could not be read correctly. Please try again."
 msgstr "تعذرت قراءة موقعك بشكل صحيح. حاول مرة أخرى."
 
@@ -733,12 +741,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
 msgid "Your location is read only when you press the button."
 msgstr "يُقرأ موقعك فقط عند الضغط على الزر."
-
-#. module: hr_portal_eg_attendance
-#. odoo-python
-#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
-msgid "Your location is too old. Please try again."
-msgstr "الموقع قديم، حاول مرة أخرى."
 
 #. module: hr_portal_eg_attendance
 #. odoo-python

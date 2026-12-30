@@ -77,7 +77,7 @@ verify the reason code and message of each answer and that no attendance was cre
 2. **Given** the reported accuracy is 120 m and the location maximum is 50 m, **When** she checks
    in, **Then** she sees the low accuracy message with both values and no attendance is created.
 3. **Given** the position was taken more than 120 seconds before the server receives it, **When**
-   she checks in, **Then** she sees "Your location is too old. Please try again."
+   she checks in, **Then** she sees "Your device sent an old reading of your location, so nothing was recorded. Please try again."
 4. **Given** the position timestamp is more than 60 seconds in the future of the server clock,
    **When** she checks in, **Then** she sees the invalid time message asking her to check the date
    and time of her device.

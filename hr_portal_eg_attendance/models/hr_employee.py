@@ -101,7 +101,10 @@ class HrEmployee(models.Model):
                 "The time of your device looks wrong. Please check the date and "
                 "time of your device and try again."
             ),
-            "stale_position": self.env._("Your location is too old. Please try again."),
+            "stale_position": self.env._(
+                "Your device sent an old reading of your location, so nothing was "
+                "recorded. Please try again."
+            ),
             "already_checked_in": self.env._("You are already checked in."),
             "not_checked_in": self.env._("You are not checked in."),
             "already_today": self.env._(
