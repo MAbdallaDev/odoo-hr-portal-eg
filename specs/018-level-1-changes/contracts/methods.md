@@ -239,7 +239,7 @@ All times are naive UTC. A period is `(start, stop)`.
 
 ### 12.4 Changes of `_hpe_attendance_page_values(month=None)`
 
-The weeks, `month` and `is_previous` were replaced by decision 23 of spec 019; see spec 004, contracts/methods.md §3.3.
+The weeks, `month` and `is_previous` were replaced by decision 23 of spec 019, and `month_label`, `month_total` and `today_total` are gone (its decision 44); see spec 004, contracts/methods.md §3.3.
 
 - New keys: `can_check_in` (locations and no refusal), `refusal` (text or `False`), `missed` (list of texts), `confirm_check_out` (`False` with several a day), `is_previous`,
   `month_label` ("December 2026" in the language), `month_total`, `has_history` (there is a week with a day to show; without one, as on a first day that is a day off,

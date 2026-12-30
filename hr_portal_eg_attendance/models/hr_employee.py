@@ -485,7 +485,6 @@ class HrEmployee(models.Model):
         tz = employee._get_tz()
         today = self._hpe_today()
         status = self._hpe_attendance_status()
-        first = today.replace(day=1)
         periods = employee._hpe_attendance_periods(today)
         attendances = employee.env["hr.attendance"].search(
             Domain("employee_id", "=", self.id)
@@ -541,11 +540,6 @@ class HrEmployee(models.Model):
             for label, days in periods
         ]
 
-        def month_hours(start, end):
-            return _hpe_hours_text(
-                sum(hours for day, hours in hours_by_day.items() if start <= day <= end)
-            )
-
         open_attendance = status["open"]
         locations = employee._hpe_allowed_work_locations()
         messages = self._hpe_attendance_messages()
@@ -573,9 +567,6 @@ class HrEmployee(models.Model):
             "has_authorizations": self._hpe_has_authorizations(),
             "location_names": [location._hpe_local_name() for location in locations],
             "today_rows": rows_by_day.get(today, []),
-            "today_total": _hpe_hours_text(hours_by_day.get(today, 0.0)),
-            "month_label": format_date(env, first, date_format="LLLL yyyy"),
-            "month_total": month_hours(first, today),
             # Also before the first check-in: days without attendance are days too
             "has_history": bool(weeks),
             "weeks": weeks,

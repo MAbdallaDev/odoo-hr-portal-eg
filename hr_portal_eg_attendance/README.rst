@@ -62,8 +62,7 @@ Forgotten check-out:
 - Odoo's own "Automatic Check-Out" (Settings > Attendances) also works. It comes
   first when it is on, and then nothing is marked.
 
-The page shows today, the total of this month, and one week at a time, back to
-last month. Every day has a line: the hours, the name of the approved time
+The page shows today, and one week at a time with its total, back to last month. Every day has a line: the hours, the name of the approved time
 off or public holiday, or no attendance. Days off are left out.
 
 Browser rules:

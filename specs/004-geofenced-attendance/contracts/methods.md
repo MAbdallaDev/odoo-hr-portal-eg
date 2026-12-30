@@ -122,10 +122,10 @@ the user's language):
     "can_punch": bool,             # True when at least one allowed location exists
     "location_names": [str],       # names of the allowed locations, for the info line (the same)
     "today_rows": [row],
-    "today_total": str,            # sum of worked_hours dated today as "H:MM" (format_duration without the leading zero, G-L1-121)
-    "month_label": str, "month_total": str, "has_history": bool,
-    "can_check_in": bool, "refusal": str | False, "missed": [str], "confirm_check_out": bool,  # these eight: spec 018 §12.4
-    "weeks": [{"label": str, "dates": str, "total": str, "days": [{"date": str, "total": str | False, "rows": [row],
+    "has_history": bool,
+    "can_check_in": bool, "refusal": str | False, "missed": [str], "confirm_check_out": bool,  # these: spec 018 §12.4
+    "weeks": [{"label": str, "dates": str, "total": str,  # hours as "H:MM", without the leading zero (G-L1-121)
+               "days": [{"date": str, "total": str | False, "rows": [row],
                "status": str | False, "tone": "off" | "free" | "absent" | False, "absences": [str]}]}],
     # whole weeks, newest first, back to the one with the first day of last month (spec 019, decision 23); every day up to
     # today, newest first, but a day off only with rows; without rows "status" says why: time off or holiday by name, not checked in, no attendance
@@ -136,7 +136,7 @@ row = {"check_in": "08:57", "check_out": "17:03" | False, "hours": "8:06" | Fals
 - Source: `hr.attendance` of `employee_id = self.id`, `date` in the weeks and months that are shown, `order="check_in desc, id desc"`, `limit=700`, read
   under sudo (`# sudo: no ACL for portal employees; domain pinned to self.id`). `today = self._hpe_today()`. Grouping by
   the native stored `date`. Hours = native `worked_hours` (open attendance = 0).
-- Never raises for an employee without attendances (empty lists, totals `"0:00"`).
+- Never raises for an employee without attendances (no rows, week totals `"0:00"`).
 
 ### 3.4 `_hpe_attendance_status_card(self)`
 

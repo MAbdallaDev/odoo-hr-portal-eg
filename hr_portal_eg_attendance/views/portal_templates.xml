@@ -88,32 +88,6 @@
                                 </t>
                             </div>
                         </div>
-                        <div
-              t-if="hpe_att['has_history']"
-              class="o_hpe_totals row g-2 mb-3"
-            >
-                            <div class="col-6">
-                                <div class="o_hpe_card">
-                                    <span class="o_hpe_card_title">Today</span>
-                                    <span
-                    class="o_hpe_card_value mb-0"
-                    t-out="hpe_att['today_total']"
-                  />
-                                </div>
-                            </div>
-                            <div class="col-6">
-                                <div class="o_hpe_card">
-                                    <span
-                    class="o_hpe_card_title"
-                    t-out="hpe_att['month_label']"
-                  />
-                                    <span
-                    class="o_hpe_card_value mb-0"
-                    t-out="hpe_att['month_total']"
-                  />
-                                </div>
-                            </div>
-                        </div>
                         <div t-if="hpe_att['today_rows']" class="card mb-3">
                             <div class="card-body">
                                 <h3 class="o_hpe_section">Today</h3>

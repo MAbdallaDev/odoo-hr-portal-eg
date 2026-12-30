@@ -224,9 +224,8 @@ remain.
   locations, keeping only active locations of the employee's company.
 - **FR-006**: The portal page `/my/ess/attendance` MUST show the current status (checked in since
   a local time at a location, or checked out), one button for the next action, today's
-  attendances with total worked hours, the total of the month and its weeks (tabs: "This week" and
-  "Week 1" to "Week 6", each with its dates and total), and the previous month on request, all in the
-  employee's timezone (spec 018, FR-048).
+  attendances with their hours, and one week at a time with its dates and total, back to last month,
+  all in the employee's timezone (spec 019, decisions 23 and 44).
 - **FR-007**: The browser MUST read the position only after the employee presses the button, with
   high accuracy, a 15 second timeout and no cached position, and MUST send latitude, longitude,
   accuracy, the position timestamp and the requested action with the CSRF token.

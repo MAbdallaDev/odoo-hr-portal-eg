@@ -58,8 +58,6 @@ class TestPageValues(HpeAttendanceCommon):
         self.assertIs(values["can_punch"], True)
         self.assertEqual(values["location_names"], ["Cairo HQ Test"])
         self.assertEqual(values["today_rows"], [])
-        self.assertEqual(values["today_total"], "0:00")
-        self.assertEqual(values["month_total"], "0:00")
         self.assertIs(values["has_history"], True)
         for week in values["weeks"]:
             self.assertFalse(any(day["rows"] for day in week["days"]))
@@ -134,8 +132,7 @@ class TestPageValues(HpeAttendanceCommon):
                 },
             ],
         )
-        self.assertEqual(values["today_total"], "2:30")
-        self.assertEqual(values["month_total"], "2:30")
+        self.assertEqual(values["weeks"][0]["days"][0]["total"], "2:30")
 
     @freeze_time(NOW)
     def test_hours_without_leading_zero(self):
@@ -152,7 +149,7 @@ class TestPageValues(HpeAttendanceCommon):
         values = self._values()
         self.assertEqual(len(values["today_rows"]), 1)
         self.assertEqual(values["today_rows"][0]["check_in"], "00:30")
-        self.assertEqual(values["today_total"], "1:00")
+        self.assertEqual(values["today_rows"][0]["hours"], "1:00")
 
     def _dates(self, start, end):
         return f"{format_date(self.env, start)} - {format_date(self.env, end)}"
@@ -193,9 +190,6 @@ class TestPageValues(HpeAttendanceCommon):
                 for start, end, (label, total) in zip(starts, ends, labels, strict=True)
             ],
         )
-        self.assertEqual(values["month_label"], "December 2026")
-        self.assertEqual(values["month_total"], "6:00")
-        self.assertEqual(values["today_total"], "2:00")
 
     @freeze_time(NOW)
     def test_days_of_a_week(self):
@@ -444,8 +438,6 @@ class TestPageValues(HpeAttendanceCommon):
         self._attend(self.employee_b, "2026-12-14 06:00:00", 2)
         values = self._values()
         self.assertEqual(values["today_rows"], [])
-        self.assertEqual(values["today_total"], "0:00")
-        self.assertEqual(values["month_total"], "0:00")
         self.assertFalse(
             any(day["rows"] for week in values["weeks"] for day in week["days"])
         )
@@ -472,7 +464,6 @@ class TestPageValues(HpeAttendanceCommon):
                 }
             ],
         )
-        self.assertEqual(values["today_total"], "0:00")
 
     @freeze_time(NOW)
     def test_open_attendance_of_yesterday_has_date(self):
@@ -659,6 +650,7 @@ class TestPageStates(HpeShiftCommon):
                 self.assertEqual(row["check_in"], "08:00")
                 self.assertIs(row["check_out"], False)
                 self.assertIs(row["hours"], False)
-                self.assertEqual(values["month_total"], "0:00")
+                for week in values["weeks"]:
+                    self.assertEqual(week["total"], "0:00")
             if step == "open":
                 self.assertTrue(self._hpe_check_at("2026-12-16 08:30")["ok"])
