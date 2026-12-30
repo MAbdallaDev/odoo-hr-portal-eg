@@ -8,12 +8,13 @@ numbering: `19.0.x.y.z` in the manifest, tagged `vx.y.z` in git.
 
 ## [1.0.0] - 2026-12-25
 
-The first release: level 1, the three addons `hr_portal_eg`, `hr_portal_eg_attendance` and `hr_portal_eg_leave`
+The first release: level 1, the addons `hr_portal_eg`, `hr_portal_eg_attendance`, `hr_portal_eg_leave` and `hr_portal_eg_suite`
 (manifest version `19.0.1.0.0`).
 
 ### Added
 
 - Project tooling: Makefile, linters, Odoo log checker, Docker and GitHub CI, release script.
+- `hr_portal_eg_suite`: one app that installs the three addons. The core addon is now named "ESS HR Portal – Egypt: Core".
 - `hr_portal_eg`: the groups Portal Employee, Portal Officer and Portal Manager, and the flag
   "Employee Portal Access" on the employee.
 - `hr_portal_eg`: HR officers grant and revoke portal access from the employee form (grant dialog, invitation

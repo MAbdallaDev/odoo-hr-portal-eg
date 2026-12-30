@@ -149,6 +149,7 @@ Internal users, visitors and pages drawn by `website` keep the header and footer
 | 19 | Sick leave of past days | allowed up to 7 days ago in the demo (the maintainer, 2026-12-27), because who is ill often cannot ask on the same day, and a document is required. A number on each time off type, 0 by default, set by HR | only through HR; one number for all types |
 | 20 | The attached document on the page of a request | its name opens the file in a new tab (the maintainer, 2026-12-27), by a route that checks the owner and the file. Replaces the answer A of G-L1-066 for time off | the name only |
 | 21 | A request for days that had passed when it was made | HR sees a yellow label "Past days" in the list and on the cards, where a request is approved without opening it, and the dates in a warning on the form (the maintainer, 2026-12-27); for every type and also for requests made in Odoo | sick leave only; the dates only |
+| 22 | How many apps people see | one (the maintainer, 2026-12-30): the addon `hr_portal_eg_suite` has no code and installs the others; level 2 adds its addons to it | three apps; one addon with all the code |
 
 ## Out of scope
 

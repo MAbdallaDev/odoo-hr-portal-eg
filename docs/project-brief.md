@@ -99,6 +99,7 @@ them.
 | `hr_portal_eg` | `hr`, `portal`, `mail` | no | 1 |
 | `hr_portal_eg_attendance` | `hr_portal_eg`, `hr_attendance` | no | 1 |
 | `hr_portal_eg_leave` | `hr_portal_eg`, `hr_holidays` | no | 1 |
+| `hr_portal_eg_suite` | the free addons above and, from level 2, the new ones | no | 1 |
 | `hr_portal_eg_expense` | `hr_portal_eg`, `hr_expense` | no | 2 |
 | `hr_portal_eg_equipment` | `hr_portal_eg`, `hr_maintenance` | no | 2 |
 | `hr_portal_eg_request` | `hr_portal_eg` | no | 3 |
@@ -110,13 +111,17 @@ access, the `/my/ess` shell and navigation, the dashboard framework (widgets con
 addons), profile and contract pages, the My Requests framework (sources contributed by other
 addons), employee-visible chatter helpers, shared validation helpers (uploads, numbers, dates).
 
-No addon may import from or depend on an addon of a higher level. A missing optional addon must
+`hr_portal_eg_suite` (the app, decided 2026-12-30) has no code: it installs all the others, so that the Apps menu and the
+Apps Store show one app. It is the only addon with `application: True`, and each level adds its addons to its `depends`:
+an update of the app then installs them.
+
+No other addon may import from or depend on an addon of a higher level. A missing optional addon must
 never break another one (use extension hooks, not `if module installed` checks).
 
 ## 5. Naming conventions
 
-- Product display name: **Employee Self-Service (ESS) HR Portal – Egypt**. It is the core
-  addon's manifest `name`, the Apps Store title and the README title. Other addons use
+- Product display name: **Employee Self-Service (ESS) HR Portal – Egypt**. It is the
+  manifest `name` of `hr_portal_eg_suite`, the Apps Store title and the README title. Other addons use
   "ESS HR Portal – Egypt: <Feature>" (docs/conventions.md §3).
 - Technical names stay `hr_portal_eg*` (decided 2026-12-14). Reasons: the `hr_` start follows
   Odoo's naming of HR addons; the `_eg` suffix keeps the names unique in a crowded Apps Store

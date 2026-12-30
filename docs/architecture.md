@@ -1,6 +1,6 @@
 # Architecture
 
-How the eight addons of levels 1-3 fit together: what each owns, the shared extension points of
+How the nine addons of levels 1-3 fit together: what each owns, the shared extension points of
 brief §12 with code skeletons, the main request flows, the dashboard layout, and the rules for
 multi-company, timezones and Arabic.
 
@@ -29,6 +29,7 @@ flowchart BT
         core[hr_portal_eg]
         att[hr_portal_eg_attendance]
         leave[hr_portal_eg_leave]
+        suite["hr_portal_eg_suite (the app, no code)"]
     end
     subgraph L2["Level 2 - release 1.1"]
         exp[hr_portal_eg_expense]
@@ -39,6 +40,9 @@ flowchart BT
         reqatt["hr_portal_eg_request_attendance (auto_install)"]
         reqequ["hr_portal_eg_request_equipment (auto_install)"]
     end
+    suite --> core
+    suite --> att
+    suite --> leave
     core --> hr
     core --> portal
     core --> mail
@@ -59,7 +63,7 @@ flowchart BT
 
 Rules (brief §4, constitution I):
 
-- Arrows point to dependencies. No addon depends on an addon of a higher level, and no addon of
+- Arrows point to dependencies. `hr_portal_eg_suite` depends on every free addon, those of level 2 from release 1.1; no other addon depends on an addon of a higher level, and no addon of
   levels 1-3 depends on an Enterprise module.
 - Source addons never test whether another addon is installed. They contribute through the
   `super()` hooks of §4 below; a missing addon simply contributes nothing.

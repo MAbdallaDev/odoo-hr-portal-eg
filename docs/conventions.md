@@ -92,8 +92,8 @@ JS rules: ES modules, Interaction API only, `_t()` for strings, no `console.log`
 }
 ```
 
-- `name` (brief §5): the core addon `hr_portal_eg` is "Employee Self-Service (ESS) HR Portal –
-  Egypt"; every other addon is "ESS HR Portal – Egypt: <Feature>", for example "ESS HR Portal –
+- `name` (brief §5): the app `hr_portal_eg_suite` is "Employee Self-Service (ESS) HR Portal –
+  Egypt" and the only addon with `application: True`; every other addon is "ESS HR Portal – Egypt: <Feature>", for example "ESS HR Portal –
   Egypt: Time Off". The dash is an en dash (U+2013).
 - `data` order: security groups XML, `ir.model.access.csv`, record rules, data, views, menus,
   templates.

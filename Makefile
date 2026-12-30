@@ -13,7 +13,7 @@ PYTHON   := venv/bin/python
 ODOO_BIN := $(PYTHON) odoo-src/odoo/odoo-bin
 ODOO     := $(ODOO_BIN) -c odoo.conf
 
-ADDONS := hr_portal_eg hr_portal_eg_attendance hr_portal_eg_leave
+ADDONS := hr_portal_eg hr_portal_eg_attendance hr_portal_eg_leave hr_portal_eg_suite
 # ADDON=<name> narrows test and coverage to one addon (Odoo installs its dependencies)
 ADDON    ?=
 SELECTED := $(if $(ADDON),$(ADDON),$(ADDONS))
@@ -25,6 +25,7 @@ ALL_MODULES := $(subst $(space),$(comma),$(ADDONS))
 TEST_TAGS   ?= $(subst $(space),$(comma),$(strip $(addprefix /,$(SELECTED))))
 # The log checker demands a test from every selected addon that has test files
 TESTED     = $(strip $(foreach a,$(SELECTED),$(if $(wildcard $(a)/tests/test_*.py),$(a))))
+ALL_TESTED = $(strip $(foreach a,$(ADDONS),$(if $(wildcard $(a)/tests/test_*.py),$(a))))
 CHECK_ARGS = $(if $(TESTED),$(TESTED),--no-tests)
 # The report and its 90 % limit count the selected addons only (gap G-L1-122)
 COVERED    = $(subst $(space),$(comma),$(strip $(addsuffix /*,$(SELECTED))))
@@ -115,7 +116,7 @@ demo-ci: ## Same as make demo, in the CI Docker image, plus the demo data tests
 		--init=$(ALL_MODULES) --with-demo --test-tags=$(DEMO_TEST) --stop-after-init --http-interface=127.0.0.1 \
 		> $(CI_DEMO_LOG) 2>&1 || status=$$?; \
 	$(CI_COMPOSE) down -v --remove-orphans > /dev/null 2>&1 || true; \
-	scripts/check_odoo_log.sh $(CI_DEMO_LOG) $(ADDONS) && exit $$status
+	scripts/check_odoo_log.sh $(CI_DEMO_LOG) $(ALL_TESTED) && exit $$status
 
 # On $(TEST_DB), not $(DEMO_DB): that one keeps the Arabic language for the quickstart.
 demo-test: ## Same as make demo-ci without Docker: demo data and its tests on a fresh $(TEST_DB)
@@ -123,7 +124,7 @@ demo-test: ## Same as make demo-ci without Docker: demo data and its tests on a 
 	@echo "Installing with demo data in a fresh $(TEST_DB) and testing it (full log: $(TEST_LOG)) ..."
 	@status=0; $(ODOO) -d $(TEST_DB) -i $(ALL_MODULES) --with-demo --test-tags $(DEMO_TEST) --stop-after-init $(ARGS) > $(TEST_LOG) 2>&1 || status=$$?; \
 	grep -E 'odoo\.tests\.result' $(TEST_LOG) | tail -n 1 || true; \
-	scripts/check_odoo_log.sh $(TEST_LOG) $(ADDONS) && exit $$status
+	scripts/check_odoo_log.sh $(TEST_LOG) $(ALL_TESTED) && exit $$status
 
 # No demo data: its names must not enter the catalogs. "i18n" is an odoo-bin subcommand
 # too, and the module names stand before -l, which takes every word after it.

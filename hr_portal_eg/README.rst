@@ -1,6 +1,6 @@
-=============================================
-Employee Self-Service (ESS) HR Portal – Egypt
-=============================================
+===========================
+ESS HR Portal – Egypt: Core
+===========================
 
 Employees with a portal user (no internal user needed) open ``/my/ess`` and
 see their own HR data, on a phone or a computer, in English or Arabic.

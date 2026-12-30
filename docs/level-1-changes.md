@@ -101,6 +101,7 @@ Built in [spec 019](../specs/019-dark-mode/spec.md) (decisions 7 to 12, tasks T0
 | C-44 | Sick leave for past days | Closed by C-43 | A number of past days on each time off type: 7 for sick leave in the demo, 0 for the others. The line on the form about today is removed | done |
 | C-45 | The document attached to a request can be opened on the portal | Only its name was shown | The name opens the file in a new tab; only own files of own requests | done |
 | C-46 | Who approves sees that a request is for past days | Only the dates | A label "Past days" in the list and on the cards, and a warning with the dates on the form | done |
+| C-47 | The project is one app, not three | Three addons, none marked as an app | `hr_portal_eg_suite` installs all of them and is the only app; level 2 becomes an update of it | done |
 
 ## Order
 

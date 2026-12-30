@@ -159,6 +159,13 @@ their English or Arabic form from the language of the page until T008. Tests are
   Evidence: 2026-12-27. The gate of T025: `test_form_list_and_cards` failed first, because the user of the test had no right on time off; it is now the approver of the employee, and that part of the tests
   ran again with 0 failed. Pictures of the cards, the list and the form as Hala, in Arabic: the label moved from the type to the name of the employee, because the dates left the card.
 
+- [X] T027 The app `hr_portal_eg_suite` (spec.md, decision 22): the addon, Makefile, `docker/docker-compose.ci.yml`, the release, reinstall and image scripts.
+  Test: `TestReleaseFiles`, `make reinstall-check`, `make demo-test`, `DRY_RUN=1 scripts/release_apps.sh`
+  Covers: the maintainer's note C-47.
+  Evidence: 2026-12-30. `make test ADDON=hr_portal_eg` 624 tests, `make demo-test` 37, 0 failed, clean logs; `make reinstall-check` OK with the four addons; `make lint` clean; the dry run
+  of the release script holds the four folders, LICENSE and README. Tried in a throw-away database: an installed app without the time off addon, updated to a version that needs it, installed it. The code of
+  the attendance and leave addons was not changed, so their tests did not run again. Not tried: Docker, and hiding the other addons on the store.
+
 ## Phase 4: After 018
 
 Only after `018-level-1-changes` has been merged into this branch.

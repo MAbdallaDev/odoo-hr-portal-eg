@@ -11,7 +11,7 @@ HR, finance, IT) keep working in the normal Odoo backend apps (Time Off, Expense
 Attendances).
 
 > **Status: level 1 is implemented (version 1.0.0, see the [changelog](CHANGELOG.md)).**
-> Three addons work today: the portal with its dashboard, profile and contract pages, geofenced
+> One app to install, made of three addons: the portal with its dashboard, profile and contract pages, geofenced
 > attendance, and time off, in English and Arabic, with a dark mode. Expenses, equipment, maintenance, the
 > conversation with HR and the request catalog belong to levels 2 and 3, which exist as
 > specifications only, some of them unfinished ([docs/README.md](docs/README.md#specifications)).
@@ -19,7 +19,8 @@ Attendances).
 
 | Addon | What it does |
 |---|---|
-| [`hr_portal_eg`](hr_portal_eg/README.rst) | Portal access and groups, the dashboard `/my/ess`, profile, contract and department pages. Install it first. |
+| [`hr_portal_eg_suite`](hr_portal_eg_suite/README.rst) | **The app.** Install this one: it brings the three addons below. |
+| [`hr_portal_eg`](hr_portal_eg/README.rst) | Portal access and groups, the dashboard `/my/ess`, profile, contract and department pages. |
 | [`hr_portal_eg_attendance`](hr_portal_eg_attendance/README.rst) | Check in and check out with a geofence, on Odoo's own attendances. |
 | [`hr_portal_eg_leave`](hr_portal_eg_leave/README.rst) | Balances, time off requests and short authorizations, on Odoo's own time off. |
 
@@ -34,7 +35,7 @@ Levels 1-3 form one independent project that runs on Community, developed locall
 
 | Level | Release | Estimate | Addons |
 |---|---|---|---|
-| 1 | 1.0 | about 1 week | `hr_portal_eg`, `hr_portal_eg_attendance`, `hr_portal_eg_leave` |
+| 1 | 1.0 | about 1 week | `hr_portal_eg`, `hr_portal_eg_attendance`, `hr_portal_eg_leave`, `hr_portal_eg_suite` |
 | 2 | 1.1 | about 2 weeks | `hr_portal_eg_expense`, `hr_portal_eg_equipment` |
 | 3 | 1.2 | about 2-3 weeks | `hr_portal_eg_request`, `hr_portal_eg_request_attendance`, `hr_portal_eg_request_equipment` |
 

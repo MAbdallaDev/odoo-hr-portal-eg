@@ -1,5 +1,5 @@
 {
-    "name": "Employee Self-Service (ESS) HR Portal – Egypt",
+    "name": "ESS HR Portal – Egypt: Core",
     "summary": "Employee self-service portal for Odoo Community",
     "version": "19.0.1.0.0",
     "category": "Human Resources",

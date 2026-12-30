@@ -125,8 +125,8 @@ Limits
   created, also when the type is shared. Employees of a company in another
   country are then not offered it, and nothing tells HR. Use one type per
   country, or a shared type without a country.
-- Files that HR adds to a request are not shown on the portal. Employees see
-  only the names of the files they sent, and cannot change or download them.
+- Files that HR adds to a request are not shown on the portal. Employees can
+  open the files they sent, and cannot change them.
 - Documents are added when the request is sent, not later.
 - Employees cannot ask for an allocation on the portal; HR allocates in Odoo.
 - The notification emails of Odoo link to the backend, which a portal user cannot
