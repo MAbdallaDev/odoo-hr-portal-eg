@@ -241,7 +241,7 @@
                         <h3 id="hpe_confirm_title" class="h5">Check out now?</h3>
                         <p id="hpe_confirm_text">You cannot check in again today.<t
                 t-if="hpe_att['has_authorizations']"
-              > For an authorization you do not need to check out.</t></p>
+              > If you are out on an authorization and will come back today, do not check out.</t></p>
                         <div class="o_hpe_confirm_buttons">
                             <button
                 class="btn btn-outline-primary"

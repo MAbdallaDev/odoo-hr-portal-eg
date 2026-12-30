@@ -336,7 +336,10 @@ class TestAttendanceTemplate(HpeAttendancePageMixin, HpeAttendanceHttpCommon):
         employee = self.employee_a
         today = employee._hpe_today()
         other_day = str((today.weekday() + 1) % 7)
-        employee.resource_calendar_id = self._hpe_schedule([(other_day, 8, 16)])
+        # The same timezone as before, else "today" can change with the schedule
+        employee.resource_calendar_id = self._hpe_schedule(
+            [(other_day, 8, 16)], tz=employee.resource_calendar_id.tz
+        )
         employee.version_id.date_version = today
         self._hpe_login("hpe_emp_a")
         section = self._section()
@@ -428,6 +431,21 @@ class TestAttendanceTemplate(HpeAttendancePageMixin, HpeAttendanceHttpCommon):
         section = self._section()
         self.assertNotIn("<dialog", section)
         self.assertIn('data-action="check_out"', section)
+
+    def test_dialog_with_authorizations(self):
+        # Somebody who comes back must not end the day; who goes home checks out
+        self.assertTrue(self._hpe_check(self.employee_a)["ok"])
+        self._hpe_login("hpe_emp_a")
+        with patch.object(
+            type(self.env["hr.employee"]), "_hpe_has_authorizations", lambda self: True
+        ):
+            page = html.fromstring(self._page())
+        [text] = page.xpath("//dialog//*[@id='hpe_confirm_text']")
+        self.assertEqual(
+            text.text_content().strip(),
+            "You cannot check in again today. If you are out on an authorization and "
+            "will come back today, do not check out.",
+        )
 
     def test_dialog_markup(self):
         self.assertTrue(self._hpe_check(self.employee_a)["ok"])

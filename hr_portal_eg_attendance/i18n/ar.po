@@ -306,11 +306,6 @@ msgid "First week of %(month)s"
 msgstr "الأسبوع الأول من %(month)s"
 
 #. module: hr_portal_eg_attendance
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
-msgid "For an authorization you do not need to check out."
-msgstr "لا يحتاج الإذن إلى تسجيل انصراف."
-
-#. module: hr_portal_eg_attendance
 #. odoo-python
 #: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
 msgid "Fourth week of %(month)s"
@@ -341,6 +336,13 @@ msgstr "الساعات"
 #: model:ir.model.fields,field_description:hr_portal_eg_attendance.field_res_config_settings__id
 msgid "ID"
 msgstr "المُعرف"
+
+#. module: hr_portal_eg_attendance
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
+msgid ""
+"If you are out on an authorization and will come back today, do not check"
+" out."
+msgstr "إذا كنت خارجًا بإذن وستعود اليوم، فلا تسجّل الانصراف."
 
 #. module: hr_portal_eg_attendance
 #. odoo-python

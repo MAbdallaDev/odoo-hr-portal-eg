@@ -287,11 +287,6 @@ msgid "First week of %(month)s"
 msgstr ""
 
 #. module: hr_portal_eg_attendance
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
-msgid "For an authorization you do not need to check out."
-msgstr ""
-
-#. module: hr_portal_eg_attendance
 #. odoo-python
 #: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
 msgid "Fourth week of %(month)s"
@@ -321,6 +316,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_portal_eg_attendance.field_res_company__id
 #: model:ir.model.fields,field_description:hr_portal_eg_attendance.field_res_config_settings__id
 msgid "ID"
+msgstr ""
+
+#. module: hr_portal_eg_attendance
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
+msgid ""
+"If you are out on an authorization and will come back today, do not check"
+" out."
 msgstr ""
 
 #. module: hr_portal_eg_attendance

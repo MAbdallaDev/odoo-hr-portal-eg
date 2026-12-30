@@ -116,6 +116,7 @@ Built in [spec 019](../specs/019-dark-mode/spec.md) (decisions 7 to 12, tasks T0
 | C-59 | Review of the business rules | An authorization could be cancelled after it was used and split to fill a day; a request without an answer waited for ever; casual leave not for yesterday; a day that ended at a customer had no hours; positions kept for ever | Decisions 34 to 41 of spec 019 | done |
 | C-60 | The hours of Ramadan for the whole company | One employee at a time | "Change Working Hours" in the menu of the portal: one window for all employees, with the last day | done |
 | C-61 | The days are on the attendance page before the first check-in | "No attendance yet" until the first check-in, then all the days at once | The days are always there. "No attendance yet" only for somebody whose first day is a day off | done |
+| C-62 | The question before a check-out says when an authorization needs none | "For an authorization you do not need to check out": wrong for one at the end of the day, after which nobody comes back | "If you are out on an authorization and will come back today, do not check out." | done |
 
 ## Order
 
