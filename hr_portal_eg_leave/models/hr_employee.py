@@ -399,6 +399,10 @@ class HrEmployee(models.Model):
     def _hpe_leave_row(self, leave):
         """Reduce one leave to the plain values shared by the list and the detail."""
         portal_status = leave._hpe_portal_status()
+        status_label = self._hpe_status_labels()[portal_status]
+        state_label = leave._hpe_time_off_state_labels()[leave.state]
+        if leave.hpe_closed_unanswered and portal_status == "cancelled":
+            status_label = state_label = self.env._("Closed without an answer")
         return {
             "id": leave.id,
             "type_name": leave.holiday_status_id.name,
@@ -407,8 +411,8 @@ class HrEmployee(models.Model):
             "duration": self._hpe_leave_duration_text(leave),
             "period_text": self._hpe_leave_period_text(leave),
             "portal_status": portal_status,
-            "status_label": self._hpe_status_labels()[portal_status],
-            "state_label": leave._hpe_time_off_state_labels()[leave.state],
+            "status_label": status_label,
+            "state_label": state_label,
         }
 
     def _hpe_time_off_page_values(self, page=1):
@@ -655,6 +659,10 @@ class HrEmployee(models.Model):
         left = self._hpe_hours_left_today()
         return self._hpe_today() + timedelta(days=left is not None and left < needed)
 
+    def _hpe_authorization_last_day(self):
+        """Return the last day of this month: every month has its own authorizations."""
+        return date_utils.end_of(self._hpe_today(), "month")
+
     def _hpe_authorization_form_values(self):
         """Return the plain values of the authorization form, or None without a type."""
         self.ensure_one()
@@ -689,6 +697,8 @@ class HrEmployee(models.Model):
             "remaining_text": left["amount_text"] if left else "",
             "left_text": left["text"] if left else "",
             "first_day": self._hpe_authorization_open_from().isoformat(),
+            "last_day": self._hpe_authorization_last_day().isoformat(),
+            "month_text": self._hpe_authorization_month_text(),
             "description_max": HPE_LEAVE_DESCRIPTION_MAX,
         }
 
@@ -785,9 +795,14 @@ class HrEmployee(models.Model):
             vals["request_date_to_period"] = period_to
         return vals
 
+    def _hpe_authorization_month_text(self):
+        return self.env._("You can request an authorization for this month only.")
+
     def _hpe_leave_check_hours(self, values):
         """Return the native date and hour values of an authorization."""
         day = self._hpe_leave_first_day(values.get("request_date_from"))
+        if day > self._hpe_authorization_last_day():
+            raise HpeUserError(self._hpe_authorization_month_text())
         try:
             start, end = (
                 parse_float(values.get(key), 0, HPE_LAST_HALF_HOUR)

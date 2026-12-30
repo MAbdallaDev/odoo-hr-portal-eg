@@ -30,10 +30,16 @@ HPE_LEAVE_ACTIVE_STATES = ("confirm", "validate1", "validate")
 HPE_WORKED_TOLERANCE = timedelta(minutes=15)
 # An older open attendance is a forgotten check-out: only its check-in is known
 HPE_WORKED_OPEN = timedelta(hours=16)
+# An authorization that nobody approved is closed this long after its start
+HPE_AUTHORIZATION_ANSWER = timedelta(hours=1)
 
 
 class HrLeave(models.Model):
     _inherit = "hr.leave"
+
+    hpe_closed_unanswered = fields.Boolean(
+        string="Closed Without an Answer", readonly=True, copy=False
+    )
 
     hpe_attendance_warning = fields.Char(
         string="Attendance Warning", compute="_compute_hpe_attendance_warning"
@@ -169,6 +175,34 @@ class HrLeave(models.Model):
             if attendance.date not in half_days or worked >= HPE_WORKED_TOLERANCE:
                 days.add(attendance.date)
         return sorted(days)
+
+    @api.model
+    def _cron_hpe_close_unanswered(self):
+        """Close the authorizations that nobody approved in time.
+
+        One hour after its start an authorization is of no use any more, and its hours
+        would stay taken off the month (spec 019, decision 29).
+        """
+        # sudo: a scheduled job for every company; only the types of the settings
+        env = self.sudo().env
+        companies = env["res.company"].search(
+            [("hpe_authorization_type_id", "!=", False)]
+        )
+        leaves = env["hr.leave"].search(
+            Domain("state", "in", ("confirm", "validate1"))
+            & Domain("holiday_status_id", "in", companies.hpe_authorization_type_id.ids)
+            & Domain("request_unit_hours", "=", True)
+            & Domain(
+                "date_from", "<=", fields.Datetime.now() - HPE_AUTHORIZATION_ANSWER
+            )
+        )
+        for leave in leaves:
+            employee = leave.employee_id
+            leave = leave.with_context(lang=employee.lang or self.env.lang)
+            leave.hpe_closed_unanswered = True
+            leave._force_cancel(
+                leave.env._("Nobody approved it within one hour after its start.")
+            )
 
     @api.model
     def _hpe_time_off_state_labels(self):

@@ -1,6 +1,7 @@
 """The demo data of spec 005. Runs only where demo data is loaded (`make demo-ci`)."""
 
 from unittest import SkipTest
+from unittest.mock import patch
 
 from dateutil.relativedelta import TU, relativedelta
 
@@ -137,14 +138,18 @@ class TestTimeOffDemo(TransactionCase):
     def _book(self, name, day, hours):
         """An approved authorization, made by the portal, on a working day of all."""
         employee = self._employee(name)
-        leave_id = employee._hpe_leave_create(
-            {
-                "request_date_from": day.isoformat(),
-                "request_hour_from": "9.0",
-                "request_hour_to": str(9.0 + hours),
-            },
-            authorization=True,
-        )
+        # The portal takes this month only; the test needs whole weeks of one month
+        with patch.object(
+            type(employee), "_hpe_authorization_last_day", lambda employee: day
+        ):
+            leave_id = employee._hpe_leave_create(
+                {
+                    "request_date_from": day.isoformat(),
+                    "request_hour_from": "9.0",
+                    "request_hour_to": str(9.0 + hours),
+                },
+                authorization=True,
+            )
         leave = self.env["hr.leave"].browse(leave_id)
         leave._action_validate(check_state=False)
         return leave

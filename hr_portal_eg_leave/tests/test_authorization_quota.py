@@ -115,16 +115,10 @@ class TestAuthorizationQuota(HpeQuotaMixin, HpeLeaveCommon):
         february = date(2027, 2, 10)
         self._book(date(2027, 1, 13), 3, state="validate")
         self.assertEqual(self._text(february), "Left in February 2027: 8 hours.")
-        self._send(february, 3)
+        self._book(february, 3)
         self.assertEqual(self._text(february), "Left in February 2027: 5 hours.")
         # The request of February takes nothing from January.
         self.assertEqual(self._text(), "Left this month: 5 hours.")
-        self._send(date(2027, 2, 11), 3)
-        self.assertRefused(
-            date(2027, 2, 3),
-            3,
-            TOO_LONG.format(left="Left in February 2027: 2 hours."),
-        )
 
     def test_past_month_shows_nothing(self):
         december = date(2026, 12, 15)

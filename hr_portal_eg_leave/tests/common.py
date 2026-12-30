@@ -3,7 +3,8 @@
 Tests never use demo data. Every date comes from the date helpers, so tests do not age.
 """
 
-from datetime import timedelta
+from datetime import date, timedelta
+from unittest.mock import patch
 
 from odoo import Command, fields
 from odoo.tools.misc import format_date
@@ -137,6 +138,23 @@ class HpeLeaveMixin:
         )
         allocation._process_accrual_plans()
         return allocation
+
+    # The days of most tests are in the next week, which can be in the next month
+    hpe_this_month_only = False
+
+    def setUp(self):
+        super().setUp()
+        if not self.hpe_this_month_only:
+            self._hpe_any_month()
+
+    def _hpe_any_month(self):
+        """Allow authorizations of later months."""
+        patcher = patch.object(
+            self.registry["hr.employee"],
+            "_hpe_authorization_last_day",
+            lambda employee: date(9999, 12, 31),
+        )
+        self.startPatcher(patcher)
 
     @classmethod
     def _hpe_monday(cls, weeks=1):

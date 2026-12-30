@@ -156,6 +156,8 @@ Internal users, visitors and pages drawn by `website` keep the header and footer
 | 26 | Work locations in several companies | HR sees and changes the locations of the own companies only (the maintainer, 2026-12-30): a rule for the portal officers. An HR manager without the portal group keeps Odoo's own rights | all locations, as Odoo |
 | 27 | Who reads latitude and longitude | HR officers (`hr.group_hr_user`) only (the maintainer, 2026-12-30); names stay readable for every internal user, as in Odoo | every internal user |
 | 28 | Withdrawing a request for past days | possible for a type with past days (sick leave) until somebody approves it (the maintainer, 2026-12-30). Odoo lets only HR delete such a request, so the portal does it after its own checks | only through HR |
+| 29 | An authorization that nobody approved | closed one hour after its start, by a job every 15 minutes (the maintainer, 2026-12-30): state cancelled, "Closed without an answer" for the employee, the reason in the messages; its hours come back | stays pending for ever and lowers the hours of later months |
+| 30 | The days of an authorization | this month only, in the form and on the server (the maintainer, 2026-12-30). Time off can still be asked for months ahead | up to a year ahead |
 
 ## Out of scope
 

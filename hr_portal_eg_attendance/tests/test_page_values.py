@@ -301,6 +301,22 @@ class TestPageValues(HpeAttendanceCommon):
         self.assertEqual(self._day(name)["status"], "Test Sick Leave")
 
     @freeze_time(NOW)
+    def test_new_schedule_from_a_date_keeps_the_days_before(self):
+        """A schedule that starts on a date does not touch older time off."""
+        self._attend(self.employee_a, "2026-12-08 06:00:00", 1)
+        old = self.employee_a.resource_calendar_id
+        self._absence("2026-12-14 06:00:00", "2026-12-14 15:00:00", self.employee_a)
+        self.assertEqual(self._day("Monday 14 December")["status"], "Time off")
+        evening = old.copy({"name": "HPE Evening"})
+        for line in evening.attendance_ids:
+            line.write({"hour_from": line.hour_from + 6, "hour_to": line.hour_to + 6})
+        self.employee_a.create_version(
+            {"date_version": date(2026, 12, 15), "resource_calendar_id": evening.id}
+        )
+        self.assertEqual(self._day("Monday 14 December")["status"], "Time off")
+        self.assertEqual(self._day("Monday 14 December")["absences"], [])
+
+    @freeze_time(NOW)
     def test_half_day_says_which_half(self):
         if "hr.leave" not in self.env:
             self.skipTest("needs hr_holidays")

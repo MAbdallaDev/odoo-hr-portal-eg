@@ -27,7 +27,8 @@ Visible to everyone who can open the type form (native: Time Off managers).
 | `hpe_authorization_notice_hours` | Float | `string="Ask for an Authorization Before (hours)"`, `default=1.0`; constraint `_hpe_authorization_notice_check`: 0 to 24 (spec 019, decision 16) |
 | `hpe_time_off_today_hours` | Float | `string="Time Off for Today Until (hours before the end)"`, `default=3.0`; constraint `_hpe_time_off_today_check`: 0 to 24 (spec 019, decision 18) |
 
-`hr.leave` has computed fields that are not stored, shown by `views/hr_leave_views.xml` (spec 019, decisions 15 and 21):
+`hr.leave` has one stored field, `hpe_closed_unanswered` (Boolean), written by the job `ir_cron_hpe_close_unanswered` (spec 019, decision 29).
+It has computed fields that are not stored, shown by `views/hr_leave_views.xml` (spec 019, decisions 15 and 21):
 `hpe_attendance_warning` and `hpe_past_warning` (Char) on the native form, `hpe_attendance_label` and `hpe_past_label` (Char) in the list and
 on the cards.
 

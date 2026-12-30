@@ -95,6 +95,8 @@ On the portal
 - ``/my/ess/time-off`` lists the balances and the employee's own requests.
 - A request is one or more full days, or one half day. An absence in hours is
   an authorization: one date, in half-hour steps, inside the working hours.
+  It is for the current month only. One that nobody approves is closed one hour
+  after its start by a scheduled job, and its hours come back.
 - Time off starts today or later. Past days are closed in the calendar, and
   today is closed too when few hours of work are left. "Past Days on Employee
   Portal" on a time off type opens that many past days, for example 7 for sick

@@ -109,8 +109,9 @@ Built in [spec 019](../specs/019-dark-mode/spec.md) (decisions 7 to 12, tasks T0
 | C-52 | The PDF of the contract in Cairo too | Noto Sans | The font is inside the document, in Arabic only, because the PDF engine loads nothing | done |
 | C-53 | After the check-out the page does not say "Not checked in" | "Not checked in" above "You already checked in and out today" | The heading says the same as the card of the dashboard: "Checked out at 16:03", "Day off", "Public holiday", "Time off" | done |
 | C-54 | Findings of the two testers of 2026-12-30 (employee and HR), the small ones | See the next column | The second page of the requests opens; a form is sent once on a double click; no script error on the attendance page; the balance card stays when every day is pending; "Has attendance" in the list and on the cards of HR; half a day of time off says which half; the list of requests shows the half or the hours; every page has a title and a language; distances in km; one date in the warning for one past day; small texts | done |
-| C-55 | Findings of the same day that change a rule | Pending authorizations lower later months (F-6); new hours of a schedule change past days in the list (F-9) | The maintainer decides | open |
+| C-55 | Findings of the same day that change a rule | New hours typed into a schedule in use change past days in the list (F-9). A new schedule from a date does not (tested) | The maintainer decides | open |
 | C-56 | The maintainer's answers of 2026-12-30 to the other findings | HR changes work locations of every company; internal users read coordinates; a pending sick request for past days stays; "Not needed" as a balance; last month's total under every week | Own companies only; HR only; it can be withdrawn; no balance field for a type without a balance; the line is gone | done |
+| C-57 | Authorizations are for this month, and one without an answer is closed (F-6) | Up to a year ahead; pending for ever, and its hours are missing in later months | This month only; closed one hour after its start, and the hours come back | done |
 
 ## Order
 

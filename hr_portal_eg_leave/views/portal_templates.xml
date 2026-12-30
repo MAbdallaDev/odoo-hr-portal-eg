@@ -390,6 +390,7 @@
                   id="hpe_authorization_date"
                   name="request_date_from"
                   t-att-min="first_day"
+                  t-att-max="last_day"
                   required="required"
                   t-att-value="form.get('request_date_from')"
                 />
@@ -441,6 +442,7 @@
                                 </div>
                             </div>
                             <div class="form-text mb-3" id="hpe_hours_help">
+                                <div t-out="month_text" />
                                 <div t-out="length_text" />
                                 <div t-if="notice_text" t-out="notice_text" />
                                 <div>Working hours: <bdi

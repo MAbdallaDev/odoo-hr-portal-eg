@@ -92,7 +92,7 @@ The first release: level 1, the addons `hr_portal_eg`, `hr_portal_eg_attendance`
 - `hr_portal_eg_leave`: a balance goes down when a request is approved. Until then the card names the pending amount ("5 days pending approval"), and
   the form shows what can still be requested.
 - `hr_portal_eg_leave`: time off cannot cover time that the employee has already worked, and HR sees a warning on a waiting request whose days
-  have attendance. An authorization must be asked for one hour ahead, a company setting from 0 to 24 hours.
+  have attendance. An authorization must be asked for one hour ahead, a company setting from 0 to 24 hours. It is for the current month only, and one that nobody approves is closed one hour after its start.
 - `hr_portal_eg_leave`: days that have passed are closed in the calendar of the request forms, and so is today when less than 3 hours of work
   are left (a company setting). A time off type can allow a number of past days, as sick leave of the demo data does (7 days).
 - `hr_portal_eg_leave`: the employee can open the document attached to an own request. Who approves sees the label "Past days" in the list, on

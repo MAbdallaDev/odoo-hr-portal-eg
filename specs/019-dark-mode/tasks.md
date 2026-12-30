@@ -186,6 +186,10 @@ their English or Arabic form from the language of the page until T008. Tests are
   Covers: C-56, decisions 26 to 28. F-6 and F-9 stay open (C-55).
   Evidence: 2026-12-30. All 1,430 tests of the three addons in six parts: 1 failed (it looked for the removed line), corrected, its class ran again with 0 failed. The rights and the
   withdrawal tried on the demo database as hala, karim and mostafa.
+- [X] T032 Authorizations for this month only, and closed one hour after their start when nobody approved them.
+  Covers: C-57, decisions 29 and 30.
+  Evidence: 2026-12-30. All 1,438 tests of the three addons in six parts: 1 failed (a comment that the sudo inventory asks for), corrected, its class ran again with 0 failed;
+  37 tests on the demo data, 0 failed. The job tried on the demo database with a waiting authorization, then rolled back.
 
 ## Phase 4: After 018
 

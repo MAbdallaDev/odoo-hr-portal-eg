@@ -111,6 +111,8 @@ class TestAuthorization(HpeLeaveCommon):
                 "remaining_text": "",
                 "left_text": "",
                 "first_day": self.employee_a._hpe_authorization_open_from().isoformat(),
+                "last_day": "9999-12-31",
+                "month_text": "You can request an authorization for this month only.",
                 "description_max": 1000,
             },
         )

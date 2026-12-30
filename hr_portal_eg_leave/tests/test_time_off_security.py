@@ -438,7 +438,7 @@ class TestSudoInventory(TransactionCase):
             "_hpe_leave_create",
             "_hpe_leave_attach",
         },
-        "models/hr_leave.py": {"_hpe_attendances"},
+        "models/hr_leave.py": {"_hpe_attendances", "_cron_hpe_close_unanswered"},
         "models/res_company.py": {
             "_check_hpe_annual_leave_type_company",
             "_check_hpe_authorization_type",
