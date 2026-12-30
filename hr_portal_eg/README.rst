@@ -63,6 +63,26 @@ overtime from the main schedule only.
 With the overtime rule "Outside of a specific schedule", hours that belong only
 to the second schedule would count as overtime.
 
+Change the working hours of many employees
+==========================================
+
+For example for Ramadan. It needs the right "Administrator" of the Employees app.
+
+1. In Employees > Configuration > Working Schedules, open the schedule in use and
+   choose "Duplicate" in the actions menu. Give the copy a name and change its hours.
+   If it names a second schedule, change or empty that field too.
+2. In Employees > Employee Portal > Change Working Hours, choose the new schedule, the
+   first and the last day, and all employees, some departments or some employees.
+3. Press "Change the Hours". The window says how many employees were changed, and
+   names those that could not be changed with the reason.
+
+After the last day the employees have their old schedule again. Without a last day
+the new one stays. Past days keep their hours. Odoo shows the dates at the top of the
+employee form; the plus sign there does the same for one employee. Never type new
+hours into the schedule in use: it has no start date, so past days would change too.
+
+Employees on different schedules, such as shifts: do it once for each group.
+
 Usage
 =====
 

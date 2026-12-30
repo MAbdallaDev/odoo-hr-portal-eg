@@ -22,6 +22,10 @@ REFUSED = (
     "Refused because the working hours changed: 08:00 to 10:00 is not in the new "
     "working hours."
 )
+SPLIT = (
+    "The working hours change during this time off, so it was replaced by one request "
+    "for each working schedule."
+)
 LABEL = "Working hours changed"
 
 
@@ -33,7 +37,9 @@ class TestNewSchedule(HpeAttendedCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.old = cls.employee_a.resource_calendar_id.copy({"tz": "Africa/Cairo"})
+        cls.old = cls.employee_a.resource_calendar_id.copy(
+            {"tz": "Africa/Cairo", "company_id": cls.company_a.id}
+        )
         cls.employee_a.version_id.write(
             {
                 "contract_date_start": date(2026, 1, 1),
@@ -206,3 +212,92 @@ class TestNewSchedule(HpeAttendedCommon):
         posted["request_date_from"] = TODAY.isoformat()
         preview = self.employee._hpe_leave_preview(posted, authorization=True)
         self.assertFalse(preview["ok"])
+
+    def _many(self, user=None):
+        """The window of HR: Wednesday and Thursday for the whole company."""
+        wizard = (
+            self.env["hr.schedule.change.wizard"]
+            .with_user(user or self.user_manager)
+            .create(
+                {
+                    "calendar_id": self.new.id,
+                    "date_from": WEDNESDAY,
+                    "date_to": THURSDAY,
+                }
+            )
+        )
+        wizard.action_apply()
+        return wizard
+
+    def test_window_for_many_employees(self):
+        """The HR manager has no rights on time off: the requests still change."""
+        self.assertFalse(
+            self.user_manager.has_group("hr_holidays.group_hr_holidays_user")
+        )
+        authorization = self._authorization(8)
+        half = self._half(day=THURSDAY)
+        later = self._half(day=date(2027, 1, 18))
+        wizard = self._many()
+        self.assertNotIn("please check", wizard.result)
+        self.assertEqual(self._row(authorization), ("refused", LABEL, REFUSED))
+        self.assertEqual(self._row(half), ("approved", LABEL, MOVED))
+        self.assertEqual(self._row(later), ("approved", "", ""))
+
+    def _parts(self, *states):
+        leaves = self.env["hr.leave"].search(
+            [("employee_id", "=", self.employee_a.id), ("state", "in", states)],
+            order="request_date_from",
+        )
+        return [
+            (
+                leave.request_date_from,
+                leave.request_date_to,
+                leave.number_of_days,
+                [time.hour for time in leave._hpe_local_times()],
+            )
+            for leave in leaves
+        ]
+
+    def test_time_off_over_the_first_day(self):
+        """Every day is still time off with the same state, in the hours of its day."""
+        for state in ("validate", "confirm"):
+            with self.subTest(state=state), self.env.cr.savepoint() as savepoint:
+                days = self._hpe_make_leave(
+                    self.employee_a, self.type_free, TODAY, THURSDAY, state=state
+                )
+                wizard = self._many()
+                self.assertNotIn("please check", wizard.result)
+                self.assertEqual(
+                    self._parts(state),
+                    [
+                        (TODAY, TODAY, 1, [8, 17]),
+                        (WEDNESDAY, THURSDAY, 2, [10, 19]),
+                    ],
+                )
+                self.assertEqual(self._row(days), ("refused", LABEL, SPLIT))
+                savepoint.rollback()
+                self.env.invalidate_all()
+
+    def test_time_off_over_all_the_days(self):
+        """The old schedule is back on Friday: three parts, and the document stays."""
+        days = self._hpe_make_leave(
+            self.employee_a, self.type_free, TODAY, date(2027, 1, 18), state="validate"
+        )
+        days.attachment_ids = [
+            (0, 0, {"name": "note.txt", "raw": b"text", "res_model": "hr.leave"})
+        ]
+        self._many()
+        self.assertEqual(
+            [part[:2] for part in self._parts("validate")],
+            [
+                (TODAY, TODAY),
+                (WEDNESDAY, THURSDAY),
+                (date(2027, 1, 15), date(2027, 1, 18)),
+            ],
+        )
+        parts = self.env["hr.leave"].search(
+            [("employee_id", "=", self.employee_a.id), ("state", "=", "validate")]
+        )
+        self.assertEqual(
+            [part.attachment_ids.mapped("raw") for part in parts], [[b"text"]] * 3
+        )

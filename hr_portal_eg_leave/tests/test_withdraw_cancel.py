@@ -137,18 +137,10 @@ class TestWithdraw(HpeLeaveActionMixin, HpeLeaveTwoTransactionsMixin, HpeLeaveCo
                 self._assert_locked(self._withdraw, leave)
                 leave.sudo().write({"state": "cancel"})
 
-    def test_withdraw_started_locked(self):
+    def test_withdraw_after_the_days(self):
+        """Nobody answered: the employee can still take the request back."""
         leave = self._leave()
-        with self._today_is(self._hpe_day(0) + timedelta(days=1)):
-            self._assert_locked(self._withdraw, leave)
-        with self._today_is(self._hpe_day(0)):
-            self.assertIs(self._withdraw(leave.id), True)
-
-    def test_withdraw_past_days_of_a_type_that_allows_them(self):
-        """Sick leave is asked for afterwards: a wrong request can be taken back."""
-        self.type_free.hpe_past_days = 7
-        leave = self._leave()
-        # The real clock too: Odoo itself refuses to delete what is in the past
+        # The real clock: Odoo itself refuses to delete what is in the past
         with freeze_time(f"{self._hpe_day(2)} 09:00:00"):
             for state in ("validate1", "validate", "refuse"):
                 with self.subTest(state=state):

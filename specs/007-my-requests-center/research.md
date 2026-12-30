@@ -1,8 +1,7 @@
 # Research: My Requests center
 
 All facts checked in Odoo 19.0 Community, commit `64caf95d` (2026-12-02), clone at
-`~/odoo_projects/odoo-real-estate-eg/odoo-src/odoo` (the brief cites `64caf95d`, which is the
-real-estate repository commit; see gap G-GEN-011). Paths are relative to `odoo-src/odoo/addons/`,
+`odoo-src/odoo` (see gap G-GEN-011 for the commit). Paths are relative to `odoo-src/odoo/addons/`,
 or to `odoo-src/odoo/` when they start with `odoo/`. Facts already listed in
 `docs/odoo19-reference.md` are repeated here only when this spec relies on them directly.
 

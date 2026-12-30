@@ -13,8 +13,6 @@ make demo                                        # fresh hrp_demo, demo data, Ar
 make run DB=hrp_demo                             # http://localhost:8020
 ```
 
-From Windows: `wsl -d Ubuntu-24.04 --cd ~/odoo_projects/odoo-hr-portal-eg -- make demo`.
-
 Demo note: the native hr demo data gives new internal demo users HR manager rights in the demo database only.
 
 Since spec 018 an employee can check in once a day, from 60 minutes before work until its end, on a working day. To do the steps below at

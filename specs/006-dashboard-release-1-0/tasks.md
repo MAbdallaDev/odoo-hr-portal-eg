@@ -33,7 +33,7 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
 - **Evidence.** Before a task is ticked, replace its `Evidence:` line with the exact command, the real result and the date. If a
   command was not run, write `NOT RUN` and leave the task unticked. For a `[STRONG]` task the evidence also names the guard that was
   broken once and the test that failed.
-- **MANUAL.** An agent never ticks a `[MANUAL]` task or line and writes no evidence for it. The report says "not run (MANUAL)".
+- **MANUAL.** An automated run never ticks a `[MANUAL]` task or line and writes no evidence for it. The report says "not run (MANUAL)".
 - **Coverage table, numbers, design rules.** When a test is added, renamed or dropped, or a number changes, update the tables below in
   the same commit. Measured numbers go into "Measured numbers".
 - **Documents in the same commit.** A changed name, number, message or behaviour is also changed in `spec.md`, `plan.md`,
@@ -85,7 +85,7 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   15. Practical rules of `specs/005-time-off/tasks.md` that stay valid: 7 (`git add` before `make lint`), 11 (patch a controller hook with a
       function, not a mock), 19 and 27 (fast runs on a cloned database), 24 (three test runs at once), 28 (name `TEST_DB` and
       `DEMO_DB` in every `make` call).
-  16. For T020 onwards: Docker runs on this machine, so `make test-ci` and `make demo-ci` can be run (T031). All tests of the
+  16. For T020 onwards: with Docker, `make test-ci` and `make demo-ci` can be run (T031). All tests of the
       three addons take about 6 minutes, `make demo-test` about 2.
   17. T021: the test `test_template_is_current` reads the manifests and the code: after a new or changed text of an
       addon run `make i18n` and translate it, or `TestTranslations` fails.
@@ -102,10 +102,10 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
       (now about 2.5 KB) and forbids any `src` with `http` or `//`.
   22. T031: the three addons in parallel take 4.5 minutes for all tests: `make test TEST_TAGS=/<addon> CHECK_ARGS=<addon>
       TEST_DB=hrp_test006_<n> TEST_LOG=odoo-test006_<n>.log ARGS=--http-port=803<n>`. Use an own `DEMO_DB`, such as `hrp_demo006`, for
-      `make demo`: `hrp_demo` belongs to the maintainer. `make coverage` writes one `.coverage` file in the repository root: two
+      `make demo`: `hrp_demo` is for trying by hand. `make coverage` writes one `.coverage` file in the repository root: two
       coverage runs at the same time need their own `COVERAGE_FILE`.
   23. For T030 onwards: the last run of all tests (1015) was before T029. T029 added one test and texts, so 1016 are expected; T030 runs
-      all of them on the final code. Closed on 2026-12-25 after T029 at the size limit of `docs/session-guide.md` §2.
+      all of them on the final code.
 
 ## Phase 1: US1 - the dashboard at a glance (P1)
 

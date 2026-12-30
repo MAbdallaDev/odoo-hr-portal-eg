@@ -244,7 +244,7 @@ The classes `o_hpe_choice`, `o_hpe_half`, `o_hpe_balance`,
 | `models/hr_employee.py` | `_hpe_leave_attach` | no ACL on `hr.leave` for the file | the leave created in the same call |
 | `models/hr_employee.py` | `_hpe_annual_leave_balance`, `_hpe_pending_leave_count` | no ACL on types / `hr.leave` | `self.id`, company of the employee |
 | `models/hr_leave.py` | `_hpe_attendances` (spec 019) | who asks for or approves time off may not read `hr.attendance` | the employees and the days of the requests; `_hpe_worked_days` gives only dates to the callers |
-| `models/hr_leave.py` | `_cron_hpe_close_unanswered` (spec 019) | a scheduled job for every company | authorizations of the types of the settings, not approved, one hour after their start |
+| `models/hr_leave.py` | `_cron_hpe_close_unanswered` (spec 019) | a scheduled job for every company | authorizations of the types of the settings, not approved, after the end of their day |
 | `models/hr_leave.py` | `_hpe_before_new_schedule` (spec 019) | who changes a schedule may not read time off | coming requests of the employees whose schedule changes; the records stay sudo for `_hpe_after_new_schedule`, which refuses or marks them |
 | `models/res_company.py` | `_check_hpe_annual_leave_type_company`, `_check_hpe_authorization_type` | settings user may not read every type | reads `company_id` and `request_unit` of the validated type only |
 

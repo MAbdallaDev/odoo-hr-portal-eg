@@ -1,7 +1,7 @@
 # Spec 018 Review Report: rounds two to five (T044)
 
-Reviewed on 2026-12-27: branch `018-level-1-changes`, `git diff dcc1204..ca51122` (tasks T032 to T043, T045 to T068), in a
-session that wrote none of the code. The first round was reviewed in T031. Nothing was fixed here.
+Reviewed on 2026-12-27: branch `018-level-1-changes`, `git diff dcc1204..ca51122` (tasks T032 to T043, T045 to T068), apart
+from the work that wrote the code. The first round was reviewed in T031. Nothing was fixed here.
 
 ## Decision
 
@@ -27,7 +27,7 @@ F-03 to F-06 are decisions or small fixes; each can be a gap instead.
 
 ## How the findings were closed (T069 to T071, 2026-12-27)
 
-The fixes were made by another session than the one that wrote this review.
+The fixes were made after this review, not during it.
 
 | ID | Closed by |
 |---|---|

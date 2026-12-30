@@ -35,6 +35,7 @@
         <field name="sequence">2</field>
         <field name="request_unit">half_day</field>
         <field name="requires_allocation" eval="True" />
+        <field name="hpe_past_days">2</field>
         <field name="leave_validation_type">manager</field>
         <field name="company_id" eval="False" />
         <field name="country_id" eval="False" />
@@ -75,7 +76,7 @@
         <field name="name@ar">إجازة وضع</field>
         <field name="sequence">5</field>
         <field name="request_unit">day</field>
-        <field name="requires_allocation" eval="False" />
+        <field name="requires_allocation" eval="True" />
         <field name="leave_validation_type">hr</field>
         <field
       name="responsible_ids"
@@ -89,7 +90,7 @@
         <field name="name@ar">إجازة حج</field>
         <field name="sequence">6</field>
         <field name="request_unit">day</field>
-        <field name="requires_allocation" eval="False" />
+        <field name="requires_allocation" eval="True" />
         <field name="leave_validation_type">hr</field>
         <field
       name="responsible_ids"

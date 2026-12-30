@@ -12,6 +12,8 @@ from psycopg2.errors import CheckViolation
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
+from odoo.addons.hr_portal_eg.tools.validation import HpeUserError
+
 from .test_attended_days import TODAY, HpeAttendedCommon, at
 
 CLOSED = "Closed without an answer"
@@ -105,6 +107,50 @@ class TestAuthorizationDays(HpeAttendedCommon):
         day = date(2027, 3, 10)
         self.assertTrue(self._ask(self.type_free, day, day))
 
+    def _hours(self, start, end, day=TODAY):
+        posted = {
+            "request_date_from": day.isoformat(),
+            "request_hour_from": str(start),
+            "request_hour_to": str(end),
+        }
+        return self.employee._hpe_leave_create(posted, authorization=True)
+
+    def test_one_authorization_a_day(self):
+        self._hours(10.0, 12.0)
+        text = (
+            "You already have an authorization on 01/12/2027 from 10:00 to 12:00 "
+            "(Pending). Only one authorization a day is possible."
+        )
+        self.assertRefused(text, self._hours, 13.0, 14.0)
+        self.assertTrue(self._hours(13.0, 16.0, day=date(2027, 1, 13)))
+        own = self.env["hr.leave"].search(
+            [
+                ("employee_id", "=", self.employee_a.id),
+                ("request_date_from", "=", TODAY),
+            ]
+        )
+        own.action_refuse()
+        self.assertTrue(self._hours(13.0, 14.0))
+
+    def test_used_authorization_cannot_be_cancelled(self):
+        leave = self._hpe_make_leave(
+            self.employee_a,
+            self.type_hours,
+            TODAY,
+            TODAY,
+            state="validate",
+            request_hour_from=10,
+            request_hour_to=12,
+        )
+        with freeze_time(at(10)):
+            self.assertIs(
+                self.employee._hpe_leave_detail_values(leave.id)["can_cancel"], False
+            )
+            with self.assertRaises(HpeUserError):
+                self.employee._hpe_leave_cancel(leave.id)
+        self.assertEqual(leave.state, "validate")
+        self.assertIs(self.employee._hpe_leave_cancel(leave.id), True)
+
 
 @tagged("post_install", "-at_install", "hpe_security")
 class TestCloseUnanswered(HpeAttendedCommon):
@@ -123,11 +169,11 @@ class TestCloseUnanswered(HpeAttendedCommon):
         with freeze_time(at(hour)):
             self.env["hr.leave"]._cron_hpe_close_unanswered()
 
-    def test_closed_one_hour_after_the_start(self):
+    def test_closed_after_its_day(self):
         leave = self._authorization()
-        self._close_at(13.9)
+        self._close_at(23.9)
         self.assertEqual(leave.state, "confirm")
-        self._close_at(14)
+        self._close_at(24)
         self.assertEqual((leave.state, leave.hpe_closed_unanswered), ("cancel", True))
         row = self.employee._hpe_leave_row(leave.sudo())
         self.assertEqual((row["status_label"], row["state_label"]), (CLOSED, CLOSED))
@@ -147,16 +193,61 @@ class TestCloseUnanswered(HpeAttendedCommon):
                 )["amount"]
 
         self.assertEqual(left(), 6)
-        self._close_at(14)
+        self._close_at(24)
         self.assertEqual(left(), 8)
+
+    def _days_off(self, leave_type=None, end=TODAY, **values):
+        self.employee_b.tz = "Africa/Cairo"
+        leave = self._hpe_make_leave(
+            self.employee_b, leave_type or self.type_free, TODAY, end, **values
+        )
+        self.env.flush_all()
+        self.env.cr.execute(
+            "UPDATE hr_leave SET create_date = %s WHERE id = %s",
+            [at(8), leave.id],
+        )
+        leave.invalidate_recordset(["create_date"])
+        return leave
+
+    def test_time_off_is_closed_after_its_last_day(self):
+        one = self._days_off()
+        self._close_at(23)
+        self.assertEqual(one.state, "confirm")
+        self._close_at(24)
+        self.assertEqual((one.state, one.hpe_closed_unanswered), ("cancel", True))
+        two = self._days_off(end=date(2027, 1, 14))
+        self._close_at(48)
+        self.assertEqual(two.state, "confirm")
+        self._close_at(72)
+        self.assertEqual(two.state, "cancel")
 
     def test_others_are_left_alone(self):
         approved = self._authorization(state="validate", start=8)
-        day_off = self._hpe_make_leave(
-            self.employee_b, self.type_free, TODAY, TODAY, state="confirm"
+        self.type_half.hpe_past_days = 7
+        sick = self._days_off(self.type_half)
+        self._close_at(24)
+        self.assertEqual((approved.state, sick.state), ("validate", "confirm"))
+        sick.action_refuse()
+        native = self._days_off(self.type_hidden)
+        self._close_at(24)
+        self.assertEqual(native.state, "confirm")
+
+    def test_first_approval_waits_for_the_second(self):
+        leave = self._days_off(state="validate1")
+        self._close_at(48)
+        self.assertEqual(leave.state, "validate1")
+
+    def test_old_and_later_entered_requests_are_left_alone(self):
+        old = self._days_off()
+        self._close_at(24 * 9)
+        self.assertEqual(old.state, "confirm")
+        # HR enters a day that has passed: created after it
+        self.env.cr.execute(
+            "UPDATE hr_leave SET create_date = %s WHERE id = %s", [at(26), old.id]
         )
-        self._close_at(17)
-        self.assertEqual((approved.state, day_off.state), ("validate", "confirm"))
+        old.invalidate_recordset(["create_date"])
+        self._close_at(27)
+        self.assertEqual(old.state, "confirm")
 
     def test_cancelled_by_the_employee_keeps_its_name(self):
         leave = self._authorization(state="cancel")

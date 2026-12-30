@@ -136,6 +136,10 @@ class HrEmployee(models.Model):
         """Hook: later addons add service tiles with super()."""
         return []
 
+    def _hpe_has_authorizations(self):
+        """Hook: the time off addon says whether this employee can request them."""
+        return False
+
     @api.model
     def _hpe_dashboard_cards(self):
         """Hook: later addons add dashboard cards with super()."""

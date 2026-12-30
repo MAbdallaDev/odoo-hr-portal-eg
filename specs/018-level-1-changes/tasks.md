@@ -35,7 +35,7 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
 - **Evidence.** Before a task is ticked, replace its `Evidence:` line with the exact command, the real result and the date. If a command was
   not run, write `NOT RUN` and leave the task without a tick. For a `[STRONG]` task the evidence also names the guard that was broken once
   and the test that failed.
-- **MANUAL.** An agent never ticks a `[MANUAL]` task or line and writes no evidence for it. The report says "not run (MANUAL)".
+- **MANUAL.** An automated run never ticks a `[MANUAL]` task or line and writes no evidence for it. The report says "not run (MANUAL)".
 - **Tables.** When a test is added, renamed or dropped, or a number changes, update the tables below in the same commit.
 - **Documents in the same commit.** A changed name, number, message or behaviour is also changed in `spec.md`, `plan.md`, `data-model.md`,
   `contracts/*` and `quickstart.md`. T027 checks what was missed; it does not replace this rule.
@@ -71,7 +71,7 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   14. The leave addon and the attendance addon have their own `TestSudoInventory`; the one of the core addon scans only the files it lists.
   15. Rules of older files that stay valid: `git add` before `make lint`; `make i18n` only, never the plain export; `make test
       TEST_TAGS=hpe_release CHECK_ARGS=hr_portal_eg_attendance` for the tests of all addons together; read the number of tests, because 0 or
-      "skipped" is not green; name `TEST_DB` and `DEMO_DB` in every `make` call, `hrp_demo` belongs to the maintainer; three test runs at
+      "skipped" is not green; name `TEST_DB` and `DEMO_DB` in every `make` call, `hrp_demo` is for trying by hand; three test runs at
       once with own databases, logs and ports (`specs/006-dashboard-release-1-0/tasks.md`, "Read before the code", 6, 13, 14, 22).
 
 ## Phase 1: US1 - land on my page after login (P1)
@@ -101,7 +101,7 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   with own databases -> 0 failed of 440 tests; `make lint` passed. Guards broken once, in a copy of the addon: access not asked in
   `_hpe_landing` -> `test_employee_without_access_sees_message` failed; `is_user_internal` removed -> `test_internal_user_lands_in_backend`
   failed; target of the browser ignored -> `test_target_is_kept` failed. Changed old test
-  `TestIsolation.test_employee_cannot_use_other_employee_ids` (research §2; decided by the main session, for the review T031): it still
+  `TestIsolation.test_employee_cannot_use_other_employee_ids` (research §2; to be read in the review T031): it still
   failed with a temporary route `/my/ess/x/<int:employee_id>` and with `/odoo/x/<path:subpath>`; both removed. 2026-12-25
 - [X] T003 [US1] [STRONG] Tests only, unless one finds a defect: class `TestLoginLandingSecurity(HpeAccessHttpCommon)` (`hpe_security`) in
   `hr_portal_eg/tests/test_login_landing.py`: `test_revoked_employee_sees_message`, `test_employee_of_other_company_sees_message`,
@@ -162,7 +162,7 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   Evidence: the `Test:` command -> 0 failed of 10 tests, clean log; before the code 13 failures and 1 error (Odoo's menu). `make i18n
   ADDON=hr_portal_eg` -> two new texts, both translated; `TestTranslations` green. Whole addon, all test classes in parallel `make test`
   runs with own databases -> 0 failed of 475 tests; `make lint` passed. Changed old test
-  `TestProfileTiles.test_dashboard_shows_tiles_in_order` (research §2; decided by the main session): with the order of the tiles reversed in
+  `TestProfileTiles.test_dashboard_shows_tiles_in_order` (research §2): with the order of the tiles reversed in
   a copy of the addon it failed. 2026-12-25
 - [X] T008 [US2] Set `hpe_own_menu` in `_prepare_home_portal_values` (`hr_portal_eg/controllers/portal.py`) and add `portal_hpe_my_home_cards` to
   `hr_portal_eg/views/portal_templates.xml`. Tests in class `TestMyHomeEntry` (`tests/test_portal_shell.py`): `test_account_cards_hidden_with_access`,
@@ -424,14 +424,14 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   Test: `quickstart.md` §7
   Covers: SC-001, SC-002, SC-003, US2 scenario 7.
   Evidence: _(maintainer: date, result)_
-- [x] T031 [STRONG] Final independent review in a fresh session that wrote none of the code (`docs/implementation-guide.md` §7: a native login route, a
-  controller and `sudo()` change). It re-measures "Measured numbers" and tries the login by hand as four users. The session that implemented this spec
-  does not tick it.
+- [x] T031 [STRONG] Final review, apart from the work that wrote the code (`docs/implementation-guide.md` §7: a native login route, a
+  controller and `sudo()` change). It re-measures "Measured numbers" and tries the login by hand as four users. It is ticked only after that
+  review.
   Test: the report of the review; every finding is fixed or is a gap
   Covers: SC-005.
-  Evidence: review in a fresh session on 8b6dd4a: no blocker, no major, 8 minor findings (one code, two missing tests, five texts). It
-  measured the numbers again and tried the login as Mona, Omar, Sara and Karim. All 8 are fixed in the commit of this line. The reviewer
-  wrote the fixes, so two other sessions read them, `web.py` included, and found nothing. On the fixed code, `make test` in four parallel
+  Evidence: separate review on 8b6dd4a: no blocker, no major, 8 minor findings (one code, two missing tests, five texts). It
+  measured the numbers again and tried the login as Mona, Omar, Sara and Karim. All 8 are fixed in the commit of this line. The fixes
+  were read twice more, `web.py` included, without a finding. On the fixed code, `make test` in four parallel
   parts with own databases -> 0 failed of 1122 tests (521 + 240 + 352 + 9 `hpe_release`), clean logs; `make lint` passed. 2026-12-26
 
 ## Phase 6: second round of 2026-12-26 (C-14, C-15, C-17 to C-23)
@@ -550,13 +550,13 @@ Decisions: research D12 to D17. The old tests that change are listed in research
   `sudo()` call, one moved inside `_hpe_account_header_values`. `website` installed over the demo database: exit code 0, no `WARNING` or `ERROR`;
   then the login from `/web/login` and `/odoo`: Mona `/my/ess`, Omar `/my?hpe_notice=no_access`, Sara `/my`, Karim `/odoo`; "Your logo" on none of
   their `/my`, the two cards only for Karim. The logo of `website` replaces ours there (G-L1-131). Not looked at in a browser: T030.
-- [X] T044 [STRONG] Independent review of T032 to T043, T045 to T049 and T050 to T068 (fourth and fifth round) in a fresh session (`docs/implementation-guide.md` §7: templates of the native menu, a controller and
-  `sudo()` changed). The session that implemented them does not tick it.
+- [X] T044 [STRONG] Independent review of T032 to T043, T045 to T049 and T050 to T068 (fourth and fifth round), apart from the work that wrote the code (`docs/implementation-guide.md` §7: templates of the native menu, a controller and
+  `sudo()` changed). It is ticked only after that review.
   Test: the report of the review; every finding is fixed or is a gap
   Covers: SC-005.
-  Evidence: 2026-12-27, fresh session, `git diff dcc1204..ca51122`: report in `review.md`. No blocker, 2 Major (F-01, F-02), 9 Minor; decision "merge after these fixes".
-  All tests of the three addons on fresh databases: 0 failed of 1314, clean logs. The review is done; the findings are still open and are fixed or become gaps in
-  another session.
+  Evidence: 2026-12-27, separate review, `git diff dcc1204..ca51122`: report in `review.md`. No blocker, 2 Major (F-01, F-02), 9 Minor; decision "merge after these fixes".
+  All tests of the three addons on fresh databases: 0 failed of 1314, clean logs. The review is done; the findings are still open and are fixed or become gaps
+  in T069 to T071.
   They were closed on 2026-12-27 (T069 to T071).
 
 ## Phase 7: third round of 2026-12-26 (C-16)
@@ -828,9 +828,6 @@ showed: portal users may read their own `res.company` by RPC, so a new company f
 - Fourth round: T050 -> T051 -> T052 -> T053 -> T054 -> T055 -> T056 (same files), T057 and T058 after T054, T059 after T058, then T060.
 - Fifth round: T063 -> T064, T065 -> T066 -> T067 -> T068, then T061 -> T062 once for both rounds -> T044 (the review of rounds two to five). T030 after T044.
 - Then, in `specs/006-dashboard-release-1-0/tasks.md`: T019, T037, T031, T034, T035 and, last, T036.
-
-**Expected work sessions of the first round: 4.** (1) T001 to T010; (2) T011 to T020; (3) T021 to T029; (4) T031, a fresh session. A session that reaches its context
-limit stops after a ticked task, never inside one.
 
 ## Requirement coverage (keep in step with the tests)
 

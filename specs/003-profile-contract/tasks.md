@@ -34,7 +34,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
 - **Evidence.** Every task has an `Evidence:` line. Before you tick a task, replace its placeholder with the exact command, its real
   result (for example `Ran 14 tests ... OK`, `log clean`) and the date. No evidence means no tick. Copy the output; never write "should
   pass". If a command was not run, write `NOT RUN` and leave the task unticked.
-- **MANUAL.** A task marked `[MANUAL]` needs a person (browser, phone width, Arabic, quickstart). An agent never ticks it, never writes
+- **MANUAL.** A task marked `[MANUAL]` needs a person (browser, phone width, Arabic, quickstart). An automated run never ticks it, never writes
   evidence for it and never ticks a Definition of done line marked MANUAL. The report says "not run (MANUAL)". The maintainer ticks it
   with the date.
 - **Every requirement has a test.** "Requirement coverage" below maps each FR and SC to tasks and tests. When you add, rename or drop a
@@ -451,12 +451,12 @@ design rules that tests can see, the documents that are always forgotten, and th
   Covers: documents of the Definition of done.
   Evidence: (1) `git diff --stat CHANGELOG.md` -> `CHANGELOG.md | 8 ++++++++; 1 file changed, 8 insertions(+)` (Added: three pages + tiles, second schedule, demo contract data; Security: account guard, wage rule). (2) `grep -rn "sudo(" hr_portal_eg/models/hr_employee_profile.py hr_portal_eg/controllers/profile.py hr_portal_eg/controllers/account_guard.py hr_portal_eg/models/resource_calendar.py` -> 6 calls in 5 functions: `models/hr_employee_profile.py:48,91,137,152`; `controllers/account_guard.py:11,18`; none in `controllers/profile.py` or `models/resource_calendar.py`; `data-model.md` 5.4 and `plan.md` "Sudo inventory" updated to five entries / six calls and stale `company_id.sudo()` wording fixed. (3) Gaps: G-L1-023 reviewed and index row added in `docs/gaps/README.md:86`; G-L1-030 to G-L1-039 each has a `Review (2026-12-22, T034)` line in `docs/gaps/L1.md:254-356`; G-L1-036 records the `TestRpcSelfRead` result (0 failed, 0 error(s) of 6 tests, clean log); G-L1-089 records measured warm counts profile 15, contract 20/21, department 19 under the 40 guard (`docs/gaps/L1.md:600`). (4) `research.md`: all 6 rows of "UNVERIFIED summary" verified with source/test paths, none open; D13 cites `web/static/src/libs/fontawesome/css/font-awesome.css:2,161,786,826`; `docs/odoo19-reference.md` gains Font Awesome, `image_data_uri`/`avatar_128` and `res.users._self_accessible_fields` facts. (5) No `hr_portal_eg/i18n/hr_portal_eg.pot`: `pot: owned by spec 006`; translation-construction grep (`env._(f...`, `env._(... % ...`, `_lt(f...`, `_lt(... % ...`) -> `no f-string or % message before translation`. (6) All 8 "Numbers register" greps run; no stale copies; marker register row updated from about 40 to `48 (42 string + 6 date)`; sudo register row updated to five functions / six calls; 90% remains T029. (7) Requirement coverage checked by AST against all test classes: `test classes=47 test methods=382 refs=84 missing=[]`; status and wage wildcards expanded to real method names, SC-007 tasks `T025, T026`. (8) `spec.md` Status -> `Implemented, quickstart pending (T035)`. `git diff --stat` -> `CHANGELOG.md`, `docs/gaps/L1.md`, `docs/gaps/README.md`, `docs/odoo19-reference.md`, `specs/003-profile-contract/data-model.md`, `plan.md`, `research.md`, `spec.md`, `tasks.md` (9 files changed, 55 insertions(+), 25 deletions(-)) (2026-12-22).
 - [ ] T035 [MANUAL] The maintainer runs the whole `quickstart.md` on `hrp_demo` as Mona, Youssef, Ahmed, Hala, Sara, Omar and an anonymous window, in English and then in Arabic, and writes the result here:
-  "Quickstart run on <date>: all steps passed" or the failing step. An agent must not tick this task and must not write its evidence. Test: the maintainer's note.
+  "Quickstart run on <date>: all steps passed" or the failing step. No automated run ticks this task or writes its evidence. Test: the maintainer's note.
   Covers: User Stories 1 to 7 by hand; the Definition of done line marked MANUAL.
   Evidence: _(maintainer: date, result)_
 - [ ] T036 [MANUAL] The maintainer checks the pages at 360 px and at 992 px or wider, in English and Arabic (right to left), with the "Design rules checklist" rows marked MANUAL: label above value on phones and beside
   from 576 px (D-03), Job beside Contract and the five day boxes from 992 px (D-05), no sideways scroll at 360 px (D-10), the navigation links of spec 002 are at least 44 px high (D-12), the wage row does not break the label
-  column with the setting on (D-06), names with brackets show on the correct side in Arabic (D-10). Test: the maintainer's note. An agent must not tick this task.
+  column with the setting on (D-06), names with brackets show on the correct side in Arabic (D-10). Test: the maintainer's note. No automated run ticks this task.
   Covers: design rules marked MANUAL.
   Evidence: _(maintainer: date, result)_
 
@@ -558,7 +558,7 @@ SC-004 counts: 3 path forms (`/my/ess/<page>/<id>`) + 4 query selectors (`employ
 
 ## Definition of done
 
-Lines marked **MANUAL** are ticked only by the maintainer. An agent leaves them unticked and says "not run (MANUAL)".
+Lines marked **MANUAL** are ticked only by the maintainer. An automated run leaves them unticked and says "not run (MANUAL)".
 
 - [X] Every task above except the MANUAL ones is checked, has real Evidence, and its `Test:` passes; `make test ADDON=hr_portal_eg` and `make lint` are clean; the install log has no warning (T029).
 - [X] `make test ADDON=hr_portal_eg TEST_TAGS=hpe_security` passes (all `[STRONG]` security tests tagged).

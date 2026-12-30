@@ -1,6 +1,6 @@
 # Research: Project foundation
 
-All paths are relative to the Odoo source root `odoo-src/odoo/` (commit `64caf95d`, read in WSL).
+All paths are relative to the Odoo source root `odoo-src/odoo/` (commit `64caf95d`).
 Anything not read is marked `UNVERIFIED` and has a gap.
 
 ## Verified facts

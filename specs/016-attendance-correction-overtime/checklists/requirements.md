@@ -33,8 +33,8 @@
 
 - Exceptions to "no implementation details": the log model name `hr.portal.attendance.correction`
   (Key Entities), the timezone method `_get_tz` and the `form_values` mapping (Assumptions). They
-  are the cross-spec contract with 013 and the brief naming rules, kept so the implementing agent
-  does not guess; everything else is in plan, data model and contracts.
+  are the cross-spec contract with 013 and the brief naming rules, kept so that nobody has to
+  guess; everything else is in plan, data model and contracts.
 - Messages are part of the requirements (brief §6 rule 12: fixed messages).
 - The overtime effect rests on verified Odoo 19 facts (`research.md` D5); the business decision it
   hides is recorded as G-L3-031 with a configurable default.

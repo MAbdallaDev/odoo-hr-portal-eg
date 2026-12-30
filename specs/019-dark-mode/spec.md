@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-26
 
-**Status**: Planned
+**Status**: Built, waiting for the manual check
 
 **Input**: C-02 of `docs/level-1-changes.md`. It changes D-13 of spec 006 and `docs/design/design-guide.md` §7 ("not in 1.0"). Built on
 top of `018-level-1-changes`, which changed the header, the dashboard, the contract page and most styles.
@@ -156,11 +156,21 @@ Internal users, visitors and pages drawn by `website` keep the header and footer
 | 26 | Work locations in several companies | HR sees and changes the locations of the own companies only (the maintainer, 2026-12-30): a rule for the portal officers. An HR manager without the portal group keeps Odoo's own rights | all locations, as Odoo |
 | 27 | Who reads latitude and longitude | HR officers (`hr.group_hr_user`) only (the maintainer, 2026-12-30); names stay readable for every internal user, as in Odoo | every internal user |
 | 28 | Withdrawing a request for past days | possible for a type with past days (sick leave) until somebody approves it (the maintainer, 2026-12-30). Odoo lets only HR delete such a request, so the portal does it after its own checks | only through HR |
-| 29 | An authorization that nobody approved | closed one hour after its start, by a job every 15 minutes (the maintainer, 2026-12-30): state cancelled, "Closed without an answer" for the employee, the reason in the messages; its hours come back | stays pending for ever and lowers the hours of later months |
+| 29 | An authorization that nobody approved | closed at the end of its day by a job that runs every hour (the maintainer, 2026-12-30): state cancelled, "Closed without an answer" for the employee, the reason in the messages; its hours come back | one hour after its start (built first: a manager who answers late could not approve it any more); pending for ever |
 | 30 | The days of an authorization | today and the next working day, in the form and on the server (the maintainer, 2026-12-30): a company setting from 0 (today only) to 20 working days; days off and public holidays are not counted. Time off can still be asked for months ahead | up to a year ahead; the current month |
 | 31 | An authorization outside the hours of a new schedule | refused, also when it was approved, with the reason for the employee and HR (the maintainer, 2026-12-30). It counts as outside when it has less working time than before. The same for time off on a day that has no work any more | stays approved in time without work |
 | 32 | Half a day when a new schedule starts | Odoo moves it to the new hours; the employee and HR see the hours before and after (the maintainer, 2026-12-30). A full day moves without a message | moved without a word |
 | 33 | New hours typed into the schedule in use | nothing happens to requests, and old days show the new hours, as in Odoo; the guide for HR says to make a new schedule with a start date (C-55) | watching every change of a schedule |
+| 34 | Cancelling an approved request | until it starts, by the hour | until the end of its first day: hours came back after they were used |
+| 35 | Authorizations in one day | one (the maintainer, 2026-12-30) | several, each up to the longest one: three made a day off |
+| 36 | A request for days off that nobody answered | closed at the end of its last day, as an authorization (the maintainer, 2026-12-30); with several days the approver has time until the last one. Not when it has a first approval, not for a type with past days (sick and casual leave), not when it was made after its days, and not when it ended more than 7 days ago. The employee can withdraw a request without an approval at any time | waits for ever and keeps its days out of the balance |
+| 37 | Past days of the demo | casual leave 2, sick leave 7; HR records earlier ones (the maintainer, 2026-12-30) | casual leave 0; sick leave 14 |
+| 38 | Maternity and Hajj leave of the demo | need an allocation, so only entitled employees see them | offered to everybody |
+| 39 | How long positions are kept | 180 days by default, a company setting (the maintainer, 2026-12-30) | for ever |
+| 40 | The message about a forgotten check-out | until the end of the next month | for ever, also when HR leaves the day without hours |
+| 41 | Check-out away from the work location | accepted and marked "External work" for the employee and HR, with the distance to the nearest location (the maintainer, 2026-12-30). A weak position near the location is still refused, and so is a check-in from outside | refused: a day that ended at a customer had 0 hours until HR corrected it |
+| 42 | New hours for many employees | one window: schedule, first day, last day, and all employees, departments or chosen ones (the maintainer, 2026-12-30: level 1 should not go out without it). Each employee is changed by itself, so one that fails is named and does not stop the others | by hand on each employee, twice for Ramadan; level 2 |
+| 43 | Time off over the first day of new hours | one request for each schedule, with the same status and documents; the old one is refused and says why | as Odoo: with two schedules in one contract it stops with an error, so this employee could not get the new hours |
 
 ## Out of scope
 

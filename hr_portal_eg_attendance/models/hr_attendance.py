@@ -72,6 +72,15 @@ class HrAttendance(models.Model):
         groups=ATTENDANCE_OFFICER,
     )
 
+    hpe_out_external = fields.Boolean(
+        string="External work",
+        readonly=True,
+        copy=False,
+        groups=ATTENDANCE_OFFICER,
+        help="The employee checked out away from every allowed work location. The "
+        "distance is the one to the nearest location.",
+    )
+
     def _hpe_is_missed(self):
         """True for a forgotten check-out that the portal ended without hours; Odoo's
         own absence records have the mode in both fields (spec 018, D24)."""

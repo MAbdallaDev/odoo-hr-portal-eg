@@ -1,4 +1,5 @@
 from datetime import date, datetime, timedelta
+from unittest.mock import patch
 
 from freezegun import freeze_time
 
@@ -97,6 +98,7 @@ class TestPageValues(HpeAttendanceCommon):
                     "hours": "1:00",
                     "location": False,
                     "missed": False,
+                    "external": False,
                 },
                 {
                     "check_in": "08:00",
@@ -104,6 +106,7 @@ class TestPageValues(HpeAttendanceCommon):
                     "hours": "1:30",
                     "location": "Cairo HQ Test",
                     "missed": False,
+                    "external": False,
                 },
             ],
         )
@@ -442,6 +445,7 @@ class TestPageValues(HpeAttendanceCommon):
                     "hours": "0:00",
                     "location": "Cairo HQ Test",
                     "missed": False,
+                    "external": False,
                 }
             ],
         )
@@ -586,6 +590,23 @@ class TestPageStates(HpeShiftCommon):
     def test_no_question_with_several_a_day(self):
         self.company_a.hpe_several_check_ins = True
         self.assertIs(self._values_at("2026-12-16 08:00")["confirm_check_out"], False)
+
+    def test_authorizations_are_named_in_the_question(self):
+        self.assertIs(self._values_at("2026-12-16 08:00")["has_authorizations"], False)
+        with patch.object(
+            type(self.env["hr.employee"]), "_hpe_has_authorizations", lambda self: True
+        ):
+            values = self._values_at("2026-12-16 08:00")
+        self.assertIs(values["has_authorizations"], True)
+
+    def test_old_forgotten_day_is_left_out(self):
+        """HR can leave such a day without hours: the message ends after last month."""
+        self.assertTrue(self._hpe_check_at("2026-12-15 08:00")["ok"])
+        # The next check-in ends the day without hours
+        self.assertTrue(self._hpe_check_at("2026-12-16 08:00")["ok"])
+        self.assertTrue(self._hpe_check_at("2026-12-16 16:00", "check_out")["ok"])
+        self.assertTrue(self._values_at("2027-01-31 08:00")["missed"])
+        self.assertEqual(self._values_at("2027-02-01 08:00")["missed"], [])
 
     def test_forgotten_day(self):
         self.assertTrue(self._hpe_check_at("2026-12-15 08:00")["ok"])

@@ -1,6 +1,6 @@
 # Quickstart: Employee profile, job and contract summary
 
-Goal: see spec 003 working on the demo database and run its tests. Commands are from the repository root, in WSL (see
+Goal: see spec 003 working on the demo database and run its tests. Commands are from the repository root (see
 `docs/dev-environment.md`). Demo users have password `demo` (demo data only, never use on a real database). Prerequisite:
 specs 001 and 002 are done.
 
@@ -109,5 +109,5 @@ Expected: all green and a clean log. `TestRpcSelfRead` proves FR-053 (G-L1-036 r
 ## 9. Record the result
 
 This quickstart is a MANUAL step (`tasks.md` T035): only the maintainer runs it and ticks it. Write the result in the Evidence line of T035 ("Quickstart run on <date>: all steps passed", or the
-failing step). Then check the pages at 360 px and at 992 px or wider, in English and Arabic, with the "Design rules checklist" of `tasks.md` (T036). An agent may prepare the demo database but must not report
-these steps as done.
+failing step). Then check the pages at 360 px and at 992 px or wider, in English and Arabic, with the "Design rules checklist" of `tasks.md` (T036). A script may prepare the demo database; only the person
+who looked at the pages reports these steps as done.

@@ -144,6 +144,10 @@
                                             <td t-out="row['hours'] or '-'" />
                                             <td>
                                                 <bdi t-out="row['location'] or ''" />
+                                                <div
+                          t-if="row['external']"
+                          class="small text-muted"
+                        >External work</div>
                                             </td>
                                         </tr>
                                     </tbody>
@@ -197,6 +201,8 @@
 <t t-if="row['missed']">Missing check-out</t>
 <t t-if="len(day['rows']) > 1 and row['hours']"> · <t t-out="row['hours']" /></t>
 <t t-if="row['location']"> · <bdi t-out="row['location']" /></t>
+<t t-if="row['external']"> · </t>
+<t t-if="row['external']">External work</t>
 </div>
 <div t-if="day['absences']" class="o_hpe_day_line" t-out="', '.join(day['absences'])" />
 </div>
@@ -238,7 +244,9 @@
         >
                     <form method="dialog">
                         <h3 id="hpe_confirm_title" class="h5">Check out now?</h3>
-                        <p id="hpe_confirm_text">You cannot check in again today.</p>
+                        <p id="hpe_confirm_text">You cannot check in again today.<t
+                t-if="hpe_att['has_authorizations']"
+              > For an authorization you do not need to check out.</t></p>
                         <div class="o_hpe_confirm_buttons">
                             <button
                 class="btn btn-outline-primary"

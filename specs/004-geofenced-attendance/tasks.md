@@ -12,7 +12,7 @@ and `make lint`. Test command pattern: `make test ADDON=hr_portal_eg_attendance 
 Test classes are `@tagged("post_install", "-at_install")`; security classes add `"hpe_security"`.
 Names, messages and signatures come from `contracts/methods.md` and `contracts/routes.md`; do not invent others.
 Evidence and MANUAL (gap G-L1-119): before a task is ticked, an `Evidence:` line under it gives the exact command, the real
-result and the date. A task or line marked `[MANUAL]` needs a person; an agent never ticks it or writes evidence for it.
+result and the date. A task or line marked `[MANUAL]` needs a person; an automated run never ticks it or writes evidence for it.
 
 ## Phase 1: Setup and shared test base
 
@@ -279,4 +279,4 @@ Before the review (2026-12-22, branch `004-geofenced-attendance`, options `TEST_
   `make coverage ADDON=hr_portal_eg_attendance` exits 2 on the three-addon total (66 %), gap G-L1-122.
 - `make demo`: clean log (also loads Arabic); `make demo-ci`: clean log, 15 demo data tests of `hr_portal_eg`, 0 failed.
 - `make lint`: passed.
-- Not run by an agent: T032 and the quickstart line above (`[MANUAL]`).
+- Not run, because they need a person: T032 and the quickstart line above (`[MANUAL]`).

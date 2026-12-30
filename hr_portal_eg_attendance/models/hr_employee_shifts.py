@@ -4,6 +4,7 @@
 from datetime import datetime, time, timedelta
 
 import pytz
+from dateutil.relativedelta import relativedelta
 
 from odoo import SUPERUSER_ID, fields, models
 from odoo.fields import Domain
@@ -152,10 +153,14 @@ class HrEmployee(models.Model):
         """The dates of the last forgotten check-outs, the newest first.
 
         An attendance that the portal ended has this mode until HR enters the time.
+        Days before last month are left out: HR may decide that such a day has no hours.
         """
+        today = datetime.now(pytz.timezone(self._get_tz())).date()
+        first = today.replace(day=1) - relativedelta(months=1)
         ended = left_open.search(
             [
                 ("employee_id", "=", self.id),
+                ("date", ">=", first),
                 ("out_mode", "=", "technical"),
                 ("in_mode", "!=", "technical"),
                 ("check_out", "!=", False),

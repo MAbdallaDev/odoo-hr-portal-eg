@@ -345,7 +345,9 @@ class TestTimeOffTemplates(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
         past = self._hpe_day(0, weeks=-1)
         for leave in (
             self._own_leave(state="refuse"),
-            self._hpe_make_leave(self.employee_a, self.type_free, past, past),
+            self._hpe_make_leave(
+                self.employee_a, self.type_free, past, past, state="validate"
+            ),
         ):
             with self.subTest(state=leave.state):
                 self.assertEqual(self._actions(leave), [])

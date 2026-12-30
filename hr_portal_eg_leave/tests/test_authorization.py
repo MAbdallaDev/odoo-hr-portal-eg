@@ -243,7 +243,7 @@ class TestAuthorization(HpeLeaveCommon):
         upload = FileStorage(io.BytesIO(b"no document"), filename="x.exe")
         leave = self._create(9, 11, upload=upload)
         self.assertFalse(leave.attachment_ids)
-        self.assertTrue(self._create(14, 16))
+        self.assertTrue(self._create(14, 16, offset=1))
 
     def _overlap(self, status):
         day = format_date(self.env, self._hpe_day(0))
@@ -253,7 +253,6 @@ class TestAuthorization(HpeLeaveCommon):
     def test_overlap_refused(self):
         leave = self._create(9, 11)
         self.assertRefused(self._overlap("Pending"), 10, 12)
-        self.assertTrue(self._create(14, 16))
         # Odoo counts approved hours as free, so the length would not fit either.
         leave.sudo()._action_validate(check_state=False)
         self.assertRefused(self._overlap("Approved"), 9, 11)

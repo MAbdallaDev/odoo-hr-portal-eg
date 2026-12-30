@@ -126,7 +126,7 @@ Mostafa reads durations in correct Arabic, and a refused request tells him which
 **Acceptance Scenarios**:
 
 1. **Given** a fresh demo, **When** Mostafa opens the request form, **Then** it offers annual, casual, sick, unpaid, maternity, Hajj and bereavement
-   leave and nothing else; the authorization has its own form.
+   leave and nothing else; the authorization has its own form. Since decision 38 of spec 019 maternity and Hajj leave need an allocation.
 2. **Then** Mona, Youssef, Mostafa and Ahmed have a balance for annual and for casual leave.
 3. **Then** both demo companies show the wave logo of the mockup; a company without a logo still shows its initials.
 4. **Then** Mostafa may check in at Cairo HQ and at Minya.
@@ -295,7 +295,7 @@ As an employee I want to read my contract details as one document and download i
   new day. Only that accepted check-in may end the old attendance: with no worked hours, a mark and a note for HR. Odoo's rule of one open attendance stays.
 - **FR-047**: HR MUST find these attendances with one filter in Odoo. When HR types the check-out, mark and message MUST disappear.
 - **FR-048**: The history MUST show the weeks of the current month that have started, cut at the ends of the month, and the total of the month. `month=previous` is
-  the only value of the request that is read.
+  the only value of the request that is read. Replaced by decision 23 of spec 019: one week at a time.
 - **FR-049**: The page, the card of the dashboard and the server MUST take the state and the reason from one method, so that they never disagree. Without a
   possible check-in there is no button, only the reason.
 - **FR-050**: The settings MUST be those of the company of the employee, never those of the session or of the request.
@@ -337,12 +337,12 @@ Confirmed by the maintainer on 2026-12-25.
 | 1 | Who sees the "no access" message after login? | Only employees without access (Omar). Sara keeps the normal `/my`, where a customer finds invoices and quotations | Everyone without access, Sara too |
 | 2 | How do names become Arabic? | HR types an Arabic name; empty shows the normal name | Names stay as they are, or an automatic spelling, which makes mistakes in names |
 | 3 | Dark mode | Its own spec after this one: Odoo Community has no dark mode for portal pages, so it touches every page | Part of this spec |
-| 4 | Which company does a customer see? (2026-12-26, chosen by the implementer) | The company of the session: Odoo takes it from the companies that the login may use, and its own header shows the logo of the same company. Nothing from the request or from a document chooses it | The company of the last invoice, or of the customer's contact: both could name a company that the login has no right to |
+| 4 | Which company does a customer see? (2026-12-26) | The company of the session: Odoo takes it from the companies that the login may use, and its own header shows the logo of the same company. Nothing from the request or from a document chooses it | The company of the last invoice, or of the customer's contact: both could name a company that the login has no right to |
 | 5 | Annual and casual leave in the demo | Two balances, 14 and 7 days: together the 21 days of the law, because casual leave counts as part of the annual leave (research D16) | 21 and 7, more than the law gives |
 | 6 | Shape of the contract page (2026-12-26, approved by the maintainer after a preview) | One sheet with five numbered parts and a PDF (C-16) | Three cards, no PDF |
-| 7 | How the PDF is made (chosen by the implementer) | Without a report record in Odoo (research D18) | A record `ir.actions.report` with the check in `_get_report_values` |
-| 8 | What is stored for a forgotten check-out (2026-12-26, chosen by the implementer; the maintainer may change it) | A check-out one second after the check-in, Odoo's own mode "Technical", a note: 0 hours until HR types the time (research D24) | Odoo's automatic check-out, which adds hours; a refused check-in; two open attendances; a second table |
-| 9 | Partial time off (chosen by the implementer) | The working time that is left decides (research D23) | Time off changes nothing |
+| 7 | How the PDF is made | Without a report record in Odoo (research D18) | A record `ir.actions.report` with the check in `_get_report_values` |
+| 8 | What is stored for a forgotten check-out (2026-12-26) | A check-out one second after the check-in, Odoo's own mode "Technical", a note: 0 hours until HR types the time (research D24) | Odoo's automatic check-out, which adds hours; a refused check-in; two open attendances; a second table |
+| 9 | Partial time off | The working time that is left decides (research D23) | Time off changes nothing |
 
 ## Assumptions
 

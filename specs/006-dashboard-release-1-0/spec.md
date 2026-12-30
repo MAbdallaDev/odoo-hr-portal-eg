@@ -61,7 +61,7 @@ the check-in button) is in Arabic, the layout flows right to left, and nothing o
 settings, work location geofence fields, menus) in Arabic too.
 
 **Why this priority**: most employees in the target companies prefer Arabic; an English-only portal
-is a release blocker for the client but not for testing the features.
+blocks the release but not the testing of the features.
 
 **Independent Test**: load Arabic on a database with the three addons, log in as an employee with
 Arabic as language, open every level 1 page at 360 px width, and confirm there is no English text

@@ -20,7 +20,7 @@ types `type_paid` (allocation, 10 days for a and b), `type_noalloc`, `type_free`
 type of company A), `type_hours_other`, `type_doc`, `type_hidden`, `type_other_company`, `type_auto`.
 
 Evidence and MANUAL: before a task is ticked, replace its `Evidence:` line with the exact command, the real result and the date.
-`NOT RUN` means unticked. A task or line marked `[MANUAL]` needs a person; an agent never ticks it or writes evidence for it.
+`NOT RUN` means unticked. A task or line marked `[MANUAL]` needs a person; an automated run never ticks it or writes evidence for it.
 For a `[STRONG]` task the evidence also names the guard that was broken once and the test that failed.
 
 ## Rules for this file (read before T001)

@@ -99,11 +99,11 @@ Format and rules: [README.md](README.md). Level gaps are in `L1.md`, `L2.md`, `L
 ## G-GEN-009: Data retention period for location data
 - Spec: 004
 - Context: Coordinates, IP and browser of attendances are personal data. The setting
-  `hpe_location_retention_days` (default 0 = keep) triggers a daily clearing of older values
+  `hpe_location_retention_days` (default 180, 0 = keep) triggers a daily clearing of older values
   (`docs/security-model.md`). The period the company wants, and the legal basis under Egyptian
   data protection law (Law 151 of 2020) are unknown.
 - Options: A) keep forever (default 0); B) 90 days; C) 180 days; D) 365 days.
-- Default chosen in the docs: A (no behaviour change unless the company opts in).
+- Default chosen: C, by the maintainer on 2026-12-30 (spec 019, decision 39). The legal basis is still open.
 - Blocking: no.
 - Resolve when: the company and its legal advisor decide, before the pilot.
 

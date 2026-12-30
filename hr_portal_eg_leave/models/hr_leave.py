@@ -30,8 +30,9 @@ HPE_LEAVE_ACTIVE_STATES = ("confirm", "validate1", "validate")
 HPE_WORKED_TOLERANCE = timedelta(minutes=15)
 # An older open attendance is a forgotten check-out: only its check-in is known
 HPE_WORKED_OPEN = timedelta(hours=16)
-# An authorization that nobody approved is closed this long after its start
-HPE_AUTHORIZATION_ANSWER = timedelta(hours=1)
+
+# Requests that ended earlier are left alone: also those from before the addon
+HPE_CLOSE_WITHIN = timedelta(days=7)
 
 
 def float_to_time_text(hour):
@@ -49,7 +50,7 @@ class HrLeave(models.Model):
 
     # What a new working schedule did to this request, and its hours before that
     hpe_schedule_change = fields.Selection(
-        [("moved", "Moved"), ("refused", "Refused")],
+        [("moved", "Moved"), ("refused", "Refused"), ("split", "Split")],
         string="Changed by a New Schedule",
         readonly=True,
         copy=False,
@@ -230,6 +231,11 @@ class HrLeave(models.Model):
                         "Refused because the working hours changed: there is no work "
                         "in this time any more."
                     )
+            elif leave.hpe_schedule_change == "split" and leave.state == "refuse":
+                note = self.env._(
+                    "The working hours change during this time off, so it was replaced "
+                    "by one request for each working schedule."
+                )
             elif (
                 leave.hpe_schedule_change == "moved"
                 and leave.state in HPE_LEAVE_ACTIVE_STATES
@@ -326,44 +332,67 @@ class HrLeave(models.Model):
             )
             if lost:
                 leave.action_refuse()
-            employee = leave.employee_id
-            leave = leave.with_context(lang=employee.lang or self.env.lang)
-            leave.message_post(
-                body=" ".join(
-                    [
-                        leave.hpe_schedule_note or "",
-                        leave.env._("If this is a problem, please contact HR."),
-                    ]
-                ),
-                partner_ids=employee.user_id.partner_id.ids,
-            )
+            leave._hpe_tell_new_schedule()
+
+    def _hpe_tell_split(self):
+        """Mark a request that was replaced by its parts, and tell the employee."""
+        self.ensure_one()
+        self.hpe_schedule_change = "split"
+        self._hpe_tell_new_schedule()
+
+    def _hpe_tell_new_schedule(self):
+        """Tell the employee what the new schedule did to this request."""
+        self.ensure_one()
+        employee = self.employee_id
+        leave = self.with_context(lang=employee.lang or self.env.lang)
+        leave.message_post(
+            body=" ".join(
+                [
+                    leave.hpe_schedule_note or "",
+                    leave.env._("If this is a problem, please contact HR."),
+                ]
+            ),
+            partner_ids=employee.user_id.partner_id.ids,
+        )
 
     @api.model
     def _cron_hpe_close_unanswered(self):
-        """Close the authorizations that nobody approved in time.
+        """Close the requests that nobody approved by the end of their last day.
 
-        One hour after its start an authorization is of no use any more, and its hours
-        would stay taken off the month (spec 019, decision 29).
+        They are of no use any more, and would keep their time out of the balance (spec
+        019, decisions 29 and 36). A request made after its days, such as sick leave or
+        one that HR enters later, still waits for its answer.
         """
-        # sudo: a scheduled job for every company; only the types of the settings
+        # sudo: a scheduled job for every company; the types of the portal only
         env = self.sudo().env
-        companies = env["res.company"].search(
-            [("hpe_authorization_type_id", "!=", False)]
+        types = env["hr.leave.type"].search([("hpe_portal_available", "=", True)])
+        authorizations = (
+            env["res.company"]
+            .search([("hpe_authorization_type_id", "!=", False)])
+            .hpe_authorization_type_id
         )
+        now = fields.Datetime.now()
         leaves = env["hr.leave"].search(
-            Domain("state", "in", ("confirm", "validate1"))
-            & Domain("holiday_status_id", "in", companies.hpe_authorization_type_id.ids)
-            & Domain("request_unit_hours", "=", True)
-            & Domain(
-                "date_from", "<=", fields.Datetime.now() - HPE_AUTHORIZATION_ANSWER
+            Domain("date_to", "<", now)
+            & Domain("date_to", ">", now - HPE_CLOSE_WITHIN)
+            & (
+                Domain("holiday_status_id", "in", authorizations.ids)
+                & Domain("request_unit_hours", "=", True)
+                & Domain("state", "in", ("confirm", "validate1"))
+                | Domain("holiday_status_id", "in", (types - authorizations).ids)
+                & Domain("holiday_status_id.hpe_past_days", "=", 0)
+                & Domain("state", "=", "confirm")
             )
         )
         for leave in leaves:
-            employee = leave.employee_id
-            leave = leave.with_context(lang=employee.lang or self.env.lang)
+            end = leave._hpe_local_times()[1]
+            today = pytz.utc.localize(now).astimezone(end.tzinfo).date()
+            if end.date() >= today or leave.create_date > leave.date_to:
+                continue
+            leave = leave.with_context(lang=leave.employee_id.lang or self.env.lang)
             leave.hpe_closed_unanswered = True
             leave._force_cancel(
-                leave.env._("Nobody approved it within one hour after its start.")
+                leave.env._("Nobody approved it by the end of its last day.")
             )
 
     @api.model

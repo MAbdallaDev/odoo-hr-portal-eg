@@ -1,6 +1,6 @@
 # Research: Employee profile, job and contract summary
 
-All paths are relative to the Odoo source root `odoo-src/odoo/` (commit `64caf95d`, read in WSL). `addons/` is the apps
+All paths are relative to the Odoo source root `odoo-src/odoo/` (commit `64caf95d`). `addons/` is the apps
 folder, `odoo/` the framework folder. Anything not read, or not executable here, is marked `UNVERIFIED` and has a gap.
 Facts about specs 001 and 002 come from their own `research.md` and contracts.
 

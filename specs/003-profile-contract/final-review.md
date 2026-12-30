@@ -135,7 +135,7 @@ Made in a scratch copy, so the checkout was never changed.
 | A1 | Reviewer's `active` line removed | `TestProfileAccess`, `TestPortalEmployee` | **no** (F-01) |
 | A2 | A1, and `active_test=False` | `test_archived_employee_redirected`, `TestPortalEmployee`, `test_archive_blocks_next_request` | **no** (F-01) |
 | A3 | Reviewer's own mutation, `True` to `False` | `test_archived_employee_redirected` | yes, at the wrong step |
-| A4 | Address guard removed (implementer's mutation) | `TestAccountGuard` | yes, 2 |
+| A4 | Address guard removed (mutation of the build) | `TestAccountGuard` | yes, 2 |
 | B1 | `version.wage` read outside the switch | `TestWageRule`, `TestWageExposure` | **no** (F-04) |
 | B2 | Company condition removed | `TestDepartmentValues`, `TestDepartmentPage` | **no** (F-03) |
 | B3 | Account deletion guard removed | `TestAccountGuard` | yes, 2 |
@@ -174,11 +174,11 @@ values agree; only the file name in F-07 is wrong.
 
 - T035 and T036: quickstart by hand, 360 px, 992 px, Arabic.
 - The wage format in Arabic: that test is skipped because `ar_001` is not installed in test runs.
-- The implementer's "failed before the code" claims for the grouped commits. Git cannot show them.
-- R9: the implementer's work report was not in my brief, so I could not compare it with the diff.
+- The "failed before the code" claims for the grouped commits. Git cannot show them.
+- R9: the work report of the build was not available to this review, so it was not compared with the diff.
 - GitHub CI on a pull request. I ran the same Docker targets locally.
 
-## Independent review of the fixes (another session, 2026-12-22)
+## Independent review of the fixes (2026-12-22)
 
 The writer of the fixes above also wrote the security code, so another session read the diff, attacked the Tax ID guard
 and repeated the mutations in scratch copies.

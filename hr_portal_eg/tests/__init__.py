@@ -6,6 +6,7 @@ from . import test_grant_wizard
 from . import test_grant_invitation
 from . import test_grant
 from . import test_grant_permissions
+from . import test_schedule_change
 from . import test_portal_state
 from . import test_portal_employee
 from . import common_access

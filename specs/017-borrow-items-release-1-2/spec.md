@@ -308,5 +308,5 @@ when the author approves it.
 
 ## Gaps
 
-G-L3-040 to G-L3-049 in `docs/gaps/L3.md` (file `agent-tmp/level3/gaps-017.md` until merged); relied-on
+G-L3-040 to G-L3-049 in `docs/gaps/L3.md`; relied-on
 gaps: G-L3-001, G-L3-019, G-L3-023, G-GEN-007, G-GEN-011.

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-09
 
-**Status**: Draft
+**Status**: Built
 
 **Input**: User description: "Level 1, spec 004 of the HR Self-Service Portal (brief §8): HR
 configures a geofence (centre, radius, maximum accuracy) on the existing work locations; a linked
@@ -253,7 +253,7 @@ remain.
   and writing for the portal happens in narrow server methods after the employee is resolved from
   the session. The native systray routes MUST refuse portal users; the native
   kiosk stays as it is (gap G-L1-040).
-- **FR-015**: Each company MUST have a location retention setting in days (0 = keep, maximum
+- **FR-015**: Each company MUST have a location retention setting in days (default 180, 0 = keep, maximum
   3650); a daily job MUST clear coordinates, location text, IP address and accuracy of that
   company's attendances older than the setting.
 - **FR-016**: The page MUST state that the location is read only when the button is pressed and
@@ -299,7 +299,8 @@ remain.
   are rare (gap G-L1-047).
 - Refused attempts are not stored (privacy, constitution VII); HR sees only accepted attendances
   (gap G-L1-043).
-- The check-out is subject to the same geofence as the check-in (gap G-L1-044).
+- The check-out was subject to the same geofence as the check-in (gap G-L1-044). Since decision 41 of spec 019 a check-out from another place is
+  accepted and marked "External work".
 - "This week" starts on the first day of the week of the employee's language settings
   (`res.lang.week_start`) in the employee's timezone.
 - `hr_homeworking`, if installed, is not consulted; only work locations decide (G-GEN-013).

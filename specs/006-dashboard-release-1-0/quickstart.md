@@ -24,8 +24,6 @@ make test-ci                                             # the same inside the C
 DRY_RUN=1 make release-apps                              # prints the Apps Store tree, pushes nothing
 ```
 
-From Windows: `wsl -d Ubuntu-24.04 --cd ~/odoo_projects/odoo-hr-portal-eg -- make demo`.
-
 ## 1. Prepare
 
 1. `make demo` and wait for the clean-log message, then `make demo-test` (expected: green, every persona exists).

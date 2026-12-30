@@ -78,4 +78,21 @@
             </xpath>
         </field>
     </record>
+
+    <!-- The window that gives many employees new working hours -->
+    <record id="hr_schedule_change_wizard_view_form_hpe_leave" model="ir.ui.view">
+        <field name="name">hr.schedule.change.wizard.form.hpe.leave</field>
+        <field name="model">hr.schedule.change.wizard</field>
+        <field
+      name="inherit_id"
+      ref="hr_portal_eg.hr_schedule_change_wizard_view_form"
+    />
+        <field name="arch" type="xml">
+            <div name="hpe_about" position="after">
+                <div class="alert alert-info" role="alert" invisible="result">
+                    Time off on these days moves to the new hours. An authorization outside the new hours is refused, and the employee is told why.
+                </div>
+            </div>
+        </field>
+    </record>
 </odoo>

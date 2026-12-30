@@ -6,7 +6,7 @@ class ResCompany(models.Model):
 
     hpe_location_retention_days = fields.Integer(
         string="Location retention (days)",
-        default=0,
+        default=180,
         help="0 keeps the stored positions as long as the attendance.",
     )
 

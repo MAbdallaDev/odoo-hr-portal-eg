@@ -44,7 +44,8 @@ your company uses.
 
 The demo data shows such a list for Egypt: annual, casual, sick, unpaid,
 maternity, Hajj and bereavement leave, and the authorization with 8 hours a
-month, also an example: read your own rules. Its 14 days of annual and 7 days
+month, also an example: read your own rules. Maternity and Hajj leave need an
+allocation, so only the employees to whom HR gives one see them. Its 14 days of annual and 7 days
 of casual leave are examples, not advice. Egyptian Labour Law 14 of 2025 counts
 casual leave (at most 7 days a year, 2 at a time) as part of the annual leave
 (15 days in the first year, 21 from the second, 30 after ten years or above the
@@ -93,21 +94,20 @@ New working hours from a date
 
 For example the hours of Ramadan. Do not type new hours into the schedule in use: it
 has no start date, so past days would show the new hours too, and requests that are
-already there would not move. The steps need the right "Administrator" of the
-Employees app.
+already there would not move. "Employees > Employee Portal > Change Working Hours"
+gives the new hours to all employees at once: see "Change the working hours of many
+employees" in the README of ``hr_portal_eg``.
 
-1. In Employees > Configuration > Working Schedules, open the schedule in use and
-   choose "Duplicate" in the actions menu. Give the copy a name and change its hours.
-   If it names a second schedule, change or empty that field too.
-2. Open the employee. Press the plus sign beside the dates at the top and choose the
-   first day of the new hours.
-3. The new date is now selected. In the tab "Payroll", choose the new schedule in
-   "Working Hours" and save.
-4. For the end of the period, press the plus sign again, choose the first day after
-   it, choose the old schedule and save.
+What happens to the time off of these days:
 
-Repeat steps 2 to 4 for each employee. The employee needs a contract start date:
-without one, Odoo does not move half days.
+- Half a day and a full day move to the new hours.
+- An authorization that is not completely inside the new hours is refused, and so is
+  time off on a day without work.
+- Time off that begins before the first day and ends after it is replaced by one
+  request for each schedule, with the same status. The old request shows as refused
+  and says why. (Odoo alone stops with an error here.)
+
+The employee needs a contract start date: without one, Odoo does not move half days.
 
 On the portal
 =============
@@ -119,8 +119,10 @@ On the portal
 - A request is one or more full days, or one half day. An absence in hours is
   an authorization: one date, in half-hour steps, inside the working hours.
   It is for today or the next working day. A later day is a request for time off.
-  One that nobody approves is closed one hour after its start by a scheduled job,
-  and its hours come back.
+  Only one a day is possible.
+- A request that nobody approves is closed at the end of its last day by a scheduled
+  job, and its time comes back. Types with past days, such as sick leave, and
+  requests with a first approval still wait for their answer.
 - When a new working schedule starts, an authorization outside the new working
   hours is refused, and so is time off on a day without work. Half a day moves to
   the new hours. The employee gets a message, and the request has the label
@@ -128,15 +130,15 @@ On the portal
 - Time off starts today or later. Past days are closed in the calendar, and
   today is closed too when few hours of work are left. "Past Days on Employee
   Portal" on a time off type opens that many past days, for example 7 for sick
-  leave; HR records earlier ones in Odoo.
+  leave and 2 for casual leave; HR records earlier ones in Odoo.
 - A request for days that had passed when it was made has the label "Past days"
   in the list, on the cards and on the form in Odoo.
 - With Odoo's Attendances app, time off cannot cover time already worked: a full
   day is refused after a check-in, half a day after work in that half. When the
   attendance comes after the request, HR sees a warning on the request in Odoo
   and decides. For an earlier time, the employee contacts HR.
-- The employee can withdraw a request that nobody approved yet, and cancel an
-  approved one up to its first day. Later changes go through HR. Odoo tells the
+- The employee can withdraw a request that nobody approved yet, also after its
+  days, and cancel an approved one until it starts. Later changes go through HR. Odoo tells the
   approvers about a cancellation.
 - A type that needs an allocation is offered when the employee has one that is
   valid today or later. A request over the change of year uses both years.

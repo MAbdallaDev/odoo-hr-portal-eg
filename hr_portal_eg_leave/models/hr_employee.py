@@ -5,7 +5,7 @@ from datetime import date, datetime, time, timedelta
 import pytz
 from psycopg2 import OperationalError
 
-from odoo import SUPERUSER_ID, models
+from odoo import SUPERUSER_ID, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import SQL, date_utils, float_compare, formatLang
 from odoo.tools.misc import format_date
@@ -392,6 +392,9 @@ class HrEmployee(models.Model):
             and leave_type.request_unit == "hour"
         )
 
+    def _hpe_has_authorizations(self):
+        return bool(self._hpe_authorization_type())
+
     def _hpe_status_labels(self):
         return {
             "pending": self.env._("Pending"),
@@ -446,21 +449,21 @@ class HrEmployee(models.Model):
         }
 
     def _hpe_leave_can_withdraw(self, leave):
-        """A request nobody approved yet, that has not started.
+        """A request nobody approved yet, also when its days have passed.
 
-        A type for past days (sick leave) has started when it is asked for: there a
-        wrong request can be taken back until somebody approves it.
+        It would wait for ever and keep its days out of the balance.
         """
-        return leave.state == "confirm" and bool(
-            leave.request_date_from >= self._hpe_today()
-            or leave.holiday_status_id.hpe_past_days
-        )
+        return leave.state == "confirm"
 
     def _hpe_leave_can_cancel(self, leave):
-        """A request with an approval, that has not started."""
+        """A request with an approval, that has not started.
+
+        The hour counts: an authorization that was used does not give its hours back.
+        """
         return (
             leave.state in ("validate1", "validate")
             and leave.request_date_from >= self._hpe_today()
+            and leave.date_from > fields.Datetime.now()
         )
 
     def _hpe_hour_text(self, hour):
@@ -892,6 +895,28 @@ class HrEmployee(models.Model):
             "request_hour_to": end,
         }
 
+    def _hpe_authorization_check_day(self, new_leave):
+        """Refuse a second authorization on the same day."""
+        same_day = new_leave.search(
+            [
+                ("employee_id", "=", self.id),
+                ("holiday_status_id", "=", new_leave.holiday_status_id.id),
+                ("request_unit_hours", "=", True),
+                ("request_date_from", "=", new_leave.request_date_from),
+                ("state", "in", HPE_LEAVE_ACTIVE_STATES),
+            ],
+            limit=1,
+        )
+        if same_day:
+            raise HpeUserError(
+                " ".join(
+                    [
+                        self._hpe_leave_conflict_text(same_day),
+                        self.env._("Only one authorization a day is possible."),
+                    ]
+                )
+            )
+
     def _hpe_authorization_check_notice(self, new_leave):
         """Refuse an authorization in the past or too soon after now."""
         # The timezone in which Odoo reads the hours of a request
@@ -1204,6 +1229,7 @@ class HrEmployee(models.Model):
         self._hpe_leave_check_overlap(new_leave)
         self._hpe_leave_check_worked(new_leave)
         if authorization:
+            self._hpe_authorization_check_day(new_leave)
             self._hpe_authorization_check_left(new_leave)
         needs_balance = leave_type.requires_allocation
         if needs_balance and not self._hpe_leave_has_balance(new_leave):
@@ -1313,8 +1339,8 @@ class HrEmployee(models.Model):
         if not self._hpe_leave_can_withdraw(leave):
             raise self._hpe_leave_locked_error()
         if leave.request_date_from < self._hpe_today():
-            # Odoo lets only HR delete a request for past days; the owner, the state and
-            # the type are checked above
+            # Odoo lets only HR delete a request for past days; the owner and the state
+            # are checked above
             leave = leave.with_user(SUPERUSER_ID)
         try:
             # An approval or a second click at the same moment changes the same row:

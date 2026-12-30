@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-12
 
-**Status**: Draft
+**Status**: Built
 
 **Input**: User description: "Level 1, spec 002 of the HR Self-Service Portal: let HR officers give an
 employee access to the portal (link a portal user to the employee, grant and revoke from the employee

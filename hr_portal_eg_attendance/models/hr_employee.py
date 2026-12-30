@@ -86,6 +86,10 @@ class HrEmployee(models.Model):
         return {
             "checked_in": self.env._("You are checked in at %(location)s."),
             "checked_out": self.env._("You are checked out."),
+            "checked_out_external": self.env._(
+                "You are checked out away from your work location. HR sees it as "
+                "external work."
+            ),
             "invalid_action": self.env._("This action is not valid."),
             "invalid_position": self.env._(
                 "Your location could not be read correctly. Please try again."
@@ -225,6 +229,8 @@ class HrEmployee(models.Model):
             "state": state,
             "location_name": nearest._hpe_local_name(),
             "distance_m": distance,
+            # Surely outside: a weak position near the location is not
+            "external": distance > nearest.hpe_radius_m + (not accuracy_ok) * accuracy,
         }
         if not accuracy_ok:
             params = {"accuracy": round(accuracy), "max": nearest.hpe_max_accuracy_m}
@@ -313,20 +319,26 @@ class HrEmployee(models.Model):
         matched, distance, refusal = self._hpe_attendance_decide(
             usable, values["latitude"], values["longitude"], values["accuracy"], state
         )
-        if refusal:
+        external = refusal and action == "check_out" and refusal["external"]
+        if external:
+            # The work day can end at a customer: accepted and marked (019, decision 41)
+            matched = usable.browse()
+        elif refusal:
+            refusal.pop("external")
             return refusal
         # 8. Open or close the native attendance; a native refusal undoes the
         # savepoint and answers the fixed "error" text (S-12).
         # HR reads the stored location in the backend: the normal name, no translation.
         geo_information = {
             "mode": "hpe_portal",
-            "location": matched.name,
+            "location": "External work" if external else matched.name,
             "latitude": values["latitude"],
             "longitude": values["longitude"],
             "ip_address": ip_address if isinstance(ip_address, str) else False,
             "browser": browser[:255] if isinstance(browser, str) else False,
         }
         prefix = "hpe_in_" if action == "check_in" else "hpe_out_"
+        marks = {} if action == "check_in" else {"hpe_out_external": bool(external)}
         try:
             with self.env.cr.savepoint():
                 if status["left_open"]:
@@ -338,6 +350,7 @@ class HrEmployee(models.Model):
                         prefix + "work_location_id": matched.id,
                         prefix + "distance_m": distance,
                         prefix + "accuracy_m": round(values["accuracy"]),
+                        **marks,
                     }
                 )
         except (UserError, ValidationError):
@@ -360,10 +373,10 @@ class HrEmployee(models.Model):
                 distance_m=distance,
             )
         return self._hpe_attendance_result(
-            "checked_out",
+            "checked_out_external" if external else "checked_out",
             True,
             state=employee.attendance_state,
-            location_name=matched._hpe_local_name(),
+            location_name=not external and matched._hpe_local_name(),
             distance_m=distance,
         )
 
@@ -389,6 +402,7 @@ class HrEmployee(models.Model):
             "hours": not missed and _hpe_hours_text(attendance.worked_hours),
             "location": attendance.hpe_in_work_location_id._hpe_local_name() or False,
             "missed": missed,
+            "external": not missed and attendance.hpe_out_external,
         }
 
     def _hpe_week_label(self, start, today):
@@ -553,6 +567,7 @@ class HrEmployee(models.Model):
             ],
             # With several a day a mistake is easy to repair: no question (FR-038)
             "confirm_check_out": not employee.company_id.hpe_several_check_ins,
+            "has_authorizations": self._hpe_has_authorizations(),
             "location_names": [location._hpe_local_name() for location in locations],
             "today_rows": rows_by_day.get(today, []),
             "today_total": _hpe_hours_text(hours_by_day.get(today, 0.0)),

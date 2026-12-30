@@ -5,7 +5,7 @@
 ## Summary
 
 Create the repository tooling, three installable addons, the core groups, the extension points of
-brief §12 and the test/demo base. Tooling is adapted from `odoo-real-estate-eg` (read only). Only
+brief §12 and the test/demo base. Tooling is adapted from an earlier Odoo project of the author. Only
 the core addon has code; `hr_portal_eg_attendance` and `hr_portal_eg_leave` are skeletons.
 
 ## Technical Context

@@ -178,7 +178,7 @@ class TestAuthorizationQuota(HpeQuotaMixin, HpeLeaveCommon):
     def test_last_day_and_december(self):
         with freeze_time("2027-12-31 10:00:00"):
             last_day = date(2027, 12, 31)
-            self._book(last_day, 3)
+            self._book(date(2027, 12, 30), 3)
             self.assertEqual(self._text(last_day), "Left this month: 5 hours.")
             self.assertEqual(
                 self._text(date(2028, 1, 5)), "Left in January 2028: 5 hours."

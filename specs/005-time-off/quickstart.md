@@ -14,8 +14,6 @@ make demo                                                # fresh hrp_demo, demo 
 make run DB=hrp_demo                                     # http://localhost:8020
 ```
 
-From Windows: `wsl -d Ubuntu-24.04 --cd ~/odoo_projects/odoo-hr-portal-eg -- make demo`.
-
 Use two browser profiles (or one normal and one private window) so two personas can be logged in at the same time. The backend
 is at `http://localhost:8020/odoo`, the portal at `http://localhost:8020/my/ess`.
 

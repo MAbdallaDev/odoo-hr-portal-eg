@@ -1,6 +1,6 @@
 # Research: Borrow item request type and release 1.2
 
-Source checked: Odoo 19.0 Community in WSL `~/odoo_projects/odoo-real-estate-eg/odoo-src/odoo`
+Source checked: Odoo 19.0 Community in `odoo-src/odoo`
 (`addons/` for apps, `odoo/` for the framework; see G-GEN-011 for the commit). Paths below are relative to
 `odoo-src/odoo/addons/` unless they start with `odoo/odoo/`.
 

@@ -68,8 +68,9 @@ class TestTimeOffDemo(TransactionCase):
                     [(row["name"], row["request_unit"]) for row in offered],
                     [
                         (english, unit)
-                        for english, _arabic, unit in DEMO_TYPES.values()
-                        if unit != "hour"
+                        for key, (english, _arabic, unit) in DEMO_TYPES.items()
+                        # HR gives these two to the employees who are entitled
+                        if unit != "hour" and key not in ("maternity", "hajj")
                     ],
                 )
 
@@ -89,10 +90,13 @@ class TestTimeOffDemo(TransactionCase):
                 self.assertFalse(leave_type.company_id or leave_type.country_id)
                 self.assertEqual(
                     leave_type.requires_allocation,
-                    name in WITH_BALANCE or name == "authorization",
+                    name in WITH_BALANCE
+                    or name in ("authorization", "maternity", "hajj"),
                 )
                 self.assertEqual(leave_type.support_document, name == "sick")
-                self.assertEqual(leave_type.hpe_past_days, 7 if name == "sick" else 0)
+                self.assertEqual(
+                    leave_type.hpe_past_days, {"sick": 7, "casual": 2}.get(name, 0)
+                )
 
     def test_native_types_are_kept(self):
         # Only the switch of the portal is off: HR uses them in Odoo as before.

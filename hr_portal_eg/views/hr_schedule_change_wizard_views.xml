@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="hr_schedule_change_wizard_view_form" model="ir.ui.view">
+        <field name="name">hr.schedule.change.wizard.form</field>
+        <field name="model">hr.schedule.change.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Change Working Hours">
+                <field name="company_id" invisible="1" />
+                <div name="hpe_about" class="text-muted mb-3" invisible="result">
+                    For example the hours of Ramadan. Past days and the days after the last day keep their old hours.
+                </div>
+                <group invisible="result">
+                    <group>
+                        <field
+              name="calendar_id"
+              required="1"
+              domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]"
+            />
+                        <field name="date_from" required="1" />
+                        <field name="date_to" />
+                    </group>
+                    <group>
+                        <field name="apply_to" widget="radio" />
+                        <field
+              name="department_ids"
+              widget="many2many_tags"
+              invisible="apply_to != 'department'"
+              required="apply_to == 'department'"
+              domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]"
+            />
+                        <field
+              name="employee_ids"
+              widget="many2many_tags"
+              invisible="apply_to != 'employee'"
+              required="apply_to == 'employee'"
+              domain="[('company_id', '=', company_id)]"
+            />
+                        <field name="employee_count" />
+                    </group>
+                </group>
+                <field name="result" nolabel="1" invisible="not result" />
+                <footer>
+                    <button
+            name="action_apply"
+            string="Change the Hours"
+            type="object"
+            class="btn-primary"
+            invisible="result"
+            data-hotkey="q"
+          />
+                    <button
+            string="Cancel"
+            class="btn-secondary"
+            special="cancel"
+            invisible="result"
+          />
+                    <button
+            string="Close"
+            class="btn-primary"
+            special="cancel"
+            invisible="not result"
+          />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hpe_schedule_change" model="ir.actions.act_window">
+        <field name="name">Change Working Hours</field>
+        <field name="res_model">hr.schedule.change.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

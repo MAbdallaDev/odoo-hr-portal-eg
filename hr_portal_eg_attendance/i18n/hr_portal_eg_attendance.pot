@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 16:38+0000\n"
-"PO-Revision-Date: 2026-12-30 16:38+0000\n"
+"POT-Creation-Date: 2026-12-30 17:45+0000\n"
+"PO-Revision-Date: 2026-12-30 17:45+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -263,6 +263,13 @@ msgid ""
 msgstr ""
 
 #. module: hr_portal_eg_attendance
+#: model:ir.model.fields,field_description:hr_portal_eg_attendance.field_hr_attendance__hpe_out_external
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.hr_attendance_view_filter_hpe
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
+msgid "External work"
+msgstr ""
+
+#. module: hr_portal_eg_attendance
 #: model:ir.model.fields,field_description:hr_portal_eg_attendance.field_hr_employee__hpe_extra_work_location_ids
 msgid "Extra allowed work locations"
 msgstr ""
@@ -277,6 +284,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
 msgid "First week of %(month)s"
+msgstr ""
+
+#. module: hr_portal_eg_attendance
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
+msgid "For an authorization you do not need to check out."
 msgstr ""
 
 #. module: hr_portal_eg_attendance
@@ -467,6 +479,13 @@ msgid "The allowed radius must be between 10 and 5000 metres."
 msgstr ""
 
 #. module: hr_portal_eg_attendance
+#: model:ir.model.fields,help:hr_portal_eg_attendance.field_hr_attendance__hpe_out_external
+msgid ""
+"The employee checked out away from every allowed work location. The distance"
+" is the one to the nearest location."
+msgstr ""
+
+#. module: hr_portal_eg_attendance
 #. odoo-python
 #: code:addons/hr_portal_eg_attendance/models/hr_employee_shifts.py:0
 msgid ""
@@ -612,6 +631,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
 msgid "You are checked in at %(location)s."
+msgstr ""
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid ""
+"You are checked out away from your work location. HR sees it as external "
+"work."
 msgstr ""
 
 #. module: hr_portal_eg_attendance

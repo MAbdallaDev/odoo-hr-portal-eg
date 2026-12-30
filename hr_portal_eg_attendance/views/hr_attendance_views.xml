@@ -30,7 +30,11 @@
           string="Portal check-out"
           invisible="out_mode != 'hpe_portal'"
         >
-                    <field name="hpe_out_work_location_id" />
+                    <field name="hpe_out_external" invisible="not hpe_out_external" />
+                    <field
+            name="hpe_out_work_location_id"
+            invisible="hpe_out_external"
+          />
                     <field name="hpe_out_distance_m" />
                     <field name="hpe_out_accuracy_m" />
                 </group>
@@ -46,6 +50,7 @@
             <xpath expr="//field[@name='in_mode']" position="after">
                 <field name="hpe_in_work_location_id" optional="hide" />
                 <field name="hpe_in_distance_m" optional="hide" />
+                <field name="hpe_out_external" optional="show" />
             </xpath>
         </field>
     </record>
@@ -62,6 +67,11 @@
           string="Missing check-out"
           name="hpe_missed_check_out"
           domain="['|', '&amp;', ('out_mode', '=', 'technical'), ('in_mode', '!=', 'technical'), '&amp;', ('check_out', '=', False), ('date', '&lt;', 'today')]"
+        />
+                <filter
+          string="External work"
+          name="hpe_out_external"
+          domain="[('hpe_out_external', '=', True)]"
         />
             </filter>
         </field>

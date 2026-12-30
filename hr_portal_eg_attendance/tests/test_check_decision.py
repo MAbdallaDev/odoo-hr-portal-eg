@@ -150,6 +150,42 @@ class TestCheckDecision(HpeAttendanceCommon):
         )
         self.assertEqual(result["location_name"], "Cairo HQ Test")
 
+    def test_check_out_far_away_is_external_work(self):
+        """A day can end at a customer: accepted, and marked for HR."""
+        self.assertTrue(self._hpe_check(self.employee_a)["ok"])
+        lat = self._hpe_offset_lat(CAIRO[0], 900)
+        result = self._hpe_check(self.employee_a, action="check_out", lat=lat)
+        self.assertEqual((result["ok"], result["state"]), (True, "checked_out"))
+        self.assertEqual(result["code"], "checked_out_external")
+        self.assertIn("external work", result["message"])
+        self.assertIs(result["location_name"], False)
+        attendance = self._attendances()
+        self.assertTrue(attendance.check_out and attendance.hpe_out_external)
+        self.assertFalse(attendance.hpe_out_work_location_id)
+        self.assertLessEqual(abs(attendance.hpe_out_distance_m - 900), 1)
+        row = self.employee_a._hpe_attendance_row(attendance, "Africa/Cairo")
+        self.assertIs(row["external"], True)
+
+    def test_check_out_inside_is_not_external(self):
+        self._hpe_check(self.employee_a)
+        self._hpe_check(self.employee_a, action="check_out")
+        self.assertFalse(self._attendances().hpe_out_external)
+
+    def test_check_out_with_a_weak_position(self):
+        """Near the location a weak position is refused; far away it is external."""
+        self._hpe_check(self.employee_a)
+        near = self._hpe_offset_lat(CAIRO[0], 200)
+        result = self._hpe_check(
+            self.employee_a, action="check_out", lat=near, accuracy=120
+        )
+        self.assertEqual((result["ok"], result["code"]), (False, "low_accuracy"))
+        self.assertNotIn("external", result)
+        far = self._hpe_offset_lat(CAIRO[0], 5000)
+        result = self._hpe_check(
+            self.employee_a, action="check_out", lat=far, accuracy=120
+        )
+        self.assertEqual(result["code"], "checked_out_external")
+
     def test_distance_text(self):
         for metres, text in (
             (151, "151 m"),

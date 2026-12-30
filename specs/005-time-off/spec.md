@@ -283,10 +283,9 @@ disappears from the form and that the balance method returns the chosen type's b
   the type requires it. An attached document MUST be validated (maximum 10 MB, PDF, JPEG, PNG or WEBP
   detected from the content) and stored as an attachment of the new request, linked by the server.
 - **FR-011**: The employee MUST be able to withdraw (delete) her own request only when it is in
-  state `confirm` and its start date is today or later in her timezone. A type that can be requested for past days
-  (sick leave) can be withdrawn after its start too, until somebody approves it (spec 019, decision 28).
+  state `confirm`, also after its days (spec 019, decision 36).
 - **FR-012**: The employee MUST be able to cancel her own request only when it is in state
-  `validate1` or `validate` and its start date is today or later in her timezone; the optional
+  `validate1` or `validate` and has not started, by the hour (spec 019, decision 34); the optional
   reason (maximum 500 characters) MUST be logged by Odoo's cancellation as an internal note. The approvers MUST be
   told by Odoo also when she gives no reason.
 - **FR-013**: Approval, refusal and second approval MUST stay in the native Time Off app; the
@@ -338,8 +337,8 @@ disappears from the form and that the balance method returns the chosen type's b
 - **SC-002**: 100 % of the security tests of this spec pass: no access to another employee's
   request (404 on detail, withdraw, cancel), no data for a customer portal user, redirect for an
   anonymous visitor, and access errors for JSON-RPC on the three time off models.
-- **SC-003**: The balance shown on the portal equals the "available" amount of the native Time Off
-  dashboard for the same employee and type in 100 % of the tested cases (allocation only, allocation
+- **SC-003**: The balance shown on the portal equals the days that are left after the approved requests in the native Time Off
+  app, with the pending days named below it (spec 019, decision 14), for the same employee and type in 100 % of the tested cases (allocation only, allocation
   with approved and pending requests).
 - **SC-004**: The duration preview equals the duration stored on the created request in 100 % of
   the tested cases (full days, half day, authorization, non-working days inside the range).
