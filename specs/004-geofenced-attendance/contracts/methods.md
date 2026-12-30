@@ -123,7 +123,7 @@ the user's language):
     "location_names": [str],       # names of the allowed locations, for the info line (the same)
     "today_rows": [row],
     "today_total": str,            # sum of worked_hours dated today as "H:MM" (format_duration without the leading zero, G-L1-121)
-    "month_label": str, "month_total": str, "previous_month_label": str, "previous_month_total": str, "has_history": bool,
+    "month_label": str, "month_total": str, "has_history": bool,
     "can_check_in": bool, "refusal": str | False, "missed": [str], "confirm_check_out": bool,  # these eight: spec 018 §12.4
     "weeks": [{"label": str, "dates": str, "total": str, "days": [{"date": str, "total": str | False, "rows": [row],
                "status": str | False, "tone": "off" | "free" | "absent" | False, "absences": [str]}]}],

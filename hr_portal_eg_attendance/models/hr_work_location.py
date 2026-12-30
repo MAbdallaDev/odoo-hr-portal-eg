@@ -12,8 +12,13 @@ class HrWorkLocation(models.Model):
         readonly=False,
         precompute=True,
     )
-    hpe_latitude = fields.Float(string="Latitude", digits=(10, 7), default=0.0)
-    hpe_longitude = fields.Float(string="Longitude", digits=(10, 7), default=0.0)
+    # Every internal user can read work locations; where they are is for HR only
+    hpe_latitude = fields.Float(
+        string="Latitude", digits=(10, 7), default=0.0, groups="hr.group_hr_user"
+    )
+    hpe_longitude = fields.Float(
+        string="Longitude", digits=(10, 7), default=0.0, groups="hr.group_hr_user"
+    )
     hpe_radius_m = fields.Integer(string="Allowed radius (m)", default=150)
     hpe_max_accuracy_m = fields.Integer(
         string="Maximum accuracy (m)",

@@ -9,6 +9,7 @@
     "depends": ["hr_portal_eg", "hr_attendance"],
     "data": [
         "security/ir.model.access.csv",
+        "security/ir_rules.xml",
         "data/ir_cron_data.xml",
         "views/hr_work_location_views.xml",
         "views/hr_employee_views.xml",

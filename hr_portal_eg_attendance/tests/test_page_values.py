@@ -168,8 +168,6 @@ class TestPageValues(HpeAttendanceCommon):
         )
         self.assertEqual(values["month_label"], "December 2026")
         self.assertEqual(values["month_total"], "6:00")
-        self.assertEqual(values["previous_month_label"], "November 2026")
-        self.assertEqual(values["previous_month_total"], "5:00")
         self.assertEqual(values["today_total"], "2:00")
 
     @freeze_time(NOW)

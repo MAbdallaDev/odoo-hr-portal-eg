@@ -469,12 +469,10 @@ class HrEmployee(models.Model):
         today = self._hpe_today()
         status = self._hpe_attendance_status()
         first = today.replace(day=1)
-        previous_last = first - DAY
-        previous_first = previous_last.replace(day=1)
         periods = employee._hpe_attendance_periods(today)
         attendances = employee.env["hr.attendance"].search(
             Domain("employee_id", "=", self.id)
-            & Domain("date", ">=", min(previous_first, periods[-1][1]))
+            & Domain("date", ">=", periods[-1][1])
             & Domain("date", "<=", today),
             order="check_in desc, id desc",
             limit=HPE_PAGE_ROW_LIMIT,
@@ -560,10 +558,6 @@ class HrEmployee(models.Model):
             "today_total": _hpe_hours_text(hours_by_day.get(today, 0.0)),
             "month_label": format_date(env, first, date_format="LLLL yyyy"),
             "month_total": month_hours(first, today),
-            "previous_month_label": format_date(
-                env, previous_first, date_format="LLLL yyyy"
-            ),
-            "previous_month_total": month_hours(previous_first, previous_last),
             "has_history": bool(employee.last_attendance_id),
             "weeks": weeks,
         }

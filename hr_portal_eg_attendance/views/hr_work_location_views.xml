@@ -17,6 +17,7 @@
           />
                     <button
             name="action_hpe_open_map"
+            groups="hr.group_hr_user"
             type="object"
             string="Open in map"
             class="btn btn-link"

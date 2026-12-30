@@ -5,7 +5,7 @@ from datetime import date, datetime, time, timedelta
 import pytz
 from psycopg2 import OperationalError
 
-from odoo import models
+from odoo import SUPERUSER_ID, models
 from odoo.exceptions import UserError
 from odoo.tools import SQL, date_utils, float_compare, formatLang
 from odoo.tools.misc import format_date
@@ -436,8 +436,15 @@ class HrEmployee(models.Model):
         }
 
     def _hpe_leave_can_withdraw(self, leave):
-        """A request nobody approved yet, that has not started."""
-        return leave.state == "confirm" and leave.request_date_from >= self._hpe_today()
+        """A request nobody approved yet, that has not started.
+
+        A type for past days (sick leave) has started when it is asked for: there a
+        wrong request can be taken back until somebody approves it.
+        """
+        return leave.state == "confirm" and bool(
+            leave.request_date_from >= self._hpe_today()
+            or leave.holiday_status_id.hpe_past_days
+        )
 
     def _hpe_leave_can_cancel(self, leave):
         """A request with an approval, that has not started."""
@@ -1231,6 +1238,10 @@ class HrEmployee(models.Model):
             return False
         if not self._hpe_leave_can_withdraw(leave):
             raise self._hpe_leave_locked_error()
+        if leave.request_date_from < self._hpe_today():
+            # Odoo lets only HR delete a request for past days; the owner, the state and
+            # the type are checked above
+            leave = leave.with_user(SUPERUSER_ID)
         try:
             # An approval or a second click at the same moment changes the same row:
             # PostgreSQL refuses the later one, and Odoo runs it again from the start.

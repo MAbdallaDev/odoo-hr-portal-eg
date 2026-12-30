@@ -153,7 +153,6 @@
 
     <template id="portal_hpe_time_off_new" name="ESS: Request Time Off">
         <t t-call="hr_portal_eg.portal_hpe_layout">
-            <t t-set="not_needed">Not needed</t>
             <t t-set="is_half" t-value="form.get('leave_length') == 'half'" />
             <section class="o_hpe_time_off o_hpe_narrow">
 <div class="o_hpe_title_bar">
@@ -202,7 +201,7 @@
                       t-att-data-unit="leave_type['request_unit']"
                       t-att-data-first-day="leave_type['first_day']"
                       t-att-data-support="'1' if leave_type['support_document'] else '0'"
-                      t-att-data-balance="leave_type['available_text'] or not_needed"
+                      t-att-data-balance="leave_type['available_text']"
                       t-att-selected="'selected' if form.get('holiday_status_id') == str(leave_type['id']) else None"
                       t-out="leave_type['name']"
                     />

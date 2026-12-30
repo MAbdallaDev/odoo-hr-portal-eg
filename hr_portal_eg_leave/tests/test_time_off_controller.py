@@ -291,7 +291,8 @@ class TestTimeOffTemplates(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
         self.assertEqual(option.get("data-balance"), "10 days")
         self.assertEqual(option.get("data-unit"), "day")
         [option] = self._tree(self.NEW).xpath(f"//option[@value='{self.type_doc.id}']")
-        self.assertEqual(option.get("data-balance"), "Not needed")
+        # No balance: the script hides the field
+        self.assertFalse(option.get("data-balance"))
         self.assertEqual(option.get("data-support"), "1")
 
     def test_form_has_no_employee_or_state_field(self):

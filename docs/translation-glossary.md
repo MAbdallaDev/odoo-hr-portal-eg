@@ -135,7 +135,7 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Half day / Full day | نصف يوم / يوم كامل | |
 | Authorization | إذن | Short absence in hours. "Request authorization": طلب إذن |
 | Left this month | المتبقي لك هذا الشهر | Hours of authorizations; another month: المتبقي لك في %(month)s |
-| Available balance | الرصيد المتاح | "Not needed": غير مطلوب |
+| Available balance | الرصيد المتاح | |
 | Reason | السبب | |
 | Supporting document | مستند داعم | |
 | Documents | المستندات | |

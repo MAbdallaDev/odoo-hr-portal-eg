@@ -182,6 +182,10 @@ their English or Arabic form from the language of the page until T008. Tests are
   Covers: C-52 to C-54. The findings that change a rule wait for the maintainer (C-55).
   Evidence: 2026-12-30. All 1,427 tests of the three addons in six parts: 2 failed (the shape of a row, one Arabic term), corrected, their classes ran again with 0 failed. Pager,
   double click, console, labels of HR tried in Chrome; seven number settings refuse values out of range. Not tried: real phones, password change, public holidays, flexible schedules.
+- [X] T031 The maintainer's answers to the findings: work locations by company, coordinates for HR, withdrawing sick leave for past days, two texts gone.
+  Covers: C-56, decisions 26 to 28. F-6 and F-9 stay open (C-55).
+  Evidence: 2026-12-30. All 1,430 tests of the three addons in six parts: 1 failed (it looked for the removed line), corrected, its class ran again with 0 failed. The rights and the
+  withdrawal tried on the demo database as hala, karim and mostafa.
 
 ## Phase 4: After 018
 

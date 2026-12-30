@@ -233,7 +233,7 @@ class TestPreviewScript(HpeLeaveHttpCommon):
                 )
                 for state in seen["states"]
             ],
-            [(False, ""), (True, "10 days"), (True, "Not needed"), (False, "")],
+            [(False, ""), (True, "10 days"), (False, ""), (False, "")],
         )
 
     def test_balance_of_the_dates_replaces_the_one_of_today(self):

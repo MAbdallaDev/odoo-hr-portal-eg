@@ -132,8 +132,10 @@ except the one of the session. It has no `ir.actions.report` record, so the gene
 |---|---|---|---|---|---|
 | `base.group_user` | 1 | 0 | 0 | 0 | native `hr/security/ir.model.access.csv:16` |
 | `hr.group_hr_manager` (so `group_hpe_manager`) | 1 | 1 | 1 | 1 | native `:17` |
-| `group_hpe_officer` | 1 | 1 | 1 | 0 | **new** `hr_portal_eg_attendance`: officers configure geofences and type the Arabic name (with the core addon alone only HR managers do: G-L1-134) |
+| `group_hpe_officer` | 1 | 1 | 1 | 0 | **new** `hr_portal_eg_attendance`: officers configure geofences and type the Arabic name (with the core addon alone only HR managers do: G-L1-134); rule `rule_hr_work_location_hpe_officer_company`: own companies only (spec 019, decision 26) |
 | `group_hpe_employee` | 0 | 0 | 0 | 0 | no row |
+
+`hpe_latitude` and `hpe_longitude` have `groups="hr.group_hr_user"` (spec 019, decision 27).
 
 Constraints (spec 004): latitude in [-90, 90], longitude in [-180, 180], radius and maximum
 accuracy positive and bounded. Portal read path: allowed locations computed inside the check-in

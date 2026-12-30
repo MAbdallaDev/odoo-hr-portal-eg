@@ -210,9 +210,6 @@
 </ul>
 <div class="o_hpe_week_total"><div>Total</div><strong t-out="week['total']" /></div>
 </div>
-<div class="o_hpe_week_total text-muted"><span
-                      t-out="hpe_att['previous_month_label']"
-                    /><span t-out="hpe_att['previous_month_total']" /></div>
 </div>
                                 <t t-else="">
                                     <t t-call="hr_portal_eg.portal_hpe_empty_state">

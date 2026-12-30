@@ -280,7 +280,8 @@ disappears from the form and that the balance method returns the chosen type's b
   the type requires it. An attached document MUST be validated (maximum 10 MB, PDF, JPEG, PNG or WEBP
   detected from the content) and stored as an attachment of the new request, linked by the server.
 - **FR-011**: The employee MUST be able to withdraw (delete) her own request only when it is in
-  state `confirm` and its start date is today or later in her timezone.
+  state `confirm` and its start date is today or later in her timezone. A type that can be requested for past days
+  (sick leave) can be withdrawn after its start too, until somebody approves it (spec 019, decision 28).
 - **FR-012**: The employee MUST be able to cancel her own request only when it is in state
   `validate1` or `validate` and its start date is today or later in her timezone; the optional
   reason (maximum 500 characters) MUST be logged by Odoo's cancellation as an internal note. The approvers MUST be

@@ -360,8 +360,10 @@ class TestAttendanceTemplate(HpeAttendancePageMixin, HpeAttendanceHttpCommon):
         self.assertEqual(newer.get("aria-label"), "Next week")
         self.assertEqual(newer.get("aria-disabled"), "true")
         text = section.text_content()
-        for label in ("This week", "Last week", "November 2026", "Wednesday 16"):
+        for label in ("This week", "Last week", "Wednesday 16"):
             self.assertIn(label, text)
+        # The total of last month looked like a part of every week
+        self.assertNotIn("November 2026", text)
 
     def test_value_of_month_is_not_shown(self):
         self._hpe_login("hpe_emp_a")

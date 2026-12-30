@@ -46,7 +46,6 @@ GLOSSARY = {
     "Manager": "المدير",
     "Maximum Upload Size": "الحد الأقصى لحجم الملف",
     "My Profile": "ملفي الشخصي",
-    "Not needed": "غير مطلوب",
     "Pending": "قيد الموافقة",
     "Portal Access": "الدخول إلى البوابة",
     "Reason": "السبب",

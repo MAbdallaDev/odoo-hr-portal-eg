@@ -2,6 +2,7 @@ from contextlib import closing
 from datetime import timedelta
 from unittest.mock import patch
 
+from freezegun import freeze_time
 from psycopg2.errors import SerializationFailure
 
 from odoo import Command
@@ -142,6 +143,20 @@ class TestWithdraw(HpeLeaveActionMixin, HpeLeaveTwoTransactionsMixin, HpeLeaveCo
             self._assert_locked(self._withdraw, leave)
         with self._today_is(self._hpe_day(0)):
             self.assertIs(self._withdraw(leave.id), True)
+
+    def test_withdraw_past_days_of_a_type_that_allows_them(self):
+        """Sick leave is asked for afterwards: a wrong request can be taken back."""
+        self.type_free.hpe_past_days = 7
+        leave = self._leave()
+        # The real clock too: Odoo itself refuses to delete what is in the past
+        with freeze_time(f"{self._hpe_day(2)} 09:00:00"):
+            for state in ("validate1", "validate", "refuse"):
+                with self.subTest(state=state):
+                    leave.sudo().write({"state": state})
+                    self._assert_locked(self._withdraw, leave)
+            leave.sudo().write({"state": "confirm"})
+            self.assertIs(self._withdraw(leave.id), True)
+        self.assertFalse(leave.exists())
 
     def test_withdraw_native_unlink_refusal_is_mapped(self):
         """The controller answers after the error, so nothing may stay behind."""
