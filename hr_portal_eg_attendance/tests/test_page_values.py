@@ -60,10 +60,34 @@ class TestPageValues(HpeAttendanceCommon):
         self.assertEqual(values["today_rows"], [])
         self.assertEqual(values["today_total"], "0:00")
         self.assertEqual(values["month_total"], "0:00")
-        self.assertIs(values["has_history"], False)
+        self.assertIs(values["has_history"], True)
         for week in values["weeks"]:
             self.assertFalse(any(day["rows"] for day in week["days"]))
             self.assertEqual(week["total"], "0:00")
+
+    @freeze_time(NOW)
+    def test_days_are_shown_before_the_first_check_in(self):
+        before = self._values()["weeks"]
+        self.assertEqual(before[0]["days"][0]["status"], "Not checked in")
+        self.assertEqual(before[0]["days"][1]["status"], "No attendance")
+        # The first check-in changes the line of its day, not which days are shown
+        self._attend(self.employee_a, "2026-12-16 06:00:00", 1)
+        after = self._values()["weeks"]
+        self.assertEqual(
+            [[day["date"] for day in week["days"]] for week in before],
+            [[day["date"] for day in week["days"]] for week in after],
+        )
+
+    @freeze_time(NOW)
+    def test_no_history_without_a_day_of_work(self):
+        # The first day of this employee is a day off
+        self.employee_a.sudo().version_id.resource_calendar_id.attendance_ids.filtered(
+            lambda line: line.dayofweek == str(TODAY.weekday())
+        ).unlink()
+        self.employee_a.sudo().version_id.date_version = TODAY
+        values = self._values()
+        self.assertEqual(values["weeks"], [])
+        self.assertIs(values["has_history"], False)
 
     @freeze_time(NOW)
     def test_can_punch_false_without_location(self):
@@ -422,7 +446,6 @@ class TestPageValues(HpeAttendanceCommon):
         self.assertEqual(values["today_rows"], [])
         self.assertEqual(values["today_total"], "0:00")
         self.assertEqual(values["month_total"], "0:00")
-        self.assertIs(values["has_history"], False)
         self.assertFalse(
             any(day["rows"] for week in values["weeks"] for day in week["days"])
         )

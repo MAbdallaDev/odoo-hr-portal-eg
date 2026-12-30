@@ -674,11 +674,6 @@ msgstr ""
 
 #. module: hr_portal_eg_attendance
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
-msgid "You have no attendance yet. Press Check in to start."
-msgstr ""
-
-#. module: hr_portal_eg_attendance
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
 msgid "Your check-ins will be shown here."
 msgstr ""
 

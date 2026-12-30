@@ -317,14 +317,30 @@ class TestAttendanceTemplate(HpeAttendancePageMixin, HpeAttendanceHttpCommon):
         self.assertIn("No work location is set for you. Please contact HR.", section)
         self.assertNotIn("o_hpe_punch", section)
 
-    def test_no_attendance_shows_empty_history(self):
+    def test_days_without_any_attendance(self):
+        self.employee_a.version_id.date_version = date(2026, 1, 1)
+        with patch.object(
+            type(self.env["hr.employee"]),
+            "_hpe_today",
+            lambda employee: date(2026, 12, 16),
+        ):
+            self._hpe_login("hpe_emp_a")
+            section = self._section()
+        self.assertIn("o_hpe_weeks", section)
+        self.assertIn("o_hpe_week_move", section)
+        self.assertIn("Tuesday 15 December", section)
+        self.assertNotIn("No attendance yet", section)
+
+    def test_empty_history_without_a_day_of_work(self):
+        # Hired today, on a day off
+        employee = self.employee_a
+        today = employee._hpe_today()
+        other_day = str((today.weekday() + 1) % 7)
+        employee.resource_calendar_id = self._hpe_schedule([(other_day, 8, 16)])
+        employee.version_id.date_version = today
         self._hpe_login("hpe_emp_a")
         section = self._section()
-        self.assertIn("You have no attendance yet. Press Check in to start.", section)
-        # Without the button the page does not name it
-        self.employee_a.work_location_id = False
-        section = self._section()
-        self.assertNotIn("Press Check in", section)
+        self.assertIn("No attendance yet", section)
         self.assertIn("Your check-ins will be shown here.", section)
         self.assertNotIn("o_hpe_weeks", section)
         self.assertNotIn("o_hpe_week_move", section)
@@ -346,7 +362,7 @@ class TestAttendanceTemplate(HpeAttendancePageMixin, HpeAttendanceHttpCommon):
             self._hpe_login("hpe_emp_a")
             section = self._section()
         self.assertIn('class="table table-sm mb-0"', section)
-        self.assertNotIn("You have no attendance yet.", section)
+        self.assertNotIn("No attendance yet", section)
         section = html.fromstring(section + "</section>")
         for name in ("o_hpe_week", "o_hpe_week_title"):
             with self.subTest(name=name):

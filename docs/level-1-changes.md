@@ -115,6 +115,7 @@ Built in [spec 019](../specs/019-dark-mode/spec.md) (decisions 7 to 12, tasks T0
 | C-58 | A new working schedule, such as the hours of Ramadan | An approved authorization stayed outside the working hours; half a day moved without a word | The authorization is refused with the reason; half a day says its hours before and after; the README has the steps for HR | done |
 | C-59 | Review of the business rules | An authorization could be cancelled after it was used and split to fill a day; a request without an answer waited for ever; casual leave not for yesterday; a day that ended at a customer had no hours; positions kept for ever | Decisions 34 to 41 of spec 019 | done |
 | C-60 | The hours of Ramadan for the whole company | One employee at a time | "Change Working Hours" in the menu of the portal: one window for all employees, with the last day | done |
+| C-61 | The days are on the attendance page before the first check-in | "No attendance yet" until the first check-in, then all the days at once | The days are always there. "No attendance yet" only for somebody whose first day is a day off | done |
 
 ## Order
 

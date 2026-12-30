@@ -202,6 +202,10 @@ their English or Arabic form from the language of the page until T008. Tests are
   failures: five old tests of rules that changed, and time off over the first day of new hours, where Odoo stops with an error (decision 43). The window was tried on
   the demo: 5 of 6 employees changed for March 2027, one had the hours already, the old hours are back after the last day. Not tried by hand: the split of decision
   43 and a check-out away from the work location; both have tests.
+- [X] T035 The days are on the attendance page before the first check-in; "No attendance yet" only without a day to show.
+  Covers: C-61, decision 23.
+  Evidence: 2026-12-30. Attendance and time off in eight parts and 37 tests on the demo data: 1 failed (a new test with a schedule without fixed hours), corrected, its
+  class ran again with 0 failed.
 
 ## Phase 4: After 018
 

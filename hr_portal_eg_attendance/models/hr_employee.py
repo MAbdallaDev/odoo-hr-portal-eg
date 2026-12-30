@@ -573,7 +573,8 @@ class HrEmployee(models.Model):
             "today_total": _hpe_hours_text(hours_by_day.get(today, 0.0)),
             "month_label": format_date(env, first, date_format="LLLL yyyy"),
             "month_total": month_hours(first, today),
-            "has_history": bool(employee.last_attendance_id),
+            # Also before the first check-in: days without attendance are days too
+            "has_history": bool(weeks),
             "weeks": weeks,
         }
 
