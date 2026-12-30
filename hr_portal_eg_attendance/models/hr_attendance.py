@@ -73,7 +73,7 @@ class HrAttendance(models.Model):
     )
 
     hpe_out_external = fields.Boolean(
-        string="External work",
+        string="Off-site check-out",
         readonly=True,
         copy=False,
         groups=ATTENDANCE_OFFICER,

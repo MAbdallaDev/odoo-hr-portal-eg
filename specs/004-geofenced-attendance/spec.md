@@ -299,7 +299,7 @@ remain.
 - Refused attempts are not stored (privacy, constitution VII); HR sees only accepted attendances
   (gap G-L1-043).
 - The check-out was subject to the same geofence as the check-in (gap G-L1-044). Since decision 41 of spec 019 a check-out from another place is
-  accepted and marked "External work".
+  accepted and marked "Off-site check-out".
 - "This week" starts on the first day of the week of the employee's language settings
   (`res.lang.week_start`) in the employee's timezone.
 - `hr_homeworking`, if installed, is not consulted; only work locations decide (G-GEN-013).

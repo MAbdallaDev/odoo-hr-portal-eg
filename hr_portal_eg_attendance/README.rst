@@ -23,8 +23,8 @@ HR gives each work location a centre, a radius and a maximum accuracy
 (Employees > Employee Portal > Work Locations). The server accepts a check-in only
 when the position is inside the radius of an allowed work location, accurate enough
 and fresh (at most 120 seconds old). A check-out from another place is accepted and
-marked "External work", because a day can end at a customer: Attendances > filter
-"External work" finds these days, with the distance to the nearest location.
+marked "Off-site check-out", because a day can end at a customer: Attendances > filter
+"Off-site check-out" finds these days, with the distance to the nearest location.
 
 When a check-in is possible:
 

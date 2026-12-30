@@ -87,8 +87,7 @@ class HrEmployee(models.Model):
             "checked_in": self.env._("You are checked in at %(location)s."),
             "checked_out": self.env._("You are checked out."),
             "checked_out_external": self.env._(
-                "You are checked out away from your work location. HR sees it as "
-                "external work."
+                "You are checked out away from your work location. HR can see this."
             ),
             "invalid_action": self.env._("This action is not valid."),
             "invalid_position": self.env._(
@@ -334,7 +333,7 @@ class HrEmployee(models.Model):
         # HR reads the stored location in the backend: the normal name, no translation.
         geo_information = {
             "mode": "hpe_portal",
-            "location": "External work" if external else matched.name,
+            "location": "Off-site" if external else matched.name,
             "latitude": values["latitude"],
             "longitude": values["longitude"],
             "ip_address": ip_address if isinstance(ip_address, str) else False,

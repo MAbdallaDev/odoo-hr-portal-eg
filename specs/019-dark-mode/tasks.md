@@ -195,7 +195,7 @@ their English or Arabic form from the language of the page until T008. Tests are
   Evidence: 2026-12-30. The core addon 628 tests and attendance 375 tests, 0 failed. Time off: 450 tests, 4 failures in 3 new or changed tests, corrected, all 450 ran again with
   0 failed; 37 tests on the demo data, 0 failed. Tried in Odoo with a schedule for March made and given to an employee by hand: half a day moved from 12:00-16:00 to 14:00-18:00,
   an authorization 08:00-10:00 was refused, one from 14:00 to 16:00 stayed.
-- [X] T034 The review of the business rules: one authorization a day, requests that nobody answered are closed, check-out as "External work", one window for new
+- [X] T034 The review of the business rules: one authorization a day, requests that nobody answered are closed, "Off-site check-out", one window for new
   working hours of many employees, time off over the first day of new hours; the internal talk of the specs reworded.
   Covers: C-59, C-60, decisions 29 and 34 to 43.
   Evidence: 2026-12-30. Core 639, attendance 380 and time off 457 tests in seven parts, 0 failed; 37 tests on the demo data, 0 failed. The first full run had 6

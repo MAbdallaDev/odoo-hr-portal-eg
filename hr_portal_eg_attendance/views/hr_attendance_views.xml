@@ -69,7 +69,7 @@
           domain="['|', '&amp;', ('out_mode', '=', 'technical'), ('in_mode', '!=', 'technical'), '&amp;', ('check_out', '=', False), ('date', '&lt;', 'today')]"
         />
                 <filter
-          string="External work"
+          string="Off-site check-out"
           name="hpe_out_external"
           domain="[('hpe_out_external', '=', True)]"
         />

@@ -150,14 +150,14 @@ class TestCheckDecision(HpeAttendanceCommon):
         )
         self.assertEqual(result["location_name"], "Cairo HQ Test")
 
-    def test_check_out_far_away_is_external_work(self):
+    def test_check_out_far_away_is_marked(self):
         """A day can end at a customer: accepted, and marked for HR."""
         self.assertTrue(self._hpe_check(self.employee_a)["ok"])
         lat = self._hpe_offset_lat(CAIRO[0], 900)
         result = self._hpe_check(self.employee_a, action="check_out", lat=lat)
         self.assertEqual((result["ok"], result["state"]), (True, "checked_out"))
         self.assertEqual(result["code"], "checked_out_external")
-        self.assertIn("external work", result["message"])
+        self.assertIn("away from your work location", result["message"])
         self.assertIs(result["location_name"], False)
         attendance = self._attendances()
         self.assertTrue(attendance.check_out and attendance.hpe_out_external)

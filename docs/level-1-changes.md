@@ -119,6 +119,7 @@ Built in [spec 019](../specs/019-dark-mode/spec.md) (decisions 7 to 12, tasks T0
 | C-62 | The question before a check-out says when an authorization needs none | "For an authorization you do not need to check out": wrong for one at the end of the day, after which nobody comes back | "If you are out on an authorization and will come back today, do not check out." | done |
 | C-63 | A location older than two minutes is refused with words that say what happened | "Your location is too old. Please try again." reads as if the place itself were wrong | "Your device sent an old reading of your location, so nothing was recorded. Please try again." The limit of two minutes stays | done |
 | C-64 | No cards with hours on the attendance page | "Today 0:25" and "December 2026 0:25": not clear, and the first is in the table below | Both removed; each week keeps its total | done |
+| C-65 | A check-out away from the work location says that it is the check-out | "External work" beside the location of the check-in: reads as one thing | "Off-site check-out" (انصراف من خارج الموقع) for the employee and HR | done |
 
 ## Order
 

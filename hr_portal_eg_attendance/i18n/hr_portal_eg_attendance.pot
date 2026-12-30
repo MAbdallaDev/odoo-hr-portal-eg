@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 23:00+0000\n"
-"PO-Revision-Date: 2026-12-30 23:00+0000\n"
+"POT-Creation-Date: 2026-12-30 23:09+0000\n"
+"PO-Revision-Date: 2026-12-30 23:09+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -258,13 +258,6 @@ msgid ""
 msgstr ""
 
 #. module: hr_portal_eg_attendance
-#: model:ir.model.fields,field_description:hr_portal_eg_attendance.field_hr_attendance__hpe_out_external
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.hr_attendance_view_filter_hpe
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
-msgid "External work"
-msgstr ""
-
-#. module: hr_portal_eg_attendance
 #: model:ir.model.fields,field_description:hr_portal_eg_attendance.field_hr_employee__hpe_extra_work_location_ids
 msgid "Extra allowed work locations"
 msgstr ""
@@ -400,6 +393,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
 msgid "Not checked in"
+msgstr ""
+
+#. module: hr_portal_eg_attendance
+#: model:ir.model.fields,field_description:hr_portal_eg_attendance.field_hr_attendance__hpe_out_external
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.hr_attendance_view_filter_hpe
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
+msgid "Off-site check-out"
 msgstr ""
 
 #. module: hr_portal_eg_attendance
@@ -633,9 +633,7 @@ msgstr ""
 #. module: hr_portal_eg_attendance
 #. odoo-python
 #: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
-msgid ""
-"You are checked out away from your work location. HR sees it as external "
-"work."
+msgid "You are checked out away from your work location. HR can see this."
 msgstr ""
 
 #. module: hr_portal_eg_attendance

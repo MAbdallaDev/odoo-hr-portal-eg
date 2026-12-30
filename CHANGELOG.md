@@ -66,7 +66,7 @@ The first release: level 1, the addons `hr_portal_eg`, `hr_portal_eg_attendance`
   or time off.
 - `hr_portal_eg_attendance`: one check-in and one check-out a day, in the timezone of the employee; the page asks before the check-out.
   Check-in is possible from 60 minutes before work until its end, on a working day, in the main and in the second schedule. Days off,
-  public holidays and approved time off are refused with the reason. A check-out away from the work location is accepted and marked "External work". Check-out has no limit at the end of the day. Two company settings:
+  public holidays and approved time off are refused with the reason. A check-out away from the work location is accepted and marked "Off-site check-out". Check-out has no limit at the end of the day. Two company settings:
   "Check-in before work (minutes)" (0 to 720) and "Several check-ins a day" (off).
 - `hr_portal_eg_attendance`: a forgotten check-out does not block the new day. The employee sees which day it is; with the next accepted
   check-in the old attendance ends without hours and with a note, until HR types the real time. HR finds these days with the filter

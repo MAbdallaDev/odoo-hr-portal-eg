@@ -121,7 +121,7 @@
                                                 <div
                           t-if="row['external']"
                           class="small text-muted"
-                        >External work</div>
+                        >Off-site check-out</div>
                                             </td>
                                         </tr>
                                     </tbody>
@@ -176,7 +176,7 @@
 <t t-if="len(day['rows']) > 1 and row['hours']"> · <t t-out="row['hours']" /></t>
 <t t-if="row['location']"> · <bdi t-out="row['location']" /></t>
 <t t-if="row['external']"> · </t>
-<t t-if="row['external']">External work</t>
+<t t-if="row['external']">Off-site check-out</t>
 </div>
 <div t-if="day['absences']" class="o_hpe_day_line" t-out="', '.join(day['absences'])" />
 </div>
