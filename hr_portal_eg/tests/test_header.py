@@ -37,7 +37,7 @@ class HpeHeaderMixin:
         super().setUpClass()
         cls._hpe_setup_base()
         cls._hpe_access_setup()
-        cls.company_a.name = "Nile Heights Developments"
+        cls.company_a.name = "Nile Harbour Developments"
         cls.company_b.name = "Red Sea Trading"
         cls.user_no_access = cls._hpe_new_user("hpe_no_access", "base.group_portal")
         cls.employee_no_access = cls._hpe_new_employee(
@@ -274,7 +274,7 @@ class TestHeaderBrand(HpeHeaderPageMixin, HpeAccessHttpCommon):
         # The name stands beside it: a screen reader must not read it twice.
         self.assertEqual(image.get("alt"), "")
         [name] = self._by_class(brand, "o_hpe_brand_name")
-        self.assertEqual(name.text_content().strip(), "Nile Heights Developments")
+        self.assertEqual(name.text_content().strip(), "Nile Harbour Developments")
         self.assertFalse(self._by_class(brand, "o_hpe_brand_mark"))
 
     def test_company_without_logo(self):
@@ -283,7 +283,7 @@ class TestHeaderBrand(HpeHeaderPageMixin, HpeAccessHttpCommon):
 
         header = self._header("/my/ess")
 
-        self.assertBrandWithInitials(header, "NH", "Nile Heights Developments")
+        self.assertBrandWithInitials(header, "NH", "Nile Harbour Developments")
         page = self.url_open("/my/ess").text
         self.assertNotIn("Your logo", page)
         self.assertNotIn("/logo.png", page)
@@ -294,7 +294,7 @@ class TestHeaderBrand(HpeHeaderPageMixin, HpeAccessHttpCommon):
         for url in self.PAGES:
             with self.subTest(url=url):
                 self.assertBrandWithInitials(
-                    self._header(url), "NH", "Nile Heights Developments"
+                    self._header(url), "NH", "Nile Harbour Developments"
                 )
 
     def test_photo_or_icon_on_every_page(self):
@@ -326,7 +326,7 @@ class TestHeaderBrand(HpeHeaderPageMixin, HpeAccessHttpCommon):
         for url in ("/my", "/my/security"):
             with self.subTest(url=url):
                 self.assertBrandWithInitials(
-                    self._header(url), "NH", "Nile Heights Developments"
+                    self._header(url), "NH", "Nile Harbour Developments"
                 )
 
     def test_brand_for_internal_employee(self):
@@ -335,7 +335,7 @@ class TestHeaderBrand(HpeHeaderPageMixin, HpeAccessHttpCommon):
         self._hpe_login("hpe_plain")
 
         self.assertBrandWithInitials(
-            self._header("/my"), "NH", "Nile Heights Developments"
+            self._header("/my"), "NH", "Nile Harbour Developments"
         )
 
     def test_brand_for_customer(self):
@@ -345,7 +345,7 @@ class TestHeaderBrand(HpeHeaderPageMixin, HpeAccessHttpCommon):
             for url in ("/my", "/my/security"):
                 with self.subTest(login=login, url=url):
                     self.assertBrandWithInitials(
-                        self._header(url), "NH", "Nile Heights Developments"
+                        self._header(url), "NH", "Nile Harbour Developments"
                     )
                     self.assertNotIn("Your logo", self.url_open(url).text)
 
@@ -354,7 +354,7 @@ class TestHeaderBrand(HpeHeaderPageMixin, HpeAccessHttpCommon):
         self._hpe_login("hpe_customer")
 
         self.assertBrandWithInitials(
-            self._header("/my"), "NH", "Nile Heights Developments"
+            self._header("/my"), "NH", "Nile Harbour Developments"
         )
 
         self.user_customer.company_id = self.company_b
@@ -807,8 +807,8 @@ class TestHeaderSecurity(HpeHeaderPageMixin, HpeAccessHttpCommon):
 
     def test_no_foreign_name_in_header(self):
         people = {
-            "hpe_emp_a": ("HPE Employee A", "Nile Heights Developments"),
-            "hpe_emp_b": ("HPE Employee B", "Nile Heights Developments"),
+            "hpe_emp_a": ("HPE Employee A", "Nile Harbour Developments"),
+            "hpe_emp_b": ("HPE Employee B", "Nile Harbour Developments"),
             "hpe_emp_c": ("HPE Employee C", "Red Sea Trading"),
         }
         texts = {text for pair in people.values() for text in pair}

@@ -309,7 +309,7 @@ class TestAccountFooter(HpeAccountMixin, HpeAccessHttpCommon):
         [footer] = page.xpath("//footer[@id='bottom']")
         return footer
 
-    def assertOneLine(self, footer, company="Nile Heights Developments"):
+    def assertOneLine(self, footer, company="Nile Harbour Developments"):
         [copyright_block] = footer.find_class("o_footer_copyright")
         self.assertIn("o_hpe_footer", _classes(copyright_block))
         self.assertEqual(_text(copyright_block), f"© {company} · Powered by")
