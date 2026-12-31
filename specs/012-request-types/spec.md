@@ -6,14 +6,14 @@
 
 **Status**: Draft
 
-**Input**: User description: "Level 3, release 1.2. Replace the Enterprise Approvals app on
+**Input**: User description: "Release 3.0. Replace the Enterprise Approvals app on
 Community with a configurable request catalog. HR officers define request categories and request
 types (name, short description, icon or image, company, eligibility, a fixed set of fields each set
 to required / optional / hidden with overridable labels, attachment rules, ordered approval steps,
 an optional fulfilment team and a cancel policy). Employees never get access to the configuration;
 the portal reads it through narrow methods. Demo types for the brief §13 personas."
 
-Addon: `hr_portal_eg_request` (new, level 3). Related specs: 013 (submission), 014 (approval
+Addon: `hr_portal_eg_request` (new, release 3.0). Related specs: 013 (submission), 014 (approval
 engine), 015 (fulfilment), 016 and 017 (behaviour types). Gaps: `docs/gaps/L3.md`.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -26,7 +26,7 @@ icon, and sets which of the eight standard fields the employee form shows: the d
 location are required, the description is required with the label "Purpose of the trip", the other
 fields are hidden. She saves, and the type is ready for the catalog.
 
-**Why this priority**: without request types there is no catalog; every other level 3 story
+**Why this priority**: without request types there is no catalog; every other release 3.0 story
 depends on this configuration.
 
 **Independent Test**: create a type with mixed field modes and label overrides as an HR officer,
@@ -306,7 +306,7 @@ exist with the configuration above.
   Hala (G-L3-002).
 - The backend menu is a new root menu "Requests" because approvers who are not HR officers must
   reach it; integrating it under a core portal menu is G-L3-004.
-- Types of the KSA demo company are not part of the demo catalog in 1.2 because no approver persona
+- Types of the KSA demo company are not part of the demo catalog in 3.0 because no approver persona
   of that company is defined (G-L3-003).
 
 ## Out of Scope
@@ -316,7 +316,7 @@ exist with the configuration above.
   configuration is used instead (G-L3-008).
 - Unanimous or majority group approval, parallel steps, delegation (G-L3-006, G-L3-020).
 - Linking the item field to products (G-L3-001).
-- Any Enterprise Approvals integration (level 4).
+- Any Enterprise Approvals integration (later).
 
 ## Gaps
 

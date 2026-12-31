@@ -297,7 +297,10 @@ class TestProfileAccess(HpeProfileHttpCommon):
         )
         self.assertEqual(
             {row.name for row in access_data},
-            {"access_hr_portal_access_wizard_officer"},
+            {
+                "access_hr_portal_access_wizard_officer",
+                "access_hr_schedule_change_wizard_manager",
+            },
         )
         rule_data = self.env["ir.model.data"].search(
             [("module", "=", "hr_portal_eg"), ("model", "=", "ir.rule")]
@@ -307,6 +310,7 @@ class TestProfileAccess(HpeProfileHttpCommon):
             {
                 "rule_hr_portal_access_wizard_company",
                 "rule_hr_portal_access_wizard_own",
+                "rule_hr_schedule_change_wizard",
             },
         )
 

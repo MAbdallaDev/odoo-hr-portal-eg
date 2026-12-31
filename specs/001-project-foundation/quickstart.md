@@ -1,6 +1,6 @@
 # Quickstart: Project foundation
 
-Run in WSL Ubuntu from the repository root. Nothing here installs system packages.
+Run on Ubuntu from the repository root. Nothing here installs system packages.
 
 1. `make setup` - clones Odoo 19 (read only dependency) into `odoo-src/` and creates `venv` with `requirements-dev.txt`.
    Expected: ends with "Setup done." Check `~/.pgpass` has the password of role `odoo19_hr_portal`.

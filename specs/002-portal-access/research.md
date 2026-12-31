@@ -1,7 +1,6 @@
 # Research: Portal access, security model and portal shell
 
-Odoo source: commit `64caf95d`, paths below are relative to `odoo-src/odoo/` of the WSL working copy
-(`~/odoo_projects/odoo-real-estate-eg/odoo-src/odoo`). Every fact the spec relies on was read there.
+Odoo source: commit `64caf95d`, paths below are relative to `odoo-src/odoo/`. Every fact the spec relies on was read there.
 Spec 001 names are taken from `specs/001-project-foundation/` and are not re-verified here.
 
 ## 1. Decisions

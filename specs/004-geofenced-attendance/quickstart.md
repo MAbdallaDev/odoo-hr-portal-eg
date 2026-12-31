@@ -13,8 +13,6 @@ make demo                                        # fresh hrp_demo, demo data, Ar
 make run DB=hrp_demo                             # http://localhost:8020
 ```
 
-From Windows: `wsl -d Ubuntu-24.04 --cd ~/odoo_projects/odoo-hr-portal-eg -- make demo`.
-
 Demo note: the native hr demo data gives new internal demo users HR manager rights in the demo database only.
 
 Since spec 018 an employee can check in once a day, from 60 minutes before work until its end, on a working day. To do the steps below at
@@ -55,17 +53,17 @@ Portal > "Several check-ins a day" (then there is no question before the check-o
 | Clear Mona's work location and extras as Hala | "No work location is set for you. Please contact HR." |
 | Block the permission in the site settings | "Location permission is blocked ..." and nothing sent (Network tab shows no POST) |
 | Alexandria coordinates `31.2001, 29.9187` for Mona | refused (outside Cairo HQ) |
-| Sensors: choose a location with high accuracy error (set accuracy > 50) | "Your location is not accurate enough ..." |
+| Sensors: choose a location with high accuracy error (set accuracy > 50) | "The reading of your location is weak ..." near the location; far away the distance |
 | Set the device clock 5 minutes ahead (or wait > 120 s between reading and sending using DevTools throttling) | stale or invalid time message |
 
 Youssef: log in as `youssef`; Alexandria coordinates are accepted; Cairo HQ is refused unless Hala adds Cairo HQ to his extra
 locations (then accepted). Ahmed (`ahmed`): only Riyadh Office `24.7136, 46.6753` is accepted.
-Mostafa (`mostafa`): Cairo HQ and Minya Branch `28.1099, 30.7503` are accepted; Minya up to 5000 m away and with an accuracy up to 500 m.
+Mostafa (`mostafa`): Cairo HQ and Minya `28.1099, 30.7503` are accepted; Minya up to 5000 m away and with an accuracy up to 500 m.
 
 ## 4. History
 
-As Mona: the page shows Today, the total of the month and one tab for each week of the month that has started (this week first) with dates and
-totals; "Previous month" shows the month before; demo attendances of earlier days are listed; nothing of Youssef is visible.
+As Mona: the page shows Today, the total of the month and one week with a line for every day; the round buttons show earlier weeks,
+back to last month; demo attendances of earlier days are listed; nothing of Youssef is visible.
 
 ## 5. Negative security checks
 

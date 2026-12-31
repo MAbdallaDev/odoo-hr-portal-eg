@@ -79,7 +79,7 @@ class TestQueryCount(HpeTimeOffPageMixin, HpeLeaveHttpCommon):
         self._make_leaves((self.type_paid, self.type_free), range(20))
         employee = self.employee_a.with_user(self.user_a)
 
-        def no_types(employee):
+        def no_types(employee, used_up=False):
             # Odoo reads leaves for the balance of each type: they are not the rows.
             return employee.env["hr.leave.type"]
 

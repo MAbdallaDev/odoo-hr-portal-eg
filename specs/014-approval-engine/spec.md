@@ -324,7 +324,7 @@ new user, who gets the to-do; the old to-do is removed.
 - Portal pages and routes of any kind (this spec has none).
 - Parallel steps, unanimous or majority approval, delegation, escalation, approval by amount rules,
   approval from email links.
-- Enterprise Approvals integration (level 4).
+- Enterprise Approvals integration (later).
 
 ## Gaps
 

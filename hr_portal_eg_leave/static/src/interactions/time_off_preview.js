@@ -54,7 +54,7 @@ export class HpeTimeOffPreview extends Interaction {
 
   applyType() {
     const type = this.field("holiday_status_id").selectedOptions[0];
-    const {unit, support, balance} = (type && type.dataset) || {};
+    const {unit, support, balance, firstDay} = (type && type.dataset) || {};
     const show = (selector, visible) =>
       this.el.querySelector(selector).classList.toggle("d-none", !visible);
     show(".o_hpe_length", unit === "half_day");
@@ -62,6 +62,18 @@ export class HpeTimeOffPreview extends Interaction {
       // The style sheet shows the dates of the checked length.
       this.field("leave_length").value = "full";
     }
+    // A date nobody can see must not stop the form with a message of the browser.
+    const isHalf = this.field("leave_length").value === "half";
+    const start = this.field("request_date_from");
+    const end = this.field("request_date_to");
+    this.field("half_day_date").disabled = !isHalf;
+    start.disabled = isHalf;
+    end.disabled = isHalf;
+    // The first open day depends on the type; the end is not before the start.
+    const first = firstDay || this.el.dataset.firstDay;
+    this.field("half_day_date").min = first;
+    start.min = first;
+    end.min = start.value > first ? start.value : first;
     show(".o_hpe_balance", balance);
     this.el.querySelector(".o_hpe_balance output").textContent = balance || "";
     show(".o_hpe_support", support === "1");
@@ -116,7 +128,7 @@ export class HpeTimeOffPreview extends Interaction {
       this.showDuration(text);
       if (balance !== undefined) {
         // The balance on the first day of the request, not today's; "" for an
-        // authorization of a past month.
+        // authorization in a month without a quota.
         this.el.querySelector("output").textContent = balance;
       }
     }

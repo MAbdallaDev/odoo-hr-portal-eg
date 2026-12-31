@@ -1,9 +1,7 @@
 # Arabic translation glossary
 
 The words the Arabic translation (`i18n/ar.po`) of every `hr_portal_eg*` addon must use, so that
-every screen, message and PDF says the same thing the same way. Written before the translation
-itself, which waits for a local Odoo: Odoo exports the exact terms (`.pot`), and the `ar.po` files
-are then written from this glossary. Same approach as the author's `odoo-real-estate-eg` glossary.
+every screen, message and PDF says the same thing the same way.
 
 ## Rules
 
@@ -32,6 +30,9 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | My Profile | ملفي الشخصي | Page, tile and item of the account menu |
 | Password | كلمة المرور | Account menu |
 | Log out | تسجيل الخروج | Account menu |
+| My account | حسابي | Name of the round button of the header that opens the account menu |
+| Language / Appearance | اللغة / المظهر | Account menu |
+| Light / Dark / Auto | فاتح / داكن / تلقائي | The three choices of Appearance; Auto follows the device |
 | Addresses / Connection & Security | العناوين / الاتصال والأمن | Account menu of a customer and of an employee without access, never cards for portal users (spec 018); the words of Odoo |
 | Arabic Name | الاسم بالعربية | Field of an employee and of a work location, filled in by HR |
 | Shown on Arabic portal pages. Empty: the normal name is shown. | يظهر في صفحات البوابة العربية. إذا كان فارغًا، يظهر الاسم العادي. | Help text of that field |
@@ -89,8 +90,9 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Current location | الموقع الحالي | |
 | Allow location access | اسمح بالوصول إلى الموقع | Browser prompt; the page explains why |
 | Outside the allowed area | خارج النطاق المسموح | |
-| Location is not accurate enough | دقة الموقع غير كافية | |
-| Location is out of date | الموقع قديم، حاول مرة أخرى | Stale position (over 120 s) |
+| The reading of the location is weak | قراءة الموقع ضعيفة | |
+| Location is out of date | قراءة قديمة للموقع | Stale position (over 120 s) |
+| Off-site check-out | انصراف من خارج الموقع | |
 | No work location is configured for you | لم يتم تحديد موقع عمل لك | |
 | Home / Remote | المنزل / عن بُعد | `location_type = 'home'` |
 | Office | المكتب | |
@@ -99,13 +101,16 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Not checked in / Tap to check in | لم يتم تسجيل الحضور / اضغط لتسجيل الحضور | Card |
 | Checked out at %(time)s | تم تسجيل الانصراف الساعة %(time)s | Card |
 | Day off / Public holiday | يوم راحة / عطلة رسمية | Card; "Time off" there: إجازة |
-| Check-in opens at / closed at | يبدأ / انتهى وقت تسجيل الحضور الساعة | |
+| Check-in opens at / closed at | يبدأ / ينتهي وقت تسجيل الحضور الساعة | |
 | Missing check-out | انصراف غير مسجّل | Page and filter of HR |
 | Several check-ins a day | تسجيل الحضور أكثر من مرة في اليوم | Setting |
 | Attendance records | سجلات الحضور | |
 | Today | اليوم | |
 | Allowed locations | المواقع المسموحة | |
-| Week %(number)s / Previous month | الأسبوع %(number)s / الشهر السابق | "This week" and "This month" as above |
+| This week / Last week | هذا الأسبوع / الأسبوع الماضي | |
+| First week of %(month)s (to Fifth) | الأسبوع الأول من %(month)s | |
+| Previous week / Next week | الأسبوع السابق / الأسبوع التالي | Names of the two buttons |
+| No attendance | لا يوجد حضور | A day of work without a check-in |
 
 ## Time off
 
@@ -129,13 +134,16 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Half day / Full day | نصف يوم / يوم كامل | |
 | Authorization | إذن | Short absence in hours. "Request authorization": طلب إذن |
 | Left this month | المتبقي لك هذا الشهر | Hours of authorizations; another month: المتبقي لك في %(month)s |
-| Available balance | الرصيد المتاح | "Not needed": غير مطلوب |
+| Available balance | الرصيد المتاح | |
 | Reason | السبب | |
 | Supporting document | مستند داعم | |
 | Documents | المستندات | |
 | Requested on | تاريخ الطلب | |
 | Cancel request | إلغاء الطلب | |
 | Withdraw (a pending request) | سحب الطلب | |
+| Withdrawn | مسحوب | The label of the request afterwards |
+| Past days | أيام سابقة | |
+| Closed without an answer | أُغلق بدون رد | |
 | Waiting for approval | في انتظار الموافقة | Under the number of pending requests |
 | Leave length / Which half? | مدة الإجازة / أي نصف؟ | |
 | Morning / Afternoon | صباحًا / مساءً | |
@@ -175,7 +183,7 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Maintenance request | طلب صيانة | |
 | Problem description | وصف المشكلة | |
 | Priority | الأولوية | |
-| Borrow item | استعارة جهاز | Level 3 request type |
+| Borrow item | استعارة جهاز | Release 3.0 request type |
 | Return date | تاريخ الإرجاع | |
 
 ## Requests, approvals and fulfilment
@@ -206,7 +214,7 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Fulfilment | التنفيذ | "In fulfilment": قيد التنفيذ; chosen over الاستيفاء |
 | Fulfilment team | فريق التنفيذ | |
 | Mark as done | تم التنفيذ | |
-| Attendance correction | تصحيح الحضور | Level 3 |
+| Attendance correction | تصحيح الحضور | Release 3.0 |
 | Original / Requested time | الوقت الأصلي / الوقت المطلوب | |
 | Overtime | عمل إضافي | Hours: ساعات العمل الإضافي |
 | Attachment | مرفق | |
@@ -234,7 +242,7 @@ Error messages are full sentences that say what is wrong and what to do. Example
 | English | Arabic |
 |---|---|
 | You are outside the allowed area for check-in. | أنت خارج النطاق المسموح لتسجيل الحضور. |
-| Your location is not accurate enough. Move to an open area and try again. | دقة موقعك غير كافية. انتقل إلى مكان مفتوح وحاول مرة أخرى. |
+| The reading of your location is weak. Move to an open area and try again. | قراءة موقعك ضعيفة. انتقل إلى مكان مفتوح وحاول مرة أخرى. |
 | This request was not found. | لم يتم العثور على هذا الطلب. |
 | You do not have a portal employee profile. Contact HR. | ليس لديك ملف موظف على البوابة. تواصل مع الموارد البشرية. |
 | The file is too large or its type is not allowed. | الملف كبير جدًا أو نوعه غير مسموح. |

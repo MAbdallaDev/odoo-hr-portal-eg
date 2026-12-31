@@ -8,6 +8,7 @@ The icon of the core addon was made by hand and is never written here; the cover
 the icon of their addon. Run it again after a changed title and commit the images.
 """
 
+import shutil
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -20,8 +21,12 @@ SCALE = 8  # draw large, then shrink: smooth edges
 FONTS = Path("odoo-src/odoo/addons/web/static/fonts/lato")
 
 COVERS = {
-    "hr_portal_eg": (
+    "hr_portal_eg_suite": (
         ["Employee Self-Service", "(ESS) HR Portal – Egypt"],
+        "Attendance, time off, contract and profile",
+    ),
+    "hr_portal_eg": (
+        ["ESS HR Portal – Egypt:", "Core"],
         "Profile, contract and dashboard for employees",
     ),
     "hr_portal_eg_attendance": (
@@ -82,7 +87,7 @@ def curve_points(start, *curves, steps=60):
 
 
 def make_demo_logo(path):
-    """Two waves on a round square: `logo` in docs/design/portal-level-1.html."""
+    """Two waves on a round square: `logo` in the design mockup."""
     zoom = 16 * SCALE  # the drawing is 32 wide, the picture 512
     side = 32 * zoom
     image = Image.new("RGBA", (side, side), (*PURPLE, 0))
@@ -119,6 +124,11 @@ def make_cover(path, icon, titles, subtitle):
 def main():
     make_demo_logo(DEMO_LOGO)
     folder = "{}/static/description/{}"
+    # The app has the icon of its core.
+    shutil.copyfile(
+        folder.format("hr_portal_eg", "icon.png"),
+        folder.format("hr_portal_eg_suite", "icon.png"),
+    )
     make_icon(folder.format("hr_portal_eg_attendance", "icon.png"), draw_pin)
     make_icon(folder.format("hr_portal_eg_leave", "icon.png"), draw_calendar)
     for addon, (titles, subtitle) in COVERS.items():

@@ -4,11 +4,11 @@
 
 **Created**: 2026-12-09
 
-**Status**: Draft
+**Status**: Built
 
-**Input**: User description: "Level 1, spec 001 of the HR Self-Service Portal: create the repository
+**Input**: User description: "Release 1.0, spec 001 of the HR Self-Service Portal: create the repository
 tooling (Makefile, odoo.conf.example, pre-commit, CI, log checker, release script), the three
-level 1 addons as installable skeletons (`hr_portal_eg`, `hr_portal_eg_attendance`,
+release 1.0 addons as installable skeletons (`hr_portal_eg`, `hr_portal_eg_attendance`,
 `hr_portal_eg_leave`), the core security groups, the shared extension points of brief §12 (employee
 resolution, portal controller base, layout templates, validation helpers), the shared test base
 classes and the demo data of the personas of brief §13."
@@ -20,7 +20,7 @@ Addons: `hr_portal_eg` (real content), `hr_portal_eg_attendance` and `hr_portal_
 
 ### User Story 1 - A developer sets up and runs the quality gates (Priority: P1)
 
-A developer (or a coding agent) clones the repository in WSL, runs `make setup`, then `make test`,
+A developer clones the repository on Ubuntu, runs `make setup`, then `make test`,
 `make lint` and `make demo`. Each command finishes without manual fixes and tells clearly when
 something is wrong (for example a warning in the Odoo log).
 
@@ -237,10 +237,10 @@ available), and `make coverage` reports per addon.
 
 - Odoo 19.0 Community at commit `64caf95d`; Python 3.12; PostgreSQL 16 role created by the author
   (`docs/dev-environment.md`); this spec never installs system packages.
-- Tooling is copied from `odoo-real-estate-eg` and adapted (names, port 8020, three addons).
+- Tooling is adapted from an earlier Odoo project of the author (names, port 8020, three addons).
 - The virtual environment folder is `venv` (gap G-L1-001); the extension points live in this spec
   although brief §12 names 002 (gap G-L1-002).
-- Node.js and `rtlcss` are installed in WSL (G-GEN-012, resolved).
+- Node.js and `rtlcss` are installed (G-GEN-012, resolved).
 - Mail is not sent in development (G-GEN-017).
 - CI files were not run before the first push (G-L1-004).
 
@@ -249,7 +249,7 @@ available), and `make coverage` reports per addon.
 - Granting and revoking portal access, the `/my/ess` tile grid, the `/my` card, the settings app,
   backend menus (spec 002).
 - Profile and contract pages (003), attendance (004), time off (005), translations and release (006).
-- Models of levels 2 and 3, the chatter mixin, the My Requests framework.
+- Models of releases 2.0 and 3.0, the chatter mixin, the My Requests framework.
 
 ## Related gaps
 

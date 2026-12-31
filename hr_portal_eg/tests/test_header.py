@@ -22,7 +22,13 @@ _logger = logging.getLogger(__name__)
 # What the header may add to a warm page of Odoo (SC-004).
 HPE_HEADER_MAX_QUERIES = 3
 HOSTILE = '<script>alert(1)</script>"><img src=x onerror=alert(1)>'
-EMPTY_HEADER = {"has_brand": False, "has_menu": False, "name": "", "initials": ""}
+EMPTY_HEADER = {
+    "has_brand": False,
+    "has_menu": False,
+    "name": "",
+    "initials": "",
+    "job_title": "",
+}
 
 
 class HpeHeaderMixin:
@@ -60,6 +66,7 @@ class TestHeaderValues(HpeHeaderMixin, HpeAccessCommon):
                         "has_menu": bool,
                         "name": str,
                         "initials": str,
+                        "job_title": str,
                     },
                 )
 
@@ -71,6 +78,7 @@ class TestHeaderValues(HpeHeaderMixin, HpeAccessCommon):
                 "has_menu": True,
                 "name": "HPE Employee A",
                 "initials": "NH",
+                "job_title": "",
             },
         )
 
@@ -82,8 +90,18 @@ class TestHeaderValues(HpeHeaderMixin, HpeAccessCommon):
                 "has_menu": False,
                 "name": "HPE No Access",
                 "initials": "NH",
+                "job_title": "",
             },
         )
+
+    def test_job_title_of_the_menu(self):
+        job = self.env["hr.job"].create({"name": "HPE Tester"})
+        self.employee_a.job_id = job
+        self.employee_no_access.job_id = job
+
+        self.assertEqual(self._values(self.user_a)["job_title"], "HPE Tester")
+        # Only the menu of an employee with access shows it.
+        self.assertEqual(self._values(self.user_no_access)["job_title"], "")
 
     def test_name_without_access_in_arabic(self):
         self.env["res.lang"]._activate_lang("ar_001")
@@ -126,6 +144,7 @@ class TestHeaderValues(HpeHeaderMixin, HpeAccessCommon):
                         "has_menu": False,
                         "name": name,
                         "initials": "NH",
+                        "job_title": "",
                     },
                 )
 
@@ -144,6 +163,7 @@ class TestHeaderValues(HpeHeaderMixin, HpeAccessCommon):
                         "has_menu": False,
                         "name": "",
                         "initials": "NH",
+                        "job_title": "",
                     },
                 )
 
@@ -163,7 +183,13 @@ class TestHeaderValues(HpeHeaderMixin, HpeAccessCommon):
         self.assertEqual((own["initials"], own["has_menu"]), ("NH", True))
         self.assertEqual(
             other,
-            {"has_brand": True, "has_menu": False, "name": "", "initials": "RS"},
+            {
+                "has_brand": True,
+                "has_menu": False,
+                "name": "",
+                "initials": "RS",
+                "job_title": "",
+            },
         )
 
     def test_not_callable_by_rpc(self):
@@ -173,7 +199,8 @@ class TestHeaderValues(HpeHeaderMixin, HpeAccessCommon):
 
     def test_query_count(self):
         cases = (
-            (self.user_a, 2),
+            # One more: the job title of the menu (spec 019).
+            (self.user_a, 3),
             (self.user_no_access, 2),
             (self.user_customer, 2),
             (self.env.ref("base.public_user"), 0),
@@ -383,9 +410,9 @@ class TestHeaderMenu(HpeHeaderPageMixin, HpeAccessHttpCommon):
         self.assertEqual(security in items, not backend)
         self.assertNotIn("/my/ess/profile", [address for _text, address in items])
         [toggle] = header.xpath(".//a[@data-bs-toggle='dropdown']")
-        # Odoo cuts a long user name.
+        # Odoo cuts a long user name. Portal users have no name on the button.
         shown = f"{name[:23]}..." if len(name) > 25 else name
-        self.assertEqual(toggle.text_content().strip(), shown)
+        self.assertEqual(toggle.text_content().strip(), shown if backend else "")
 
     def test_three_items_in_order(self):
         self._hpe_login("hpe_emp_a")
@@ -395,8 +422,8 @@ class TestHeaderMenu(HpeHeaderPageMixin, HpeAccessHttpCommon):
                 header = self._header(url)
 
                 self.assertEqual(self._items(header), self.MENU)
-                [toggle] = header.xpath(".//a[@data-bs-toggle='dropdown']")
-                self.assertEqual(toggle.text_content().strip(), "HPE Employee A")
+                [identity] = self._by_class(header, "o_hpe_menu_identity")
+                self.assertEqual(identity.text_content().strip(), "HPE Employee A")
 
     def test_every_link_opens(self):
         self._hpe_login("hpe_emp_a")
@@ -490,10 +517,10 @@ class TestHeaderMenu(HpeHeaderPageMixin, HpeAccessHttpCommon):
         self.employee_a.name = HOSTILE
         self._hpe_login("hpe_emp_a")
 
-        [toggle] = self._header("/my").xpath(".//a[@data-bs-toggle='dropdown']")
+        [identity] = self._by_class(self._header("/my"), "o_hpe_menu_identity")
 
-        self.assertEqual(toggle.text_content().strip(), HOSTILE)
-        self.assertFalse(toggle.xpath(".//script | .//bdi/*"))
+        self.assertEqual(identity.text_content().strip(), HOSTILE)
+        self.assertFalse(identity.xpath(".//script | .//bdi/*"))
         self.assertNotIn(HOSTILE, self.url_open("/my").text)
 
 

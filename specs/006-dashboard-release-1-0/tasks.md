@@ -5,7 +5,7 @@
 **Prerequisites**: specs 001 to 005 are implemented and merged (they are on `main` since 2026-12-24).
 
 Format: `- [ ] T001 [P] [US1] Description with exact file path`. `[P]` = can run in parallel with other `[P]` tasks (different
-files). `[STRONG]` = security, `sudo()`, access or the release script: implement or review with a strong model. `[MANUAL]` = needs
+files). `[STRONG]` = security, `sudo()`, access or the release script: needs a careful second review. `[MANUAL]` = needs
 a person. Every task: write the test first, see it fail for the right reason, implement, run the `Test:` command, then
 `make test ADDON=<addon>` and `make lint`. Test command pattern:
 `make test ADDON=<addon> TEST_TAGS=/<addon>:<Class>[.<method>]`. Test classes are `@tagged("post_install", "-at_install")`;
@@ -33,7 +33,7 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
 - **Evidence.** Before a task is ticked, replace its `Evidence:` line with the exact command, the real result and the date. If a
   command was not run, write `NOT RUN` and leave the task unticked. For a `[STRONG]` task the evidence also names the guard that was
   broken once and the test that failed.
-- **MANUAL.** An agent never ticks a `[MANUAL]` task or line and writes no evidence for it. The report says "not run (MANUAL)".
+- **MANUAL.** An automated run never ticks a `[MANUAL]` task or line and writes no evidence for it. The report says "not run (MANUAL)".
 - **Coverage table, numbers, design rules.** When a test is added, renamed or dropped, or a number changes, update the tables below in
   the same commit. Measured numbers go into "Measured numbers".
 - **Documents in the same commit.** A changed name, number, message or behaviour is also changed in `spec.md`, `plan.md`,
@@ -85,7 +85,7 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   15. Practical rules of `specs/005-time-off/tasks.md` that stay valid: 7 (`git add` before `make lint`), 11 (patch a controller hook with a
       function, not a mock), 19 and 27 (fast runs on a cloned database), 24 (three test runs at once), 28 (name `TEST_DB` and
       `DEMO_DB` in every `make` call).
-  16. For T020 onwards: Docker runs on this machine, so `make test-ci` and `make demo-ci` can be run (T031). All tests of the
+  16. For T020 onwards: with Docker, `make test-ci` and `make demo-ci` can be run (T031). All tests of the
       three addons take about 6 minutes, `make demo-test` about 2.
   17. T021: the test `test_template_is_current` reads the manifests and the code: after a new or changed text of an
       addon run `make i18n` and translate it, or `TestTranslations` fails.
@@ -102,10 +102,10 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
       (now about 2.5 KB) and forbids any `src` with `http` or `//`.
   22. T031: the three addons in parallel take 4.5 minutes for all tests: `make test TEST_TAGS=/<addon> CHECK_ARGS=<addon>
       TEST_DB=hrp_test006_<n> TEST_LOG=odoo-test006_<n>.log ARGS=--http-port=803<n>`. Use an own `DEMO_DB`, such as `hrp_demo006`, for
-      `make demo`: `hrp_demo` belongs to the maintainer. `make coverage` writes one `.coverage` file in the repository root: two
+      `make demo`: `hrp_demo` is for trying by hand. `make coverage` writes one `.coverage` file in the repository root: two
       coverage runs at the same time need their own `COVERAGE_FILE`.
   23. For T030 onwards: the last run of all tests (1015) was before T029. T029 added one test and texts, so 1016 are expected; T030 runs
-      all of them on the final code. Closed on 2026-12-25 after T029 at the size limit of `docs/session-guide.md` §2.
+      all of them on the final code.
 
 ## Phase 1: US1 - the dashboard at a glance (P1)
 
@@ -374,7 +374,7 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   Evidence: `make reinstall-check` -> three clean logs, `check_reinstall: OK`, exit 0, 61 s, database dropped. Must fail, and
   did (exit 1): `ADDONS="hr_portal_eg hr_portal_xx" scripts/check_reinstall.sh hrp_reinstall_wrong` (invalid module name in the
   log); a copy that does not uninstall the core addon ("left after the uninstall: hr_portal_eg.model_res_company, ..."); the
-  databases `hrp_dev`, `hrp_demo` and one of another project (refused before anything is dropped) (2026-12-25).
+  databases `hrp_dev`, `hrp_demo` and one with another name (refused before anything is dropped) (2026-12-25).
 - [X] T021 [P] [US4] `scripts/make_addon_images.py` (Pillow is in `venv`): `static/description/icon.png` (128 x 128) for the attendance and
   leave addons in the style of the existing core icon (white symbol on the same purple; a pin and a calendar), and
   `static/description/cover.png` (1200 x 630, title and subtitle) for all three. The core icon exists: do not overwrite it. Run it once and
@@ -533,13 +533,13 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   Test: the maintainer's note
   Covers: SC-001, SC-002 (time), SC-005, user stories 1 to 3 by hand.
   Evidence: _(maintainer: date, result)_
-- [ ] T035 [US2] [MANUAL] The maintainer looks at every page of level 1 at 360 px and from 992 px, in English and Arabic, with the MANUAL rows of
+- [ ] T035 [US2] [MANUAL] The maintainer looks at every page of release 1.0 at 360 px and from 992 px, in English and Arabic, with the MANUAL rows of
   the design checklist, and reads the Arabic texts as a native speaker (G-L1-085; the days and hours of G-L1-110).
   Test: the maintainer's note
   Covers: FR-016, SC-004, US2 scenarios 1 to 4 by hand.
   Evidence: _(maintainer: date, result)_
-- [ ] T036 [US4] [MANUAL] After the review and the merge into `main`, only on the author's written request: correct the date in `CHANGELOG.md`, create the
-  annotated tag `v1.0.0` on the release commit, and decide on publication (G-L1-088, G-GEN-007). Push, `make release-apps` and "Scan" in the
+- [ ] T036 [US4] [MANUAL] After the review and the merge into `main`, only on the author's written request: write the date in `CHANGELOG.md` in place of "not released yet", create the
+  annotated tag `v1.0.0` on the release commit, and decide on publication. Push, `make release-apps` and "Scan" in the
   Apps dashboard are three separate approvals.
   Test: `git tag -l v1.0.0`
   Covers: FR-021 (tag), FR-023.
@@ -612,7 +612,7 @@ Source: `docs/design/design-guide.md` (sections 1 to 8). Tests marked "exists" a
 | D-10 | Names and data in `<bdi>` (section 6) | T001 `test_card_text_in_bdi`, T016 |
 | D-11 | Every button, field and navigation link at least 44 px high (section 4) | MANUAL T035 |
 | D-12 | No sideways scroll at 360 px, English and Arabic; mirrored layout (sections 6, 7) | MANUAL T035 |
-| D-13 | Dark mode is not in 1.0 (section 7, row 006) | nothing to build |
+| D-13 | Dark mode is not in 1.0 (section 7, row 006); changed later: spec 019 builds it | nothing to build |
 
 ## Numbers register
 
@@ -624,7 +624,7 @@ A number written in more than one place. Change it only after its grep; fix ever
 | 80 | query bound of the dashboard | `HPE_DASHBOARD_MAX_QUERIES` (T001) | `grep -rn "MAX_QUERIES\|80 SQL\|bound 80" ` in the places |
 | 20 | query guard of the shell (spec 002) | `HPE_SHELL_MAX_QUERIES` in `test_portal_shell.py` | `grep -rn "HPE_SHELL_MAX_QUERIES"` in the places |
 | 10, 20, 30 | sequences of the cards | `data-model.md` §1.1 | `grep -rn "sequence.*\(10\|20\|30\)"` in the places |
-| 3 and 5 | cards and tiles of level 1 | `data-model.md` §1 | `grep -rniE "three cards\|3 cards\|five tiles\|5 tiles"` in the places |
+| 3 and 5 | cards and tiles of release 1.0 | `data-model.md` §1 | `grep -rniE "three cards\|3 cards\|five tiles\|5 tiles"` in the places |
 | 21, 17 | allocated days in the demo, Mona's balance | `hr_portal_eg_leave_demo.xml`, `TestTimeOffDemo` | `grep -rnwE "21\|17" ` with "days" in the places |
 | 3 | closed demo attendances of Mona and of Youssef | `hr_portal_eg_attendance_demo.xml` | `grep -rn "closed attendances"` in the places |
 | 8 | persona logins | brief §13 | `grep -rniE "eight (logins\|people)"` in the places |

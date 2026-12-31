@@ -61,6 +61,7 @@ def read_form(page):
             fields[name] = {
                 "value": node.get("value") or "",
                 "required": "required" in node.attrib,
+                "min": node.get("min") or "",
             }
     nodes = {
         selector: {"classes": found[0].get("class"), "text": found[0].text_content()}
@@ -177,6 +178,37 @@ class TestPreviewScript(HpeLeaveHttpCommon):
             ["full", "half", "full", "full"],
         )
 
+    def test_hidden_dates_do_not_stop_the_form(self):
+        full = ["request_date_from", "request_date_to"]
+        seen = self._run(
+            self._type(self.type_half, leave_length="half"), self._type(self.type_free)
+        )
+        self.assertEqual(
+            [state["disabled"] for state in seen["states"]],
+            [["half_day_date"], full, ["half_day_date"]],
+        )
+
+    def test_first_days_of_the_calendars(self):
+        self.type_half.hpe_past_days = 7
+        first, past = (
+            self.employee_a._hpe_leave_open_from(leave_type).isoformat()
+            for leave_type in (self.type_free, self.type_half)
+        )
+        form = self._form()
+        # Without the script the server refuses what the type does not allow
+        self.assertEqual(form["fields"]["request_date_from"]["min"], past)
+        start = self._hpe_day(0).isoformat()
+        seen = self._run(
+            self._type(self.type_half),
+            self._type(self.type_free, request_date_from=start),
+            {"set": {"request_date_from": "2020-01-01"}},
+            form=form,
+        )
+        self.assertEqual(
+            [state["first_days"] for state in seen["states"]],
+            [[first] * 3, [past] * 3, [first, start, first], [first] * 3],
+        )
+
     def test_document_required_follows_the_type(self):
         seen = self._run(self._type(self.type_doc), self._type(self.type_free))
         self.assertEqual(
@@ -201,7 +233,7 @@ class TestPreviewScript(HpeLeaveHttpCommon):
                 )
                 for state in seen["states"]
             ],
-            [(False, ""), (True, "10 days"), (True, "Not needed"), (False, "")],
+            [(False, ""), (True, "10 days"), (False, ""), (False, "")],
         )
 
     def test_balance_of_the_dates_replaces_the_one_of_today(self):

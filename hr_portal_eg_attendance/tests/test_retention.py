@@ -20,9 +20,9 @@ class TestRetentionSetting(HpeAttendanceCommon):
         self.company_a.hpe_location_retention_days = days
         self.env.flush_all()
 
-    def test_default_zero(self):
-        self.assertEqual(self.company_a.hpe_location_retention_days, 0)
-        self.assertEqual(self.company_b.hpe_location_retention_days, 0)
+    def test_default(self):
+        self.assertEqual(self.company_a.hpe_location_retention_days, 180)
+        self.assertEqual(self.company_b.hpe_location_retention_days, 180)
 
     def test_valid_values(self):
         for days in (0, 30, 3650):
@@ -54,7 +54,7 @@ class TestRetentionSetting(HpeAttendanceCommon):
         settings.execute()
         self.company_a.invalidate_recordset()
         self.assertEqual(self.company_a.hpe_location_retention_days, 30)
-        self.assertEqual(self.company_b.hpe_location_retention_days, 0)
+        self.assertEqual(self.company_b.hpe_location_retention_days, 180)
 
 
 @tagged("post_install", "-at_install")
@@ -131,6 +131,7 @@ class TestRetentionCron(HpeAttendanceCommon):
                 self.assertNotEqual(values[name], empty)
 
     def test_zero_retention_changes_nothing(self):
+        self.company_a.hpe_location_retention_days = 0
         old = self._attendance(self.employee_a, 40, self.loc_cairo)
         before = self._values(old, (*self.CLEARED, *self.KEPT))
         self.assertTrue(self._run())

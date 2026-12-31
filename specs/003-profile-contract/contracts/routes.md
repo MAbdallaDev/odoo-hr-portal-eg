@@ -77,7 +77,7 @@ Beside the photo: Name, Job title (labels only for screen readers). Rows below, 
 </section>
 ```
 
-Since spec 018 (C-16) the page is one sheet; the route of the PDF is in `specs/018-level-1-changes/contracts/routes.md` §5. The wage part exists only
+Since spec 018 (C-16) the page is one sheet; the route of the PDF is in `specs/018-first-use-changes/contracts/routes.md` §5. The wage part exists only
 when the contract values have the key `wage`; the test uses its id. With the switch off the id is absent and so is the label.
 
 ```html
@@ -161,7 +161,7 @@ Both are displayed by spec 001's notice template on `/my` and on every page rend
 
 | Not added | Reason |
 |---|---|
-| Any edit, save, upload or POST route for profile or contract data | decision G-L1-031: employees change nothing in level 1 |
+| Any edit, save, upload or POST route for profile or contract data | decision G-L1-031: employees change nothing in release 1.0 |
 | `/my/ess/profile/<id>`, `/my/ess/contract/<id>` | no page takes an id (brief section 6 rule 5) |
 | A JSON endpoint for the pages | no JavaScript, no AJAX |
 | `/my/security` (password change) | unchanged and allowed |

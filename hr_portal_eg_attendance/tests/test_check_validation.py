@@ -11,7 +11,10 @@ INVALID_TIMESTAMP = (
     "The time of your device looks wrong. Please check the date and time of "
     "your device and try again."
 )
-STALE_POSITION = "Your location is too old. Please try again."
+STALE_POSITION = (
+    "Your device sent an old reading of your location, so nothing was recorded. "
+    "Please try again."
+)
 
 # Codes the input checks (steps 1-3) may answer.
 INPUT_CODES = {

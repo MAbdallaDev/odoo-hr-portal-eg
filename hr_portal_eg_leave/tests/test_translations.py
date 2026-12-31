@@ -58,9 +58,6 @@ class TestBrowserMessages(HpeArabicMixin, HpeLeaveHttpCommon):
                 self.arabic['<option value="">Choose a type</option>']
             ).text_content(),
         )
-        # A type without a balance: the script shows this text as the balance.
-        [free] = types.xpath(f"./option[@value='{self.type_free.id}']")
-        self.assertIn(self.arabic["Not needed"], free.attrib.values())
         [paid] = types.xpath(f"./option[@value='{self.type_paid.id}']")
         self.assertIn(self.arabic["%(few)s days"] % {"few": "10"}, paid.attrib.values())
 

@@ -6,11 +6,13 @@ from . import test_grant_wizard
 from . import test_grant_invitation
 from . import test_grant
 from . import test_grant_permissions
+from . import test_schedule_change
 from . import test_portal_state
 from . import test_portal_employee
 from . import common_access
 from . import test_res_users_protection
 from . import test_access_matrix
+from . import test_account_menu
 from . import test_access_fixtures
 from . import test_validation
 from . import test_revoke
@@ -40,3 +42,7 @@ from . import test_login_landing
 from . import test_header
 from . import test_arabic_names
 from . import test_arabic_demo
+from . import test_submit_once
+from . import test_theme
+from . import test_theme_script
+from . import test_arabic_font

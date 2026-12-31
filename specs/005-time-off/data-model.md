@@ -10,9 +10,10 @@ Addon `hr_portal_eg_leave`. No new model, no new table. Five fields on native mo
 | Field | Type | Attributes |
 |---|---|---|
 | `hpe_portal_available` | Boolean | `string="Available on Employee Portal"`, `default=True`, `help="Untick to hide this time off type from the Employee Portal request form. HR can still use it in the Time Off app."`, `copy=True` |
+| `hpe_past_days` | Integer | `string="Past Days on Employee Portal"`, default 0; constraint `_hpe_past_days_check`: 0 to 366 (spec 019, decision 19) |
 
 No index (tiny table). View: `views/hr_leave_type_views.xml` inherits `hr_holidays.edit_holiday_status_form` and adds,
-after `<group name="configuration">`, `<group name="hpe_portal" string="Employee Portal"><field name="hpe_portal_available"/></group>`.
+after `<group name="configuration">`, `<group name="hpe_portal" string="Employee Portal"><field name="hpe_portal_available"/><field name="hpe_past_days" invisible="not hpe_portal_available"/></group>`.
 Visible to everyone who can open the type form (native: Time Off managers).
 
 ### 1.2 `res.company` (file `models/res_company.py`)
@@ -23,6 +24,16 @@ Visible to everyone who can open the type form (native: Time Off managers).
 | `hpe_authorization_type_id` | Many2one `hr.leave.type` | `string="Authorization Type"`, `ondelete='set null'`, `help="Time off type counted in hours that employees use to request an authorization on the portal. Empty: no authorization button."`, `copy=False`, `check_company=False` |
 | `hpe_authorization_min_hours` | Float | `string="Shortest Authorization (hours)"`, `default=1.0` |
 | `hpe_authorization_max_hours` | Float | `string="Longest Authorization (hours)"`, `default=3.0` |
+| `hpe_authorization_notice_hours` | Float | `string="Ask for an Authorization Before (hours)"`, `default=1.0`; constraint `_hpe_authorization_notice_check`: 0 to 24 (spec 019, decision 16) |
+| `hpe_authorization_days_ahead` | Integer | `string="Authorization Up To (working days ahead)"`, `default=1`; constraint `_hpe_authorization_days_check`: 0 to 20 (spec 019, decision 30) |
+| `hpe_time_off_today_hours` | Float | `string="Time Off for Today Until (hours before the end)"`, `default=3.0`; constraint `_hpe_time_off_today_check`: 0 to 24 (spec 019, decision 18) |
+
+`hr.leave` has these stored fields: `hpe_closed_unanswered` (Boolean), written by the job `ir_cron_hpe_close_unanswered` (spec 019, decision 29);
+`hpe_schedule_change` (`moved` or `refused`), `hpe_schedule_hour_from` and `hpe_schedule_hour_to` (Float, the hours before), written when a version of
+the employee gets another schedule (`models/hr_version.py`, spec 019, decisions 31 and 32). `hpe_schedule_note` and `hpe_schedule_label` are computed from them.
+It has computed fields that are not stored, shown by `views/hr_leave_views.xml` (spec 019, decisions 15 and 21):
+`hpe_attendance_warning` and `hpe_past_warning` (Char) on the native form, `hpe_attendance_label` and `hpe_past_label` (Char) in the list and
+on the cards.
 
 `_hpe_authorization_hours_check = models.Constraint("CHECK(hpe_authorization_min_hours > 0 AND hpe_authorization_max_hours >= hpe_authorization_min_hours AND hpe_authorization_max_hours <= 24)", "The authorization hours are not valid.")`.
 `_check_hpe_authorization_type`: same company rule as below ("The authorization type must be shared or belong to this company.")
@@ -47,7 +58,7 @@ def _check_hpe_annual_leave_type_company(self):
 ### 1.3 `res.config.settings` (file `models/res_config_settings.py`)
 
 `hpe_annual_leave_type_id = fields.Many2one(related="company_id.hpe_annual_leave_type_id", readonly=False)`, and the same for
-`hpe_authorization_type_id`, `hpe_authorization_min_hours`, `hpe_authorization_max_hours`.
+`hpe_authorization_type_id`, `hpe_authorization_min_hours`, `hpe_authorization_max_hours`, `hpe_authorization_notice_hours`, `hpe_time_off_today_hours`.
 View `views/res_config_settings_views.xml` inherits `hr_portal_eg.res_config_settings_view_form` (spec 002) and adds with
 `xpath //app[@name='hr_portal_eg']` position `inside`:
 
@@ -63,6 +74,8 @@ View `views/res_config_settings_views.xml` inherits `hr_portal_eg.res_config_set
         <field name="hpe_authorization_type_id"
                domain="[('request_unit', '=', 'hour'), '|', ('company_id', '=', False), ('company_id', '=', company_id)]"/>
         <div>From <field name="hpe_authorization_min_hours"/> to <field name="hpe_authorization_max_hours"/> hours</div>
+        <div>Asked for at least <field name="hpe_authorization_notice_hours"/> hours before it starts</div>
+        <div>For today and the next <field name="hpe_authorization_days_ahead"/> working days (0: today only)</div>
     </setting>
 </block>
 ```

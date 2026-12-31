@@ -33,7 +33,7 @@ Reference shapes (each only when its condition holds); a card method never raise
        "sequence": 10,
        "title": self.env._("Annual leave balance"),
        "value": self.env._("%(amount)s days", amount=amount_text),   # or "%(amount)s hours" when balance["unit"] == "hours"
-       "subtitle": self.env._("Available"),
+       "subtitle": self.env._("Available"),   # or "5 days pending approval"
        "url": "/my/ess/time-off",
        "tone": "neutral" if remaining > 0 else ("warning" if remaining == 0 else "danger"),
    }
@@ -92,7 +92,7 @@ Not in this spec (007, 008).
 
 ### 1.5 `_hpe_time_off_balances(self)`
 
-- Returns `list[dict]` sorted like the types: `{"type_id": int, "name": str, "remaining": float, "unit": "days"|"hours", "remaining_text": str}`
+- Returns `list[dict]` sorted like the types: `{"type_id": int, "name": str, "remaining": float, "unit": "days"|"hours", "remaining_text": str, "pending_text": str, "available_text": str}`
   for every offered type with `requires_allocation` true. `unit` is `"hours"` when `request_unit == "hour"`.
   `remaining_text` is `formatLang(...)` plus the unit word (translated `"%(amount)s days"` / `"%(amount)s hours"`).
 - Implementation: one call `types.get_allocation_data(employee, today)[employee]` where `types` is the allocation subset
@@ -120,22 +120,23 @@ Not in this spec (007, 008).
 ### 1.8 `_hpe_leave_detail_values(self, leave_id)`
 
 - Returns `None` when not found or not owned; else a dict:
-  `{"id", "type_name", "date_from", "date_to", "period_text" (str, "" for day types; "Morning"/"Afternoon" for a half day, "" for full days; "HH:MM to HH:MM" for an authorization), "is_authorization" (bool: `request_unit` is `hour`), "duration", "portal_status", "status_label", "state_label", "description" (private_name or ""), "attachments": [{"name": str}] , "can_withdraw": bool, "can_cancel": bool, "created": str}`.
+  `{"id", "type_name", "date_from", "date_to", "period_text" (str, "" for day types; "Morning"/"Afternoon" for a half day, "" for full days; "HH:MM to HH:MM" for an authorization), "is_authorization" (bool: `request_unit` is `hour`), "duration", "portal_status", "status_label", "state_label", "description" (private_name or ""), "attachments": [{"id": int, "name": str}] , "can_withdraw": bool, "can_cancel": bool, "created": str}`.
 - `can_withdraw` / `can_cancel` use the same predicates as 1.12 / 1.13 (shared private helpers
   `_hpe_leave_can_withdraw(leave)` and `_hpe_leave_can_cancel(leave)` returning bool; they use `self._hpe_today()`).
-- Attachments: names only (download is out of scope, G-L1-066), and only of files the employee's own user added (S-09, G-L1-123).
+- Attachments: only files the employee's own user added (S-09, G-L1-123), `_hpe_leave_own_documents(leave)`.
+- `_hpe_leave_document(leave_id, attachment_id)` returns `(name, mimetype, content)` of such a file, or `None` (spec 019, decision 20).
 - `# sudo:` via `_hpe_find_own_leave`.
 
 ### 1.9 `_hpe_leave_form_values(self)`
 
-- Returns `{"types": [{"id", "name", "request_unit" ("day"|"half_day"), "support_document": bool, "requires_allocation": bool, "remaining_text": str|""}], "half_day_hours": dict (1.4c), "today": "YYYY-MM-DD", "description_max": 1000, "max_upload_mb": int}`.
-- Types from `_hpe_offered_leave_types()` without the authorization type; `remaining_text` from the balances of 1.5.
+- Returns `{"types": [{"id", "name", "request_unit" ("day"|"half_day"), "support_document": bool, "requires_allocation": bool, "available_text": str|"", "first_day": "YYYY-MM-DD"}], "half_day_hours": dict (1.4c), "first_day": "YYYY-MM-DD" (without a type), "earliest_day": "YYYY-MM-DD" (of all types), "description_max": 1000, "max_upload_mb": int}`.
+- Types from `_hpe_offered_leave_types()` without the authorization type; `available_text` from the balances of 1.5.
 
 ### 1.9b `_hpe_authorization_form_values(self)`, `_hpe_authorization_limits(self)` (internal)
 
 - `_hpe_authorization_limits` returns `(min, max)` hours of the employee's company.
 - Returns `None` when `_hpe_authorization_type()` is empty, else
-  `{"hour_options": [{"value": "8.0", "label": "08:00"}, ...], "work_start": "08:00", "work_end": "16:00", "min_hours": float, "max_hours": float, "length_text": "From 1 to 3 hours.", "has_quota": bool, "remaining_text": str|"", "left_text": str|"", "today": "YYYY-MM-DD", "description_max": 1000}`.
+  `{"hour_options": [{"value": "8.0", "label": "08:00"}, ...], "work_start": "08:00", "work_end": "16:00", "min_hours": float, "max_hours": float, "length_text": "From 1 hour to 3 hours.", "notice_text": "Ask for it at least 1 hour before it starts." or "", "has_quota": bool, "remaining_text": str|"", "left_text": str|"", "first_day": "YYYY-MM-DD", "description_max": 1000}`.
   `has_quota`: the type needs an allocation; `remaining_text` and `left_text`: amount and sentence of 1.9c for today.
   `hour_options` are the half hours from start to end of `_hpe_working_hours()`.
 
@@ -196,10 +197,10 @@ Not in this spec (007, 008).
 
 ### 1.13 `_hpe_leave_withdraw(self, leave_id)` [STRONG]
 
-- Returns `True` when deleted; `False` when not found or not owned (controller -> 404). Raises
+- Returns `True` when withdrawn, also for a second click; `False` when not found or not owned (controller -> 404). Raises
   `UserError("This request can no longer be changed from the portal. Please contact HR.")` when found but the guard fails
-  (`state != 'confirm'` or `request_date_from < today`), and also when the native `unlink()` refuses (`UserError`).
-- Steps: `leave = self._hpe_find_own_leave(leave_id)`; guard `self._hpe_leave_can_withdraw(leave)`; `leave.unlink()` in a savepoint.
+  (`state != 'confirm'`), and also when Odoo refuses (`UserError`).
+- Steps: `leave = self._hpe_find_own_leave(leave_id)`; guard `self._hpe_leave_can_withdraw(leave)`; in a savepoint delete the own files, set `hpe_withdrawn` and `_force_cancel()` with a note (spec 019, decision 46).
 - `# sudo:` via `_hpe_find_own_leave`; the guard repeats what the record rules would check.
 
 ### 1.14 `_hpe_leave_cancel(self, leave_id, reason=None)` [STRONG]
@@ -214,7 +215,7 @@ Not in this spec (007, 008).
 
 ### 1.15 `_hpe_annual_leave_balance(self)`
 
-- Returns `None` or `{"remaining": float, "unit": "days"|"hours"}`.
+- Returns `None` or `{"remaining": float, "pending": float, "unit": "days"|"hours"}`: left after the approved requests, and what pending ones would take.
 - `leave_type = employee.company_id.hpe_annual_leave_type_id`; `None` if empty, `not leave_type.active`, the type has a
   company different from the employee's company, or `not leave_type.requires_allocation`. Otherwise
   `get_allocation_data(employee, today)[employee]`, the tuple with the type id; no tuple (no allocation) -> `remaining = 0.0`.

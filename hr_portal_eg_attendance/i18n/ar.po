@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 23:53+0000\n"
-"PO-Revision-Date: 2026-12-26 23:53+0000\n"
+"POT-Creation-Date: 2026-12-31 00:27+0000\n"
+"PO-Revision-Date: 2026-12-31 00:27+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ar\n"
@@ -17,15 +17,34 @@ msgstr ""
 "Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
 
 #. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid "%(kilometres)s km"
+msgstr "%(kilometres)s كم"
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid "%(metres)s m"
+msgstr "%(metres)s م"
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee_shifts.py:0
+msgid "%(name)s (afternoon)"
+msgstr "%(name)s (مساءً)"
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee_shifts.py:0
+msgid "%(name)s (morning)"
+msgstr "%(name)s (صباحًا)"
+
+#. module: hr_portal_eg_attendance
 #: model:ir.model.fields,help:hr_portal_eg_attendance.field_res_company__hpe_location_retention_days
 #: model:ir.model.fields,help:hr_portal_eg_attendance.field_res_config_settings__hpe_location_retention_days
 msgid "0 keeps the stored positions as long as the attendance."
 msgstr "القيمة 0 تُبقي المواقع المخزنة ما دام سجل الحضور موجودًا."
-
-#. module: hr_portal_eg_attendance
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
-msgid "<span class=\"o_hpe_card_title\">Today</span>"
-msgstr "<span class=\"o_hpe_card_title\">اليوم</span>"
 
 #. module: hr_portal_eg_attendance
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
@@ -116,7 +135,7 @@ msgstr "تسجيل الحضور قبل العمل (بالدقائق)"
 #: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
 msgid "Check-in closed at %(time)s. Please contact HR."
 msgstr ""
-"انتهى وقت تسجيل الحضور الساعة %(time)s. يُرجى التواصل مع الموارد البشرية."
+"ينتهي وقت تسجيل الحضور الساعة %(time)s. يُرجى التواصل مع الموارد البشرية."
 
 #. module: hr_portal_eg_attendance
 #: model:ir.model.fields,field_description:hr_portal_eg_attendance.field_hr_attendance__hpe_in_distance_m
@@ -263,6 +282,24 @@ msgid "Extra allowed work locations"
 msgstr "مواقع عمل إضافية مسموحة"
 
 #. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid "Fifth week of %(month)s"
+msgstr "الأسبوع الخامس من %(month)s"
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid "First week of %(month)s"
+msgstr "الأسبوع الأول من %(month)s"
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid "Fourth week of %(month)s"
+msgstr "الأسبوع الرابع من %(month)s"
+
+#. module: hr_portal_eg_attendance
 #: model:ir.model.fields,field_description:hr_portal_eg_attendance.field_hr_work_location__hpe_geofence_enabled
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.hr_work_location_view_form_hpe
 msgid "Geofence"
@@ -287,6 +324,19 @@ msgstr "الساعات"
 #: model:ir.model.fields,field_description:hr_portal_eg_attendance.field_res_config_settings__id
 msgid "ID"
 msgstr "المُعرف"
+
+#. module: hr_portal_eg_attendance
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
+msgid ""
+"If you are out on an authorization and will come back today, do not check "
+"out."
+msgstr "إذا كنت خارجًا بإذن وستعود اليوم، فلا تسجّل الانصراف."
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid "Last week"
+msgstr "الأسبوع الماضي"
 
 #. module: hr_portal_eg_attendance
 #: model:ir.model.fields,field_description:hr_portal_eg_attendance.field_hr_work_location__hpe_latitude
@@ -332,6 +382,17 @@ msgstr "الوضع"
 
 #. module: hr_portal_eg_attendance
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
+msgid "Next week"
+msgstr "الأسبوع التالي"
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid "No attendance"
+msgstr "لا يوجد حضور"
+
+#. module: hr_portal_eg_attendance
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
 msgid "No attendance yet"
 msgstr "لا توجد سجلات حضور بعد"
 
@@ -350,9 +411,15 @@ msgstr "لم يتم تحديد موقع عمل لك. تواصل مع الموا�
 #. module: hr_portal_eg_attendance
 #. odoo-python
 #: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
 msgid "Not checked in"
 msgstr "لم يتم تسجيل الحضور"
+
+#. module: hr_portal_eg_attendance
+#: model:ir.model.fields,field_description:hr_portal_eg_attendance.field_hr_attendance__hpe_out_external
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.hr_attendance_view_filter_hpe
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
+msgid "Off-site check-out"
+msgstr "انصراف من خارج الموقع"
 
 #. module: hr_portal_eg_attendance
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.hr_work_location_view_form_hpe
@@ -376,14 +443,21 @@ msgstr "تسجيل الانصراف من البوابة"
 
 #. module: hr_portal_eg_attendance
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
-msgid "Previous month"
-msgstr "الشهر السابق"
+msgid "Previous week"
+msgstr "الأسبوع السابق"
 
 #. module: hr_portal_eg_attendance
 #. odoo-python
 #: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+#: code:addons/hr_portal_eg_attendance/models/hr_employee_shifts.py:0
 msgid "Public holiday"
 msgstr "عطلة رسمية"
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid "Second week of %(month)s"
+msgstr "الأسبوع الثاني من %(month)s"
 
 #. module: hr_portal_eg_attendance
 #. odoo-python
@@ -419,6 +493,15 @@ msgstr "دقة موقعك غير صحيحة. حاول مرة أخرى."
 #: model:ir.model.constraint,message:hr_portal_eg_attendance.constraint_hr_work_location_hpe_radius_range
 msgid "The allowed radius must be between 10 and 5000 metres."
 msgstr "يجب أن يكون نصف القطر المسموح بين 10 و5000 متر."
+
+#. module: hr_portal_eg_attendance
+#: model:ir.model.fields,help:hr_portal_eg_attendance.field_hr_attendance__hpe_out_external
+msgid ""
+"The employee checked out away from every allowed work location. The distance"
+" is the one to the nearest location."
+msgstr ""
+"سجّل الموظف الانصراف من خارج كل مواقع العمل المسموحة. المسافة محسوبة إلى "
+"أقرب موقع."
 
 #. module: hr_portal_eg_attendance
 #. odoo-python
@@ -480,6 +563,16 @@ msgstr "يجب ألا تزيد دقة الموقع التي يرسلها اله�
 #. odoo-python
 #: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
 msgid ""
+"The reading of your location is weak and may be wrong by about %(accuracy)s "
+"m. At most %(max)s m is allowed. Move to an open area and try again."
+msgstr ""
+"قراءة موقعك ضعيفة، وقد تكون خاطئة بنحو %(accuracy)s م. المسموح حتى %(max)s "
+"م. انتقل إلى مكان مفتوح وحاول مرة أخرى."
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid ""
 "The time of your device looks wrong. Please check the date and time of your "
 "device and try again."
 msgstr ""
@@ -488,13 +581,14 @@ msgstr ""
 #. module: hr_portal_eg_attendance
 #. odoo-python
 #: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
-msgid "This action is not valid."
-msgstr "هذا الإجراء غير صحيح."
+msgid "Third week of %(month)s"
+msgstr "الأسبوع الثالث من %(month)s"
 
 #. module: hr_portal_eg_attendance
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
-msgid "This month"
-msgstr "هذا الشهر"
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid "This action is not valid."
+msgstr "هذا الإجراء غير صحيح."
 
 #. module: hr_portal_eg_attendance
 #. odoo-python
@@ -505,6 +599,7 @@ msgstr "هذا الأسبوع"
 #. module: hr_portal_eg_attendance
 #. odoo-python
 #: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+#: code:addons/hr_portal_eg_attendance/models/hr_employee_shifts.py:0
 msgid "Time off"
 msgstr "إجازة"
 
@@ -536,12 +631,6 @@ msgid "Total"
 msgstr "الإجمالي"
 
 #. module: hr_portal_eg_attendance
-#. odoo-python
-#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
-msgid "Week %(number)s"
-msgstr "الأسبوع %(number)s"
-
-#. module: hr_portal_eg_attendance
 #: model:ir.model,name:hr_portal_eg_attendance.model_hr_work_location
 msgid "Work Location"
 msgstr "موقع العمل"
@@ -565,10 +654,10 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
 msgid ""
-"You are %(distance)s m away from %(location)s. The allowed distance is "
+"You are %(distance)s away from %(location)s. The allowed distance is "
 "%(radius)s m."
 msgstr ""
-"أنت على بُعد %(distance)s م من %(location)s. المسافة المسموحة %(radius)s م."
+"أنت على بُعد %(distance)s من %(location)s. المسافة المسموحة %(radius)s م."
 
 #. module: hr_portal_eg_attendance
 #. odoo-python
@@ -581,6 +670,12 @@ msgstr "حضورك مسجل بالفعل."
 #: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
 msgid "You are checked in at %(location)s."
 msgstr "تم تسجيل حضورك في %(location)s."
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid "You are checked out away from your work location. HR can see this."
+msgstr "تم تسجيل الانصراف من خارج موقع العمل، ويظهر ذلك للموارد البشرية."
 
 #. module: hr_portal_eg_attendance
 #. odoo-python
@@ -617,8 +712,16 @@ msgstr ""
 
 #. module: hr_portal_eg_attendance
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
-msgid "You have no attendance yet. Press Check in to start."
-msgstr "ليس لديك سجلات حضور بعد. اضغط «تسجيل الحضور» للبدء."
+msgid "Your check-ins will be shown here."
+msgstr "سيظهر سجل حضورك هنا."
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid ""
+"Your device sent an old reading of your location, so nothing was recorded. "
+"Please try again."
+msgstr "أرسل جهازك قراءة قديمة لموقعك، ولم يتم التسجيل. حاول مرة أخرى."
 
 #. module: hr_portal_eg_attendance
 #. odoo-python
@@ -627,25 +730,9 @@ msgid "Your location could not be read correctly. Please try again."
 msgstr "تعذرت قراءة موقعك بشكل صحيح. حاول مرة أخرى."
 
 #. module: hr_portal_eg_attendance
-#. odoo-python
-#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
-msgid ""
-"Your location is not accurate enough (%(accuracy)s m, maximum %(max)s m). "
-"Move to an open area and try again."
-msgstr ""
-"دقة موقعك غير كافية (%(accuracy)s م، والحد الأقصى %(max)s م). انتقل إلى مكان"
-" مفتوح وحاول مرة أخرى."
-
-#. module: hr_portal_eg_attendance
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
 msgid "Your location is read only when you press the button."
 msgstr "يُقرأ موقعك فقط عند الضغط على الزر."
-
-#. module: hr_portal_eg_attendance
-#. odoo-python
-#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
-msgid "Your location is too old. Please try again."
-msgstr "الموقع قديم، حاول مرة أخرى."
 
 #. module: hr_portal_eg_attendance
 #. odoo-python

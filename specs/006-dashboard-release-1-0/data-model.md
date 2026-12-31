@@ -21,7 +21,7 @@ may add keys, never remove or rename.
 | `url` | str | Starts with `/my/ess`; must be a route that returns 200 for the employee (FR-007) |
 | `tone` | str | One of `neutral`, `success`, `warning`, `danger` |
 
-Level 1 cards:
+Release 1.0 cards:
 
 | `key` | `sequence` | Addon | `title` | `value` | `subtitle` | `url` | `tone` |
 |---|---|---|---|---|---|---|---|
@@ -35,7 +35,7 @@ CSS: the template adds the class `o_hpe_card_<tone>`; the tone-to-colour mapping
 ### 1.2 Service tile (brief §12, architecture §4.3)
 
 `{key, sequence, title, url, icon, badge}`; `icon` is a Font Awesome 4 class (`fa-...`), `badge` an
-int or `False`. Level 1 tiles (owners in other specs):
+int or `False`. Release 1.0 tiles (owners in other specs):
 
 | `key` | `sequence` | Spec | `url` | `icon` |
 |---|---|---|---|---|
@@ -49,7 +49,7 @@ int or `False`. Level 1 tiles (owners in other specs):
 
 | Name | Where | Value | Meaning |
 |---|---|---|---|
-| `HPE_DASHBOARD_MAX_QUERIES` | `hr_portal_eg/tests/test_dashboard.py` (module constant) | `80` | upper bound of SQL queries for `GET /my/ess` with all level 1 addons (G-L1-089) |
+| `HPE_DASHBOARD_MAX_QUERIES` | `hr_portal_eg/tests/test_dashboard.py` (module constant) | `80` | upper bound of SQL queries for `GET /my/ess` with all release 1.0 addons (G-L1-089) |
 | `HPE_CARD_TONES` | `hr_portal_eg/controllers/portal.py` (module constant, tuple) | `("neutral", "success", "warning", "danger")` | tones the controller accepts; an unknown tone is replaced by `neutral` |
 | `HPE_ARABIC_LANG` | test files | `"ar_001"` | language code used by the translation tests |
 
@@ -92,7 +92,7 @@ checks what no test checked before (T017); `TestDemoData`, `TestProfileDemo` and
 | Attendance history | 3 closed attendances each for Mona and Youssef, on the three previous working days; none for Ahmed; no open attendance (card "Not checked in") | 004 (`hr_portal_eg_attendance/demo/hr_portal_eg_attendance_demo.xml`) |
 | Time off | allocations of 14 days "Annual leave" and 7 days "Casual leave" for Mona, Youssef, Mostafa and Ahmed (spec 018); Mona: 1 approved (2 days, past or future) + 1 pending (future); annual type and `hr_portal_eg_leave.hpe_leave_type_authorization` set on both companies | 005 (`hr_portal_eg_leave/demo/hr_portal_eg_leave_demo.xml`) |
 
-Stability rule (FR-018): ids are never renamed after release 1.0; later levels add records with new
+Stability rule (FR-018): ids are never renamed after release 1.0; later releases add records with new
 ids. The demo files of the core are `hr_portal_eg/data/hpe_demo_*.xml` (G-L1-020). Demo files are `noupdate="1"` and listed under `demo` in the manifests, never under `data`.
 
 ## 5. Release files (per addon, all under `addons/<addon>/`)

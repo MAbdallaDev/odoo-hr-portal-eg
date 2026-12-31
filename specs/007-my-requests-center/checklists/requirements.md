@@ -37,5 +37,5 @@
   documented limit (gap G-L2-006), not implementation choices; accepted.
 - FR-015 mentions "database queries": it is the measurable form of "the page stays fast for
   long-time employees" (SC-003, SC-004) and is kept on purpose.
-- Clarifications were not asked (documentation agent acts as the user); defaults are listed under
+- Clarifications were not asked (the brief answers them); defaults are listed under
   Assumptions and in `docs/gaps/L2.md`.

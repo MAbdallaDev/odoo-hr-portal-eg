@@ -1,11 +1,9 @@
 # Project brief: Employee Self-Service (ESS) HR Portal – Egypt, for Odoo 19
 
-> **Status:** authoritative. Every other document in this repository (constitution, architecture,
-> specs, plans, tasks) must agree with this brief. If something here turns out to be wrong, change
-> this brief first, then the documents that depend on it.
+> The binding decisions of the project. The other documents (constitution, architecture, specs, plans,
+> tasks) follow this brief; a decision that changes is changed here first.
 >
-> Written 2026-12-08. Odoo source checked: Odoo 19.0 Community, commit `64caf95d` (2026-12-07),
-> at `~/odoo_projects/odoo-real-estate-eg/odoo-src/odoo/addons` in WSL Ubuntu-24.04.
+> Written 2026-12-08, updated 2026-12-31. Odoo source checked: Odoo 19.0 Community, commit `64caf95d` (2026-12-02).
 
 ## 1. Product
 
@@ -19,13 +17,10 @@ enough. Approvers (managers, HR, finance, IT) are internal users and work in the
 
 ### Goals
 
-1. A public, self-built, production-quality addon suite, published free on the
-   Odoo Apps Store under LGPL-3 (like `odoo-real-estate-eg`).
-2. A structured way to learn Odoo 19 in depth: HR core (`hr.version`), portal controllers and
-   templates, record rules for portal users, geolocation, approval workflows, chatter.
-3. Usable by a real company.
+1. A public, self-built, production-quality addon suite, free under LGPL-3.
+2. Usable by a real company: Odoo's own records, approvals and reports, with a portal on top.
 
-### Non-goals (for levels 1-3)
+### Non-goals (for releases 1.0 to 3.0)
 
 - Anything that needs Odoo Enterprise (Payroll, Approvals app, Documents, Sign, Helpdesk).
 - Payroll calculations, salary deductions, work entries.
@@ -44,79 +39,82 @@ enough. Approvers (managers, HR, finance, IT) are internal users and work in the
 | HR manager / ESS administrator | Internal user | Settings, security, all configuration |
 | Fulfilment team member (IT, admin, finance) | Internal user | Executes approved catalog requests |
 
-## 2. Levels, releases and specs
+## 2. Releases and specs
 
-Levels 1-3 form one **independent project** that runs on Community, locally in WSL.
+Releases 1.0 to 3.0 form one **independent project** that runs on Community.
 
-| Level | Release | Duration (estimate) | Specs |
-|---|---|---|---|
-| 1 | 1.0 | ~1 week | 001-006 |
-| 2 | 1.1 | ~2 weeks | 007-011 |
-| 3 | 1.2 | ~2-3 weeks | 012-017 |
+| Release | Specs |
+|---|---|
+| 1.0 | 001-006, 018, 019 |
+| 2.0 | 007-011 |
+| 3.0 | 012-017 |
 
 | Spec | Title | Addon(s) |
 |---|---|---|
-| 001 | Project foundation: repository, tooling, addon skeletons, demo data | all L1 skeletons, `hr_portal_eg` |
+| 001 | Project foundation: repository, tooling, addon skeletons, demo data | all skeletons of 1.0, `hr_portal_eg` |
 | 002 | Portal access, security groups, portal shell | `hr_portal_eg` |
 | 003 | Profile and contract summary | `hr_portal_eg` |
 | 004 | Work locations and geofenced attendance | `hr_portal_eg_attendance` |
 | 005 | Time off | `hr_portal_eg_leave` |
-| 006 | Dashboard, translations, demo data, release 1.0 | all L1 addons |
+| 006 | Dashboard, translations, demo data, release 1.0 | all addons of 1.0 |
 | 007 | My Requests center | `hr_portal_eg` (framework) + each source addon |
 | 008 | Employee-visible conversation with HR | `hr_portal_eg` (helpers) + source addons |
 | 009 | Expenses | `hr_portal_eg_expense` |
 | 010 | Equipment, custody acknowledgement, maintenance requests | `hr_portal_eg_equipment` |
-| 011 | Release 1.1 | all L1-L2 addons |
+| 011 | Release 2.0 | all addons of 1.0 and 2.0 |
 | 012 | Request types (catalog configuration) | `hr_portal_eg_request` |
 | 013 | Request submission from the portal catalog | `hr_portal_eg_request` |
 | 014 | Multi-level approval engine | `hr_portal_eg_request` |
 | 015 | Fulfilment, tracking, conversation for catalog requests | `hr_portal_eg_request` |
 | 016 | Attendance correction and overtime request types | `hr_portal_eg_request_attendance` |
-| 017 | Borrow item request type, release 1.2 | `hr_portal_eg_request_equipment` |
+| 017 | Borrow item request type, release 3.0 | `hr_portal_eg_request_equipment` |
+| 018 | Changes after the first use of release 1.0 | all addons of 1.0 |
+| 019 | Dark mode, the account menu, and rules after the first use | all addons of 1.0 |
 
-Future, only with an Odoo.sh environment (not specified in detail yet): level 4 (Enterprise:
-payslips, documents, sign, optional bridge to the Approvals app) and level 5 (install on phone,
-automatic check-in, forgotten check-out safeguard, notifications). Levels 1-3 must never depend on
-them.
+Later ideas (not specified): Enterprise features such as payslips, documents and signing, and mobile features such as
+an installable app and notifications. Releases 1.0 to 3.0 must never depend on them.
 
 ## 3. Platform
 
-- Odoo **19.0 Community** only. No Enterprise module in any `depends` of levels 1-3.
-- Python 3.12, PostgreSQL 16, WSL2 Ubuntu 24.04 for development.
-- Repository: `~/odoo_projects/odoo-hr-portal-eg` in WSL; GitHub `MAbdallaDev/odoo-hr-portal-eg`
-  (private for now).
-- Tooling copied from `~/odoo_projects/odoo-real-estate-eg` (Makefile, `odoo.conf.example`,
-  pre-commit with OCA hooks, GitHub Actions CI with Postgres 16 + the official Odoo 19 image,
-  coverage). Differences: HTTP port **8020**, database role `odoo19_hr_portal`, demo database
-  `hrp_demo`. `make setup` clones Odoo 19 into `odoo-src/` like the real-estate project.
-- License LGPL-3. Author "Mostafa Abdallah". Manifest versions `19.0.1.0.0` (level 1),
-  `19.0.1.1.0` (level 2), `19.0.1.2.0` (level 3).
+- Odoo **19.0 Community** only. No Enterprise module in any `depends` of releases 1.0 to 3.0.
+- Python 3.12, PostgreSQL 16, Linux (developed on Ubuntu 24.04).
+- Repository: GitHub `MAbdallaDev/odoo-hr-portal-eg`.
+- Tooling: Makefile, `odoo.conf.example`, pre-commit with OCA hooks, GitHub Actions CI with
+  Postgres 16 and the official Odoo 19 image, coverage. HTTP port **8020**, database role
+  `odoo19_hr_portal`, demo database `hrp_demo`. `make setup` clones Odoo 19 into `odoo-src/`.
+- License LGPL-3. Author "Mostafa Abdallah". Manifest versions `19.0.1.0.0` (release 1.0),
+  `19.0.2.0.0` (release 2.0), `19.0.3.0.0` (release 3.0).
 
 ## 4. Addons
 
-| Addon | Depends on | Auto-install | Level |
+| Addon | Depends on | Auto-install | Release |
 |---|---|---|---|
-| `hr_portal_eg` | `hr`, `portal`, `mail` | no | 1 |
-| `hr_portal_eg_attendance` | `hr_portal_eg`, `hr_attendance` | no | 1 |
-| `hr_portal_eg_leave` | `hr_portal_eg`, `hr_holidays` | no | 1 |
-| `hr_portal_eg_expense` | `hr_portal_eg`, `hr_expense` | no | 2 |
-| `hr_portal_eg_equipment` | `hr_portal_eg`, `hr_maintenance` | no | 2 |
-| `hr_portal_eg_request` | `hr_portal_eg` | no | 3 |
-| `hr_portal_eg_request_attendance` | `hr_portal_eg_request`, `hr_portal_eg_attendance` | yes | 3 |
-| `hr_portal_eg_request_equipment` | `hr_portal_eg_request`, `hr_portal_eg_equipment` | yes | 3 |
+| `hr_portal_eg` | `hr`, `portal` | no | 1.0 |
+| `hr_portal_eg_attendance` | `hr_portal_eg`, `hr_attendance` | no | 1.0 |
+| `hr_portal_eg_leave` | `hr_portal_eg`, `hr_holidays` | no | 1.0 |
+| `hr_portal_eg_suite` | the free addons above and, from release 2.0, the new ones | no | 1.0 |
+| `hr_portal_eg_expense` | `hr_portal_eg`, `hr_expense` | no | 2.0 |
+| `hr_portal_eg_equipment` | `hr_portal_eg`, `hr_maintenance` | no | 2.0 |
+| `hr_portal_eg_request` | `hr_portal_eg` | no | 3.0 |
+| `hr_portal_eg_request_attendance` | `hr_portal_eg_request`, `hr_portal_eg_attendance` | yes | 3.0 |
+| `hr_portal_eg_request_equipment` | `hr_portal_eg_request`, `hr_portal_eg_equipment` | yes | 3.0 |
 
 `hr_portal_eg` (core) owns: groups and security base, employee-to-user link and grant/revoke
 access, the `/my/ess` shell and navigation, the dashboard framework (widgets contributed by other
 addons), profile and contract pages, the My Requests framework (sources contributed by other
 addons), employee-visible chatter helpers, shared validation helpers (uploads, numbers, dates).
 
-No addon may import from or depend on an addon of a higher level. A missing optional addon must
+`hr_portal_eg_suite` (the app, decided 2026-12-30) has no code: it installs all the others, so that the Apps menu and the
+Apps Store show one app. It is the only addon with `application: True`, and each release adds its addons to its `depends`:
+an update of the app then installs them.
+
+No other addon may import from or depend on an addon of a later release. A missing optional addon must
 never break another one (use extension hooks, not `if module installed` checks).
 
 ## 5. Naming conventions
 
-- Product display name: **Employee Self-Service (ESS) HR Portal – Egypt**. It is the core
-  addon's manifest `name`, the Apps Store title and the README title. Other addons use
+- Product display name: **Employee Self-Service (ESS) HR Portal – Egypt**. It is the
+  manifest `name` of `hr_portal_eg_suite`, the Apps Store title and the README title. Other addons use
   "ESS HR Portal – Egypt: <Feature>" (docs/conventions.md §3).
 - Technical names stay `hr_portal_eg*` (decided 2026-12-14). Reasons: the `hr_` start follows
   Odoo's naming of HR addons; the `_eg` suffix keeps the names unique in a crowded Apps Store
@@ -154,7 +152,7 @@ never break another one (use extension hooks, not `if module installed` checks).
 4. **Employee resolution.** The employee always comes from the session:
    `env.user.employee_ids` (active, in the user's companies, with `hpe_portal_enabled`). Never from
    a URL, form field or JSON payload. One user may have several employees in different companies:
-   levels 1-3 use the employee of the current company; a company selector is a gap (see gaps).
+   releases 1.0 to 3.0 use the employee of the current company; a company selector is a gap (see gaps).
 5. **Every id in a URL or form** is looked up together with its owner. Not owned = HTTP 404
    (never 403, never a different message).
 6. **Routes.** `auth='user'` always (never `public` or `none`). State changes are `POST` with CSRF.
@@ -188,11 +186,11 @@ never break another one (use extension hooks, not `if module installed` checks).
   `portal/static/src/interactions/portal_home_counters.js`). No `publicWidget`, no OWL app, no
   external JS libraries.
 - Mobile-first: the dashboard is a grid of service tiles with summary cards on top (see
-  `docs/architecture.md`). Bottom navigation is level 5.
+  `docs/architecture.md`). A bottom navigation bar is a later idea.
 - Arabic RTL comes from Odoo's language direction; templates must not hard-code `left`/`right`
   (use Bootstrap logical classes `ms-*`, `me-*`, `text-start`, `text-end`).
 
-## 8. Geofenced attendance (level 1)
+## 8. Geofenced attendance (release 1.0)
 
 - Extend the existing `hr.work.location` with `hpe_geofence_enabled`, `hpe_latitude`,
   `hpe_longitude`, `hpe_radius_m` (default 150), `hpe_max_accuracy_m` (default 50). No new location
@@ -202,8 +200,9 @@ never break another one (use extension hooks, not `if module installed` checks).
   `location_type == 'home'`) accepts any position.
 - The browser sends latitude, longitude, accuracy and the position timestamp. The **server**
   validates ranges, accuracy (≤ location maximum), freshness (position not older than 120 s),
-  computes the Haversine distance to every allowed location, picks the nearest, and accepts only if
-  `distance <= radius`. Rejections return a clear reason (outside, low accuracy, stale, no location
+  computes the Haversine distance to every allowed location, picks the nearest, and accepts a
+  check-in only if `distance <= radius`. A check-out from outside is accepted and marked
+  "Off-site check-out". Rejections return a clear reason (outside, low accuracy, stale, no location
   configured).
 - Accepted events create or close a native `hr.attendance` and fill its native fields
   (`in_latitude`, `in_longitude`, `in_ip_address`, `in_browser`, `in_mode`, and the `out_*`
@@ -215,7 +214,7 @@ never break another one (use extension hooks, not `if module installed` checks).
 - Browser geolocation needs HTTPS or `localhost`. Manual testing uses Chrome DevTools location
   override. GPS can be faked: documentation must say so and never claim otherwise.
 
-## 9. Request catalog (level 3)
+## 9. Request catalog (release 3.0)
 
 - `hr.portal.request.type`: name, description, icon/image, active, company, sequence, category,
   eligibility (all employees, departments, job positions), and a **fixed field set**, each field
@@ -229,7 +228,7 @@ never break another one (use extension hooks, not `if module installed` checks).
   `in_fulfilment` → `done`, plus `refused`, `returned` (back to employee for correction) and
   `cancelled`. Every transition is logged in chatter and creates/closes a `mail.activity` for the
   next actor.
-- Request types with effects (level 3 bridge addons): attendance correction (applies the approved
+- Request types with effects (release 3.0 bridge addons): attendance correction (applies the approved
   times to `hr.attendance` and keeps the original values), overtime, borrow item (links to
   `maintenance.equipment`).
 
@@ -249,12 +248,12 @@ never break another one (use extension hooks, not `if module installed` checks).
   public methods), `quickstart.md` (manual test script), `tasks.md` (small tasks).
 - Tasks are small: one model, one method, one route, one template or one test group each, with exact
   file paths and names, and the test that proves it. Tasks that touch security, `sudo()`,
-  concurrency or record rules are marked **[STRONG]**: implement or review them with a strong model.
+  concurrency or record rules are marked **[STRONG]**: they need a careful second review.
 - Anything not decided goes into `docs/gaps/` with an id, never left as silent guesswork.
 
-## 12. Shared extension points (cross-level contract)
+## 12. Shared extension points (contract between releases)
 
-These signatures are fixed so that specs written for different levels fit together. A spec may add
+These signatures are fixed so that the specs of different releases fit together. A spec may add
 optional keyword arguments or extra dict keys, never change or remove these.
 
 | Extension point | Defined in | Signature and contract |
@@ -279,11 +278,11 @@ Demo data is loaded only with demo data enabled. Passwords are `demo` in the dem
 | `mostafa` | Mostafa Abdalla | Portal | Employee, Cairo HQ, manager Karim, department Sales |
 | `karim` | Karim Fathy | Internal | Sales department manager, direct manager of Mona, Youssef and Mostafa |
 | `hala` | Hala Samir | Internal | HR officer (`group_hpe_officer`) |
-| `omar` | Omar Nabil | Internal | IT fulfilment team (level 3) |
+| `omar` | Omar Nabil | Portal | Employee without portal access; IT fulfilment team in release 3.0 |
 | `ahmed` | Ahmed Saleh | Portal | Employee of the second company (multi-company tests) |
 | `sara.customer` | Sara Customer | Portal | A customer, **not** an employee (negative security tests) |
 
 Companies: "Nile Heights Developments" (Cairo, EGP) and "Nile Heights KSA" (Riyadh, SAR).
 Work locations (`hr.work.location`, geofence enabled unless noted):
 Cairo HQ `30.0712, 31.0175` radius 150 m; Alexandria Branch `31.2001, 29.9187` radius 200 m;
-Riyadh Office `24.7136, 46.6753` radius 150 m; Minya Branch `28.1099, 30.7503` radius 5000 m; Home (`location_type = 'home'`, geofence disabled).
+Riyadh Office `24.7136, 46.6753` radius 150 m; Minya `28.1099, 30.7503` radius 5000 m; Home (`location_type = 'home'`, geofence disabled).

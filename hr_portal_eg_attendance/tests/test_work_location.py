@@ -1,6 +1,6 @@
 from psycopg2 import IntegrityError
 
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
@@ -114,6 +114,38 @@ class TestWorkLocationMethods(HpeAttendanceCommon):
     def test_open_map_without_coordinates_raises(self):
         with self.assertRaises(UserError):
             self.loc_home.action_hpe_open_map()
+
+
+@tagged("post_install", "-at_install", "hpe_security")
+class TestWorkLocationAccess(HpeAttendanceCommon):
+    def test_officer_has_own_companies_only(self):
+        locations = self.env["hr.work.location"].with_user(self.user_officer)
+        companies = self.user_officer.company_ids
+        self.assertNotIn(self.company_b, companies)
+        found = locations.with_context(allowed_company_ids=companies.ids).search([])
+        self.assertIn(self.loc_cairo, found)
+        self.assertLessEqual(found.company_id, companies)
+        other = self.loc_riyadh.with_user(self.user_officer)
+        with self.assertRaises(AccessError):
+            other.write({"hpe_radius_m": 151})
+        with self.assertRaises(AccessError):
+            other.read(["name"])
+        self.loc_cairo.with_user(self.user_officer).hpe_radius_m = 151
+        self.assertEqual(self.loc_cairo.hpe_radius_m, 151)
+
+    def test_coordinates_are_for_hr_only(self):
+        fields = ["hpe_latitude", "hpe_longitude"]
+        plain = self.loc_cairo.with_user(self.user_internal_plain)
+        self.assertEqual(plain.read(["name"])[0]["name"], "Cairo HQ Test")
+        for name in fields:
+            with self.subTest(field=name):
+                with self.assertRaises(AccessError):
+                    plain.read([name])
+                # Nor by guessing the value with a search
+                with self.assertRaises(AccessError):
+                    plain.search([(name, ">", 0)])
+        [values] = self.loc_cairo.with_user(self.user_officer).read(fields)
+        self.assertTrue(values["hpe_latitude"] and values["hpe_longitude"])
 
 
 @tagged("post_install", "-at_install")

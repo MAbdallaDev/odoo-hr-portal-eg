@@ -4,11 +4,11 @@
 
 **Created**: 2026-12-09
 
-**Status**: Implemented, manual checks pending (T034, T035)
+**Status**: Built; pictures and tag left
 
-**Input**: User description: "Level 1 (release 1.0) of odoo-hr-portal-eg, last spec: summary cards on
+**Input**: User description: "Release 1.0 of odoo-hr-portal-eg, last spec: summary cards on
 the Employee Self-Service dashboard (attendance today, annual leave balance, pending time off),
-service tiles from installed addons only, empty states; Arabic translations for the three level 1
+service tiles from installed addons only, empty states; Arabic translations for the three release 1.0
 addons with a glossary; complete demo data for every persona; README with screenshots and a
 check-in GIF, Apps Store description pages; release checklist (version, CHANGELOG, tag v1.0.0,
 Apps Store only with the author's approval); upgrade-safe."
@@ -27,7 +27,7 @@ that is not installed.
 **Why this priority**: the dashboard is the first page every employee sees; without the cards the
 portal is a menu, not a self-service home. It is the visible result of release 1.0.
 
-**Independent Test**: on a database with the three level 1 addons and test employees, log in as an
+**Independent Test**: on a database with the three release 1.0 addons and test employees, log in as an
 employee with an annual leave allocation, one pending request and an open attendance, open
 `/my/ess`, and check the three card values, their links and the tiles.
 
@@ -54,29 +54,29 @@ employee with an annual leave allocation, one pending request and an open attend
 
 ### User Story 2 - Use the portal in Arabic (Priority: P2)
 
-Mona switches the portal language to Arabic. Every text of the level 1 pages (dashboard, profile,
+Mona switches the portal language to Arabic. Every text of the release 1.0 pages (dashboard, profile,
 contract, department, attendance, time off, messages, buttons, notices and the browser messages of
 the check-in button) is in Arabic, the layout flows right to left, and nothing overlaps on a
 360-pixel-wide phone screen. Hala sees the backend additions (portal access buttons, wizard,
 settings, work location geofence fields, menus) in Arabic too.
 
 **Why this priority**: most employees in the target companies prefer Arabic; an English-only portal
-is a release blocker for the client but not for testing the features.
+blocks the release but not the testing of the features.
 
 **Independent Test**: load Arabic on a database with the three addons, log in as an employee with
-Arabic as language, open every level 1 page at 360 px width, and confirm there is no English text
+Arabic as language, open every release 1.0 page at 360 px width, and confirm there is no English text
 from these addons and no layout break; run the translation completeness test.
 
 **Acceptance Scenarios**:
 
-1. **Given** Arabic is loaded and Mona's language is Arabic, **When** she opens any level 1 page,
+1. **Given** Arabic is loaded and Mona's language is Arabic, **When** she opens any release 1.0 page,
    **Then** every string coming from the three addons is shown in Arabic.
 2. **Given** the attendance page in Arabic, **When** location permission is denied, **Then** the
    message shown by the browser script is the Arabic text.
 3. **Given** a 360 px wide screen in Arabic, **When** Mona opens the dashboard, **Then** cards are two
    per row, tiles three per row, and the layout is mirrored (icons and spacing on the correct side).
 4. **Given** a translator opens the glossary, **When** they translate a new term, **Then** the
-   glossary gives one approved Arabic word for each level 1 business term.
+   glossary gives one approved Arabic word for each release 1.0 business term.
 
 ---
 
@@ -144,7 +144,7 @@ CHANGELOG and the tag.
   (`employee._get_tz()`), ending in UTC.
 - Employee without any tile (impossible with the core installed, but tested): the dashboard shows
   an empty state, never an empty grid.
-- A level 2 or 3 addon is not installed: its tile and card never appear; nothing checks whether it
+- A release 2.0 or 3.0 addon is not installed: its tile and card never appear; nothing checks whether it
   is installed.
 - Arabic not loaded on the database: pages fall back to English without error.
 - An Interaction string missing from `ar.po`: the English text is shown (no crash, test flags it).
@@ -193,14 +193,14 @@ CHANGELOG and the tag.
 - **FR-014**: Browser script messages of the attendance and time off pages MUST be delivered to the
   browser in the user's language.
 - **FR-015**: Arabic terms MUST follow a project glossary with one approved word per business term.
-- **FR-016**: All level 1 pages MUST render without overlap or horizontal scroll at 360 px width in
+- **FR-016**: All release 1.0 pages MUST render without overlap or horizontal scroll at 360 px width in
   English and in Arabic, and mirror correctly in Arabic.
 
 **Demo data**
 
 - **FR-017**: Demo data MUST make every persona of brief §13 usable without manual setup, and MUST be
   loaded only when demo data is enabled.
-- **FR-018**: Demo records MUST have explicit, stable identifiers so later levels can extend them.
+- **FR-018**: Demo records MUST have explicit, stable identifiers so later releases can extend them.
 
 **Release**
 
@@ -243,7 +243,7 @@ CHANGELOG and the tag.
   queries does not grow with the number of attendances or time off requests of the employee.
 - **SC-003**: 100 % of the Arabic translation entries of the three addons are translated (no empty
   entry).
-- **SC-004**: 0 pages of level 1 show horizontal scrolling at 360 px width in English and Arabic.
+- **SC-004**: 0 pages of release 1.0 show horizontal scrolling at 360 px width in English and Arabic.
 - **SC-005**: Every persona of brief §13 completes their quickstart steps on a fresh demo database
   with 0 manual setup steps.
 - **SC-006**: Every addon reaches at least 90 % line coverage; 0 tests fail; CI is green on the
@@ -259,7 +259,7 @@ CHANGELOG and the tag.
 - The remaining balance is the native "virtual remaining" value of the leave type for the employee
   (allocated minus taken minus requested), as shown by Odoo's own time off dashboard; spec 005
   provides `_hpe_annual_leave_balance()` and `_hpe_annual_leave_remaining_days()` (gap G-L1-081).
-- The "Pending requests" card of level 1 counts only time off; from spec 007 on it counts all
+- The "Pending requests" card of release 1.0 counts only time off; from spec 007 on it counts all
   requests and is owned by the core (gap G-L1-084).
 - The attendance card and the persona tests of the core demo data were written by specs 004 and 001; this
   spec completes them.
@@ -274,10 +274,10 @@ CHANGELOG and the tag.
 
 ## Out of Scope
 
-- The level 2 cards and tiles (assets in custody, expenses, maintenance, My Requests) and the level 3
+- The release 2.0 cards and tiles (assets in custody, expenses, maintenance, My Requests) and the release 3.0
   tiles; they come with their specs.
 - A company switcher on the portal (G-GEN-005), a documents counter (G-GEN-014).
-- Bottom navigation bar, installable app, push notifications (level 5).
+- Bottom navigation bar, installable app, push notifications (later).
 - Translations other than Arabic.
 - Paid Apps Store listing, pricing, support contracts.
 
@@ -286,7 +286,7 @@ CHANGELOG and the tag.
 G-L1-080 (card failure isolation), G-L1-081 (which balance value), G-L1-082 (annual type in hours),
 G-L1-083 (attendance card subtitle), G-L1-084 (pending card ownership after 007), G-L1-085 (Arabic
 review by a native speaker), G-L1-086 (screenshot and GIF tooling), G-L1-087 (version of the first
-release), G-L1-088 (Apps Store approval and listing), G-L1-089 (performance budget of the
+release), G-L1-089 (performance budget of the
 dashboard). See [docs/gaps/L1.md](../../docs/gaps/L1.md). Gaps found while completing the documents:
 G-L1-101, G-L1-107 to G-L1-110 and G-L1-127 (`DRY_RUN` of the release script) in [docs/gaps/L1-part2.md](../../docs/gaps/L1-part2.md).
-Found in the review, open for level 2: G-L1-128 (link rule), G-L1-129 (hook without a list) and G-L1-130 (card without a work location).
+Found in the review, open for release 2.0: G-L1-128 (link rule), G-L1-129 (hook without a list) and G-L1-130 (card without a work location).

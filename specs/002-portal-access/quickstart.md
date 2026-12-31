@@ -1,7 +1,7 @@
 # Quickstart: Portal access, security model and portal shell
 
 Goal: see spec 002 working on the demo database and run its tests. Commands are from the repository root, in
-WSL (see `docs/dev-environment.md`). Demo users have password `demo` (demo data only, never use on a real database).
+Ubuntu (see `docs/dev-environment.md`). Demo users have password `demo` (demo data only, never use on a real database).
 
 ## 1. Prepare
 

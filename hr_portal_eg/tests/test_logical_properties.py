@@ -23,8 +23,6 @@ BIDI_VALUES = {
     "portal_hpe_dashboard": (
         "header['name']",
         "header['job_title']",
-        "header['department']",
-        "header['company']",
         "card.get('value') or ''",
         "card.get('subtitle')",
     ),

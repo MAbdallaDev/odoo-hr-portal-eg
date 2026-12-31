@@ -6,7 +6,7 @@
 
 ## Summary
 
-Create the level 3 addon `hr_portal_eg_request` and its configuration layer: three models
+Create the release 3.0 addon `hr_portal_eg_request` and its configuration layer: three models
 (`hr.portal.request.category`, `hr.portal.request.type`, `hr.portal.request.type.step`), backend
 views and menus for HR officers, access rules (officers manage, internal users read, portal users
 nothing), plain-value methods that later specs use to build the portal catalog and forms, and demo
@@ -18,7 +18,7 @@ types for the brief §13 personas. No portal page is delivered here (spec 013), 
 **Language/Version**: Python 3.12, Odoo 19.0 Community (source commit `64caf95d`, see
 `docs/odoo19-reference.md` and G-GEN-011)
 
-**Primary Dependencies**: `hr_portal_eg` (level 1 core: groups, `hr.employee` helpers), which brings
+**Primary Dependencies**: `hr_portal_eg` (release 1.0 core: groups, `hr.employee` helpers), which brings
 `hr`, `portal`, `mail`. Odoo modules used directly: `base` (`image.mixin`, `res.groups`,
 `res.users`, `res.currency`), `hr` (`hr.department`, `hr.job`, `hr.employee`).
 
@@ -94,7 +94,7 @@ Files created (C) or changed (M) by this spec:
 ```text
 addons/hr_portal_eg_request/
 ├── __init__.py                                   (C) imports models
-├── __manifest__.py                               (C) name, version 19.0.1.2.0, depends ['hr_portal_eg'], data, demo
+├── __manifest__.py                               (C) name, version 19.0.3.0.0, depends ['hr_portal_eg'], data, demo
 ├── README.rst                                    (C) short description, configuration steps
 ├── models/
 │   ├── __init__.py                               (C)

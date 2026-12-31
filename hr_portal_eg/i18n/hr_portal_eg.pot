@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 23:52+0000\n"
-"PO-Revision-Date: 2026-12-26 23:52+0000\n"
+"POT-Creation-Date: 2026-12-31 00:27+0000\n"
+"PO-Revision-Date: 2026-12-31 00:27+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -91,11 +91,32 @@ msgid "Active"
 msgstr ""
 
 #. module: hr_portal_eg
+#: model:ir.model.fields.selection,name:hr_portal_eg.selection__hr_schedule_change_wizard__apply_to__company
+msgid "All employees"
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_schedule_change_wizard.py:0
+msgid "Already had these hours or have no contract on these days: %(count)s"
+msgstr ""
+
+#. module: hr_portal_eg
 #. odoo-python
 #: code:addons/hr_portal_eg/models/hr_employee_access.py:0
 msgid ""
 "An employee with portal access must have a linked user. Revoke the portal "
 "access first."
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_menu_appearance
+msgid "Appearance"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_schedule_change_wizard__apply_to
+msgid "Apply To"
 msgstr ""
 
 #. module: hr_portal_eg
@@ -117,8 +138,50 @@ msgid "Attendance, time off, requests and your HR information"
 msgstr ""
 
 #. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_menu_appearance
+msgid "Auto"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_back
+msgid "Back"
+msgstr ""
+
+#. module: hr_portal_eg
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.hr_portal_access_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.hr_schedule_change_wizard_view_form
 msgid "Cancel"
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_schedule_change_wizard.py:0
+#: model:ir.actions.act_window,name:hr_portal_eg.action_hpe_schedule_change
+#: model:ir.model,name:hr_portal_eg.model_hr_schedule_change_wizard
+#: model:ir.ui.menu,name:hr_portal_eg.menu_hpe_schedule_change
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.hr_schedule_change_wizard_view_form
+msgid "Change Working Hours"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.hr_schedule_change_wizard_view_form
+msgid "Change the Hours"
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_schedule_change_wizard.py:0
+msgid "Changed employees: %(count)s"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:ir.model.fields.selection,name:hr_portal_eg.selection__hr_schedule_change_wizard__apply_to__employee
+msgid "Chosen employees"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.hr_schedule_change_wizard_view_form
+msgid "Close"
 msgstr ""
 
 #. module: hr_portal_eg
@@ -133,6 +196,7 @@ msgstr ""
 
 #. module: hr_portal_eg
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__company_id
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_schedule_change_wizard__company_id
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_profile
 msgid "Company"
 msgstr ""
@@ -154,12 +218,19 @@ msgstr ""
 
 #. module: hr_portal_eg
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__create_uid
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_schedule_change_wizard__create_uid
 msgid "Created by"
 msgstr ""
 
 #. module: hr_portal_eg
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__create_date
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_schedule_change_wizard__create_date
 msgid "Created on"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_menu_appearance
+msgid "Dark"
 msgstr ""
 
 #. module: hr_portal_eg
@@ -180,8 +251,15 @@ msgid "Department"
 msgstr ""
 
 #. module: hr_portal_eg
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_schedule_change_wizard__department_ids
+#: model:ir.model.fields.selection,name:hr_portal_eg.selection__hr_schedule_change_wizard__apply_to__department
+msgid "Departments"
+msgstr ""
+
+#. module: hr_portal_eg
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__display_name
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_schedule_change_wizard__display_name
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_work_location__display_name
 #: model:ir.model.fields,field_description:hr_portal_eg.field_res_company__display_name
 #: model:ir.model.fields,field_description:hr_portal_eg.field_res_config_settings__display_name
@@ -219,6 +297,11 @@ msgid "Employee Self-Service"
 msgstr ""
 
 #. module: hr_portal_eg
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_schedule_change_wizard__employee_ids
+msgid "Employees"
+msgstr ""
+
+#. module: hr_portal_eg
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 msgid "Employer"
 msgstr ""
@@ -245,10 +328,29 @@ msgid "Existing User"
 msgstr ""
 
 #. module: hr_portal_eg
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_schedule_change_wizard__date_from
+msgid "First Day"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.hr_schedule_change_wizard_view_form
+msgid ""
+"For example the hours of Ramadan. Past days and the days after the last day "
+"keep their old hours."
+msgstr ""
+
+#. module: hr_portal_eg
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 msgid ""
 "For information only. Taken from HR data; it does not replace the signed "
 "contract."
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:ir.model.fields,help:hr_portal_eg.field_hr_schedule_change_wizard__date_to
+msgid ""
+"From the next day on, the employees have their old schedule again. Empty: "
+"the new schedule stays."
 msgstr ""
 
 #. module: hr_portal_eg
@@ -284,6 +386,7 @@ msgstr ""
 #. module: hr_portal_eg
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_employee__id
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__id
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_schedule_change_wizard__id
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_work_location__id
 #: model:ir.model.fields,field_description:hr_portal_eg.field_res_company__id
 #: model:ir.model.fields,field_description:hr_portal_eg.field_res_config_settings__id
@@ -299,19 +402,36 @@ msgid "Job title"
 msgstr ""
 
 #. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_menu_language
+msgid "Language"
+msgstr ""
+
+#. module: hr_portal_eg
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.res_config_settings_view_form
 msgid ""
 "Largest file an employee may upload from the portal, in megabytes (1 to 25)."
 msgstr ""
 
 #. module: hr_portal_eg
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_schedule_change_wizard__date_to
+msgid "Last Day"
+msgstr ""
+
+#. module: hr_portal_eg
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__write_uid
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_schedule_change_wizard__write_uid
 msgid "Last Updated by"
 msgstr ""
 
 #. module: hr_portal_eg
 #: model:ir.model.fields,field_description:hr_portal_eg.field_hr_portal_access_wizard__write_date
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_schedule_change_wizard__write_date
 msgid "Last Updated on"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_menu_appearance
+msgid "Light"
 msgstr ""
 
 #. module: hr_portal_eg
@@ -372,6 +492,11 @@ msgid "My Profile"
 msgstr ""
 
 #. module: hr_portal_eg
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_user_menu
+msgid "My account"
+msgstr ""
+
+#. module: hr_portal_eg
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_profile
 msgid "Name"
 msgstr ""
@@ -379,6 +504,11 @@ msgstr ""
 #. module: hr_portal_eg
 #: model:ir.model.fields.selection,name:hr_portal_eg.selection__hr_employee__hpe_portal_state__broken
 msgid "Needs Attention"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_schedule_change_wizard__calendar_id
+msgid "New Schedule"
 msgstr ""
 
 #. module: hr_portal_eg
@@ -413,6 +543,12 @@ msgid "Not Granted"
 msgstr ""
 
 #. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_schedule_change_wizard.py:0
+msgid "Not changed, please check: %(count)s"
+msgstr ""
+
+#. module: hr_portal_eg
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_info_row
 msgid "Not set"
@@ -427,6 +563,17 @@ msgstr ""
 #. module: hr_portal_eg
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_empty_state
 msgid "Nothing to show yet"
+msgstr ""
+
+#. module: hr_portal_eg
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_schedule_change_wizard__employee_count
+msgid "Number of Employees"
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_schedule_change_wizard.py:0
+msgid "Only HR managers can change the working hours."
 msgstr ""
 
 #. module: hr_portal_eg
@@ -451,6 +598,18 @@ msgstr ""
 #. module: hr_portal_eg
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_user_menu
 msgid "Password"
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_schedule_change_wizard.py:0
+msgid "Please choose the new schedule and the first day."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_schedule_change_wizard.py:0
+msgid "Please choose this company first."
 msgstr ""
 
 #. module: hr_portal_eg
@@ -560,6 +719,11 @@ msgid "Resource Working Time"
 msgstr ""
 
 #. module: hr_portal_eg
+#: model:ir.model.fields,field_description:hr_portal_eg.field_hr_schedule_change_wizard__result
+msgid "Result"
+msgstr ""
+
+#. module: hr_portal_eg
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.hr_employee_view_form_hpe
 msgid "Revoke Portal Access"
 msgstr ""
@@ -653,6 +817,12 @@ msgstr ""
 
 #. module: hr_portal_eg
 #. odoo-python
+#: code:addons/hr_portal_eg/models/hr_schedule_change_wizard.py:0
+msgid "The last day must be on or after the first day."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
 #: code:addons/hr_portal_eg/models/hr_employee_access.py:0
 msgid "The main company of the user must be the company of the employee."
 msgstr ""
@@ -668,6 +838,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_portal_eg/models/hr_employee_access.py:0
 msgid "The portal user could not be created. Please contact an administrator."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_schedule_change_wizard.py:0
+msgid "The schedule must be shared or belong to this company."
 msgstr ""
 
 #. module: hr_portal_eg
@@ -688,6 +864,12 @@ msgstr ""
 msgid ""
 "The user linked to this employee is archived. Ask an administrator to "
 "restore it first."
+msgstr ""
+
+#. module: hr_portal_eg
+#. odoo-python
+#: code:addons/hr_portal_eg/models/hr_schedule_change_wizard.py:0
+msgid "There are no employees to change."
 msgstr ""
 
 #. module: hr_portal_eg
@@ -746,6 +928,7 @@ msgstr ""
 
 #. module: hr_portal_eg
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_contract_sheet
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg.portal_hpe_profile
 msgid "Work location"
 msgstr ""
 

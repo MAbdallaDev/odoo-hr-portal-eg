@@ -35,7 +35,7 @@
     </record>
 
     <!-- Given to nobody. HR sets it for one person to try the page on a Friday or at
-         night (specs/018-level-1-changes/quickstart.md, part 7). -->
+         night (specs/018-first-use-changes/quickstart.md, part 7). -->
     <record id="hpe_calendar_any_time" model="resource.calendar">
         <field name="name">Demo: every day, any time</field>
         <field name="company_id" ref="hr_portal_eg.hpe_company_nile_heights" />

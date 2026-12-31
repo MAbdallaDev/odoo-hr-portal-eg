@@ -1,6 +1,6 @@
-=============================================
-Employee Self-Service (ESS) HR Portal – Egypt
-=============================================
+===========================
+ESS HR Portal – Egypt: Core
+===========================
 
 Employees with a portal user (no internal user needed) open ``/my/ess`` and
 see their own HR data, on a phone or a computer, in English or Arabic.
@@ -20,9 +20,9 @@ tiles of the installed addons.
 Install
 =======
 
-Odoo 19 Community. Install ``hr_portal_eg`` from the Apps menu (it needs
-``hr`` and ``portal``). Install ``hr_portal_eg_attendance`` and
-``hr_portal_eg_leave`` the same way when you need them.
+Odoo 19 Community. Normally install ``hr_portal_eg_suite``, which brings all parts. To install
+only this part, remove the filter "Apps" in the Apps menu and install
+``hr_portal_eg``. It needs ``hr`` and ``portal``.
 
 The contract PDF needs ``wkhtmltopdf`` on the server, as every PDF of Odoo does.
 Without it the page works, and the button shows a message.
@@ -42,7 +42,8 @@ the flag *Employee Portal Access* is on for their employee.
 Configuration
 =============
 
-Settings > Employee Portal (for *Portal Manager*), per company:
+Settings > Employee Portal, per company. A *Portal Manager* sees the page, but
+Odoo saves settings only for its own administrator (*Role / Administrator*):
 
 * **Show Wage**: shows the wage on the contract page and in its PDF. Off by
   default. The wage is never shown on the dashboard.
@@ -63,12 +64,39 @@ overtime from the main schedule only.
 With the overtime rule "Outside of a specific schedule", hours that belong only
 to the second schedule would count as overtime.
 
+Change the working hours of many employees
+==========================================
+
+For example for Ramadan. It needs the right "Administrator" of the Employees app, and
+*Portal Officer* to see the menu.
+
+1. In Employees > Configuration > Working Schedules, open the schedule in use and
+   choose "Duplicate" in the actions menu. Give the copy a name and change its hours.
+   If it names a second schedule, change or empty that field too.
+2. In Employees > Employee Portal > Change Working Hours, choose the new schedule, the
+   first and the last day, and all employees, some departments or some employees.
+3. Press "Change the Hours". The window says how many employees were changed, and
+   names those that could not be changed with the reason.
+
+After the last day the employees have their old schedule again. Without a last day
+the new one stays. Past days keep their hours. Odoo shows the dates at the top of the
+employee form; the plus sign there does the same for one employee. Never type new
+hours into the schedule in use: it has no start date, so past days would change too.
+
+Employees on different schedules, such as shifts: do it once for each group.
+
 Usage
 =====
 
-The employee signs in and lands on ``/my/ess``. The menu under the user name
-holds the profile, the password and the log out. With two active languages, the list
-in the page footer changes the language; Arabic pages run from right to left.
+The employee signs in and lands on ``/my/ess``. The round button of the header
+opens the menu of the account: the profile, the password, the language (with two
+active languages or more), the appearance and the log out. Arabic pages run from
+right to left.
+
+The pages turn dark when the device asks for it. In *Appearance* the employee
+chooses *Light*, *Dark* or *Auto* (the default); the browser remembers the choice.
+PDF and print stay light. Without JavaScript the device decides. Visitors and the
+login page stay light.
 
 Known limits
 ============
@@ -89,3 +117,4 @@ License
 =======
 
 LGPL-3. See https://www.gnu.org/licenses/lgpl-3.0.html.
+The font Cairo in ``static/fonts/cairo`` has the SIL Open Font License (``OFL.txt``).

@@ -167,7 +167,7 @@ class TestAttendanceSecurity(HpeAttendancePageMixin, HpeAttendanceHttpCommon):
         self.assertNotIn("Alexandria Marker", html)
         self.assertNotIn("HPE Employee B", html)
         self.assertIn('data-action="check_in"', html)
-        self.assertIn("You have no attendance yet.", html)
+        self.assertNotIn('class="o_hpe_day_line"', html)
 
     def test_other_company_location_not_listed(self):
         # As old or imported data could: employee C (company B) at company A's office.

@@ -141,7 +141,7 @@ class TestPersonaDashboards(HpeHttpCommon):
 
     def test_cards_of_each_persona(self):
         for login, values in (
-            ("mona", ["10 days", "1", "Not checked in"]),
+            ("mona", ["12 days", "1", "Not checked in"]),
             ("youssef", ["14 days", "0", "Not checked in"]),
             ("mostafa", ["14 days", "0", "Not checked in"]),
             ("ahmed", ["14 days", "0", "Not checked in"]),
@@ -200,8 +200,8 @@ class TestArabicPersonaPages(HpeHttpCommon):
     LATIN_WORD = re.compile(r"[A-Za-z][A-Za-z0-9.@_-]*")
     ARABIC_LETTER = re.compile("[\u0600-\u06ff]")
     # The company name and its initials in the header are not translated (glossary);
-    # the others are the same words in Arabic. _text leaves out the language list
-    # of the footer (G-L1-133).
+    # the others are the same words in Arabic. _text leaves out the languages of
+    # the menu, each in its own words (G-L1-133).
     ALLOWED = {"Nile", "Heights", "Developments", "NH", "GPS", "HTTPS", "PDF"}
 
     @classmethod
@@ -221,7 +221,7 @@ class TestArabicPersonaPages(HpeHttpCommon):
         page = html.fromstring(response.text)
         self.assertEqual(page.get("dir") or "ltr", direction, path)
         for node in page.xpath(
-            "//head | //script | //style | //*[hasclass('js_language_selector')]"
+            "//head | //script | //style | //a[hasclass('js_change_lang')]"
         ):
             node.drop_tree()
         return " ".join(page.xpath("string(//body)").split())

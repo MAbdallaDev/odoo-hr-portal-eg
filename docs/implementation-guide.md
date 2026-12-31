@@ -1,8 +1,7 @@
 # Implementation guide
 
-How to turn a spec folder into working, tested addons with any coding model, how to split work
-between a weaker and a strong model, how to review a pull request, and what "done" means for a
-task, a spec, a level and a release. Agents also follow [AGENTS.md](../AGENTS.md).
+How to turn a spec folder into working, tested addons, how to review a pull request, and what "done"
+means for a task, a spec and a release. Agents also follow [AGENTS.md](../AGENTS.md).
 
 ## 1. Before the first task of a spec
 
@@ -11,7 +10,7 @@ task, a spec, a level and a release. Agents also follow [AGENTS.md](../AGENTS.md
 2. Create the branch: `git switch -c NNN-short-name main` (same name as the spec folder).
 3. Point Spec Kit at the spec (only needed for the `/speckit-*` skills):
    `export SPECIFY_FEATURE_DIRECTORY=specs/NNN-short-name`.
-4. Load the context, as listed in [AGENTS.md](../AGENTS.md) §1 for the session type.
+4. Load the context, as listed in [AGENTS.md](../AGENTS.md) §1 for the kind of work.
 5. Check `docs/gaps/` for open gaps of this spec marked `Blocking: yes`. Do not start a blocked
    task; ask the maintainer.
 6. Check that the specs it depends on are done (see [roadmap.md](roadmap.md)).
@@ -52,8 +51,7 @@ result is written in the task's `Evidence:` line.
 
 ### 2.1 How a spec's `tasks.md` must be built
 
-The maintainer cannot change the model or effort of the agents, so the documents carry the
-structure. A spec is ready for implementation only when its `tasks.md` has:
+A spec is ready for implementation only when its `tasks.md` has:
 
 - one task for **every** FR and SC of `spec.md`, and a "Requirement coverage" table (requirement ->
   tasks -> test names). A success criterion with no task is never built;
@@ -71,28 +69,16 @@ structure. A spec is ready for implementation only when its `tasks.md` has:
 
 `specs/003-profile-contract/tasks.md` is the model.
 
-## 3. Weaker and strong models
+## 3. Who implements and who reviews
 
-Tasks are written so that a weaker model can implement most of them. Some need more judgement.
+| Kind of task | Who reviews |
+|---|---|
+| Plain model fields, views, menus, templates, data, demo records, translations, non-security tests | Anybody, with the general items of §4.1 |
+| `[STRONG]`: groups, `ir.model.access.csv`, record rules, `sudo()`, locks and concurrency, report and download access, chatter filtering, grant and revoke, applying approved effects to native records | A second person, or an independent review, with the security items of §4.2 line by line |
 
-| Kind of task | Who implements | Who reviews |
-|---|---|---|
-| Plain model fields, views, menus, templates, data, demo records, translations, non-security tests | Any model | Any model or the maintainer, using §4 general items |
-| `[STRONG]`: groups, `ir.model.access.csv`, record rules, `sudo()`, locks and concurrency, report and download access, chatter filtering, grant/revoke, applying approved effects to native records | Strong model or the maintainer | Strong model or the maintainer, using §4 security items line by line |
-
-Working pattern with a weaker model:
-
-1. Give it `AGENTS.md`, the spec folder and one task at a time, not the whole `tasks.md`.
-2. Let it write the test and the code; run `make test` yourself and read the log.
-3. When a `[STRONG]` task comes, either switch to the strong model for that task or let the weaker
-   model draft it and have the strong model review the diff with §4 before committing.
-4. At the end of each user story, ask the strong model for a review of the whole story's diff
-   (`/code-review` or equivalent) focusing on §4.2.
-5. At the end of the work session the weaker model writes the report of
-   [AGENTS.md](../AGENTS.md) §9. A report without evidence per task is sent back.
-6. If the weaker model invents a field, method or XML id, stop it: the name must come from the
-   spec or be verified in `odoo-src/`.
-7. A final independent review may be needed after the reviewer: see §7.
+When an AI agent writes the code: give it `AGENTS.md`, the spec folder and one task at a time, run `make test`
+yourself, and read the report of [AGENTS.md](../AGENTS.md) §9. A report without evidence per task is sent back. A
+field, method or XML id must come from the spec or be found in `odoo-src/`.
 
 ## 4. Review checklist (every pull request)
 
@@ -102,7 +88,7 @@ Working pattern with a weaker model:
       `make lint` are green locally and in CI.
 - [ ] Names, routes, messages and file paths match the spec exactly; deviations are documented in
       the spec in the same pull request.
-- [ ] Only Odoo 19 Community modules in `depends`; no addon depends on a higher level; no
+- [ ] Only Odoo 19 Community modules in `depends`; no addon depends on a later release; no
       `if module installed` checks.
 - [ ] Native data stays in native models; no parallel engine (constitution III).
 - [ ] `<list>` not `<tree>`, `models.Constraint` not `_sql_constraints`, `type='jsonrpc'` not
@@ -128,7 +114,7 @@ Working pattern with a weaker model:
       foreign both give the same 404 (test present).
 - [ ] **S-06** All routes `auth='user'`; state changes are `POST` on `type='http'` with CSRF;
       only allow-listed parameters; no `**kw` into `create`/`write`.
-- [ ] **S-07** Every `sudo()` is in a model method, after resolution and ownership, with a
+- [ ] **S-07** Every `sudo()` is in a model method (one exception: security-model §4.1), after resolution and ownership, with a
       `# sudo:` comment, listed in the plan's sudo inventory; no sudo recordset reaches a
       template.
 - [ ] **S-08** Numbers finite and in range; dates parsed server-side in the employee's timezone;
@@ -221,7 +207,7 @@ make run DB=hrp_demo           # http://localhost:8020
 
 - Sign in as each persona in a separate browser profile or private window (passwords are `demo`
   in the demo database only).
-- For geofence steps use Chrome DevTools location override (dev-environment §6); remember the
+- For geofence steps use Chrome DevTools location override (dev-environment §8); remember the
   browser allows geolocation only on `localhost` or HTTPS.
 - Follow every step including the negative security checks (Sara, Youssef's ids in Mona's
   session, a logged-out window), and repeat the main path in Arabic.
@@ -252,21 +238,21 @@ See [AGENTS.md](../AGENTS.md) §7: test written first and passing, `make test AD
       with new shared facts; gaps recorded.
 - [ ] Pull request reviewed with §4 and merged into `main`.
 
-### 6.3 Level
+### 6.3 All specs of a release
 
-- [ ] All specs of the level are done (level 1: 001-006, level 2: 007-011, level 3: 012-017).
+- [ ] All specs are done (release 1.0: 001-006, 018 and 019; release 2.0: 007-011; release 3.0: 012-017).
 - [ ] Each addon installs alone (with only its dependencies) in a fresh database without errors
       or warnings, and uninstalls cleanly.
 - [ ] `make demo` succeeds with a clean log, Arabic loaded.
 - [ ] All security tests pass together: `make test TEST_TAGS=hpe_security`.
 - [ ] Every page checked at 360 px width and on desktop, in English and Arabic (right to left).
-- [ ] All strings translated in `ar.po` for every addon of the level.
+- [ ] All strings translated in `ar.po` for every addon of the release.
 
-### 6.4 Release (1.0, 1.1, 1.2)
+### 6.4 Release (1.0, 2.0, 3.0)
 
-- [ ] Level done (6.3).
-- [ ] Manifest versions set (`19.0.1.0.0`, `19.0.1.1.0`, `19.0.1.2.0` for addons introduced or
-      changed in the level; conventions §8).
+- [ ] All specs of the release are done (6.3).
+- [ ] Manifest versions set (`19.0.1.0.0`, `19.0.2.0.0`, `19.0.3.0.0` for addons introduced or
+      changed in the release; conventions §8).
 - [ ] `CHANGELOG.md`: `Unreleased` moved to `[1.x.0] - <date>` with Added / Changed / Fixed /
       Security.
 - [ ] README updated (status, features, screenshots); each addon's `README.rst` and
@@ -274,43 +260,19 @@ See [AGENTS.md](../AGENTS.md) §7: test written first and passing, `make test AD
 - [ ] Screenshots (phone and desktop, English and Arabic) and the Apps Store cover in
       `static/description/`.
 - [ ] Tag `v1.x.0` on `main`; `make release-apps` regenerates the `19.0` branch; Apps Store
-      **Scan** pressed (only after the publishing approval, gap G-GEN-007).
+      **Scan** pressed.
 - [ ] Release notes mention known limits: GPS can be faked; HTTPS needed for geolocation on
       phones; open gaps that affect users.
 
-## 7. Final independent review (when it is worth it)
+## 7. Final independent review
 
-A review by a reviewer agent can itself miss things (spec 002 needed a final review after the
-review). A final independent review is a second pass over **both** the implementation and the
-reviewer's work. It costs a strong model and a fresh session, so use it by this rule.
+A review can miss things too. A second, independent one is worth it when a spec has many `[STRONG]` tasks (eight or a
+quarter of them), adds `sudo()`, an access row or a record rule, overrides a native route, shows money, or serves a file,
+and when it is the first spec of a new kind.
 
-**Do it when any one of these is true:**
-
-- 8 or more tasks are `[STRONG]`, or at least a quarter of the tasks (spec 003: 11 of 30);
-- the spec adds `sudo()`, overrides a native route, shows money (the wage), adds an ACL or record
-  rule, or serves a file or report;
-- the implementation and the review were both done by the same family of weaker models without a
-  human reading the diff line by line;
-- the reviewer's fix commits touched security files (`security/`, controllers, `sudo()` code) or
-  more than 150 lines;
-- it is the first spec of a new kind (first controller override, first money value, first upload).
-
-**Skip it when** the spec has fewer than 3 `[STRONG]` tasks, adds no security surface, and the
-reviewer found only minor issues.
-
-**How:**
-
-1. Wait until the reviewer's findings are fixed, committed and `make test` and `make lint` are green.
-2. Start a fresh session on the strongest model available (or do it yourself). Give it the branch
-   (diff against `main`), `tasks.md`, the implementer's report, the reviewer's report and the fix
-   commits (prompt: `docs/session-guide.md` §6).
-3. It repeats §4.3 on a sample: **every** `[STRONG]` tick, **every** SC, **every** number that
-   changed, at least three mutations of its own.
-4. It audits the reviewer: was each finding fixed correctly (read the fix commit line by line for
-   regressions)? Are the reviewer's "no finding" areas right (spot-check three controls the reviewer
-   called fine)? Re-run at least three of the reviewer's mutations. Is anything in the reviewer's "not
-   checked" list important? Did a fix change a number, name or message without updating every copy?
-5. Report: findings table as in §4.3, plus a section "Reviewer audit" (what the reviewer got right,
-   missed or got wrong) and a decision: **merge**, **merge after these fixes**, or **back to the
-   implementer**. It does not fix anything unless the maintainer asks.
-6. The maintainer then does the `[MANUAL]` tasks (quickstart, 360 px, Arabic).
+1. Wait until the findings of the first review are fixed and `make test` and `make lint` are green.
+2. Start from the diff against `main`, without the history of the work.
+3. Repeat §4.3 on a sample: every `[STRONG]` tick, every success criterion, every number that changed, and at least
+   three mutations of your own. Check that each earlier finding was fixed correctly.
+4. Report: findings as in §4.3, and a decision: **merge**, **merge after these fixes**, or **not yet**.
+5. The `[MANUAL]` tasks come last (quickstart, 360 px, Arabic).

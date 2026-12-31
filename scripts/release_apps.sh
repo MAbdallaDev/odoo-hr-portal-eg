@@ -3,7 +3,8 @@
 #
 # The store finds a module only in its own folder at the ROOT of the repository.
 # `19.0` is generated from `main`, holding only
-#   hr_portal_eg/, hr_portal_eg_attendance/, hr_portal_eg_leave/  (byte for byte)
+#   hr_portal_eg/, hr_portal_eg_attendance/, hr_portal_eg_leave/,
+#   hr_portal_eg_suite/                       (byte for byte)
 #   LICENSE    the repository's licence
 #   README.md  a pointer back to `main`
 #
@@ -27,7 +28,7 @@ esac
 
 remote="origin"
 branch="19.0"
-modules="hr_portal_eg hr_portal_eg_attendance hr_portal_eg_leave"
+modules="hr_portal_eg hr_portal_eg_attendance hr_portal_eg_leave hr_portal_eg_suite"
 
 if [ "${DRY_RUN:-0}" = "1" ]; then
     ref="${1:-HEAD}"

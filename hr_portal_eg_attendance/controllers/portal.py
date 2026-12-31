@@ -29,9 +29,7 @@ class HrPortalAttendance(HrPortal):
             "hr_portal_eg_attendance.portal_hpe_attendance",
             {
                 "employee": employee,
-                "hpe_att": employee._hpe_attendance_page_values(
-                    month=kwargs.get("month")
-                ),
+                "hpe_att": employee._hpe_attendance_page_values(),
                 "hpe_title": request.env._("Attendance"),
             },
             "attendance",

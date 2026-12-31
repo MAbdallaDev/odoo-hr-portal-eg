@@ -1,7 +1,7 @@
 # Quickstart: Request types (catalog configuration)
 
 Manual validation with the brief §13 personas (password `demo`, demo database only). Run every
-command from the repository root inside WSL.
+command from the repository root.
 
 ## Prerequisites
 

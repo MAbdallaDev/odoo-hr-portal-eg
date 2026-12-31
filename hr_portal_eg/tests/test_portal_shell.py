@@ -431,6 +431,7 @@ class TestPortalShell(HpeAccessHttpCommon):
 
         page, _response = self._render()
 
+        # The department has a page of its own and the header names the company.
         welcome = page.xpath(_has_class("div", "o_hpe_welcome"))
         self.assertEqual(len(welcome), 1)
         text = " ".join(welcome[0].text_content().split())
@@ -438,17 +439,14 @@ class TestPortalShell(HpeAccessHttpCommon):
         self.assertIn("Welcome", text)
         self.assertIn(self.employee_a.name, text)
         self.assertIn("HPE Welcome Job", text)
-        self.assertIn("HPE Welcome Dept", text)
-        self.assertIn(self.company_a.name, text)
+        self.assertNotIn("HPE Welcome Dept", text)
+        self.assertNotIn(self.company_a.name, text)
 
-    def test_company_in_its_own_line(self):
-        """An English company name between Arabic words would look reversed."""
+    def test_job_in_its_own_line(self):
         department = self.env["hr.department"].create({"name": "HPE Welcome Dept"})
         cases = (
-            ("HPE Welcome Job", department, "HPE Welcome Job · HPE Welcome Dept"),
-            (False, department, "HPE Welcome Dept"),
-            ("HPE Welcome Job", self.env["hr.department"], "HPE Welcome Job"),
-            (False, self.env["hr.department"], None),
+            ("HPE Welcome Job", department, "HPE Welcome Job"),
+            (False, department, None),
         )
         self._hpe_login("hpe_emp_a")
         for job, own_department, expected in cases:
@@ -464,9 +462,6 @@ class TestPortalShell(HpeAccessHttpCommon):
                     [" ".join(line.text_content().split()) for line in lines],
                     [expected] if expected else [],
                 )
-                [company] = page.xpath(_has_class("p", "o_hpe_welcome_company"))
-                self.assertEqual(company.text_content().strip(), self.company_a.name)
-                self.assertEqual(len(company.xpath("./bdi")), 1)
 
     def test_tiles_order_and_links(self):
         self._hpe_login("hpe_emp_a")
@@ -627,8 +622,7 @@ class TestPortalShell(HpeAccessHttpCommon):
 
         page, _response = self._render()
 
-        welcome = page.xpath(_has_class("div", "o_hpe_welcome"))
-        text = " ".join(welcome[0].text_content().split())
+        text = " ".join(page.xpath("string(//body)").split())
         self.assertIn(self.employee_c.name, text)
         self.assertIn(self.company_b.name, text)
         self.assertNotIn(self.employee_a.name, text)

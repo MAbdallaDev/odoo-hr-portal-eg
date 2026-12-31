@@ -104,7 +104,7 @@ Exists since spec 002; this spec adds the first three helpers and the constant. 
 | `make i18n ADDON=<addon>` | `Makefile` | fresh `$(I18N_DB)` without demo data, `i18n loadlang -l ar`, `i18n export <addon> -l pot ar`, then `scripts/finish_po.py` for the headers of `ar.po` and the texts that stay English; fails if a file is missing afterwards (research D7). |
 | `make demo-test` | `Makefile` | the demo tests of `DEMO_TEST` on a fresh `$(TEST_DB)` with demo data, without Docker; `make demo-ci` is the same in Docker. |
 | `make reinstall-check` | `Makefile` | runs `scripts/check_reinstall.sh` |
-| `make release-apps` | `Makefile` (copied in 001) | unchanged; its `modules` list is the three level 1 addons (T032 verifies). |
+| `make release-apps` | `Makefile` (copied in 001) | unchanged; its `modules` list is the three release 1.0 addons (T032 verifies). |
 
 ## 8. Tests-only helpers
 

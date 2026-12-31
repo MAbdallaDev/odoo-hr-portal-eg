@@ -78,6 +78,21 @@ class TestTimeOffPages(HpeTimeOffPageMixin, HpeLeaveHttpCommon):
         for expected in ("HPE Paid", "10 days", "HPE Free", "Pending"):
             self.assertIn(expected, text)
 
+    def test_pending_days_on_the_page_and_the_form(self):
+        self._hpe_make_leave(
+            self.employee_a, self.type_paid, self._hpe_day(0), self._hpe_day(1)
+        )
+        self._hpe_login("hpe_emp_a")
+        [card] = self._tree().xpath("//div[hasclass('o_hpe_balances')]/div")
+        self.assertEqual(
+            card.text_content().split(),
+            "HPE Paid 10 days 2 days pending approval".split(),
+        )
+        tree = self._tree(f"{PAGE}/new")
+        [option] = tree.xpath(f"//option[@value='{self.type_paid.id}']")
+        self.assertEqual(option.get("data-balance"), "8 days")
+        self.assertIn("Available to request", tree.text_content())
+
     def test_list_empty_state(self):
         self._hpe_login("hpe_emp_a")
         tree = self._tree()
@@ -114,6 +129,13 @@ class TestTimeOffPages(HpeTimeOffPageMixin, HpeLeaveHttpCommon):
                     len(tree.xpath("//table[@id='hpe_time_off_table']/tbody/tr")), rows
                 )
                 self.assertTrue(tree.xpath("//ul[contains(@class, 'pagination')]"))
+        # The way a person gets there: the link of the pager
+        links = self._tree(PAGE).xpath("//ul[contains(@class, 'pagination')]//a/@href")
+        [link] = {link for link in links if link.endswith("2")}
+        tree = self._tree(link)
+        self.assertEqual(
+            len(tree.xpath("//table[@id='hpe_time_off_table']/tbody/tr")), 5
+        )
 
     def test_notice_code_rendered(self):
         self._hpe_login("hpe_emp_a")
@@ -269,7 +291,8 @@ class TestTimeOffTemplates(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
         self.assertEqual(option.get("data-balance"), "10 days")
         self.assertEqual(option.get("data-unit"), "day")
         [option] = self._tree(self.NEW).xpath(f"//option[@value='{self.type_doc.id}']")
-        self.assertEqual(option.get("data-balance"), "Not needed")
+        # No balance: the script hides the field
+        self.assertFalse(option.get("data-balance"))
         self.assertEqual(option.get("data-support"), "1")
 
     def test_form_has_no_employee_or_state_field(self):
@@ -307,7 +330,7 @@ class TestTimeOffTemplates(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
                 "To": values["date_to"],
                 "Duration": "2 days",
                 "Status": "Pending To Approve",
-                "Description": "Family <b>visit</b>",
+                "Reason": "Family <b>visit</b>",
                 "Requested on": values["created"],
             },
         )
@@ -322,7 +345,9 @@ class TestTimeOffTemplates(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
         past = self._hpe_day(0, weeks=-1)
         for leave in (
             self._own_leave(state="refuse"),
-            self._hpe_make_leave(self.employee_a, self.type_free, past, past),
+            self._hpe_make_leave(
+                self.employee_a, self.type_free, past, past, state="validate"
+            ),
         ):
             with self.subTest(state=leave.state):
                 self.assertEqual(self._actions(leave), [])
@@ -422,6 +447,16 @@ class TestTimeOffRoutes(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
         self._assert_refused(
             "You do not have enough balance for this time off type.",
             self._days(self.type_paid, end=14),
+        )
+
+    def test_pending_days_cannot_be_asked_for_twice(self):
+        self._hpe_make_leave(
+            self.employee_a, self.type_paid, self._hpe_day(0), self._hpe_day(1)
+        )
+        # Ten days are left until the approval, but two of them are asked for
+        self._assert_refused(
+            "You do not have enough balance for this time off type.",
+            self._days(self.type_paid, start=7, end=18),
         )
 
     def test_post_mandatory_day_message(self):
@@ -652,7 +687,7 @@ class TestAuthorizationRoutes(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
         self.assertIn(
             "Working hours: 08:00 to 17:00. For another time, please contact HR.", text
         )
-        self.assertIn("From 1 to 2.5 hours.", text)
+        self.assertIn("From 1 hour to 2:30 hours.", text)
         self.assertNotIn("Available balance", text)
 
     def test_form_shows_the_balance_of_an_allocation(self):
@@ -691,7 +726,7 @@ class TestAuthorizationRoutes(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
     def test_post_invalid_refills_form(self):
         values = self._hours("9.0", "15.0", name='A "quoted" <b>reason</b>')
         tree = self._assert_refused(
-            "An authorization must be from 1 to 3 hours.", values
+            "An authorization must be from 1 hour to 3 hours.", values
         )
         self.assertEqual(
             tree.xpath("//input[@name='request_date_from']/@value"),
@@ -748,7 +783,10 @@ class TestAuthorizationRoutes(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
         )
         self.assertEqual(
             self._preview(self._hours("9.0", "9.5", form="authorization")),
-            {"ok": False, "message": "An authorization must be from 1 to 3 hours."},
+            {
+                "ok": False,
+                "message": "An authorization must be from 1 hour to 3 hours.",
+            },
         )
         # Any other value is the time off form, which needs a type.
         for form in ({}, {"form": "other"}):
@@ -794,9 +832,9 @@ class TestWithdrawCancelRoutes(HpeTimeOffPageMixin, HpeLeaveHttpCommon):
         text = "Your time off request was withdrawn."
         notice = ("time_off_withdrawn", "alert-success", text)
         self._assert_change(leave, "withdraw", notice, back="")
-        self.assertFalse(leave.exists())
-        # A second click finds nothing
-        self.assertHpeNotFound(f"{PAGE}/{leave.id}/withdraw", "POST")
+        self.assertEqual(leave.state, "cancel")
+        # A second click gets the same answer
+        self._assert_change(leave, "withdraw", notice, back="")
 
     def test_cancel_success_redirect(self):
         self._assert_cancelled(self._own_leave(state="validate"))

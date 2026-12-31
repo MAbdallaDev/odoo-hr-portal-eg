@@ -1,8 +1,7 @@
 # Research: My Requests center
 
 All facts checked in Odoo 19.0 Community, commit `64caf95d` (2026-12-02), clone at
-`~/odoo_projects/odoo-real-estate-eg/odoo-src/odoo` (the brief cites `64caf95d`, which is the
-real-estate repository commit; see gap G-GEN-011). Paths are relative to `odoo-src/odoo/addons/`,
+`odoo-src/odoo` (see gap G-GEN-011 for the commit). Paths are relative to `odoo-src/odoo/addons/`,
 or to `odoo-src/odoo/` when they start with `odoo/`. Facts already listed in
 `docs/odoo19-reference.md` are repeated here only when this spec relies on them directly.
 
@@ -78,14 +77,14 @@ or to `odoo-src/odoo/` when they start with `odoo/`. Facts already listed in
 
 - **Decision**: source filter options come from the returned rows.
 - **Alternatives considered**: a new `hr.employee._hpe_request_sources()` method: would be one more
-  cross-level contract not listed in brief §12.
+  contract between releases not listed in brief §12.
 
 ### D9. Shared test fixtures
 
-- **Decision**: level 2 tests use one fixture mixin `HpeL2Fixtures` in
+- **Decision**: release 2.0 tests use one fixture mixin `HpeL2Fixtures` in
   `addons/hr_portal_eg/tests/common_l2.py`, creating their own companies, users and employees with
   test logins prefixed `hpe_` (never demo data, never admin). Gap G-L2-013 records the option to
-  reuse a level 1 fixture class if 002 provides one.
+  reuse a release 1.0 fixture class if 002 provides one.
 
 ## Verified Odoo 19 facts
 
@@ -121,7 +120,7 @@ or to `odoo-src/odoo/` when they start with `odoo/`. Facts already listed in
 | `HttpCase.make_jsonrpc_request()` raises `JsonRpcException` when the response holds an error | `odoo/odoo/tests/common.py:2643-2662`, `2224` |
 | `hr_holidays` ACL gives `hr.leave` to `base.group_user` only (portal users have no access) | `hr_holidays/security/ir.model.access.csv:4` |
 
-## Level 1 names relied upon (brief §4-§6, §12; not yet implemented)
+## Release 1.0 names relied upon (brief §4-§6, §12; not yet implemented)
 
 | Name | Defined by |
 |---|---|

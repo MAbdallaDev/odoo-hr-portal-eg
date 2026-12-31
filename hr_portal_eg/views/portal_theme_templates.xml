@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Dark mode (spec 019). The marker lets hpe_theme.scss reach the page. Only for an employee
+         with access, on our pages, /my and /my/security, and never on a page drawn by website.
+         It reads hpe_header, which portal_hpe_header_brand sets just before: no query of its own. -->
+    <template
+    id="portal_hpe_theme"
+    name="ESS Theme"
+    inherit_id="portal.frontend_layout"
+    priority="6"
+  >
+        <xpath expr="//div[@id='wrapwrap']/header" position="before">
+            <t
+        t-set="hpe_theme"
+        t-value="bool(not website and hpe_header and hpe_header['has_menu'] and (hpe_page_key or request.httprequest.path.rstrip('/') in ('/my', '/my/home', '/my/security')))"
+      />
+            <span t-if="hpe_theme" class="o_hpe_theme d-none" />
+            <!-- The stored choice, before anything below is drawn: an asset would come too late. -->
+            <script t-if="hpe_theme" id="hpe_theme_boot">
+                (function () {
+                    function apply() {
+                        var choice = null;
+                        try {
+                            choice = window.localStorage.getItem("hpe_theme");
+                        } catch (error) {
+                            return;
+                        }
+                        if (choice === "light" || choice === "dark") {
+                            document.documentElement.setAttribute("data-hpe-theme", choice);
+                        } else {
+                            document.documentElement.removeAttribute("data-hpe-theme");
+                        }
+                    }
+                    apply();
+                    window.addEventListener("pageshow", apply);
+                })();
+            </script>
+        </xpath>
+    </template>
+
+    <!-- Light, Dark or Auto in the menu of the account. Without JavaScript it stays hidden:
+         the page then follows the device by itself. -->
+    <template id="portal_hpe_menu_appearance" name="ESS Menu Appearance">
+        <t t-set="hpe_appearance_title">Appearance</t>
+        <div class="o_hpe_menu_choice o_hpe_appearance d-none" role="none">
+            <div
+        class="o_hpe_menu_label"
+        aria-hidden="true"
+        t-out="hpe_appearance_title"
+      />
+            <div
+        role="group"
+        t-att-aria-label="hpe_appearance_title"
+        class="o_hpe_segments"
+      >
+                <t t-foreach="['light', 'dark', 'auto']" t-as="choice">
+                    <button
+            type="button"
+            role="menuitemradio"
+            t-att-aria-checked="'true' if choice == 'auto' else 'false'"
+            t-att-data-hpe-choice="choice"
+            class="dropdown-item o_hpe_option"
+          >
+                        <i class="fa fa-check" aria-hidden="true" />
+                        <span t-if="choice == 'light'">Light</span>
+                        <span t-elif="choice == 'dark'">Dark</span>
+                        <span t-else="">Auto</span>
+                    </button>
+                </t>
+            </div>
+        </div>
+    </template>
+</odoo>

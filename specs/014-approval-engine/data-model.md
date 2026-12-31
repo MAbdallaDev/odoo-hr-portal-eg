@@ -1,6 +1,6 @@
 # Data Model: Multi-level approval engine
 
-Addon `hr_portal_eg_request`. Names are final (they come from the level 3 design and are used by
+Addon `hr_portal_eg_request`. Names are final (they come from the release 3.0 design and are used by
 specs 015-017). No field is added to a native Odoo model.
 
 ## 1. New model `hr.portal.request.approval`
@@ -56,7 +56,7 @@ waiting or pending --(request cancelled, refused, returned)--> cancelled
 
 File `addons/hr_portal_eg_request/models/hr_portal_request_engine.py`,
 `_inherit = 'hr.portal.request'` (spec 013 owns `hr_portal_request.py`; the engine lives in its own
-file to keep both files small). Names are those of the level 3 design.
+file to keep both files small). Names are those of the release 3.0 design.
 
 | Field | Type | Attributes |
 |---|---|---|
@@ -65,7 +65,7 @@ file to keep both files small). Names are those of the level 3 design.
 | `current_approval_id` | Many2one `hr.portal.request.approval` | `compute='_compute_current_approval'` (the pending line, else empty), not stored |
 | `is_current_approver` | Boolean | `compute='_compute_is_current_approver'`, `search='_search_is_current_approver'`, not stored; true when the current user is one of the pending line's approvers |
 | `approver_summary` | Char | `compute='_compute_current_approval'`: names of the pending approvers, empty when none |
-| `closed_date` | Datetime | `copy=False`, `readonly=True`; set when the request reaches a final state. Design §3.4 lists it under spec 015; 014 sets it, so 014 declares it and 015 repeats the identical declaration (harmless) |
+| `closed_date` | Datetime | `copy=False`, `readonly=True`; set when the request reaches a final state. 014 sets it, so 014 declares it and 015 repeats the identical declaration (harmless) |
 
 Computes: `_compute_current_approval` depends on `approval_ids.status`, `approval_ids.approver_user_ids`,
 `approval_ids.approval_round`; `_compute_is_current_approver` depends on `current_approval_id` and

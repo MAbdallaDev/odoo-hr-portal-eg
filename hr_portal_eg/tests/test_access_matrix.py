@@ -15,6 +15,7 @@ PORTAL_DENIED_MODELS = (
     "ir.model.access",
     "ir.rule",
     "hr.portal.access.wizard",
+    "hr.schedule.change.wizard",
 )
 
 
@@ -54,7 +55,10 @@ class TestAccessMatrix(HpeAccessHttpCommon):
         )
         self.assertEqual(
             {row.name for row in data},
-            {"access_hr_portal_access_wizard_officer"},
+            {
+                "access_hr_portal_access_wizard_officer",
+                "access_hr_schedule_change_wizard_manager",
+            },
         )
         for row in data:
             access = self.env["ir.model.access"].browse(row.res_id)
@@ -73,6 +77,7 @@ class TestAccessMatrix(HpeAccessHttpCommon):
             {
                 "rule_hr_portal_access_wizard_company",
                 "rule_hr_portal_access_wizard_own",
+                "rule_hr_schedule_change_wizard",
             },
         )
         for row in data:

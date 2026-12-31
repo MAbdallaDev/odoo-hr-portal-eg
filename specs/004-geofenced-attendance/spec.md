@@ -4,9 +4,9 @@
 
 **Created**: 2026-12-09
 
-**Status**: Draft
+**Status**: Built
 
-**Input**: User description: "Level 1, spec 004 of the HR Self-Service Portal (brief §8): HR
+**Input**: User description: "Release 1.0, spec 004 of the HR Self-Service Portal (brief §8): HR
 configures a geofence (centre, radius, maximum accuracy) on the existing work locations; a linked
 employee checks in and out from the portal page `/my/ess/attendance`; the browser reads the
 position only when the button is pressed; the server validates the position, its accuracy and its
@@ -77,7 +77,7 @@ verify the reason code and message of each answer and that no attendance was cre
 2. **Given** the reported accuracy is 120 m and the location maximum is 50 m, **When** she checks
    in, **Then** she sees the low accuracy message with both values and no attendance is created.
 3. **Given** the position was taken more than 120 seconds before the server receives it, **When**
-   she checks in, **Then** she sees "Your location is too old. Please try again."
+   she checks in, **Then** she sees "Your device sent an old reading of your location, so nothing was recorded. Please try again."
 4. **Given** the position timestamp is more than 60 seconds in the future of the server clock,
    **When** she checks in, **Then** she sees the invalid time message asking her to check the date
    and time of her device.
@@ -224,9 +224,8 @@ remain.
   locations, keeping only active locations of the employee's company.
 - **FR-006**: The portal page `/my/ess/attendance` MUST show the current status (checked in since
   a local time at a location, or checked out), one button for the next action, today's
-  attendances with total worked hours, the total of the month and its weeks (tabs: "This week" and
-  "Week 1" to "Week 6", each with its dates and total), and the previous month on request, all in the
-  employee's timezone (spec 018, FR-048).
+  attendances with their hours, and one week at a time with its dates and total, back to last month,
+  all in the employee's timezone (spec 019, decisions 23 and 44).
 - **FR-007**: The browser MUST read the position only after the employee presses the button, with
   high accuracy, a 15 second timeout and no cached position, and MUST send latitude, longitude,
   accuracy, the position timestamp and the requested action with the CSRF token.
@@ -236,6 +235,7 @@ remain.
   state matches the action; a check-in is possible now (one a day, working time, no day off: spec 018,
   FR-037 to FR-046); at least one allowed location exists; at least one allowed location
   is usable; accuracy is within the maximum of the nearest location; distance is within its radius.
+  With a weak accuracy the answer is the distance when the position is outside also with that error (spec 019, decision 45).
   A location with the geofence disabled accepts any valid position.
 - **FR-009**: The server MUST lock the employee before reading the current attendance state so
   that concurrent requests cannot create two open attendances.
@@ -253,7 +253,7 @@ remain.
   and writing for the portal happens in narrow server methods after the employee is resolved from
   the session. The native systray routes MUST refuse portal users; the native
   kiosk stays as it is (gap G-L1-040).
-- **FR-015**: Each company MUST have a location retention setting in days (0 = keep, maximum
+- **FR-015**: Each company MUST have a location retention setting in days (default 180, 0 = keep, maximum
   3650); a daily job MUST clear coordinates, location text, IP address and accuracy of that
   company's attendances older than the setting.
 - **FR-016**: The page MUST state that the location is read only when the button is pressed and
@@ -299,7 +299,8 @@ remain.
   are rare (gap G-L1-047).
 - Refused attempts are not stored (privacy, constitution VII); HR sees only accepted attendances
   (gap G-L1-043).
-- The check-out is subject to the same geofence as the check-in (gap G-L1-044).
+- The check-out was subject to the same geofence as the check-in (gap G-L1-044). Since decision 41 of spec 019 a check-out from another place is
+  accepted and marked "Off-site check-out".
 - "This week" starts on the first day of the week of the employee's language settings
   (`res.lang.week_start`) in the employee's timezone.
 - `hr_homeworking`, if installed, is not consulted; only work locations decide (G-GEN-013).
@@ -310,8 +311,8 @@ remain.
 ## Out of Scope
 
 - Kiosk mode, badge or PIN check-in (native `hr_attendance`).
-- Attendance correction and overtime requests (spec 016, level 3).
-- Automatic check-in, background location, forgotten check-out reminders (level 5).
+- Attendance correction and overtime requests (spec 016, release 3.0).
+- Automatic check-in, background location, forgotten check-out reminders (later).
 - Storing refused attempts or an audit trail of locations (gap G-L1-043).
 - Map display inside the portal page; backend uses a plain map link.
 - The attendance status card on the dashboard (spec 006).

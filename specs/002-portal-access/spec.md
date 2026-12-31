@@ -4,9 +4,9 @@
 
 **Created**: 2026-12-12
 
-**Status**: Draft
+**Status**: Built
 
-**Input**: User description: "Level 1, spec 002 of the HR Self-Service Portal: let HR officers give an
+**Input**: User description: "Release 1.0, spec 002 of the HR Self-Service Portal: let HR officers give an
 employee access to the portal (link a portal user to the employee, grant and revoke from the employee
 form), make the portal shell real (the `/my/ess` landing with service tiles and summary cards, the entry
 card on `/my`, navigation, notices, empty states), finish the security model (groups, access rights, record

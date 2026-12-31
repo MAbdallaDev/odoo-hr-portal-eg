@@ -64,7 +64,7 @@ ACL and rules: native only (attendance officers read/write; no row for `group_hp
 
 | Field | Definition |
 |---|---|
-| `hpe_location_retention_days` | `Integer(string="Location retention (days)", default=0, help="0 keeps the stored positions as long as the attendance.")` |
+| `hpe_location_retention_days` | `Integer(string="Location retention (days)", default=180, help="0 keeps the stored positions as long as the attendance.")` |
 
 ```python
 _hpe_location_retention_range = models.Constraint(

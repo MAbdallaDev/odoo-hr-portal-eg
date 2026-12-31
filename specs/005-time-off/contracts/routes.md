@@ -12,7 +12,7 @@ Anonymous visitors are redirected to `/web/login` by `auth='user'`.
 
 ## 1. Page routes
 
-### 1.1 `GET /my/ess/time-off` (method `hpe_time_off`)
+### 1.1 `GET /my/ess/time-off` and `GET /my/ess/time-off/page/<int:page>` (method `hpe_time_off`; the pager links to the second)
 
 | Item | Value |
 |---|---|
@@ -50,6 +50,12 @@ Anonymous visitors are redirected to `/web/login` by `auth='user'`.
 | Not found or not owned | `raise request.not_found()` (HTTP 404, identical body for both cases) |
 | Render | `portal_hpe_time_off_detail`, page key `time_off`; shows type, dates, period or hours, duration, portal status, native state label, description, attachment names, and buttons: "Withdraw" (form POST to `/withdraw`, with `confirm` text) when `can_withdraw`; "Cancel request" (form POST to `/cancel` with an optional reason textarea) when `can_cancel`; no button otherwise |
 | Notices | `?hpe_notice=` codes of §3.3 are shown by `_hpe_render` |
+
+### 1.4 `GET /my/ess/time-off/<int:leave_id>/document/<int:attachment_id>` (method `hpe_time_off_document`)
+
+Opens a file that the employee attached to an own request (spec 019, decision 20). The leave must be owned and the file one of
+`_hpe_leave_own_documents`; everything else is the same HTTP 404. PDF, JPEG, PNG and WEBP are shown in the browser, any other type is saved;
+`Cache-Control: no-store`, `X-Content-Type-Options: nosniff`. Odoo's own `/web/content` stays closed for portal users.
 
 ## 2. Action routes
 
@@ -93,7 +99,7 @@ Parameters: `leave_id` (path), `csrf_token`. No other parameter is read.
 
 | Outcome | Response |
 |---|---|
-| Deleted | redirect `/my/ess/time-off?hpe_notice=time_off_withdrawn` |
+| Withdrawn, also with a second click | redirect `/my/ess/time-off?hpe_notice=time_off_withdrawn` |
 | Not found or not owned | `request.not_found()` (404), nothing changed |
 | Found but not allowed (state or date), or an unexpected error (logged) | redirect `/my/ess/time-off/<leave_id>?hpe_notice=time_off_locked`, nothing changed |
 | Missing CSRF | HTTP 400 |

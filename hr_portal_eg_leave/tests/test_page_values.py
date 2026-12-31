@@ -59,9 +59,12 @@ class TestPageValues(HpeLeaveCommon):
                     "date_from": format_date(self.env, start),
                     "date_to": format_date(self.env, end),
                     "duration": "3 days",
+                    "period_text": "",
                     "portal_status": "pending",
                     "status_label": "Pending",
                     "state_label": "To Approve",
+                    "schedule_label": "",
+                    "schedule_note": "",
                     "url": f"/my/ess/time-off/{leave.id}",
                 }
             ],

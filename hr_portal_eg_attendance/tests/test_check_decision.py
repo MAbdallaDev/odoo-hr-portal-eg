@@ -150,6 +150,51 @@ class TestCheckDecision(HpeAttendanceCommon):
         )
         self.assertEqual(result["location_name"], "Cairo HQ Test")
 
+    def test_check_out_far_away_is_marked(self):
+        """A day can end at a customer: accepted, and marked for HR."""
+        self.assertTrue(self._hpe_check(self.employee_a)["ok"])
+        lat = self._hpe_offset_lat(CAIRO[0], 900)
+        result = self._hpe_check(self.employee_a, action="check_out", lat=lat)
+        self.assertEqual((result["ok"], result["state"]), (True, "checked_out"))
+        self.assertEqual(result["code"], "checked_out_external")
+        self.assertIn("away from your work location", result["message"])
+        self.assertIs(result["location_name"], False)
+        attendance = self._attendances()
+        self.assertTrue(attendance.check_out and attendance.hpe_out_external)
+        self.assertFalse(attendance.hpe_out_work_location_id)
+        self.assertLessEqual(abs(attendance.hpe_out_distance_m - 900), 1)
+        row = self.employee_a._hpe_attendance_row(attendance, "Africa/Cairo")
+        self.assertIs(row["external"], True)
+
+    def test_check_out_inside_is_not_external(self):
+        self._hpe_check(self.employee_a)
+        self._hpe_check(self.employee_a, action="check_out")
+        self.assertFalse(self._attendances().hpe_out_external)
+
+    def test_check_out_with_a_weak_position(self):
+        """Near the location a weak position is refused; far away it is external."""
+        self._hpe_check(self.employee_a)
+        near = self._hpe_offset_lat(CAIRO[0], 200)
+        result = self._hpe_check(
+            self.employee_a, action="check_out", lat=near, accuracy=120
+        )
+        self.assertEqual((result["ok"], result["code"]), (False, "low_accuracy"))
+        self.assertNotIn("external", result)
+        far = self._hpe_offset_lat(CAIRO[0], 5000)
+        result = self._hpe_check(
+            self.employee_a, action="check_out", lat=far, accuracy=120
+        )
+        self.assertEqual(result["code"], "checked_out_external")
+
+    def test_distance_text(self):
+        for metres, text in (
+            (151, "151 m"),
+            (999, "999 m"),
+            (2449, "2.4 km"),
+            (163732, "164 km"),
+        ):
+            self.assertEqual(self.employee_a._hpe_distance_text(metres), text)
+
     def test_exactly_on_radius_accepted(self):
         lat = self._hpe_offset_lat(CAIRO[0], 150)
         result = self._hpe_check(self.employee_a, lat=lat)
@@ -172,8 +217,8 @@ class TestCheckDecision(HpeAttendanceCommon):
         self._assert_refused(result, "low_accuracy")
         self.assertEqual(
             result["message"],
-            "Your location is not accurate enough (120 m, maximum 50 m). "
-            "Move to an open area and try again.",
+            "The reading of your location is weak and may be wrong by about 120 m. "
+            "At most 50 m is allowed. Move to an open area and try again.",
         )
         self.assertEqual(result["location_name"], "Cairo HQ Test")
         self.assertEqual(result["distance_m"], 0)
@@ -185,12 +230,16 @@ class TestCheckDecision(HpeAttendanceCommon):
     def test_accuracy_rounded_in_message(self):
         result = self._hpe_check(self.employee_a, accuracy=50.6)
         self._assert_refused(result, "low_accuracy")
-        self.assertIn("(51 m, maximum 50 m)", result["message"])
+        self.assertIn("about 51 m. At most 50 m", result["message"])
 
-    def test_accuracy_checked_before_distance(self):
-        lat = self._hpe_offset_lat(CAIRO[0], 900)
-        result = self._hpe_check(self.employee_a, lat=lat, accuracy=120)
-        self._assert_refused(result, "low_accuracy")
+    def test_weak_position_far_away_says_the_distance(self):
+        """An open area helps only somebody who can be inside the 150 m."""
+        for metres, code in ((260, "low_accuracy"), (280, "outside"), (900, "outside")):
+            with self.subTest(metres=metres):
+                lat = self._hpe_offset_lat(CAIRO[0], metres)
+                result = self._hpe_check(self.employee_a, lat=lat, accuracy=120)
+                self._assert_refused(result, code)
+        self.assertIn("You are 900 m away", result["message"])
 
     def test_extra_location_accepted(self):
         self.employee_b.hpe_extra_work_location_ids = self.loc_cairo

@@ -14,8 +14,6 @@ make demo                                                # fresh hrp_demo, demo 
 make run DB=hrp_demo                                     # http://localhost:8020
 ```
 
-From Windows: `wsl -d Ubuntu-24.04 --cd ~/odoo_projects/odoo-hr-portal-eg -- make demo`.
-
 Use two browser profiles (or one normal and one private window) so two personas can be logged in at the same time. The backend
 is at `http://localhost:8020/odoo`, the portal at `http://localhost:8020/my/ess`.
 
@@ -36,8 +34,8 @@ is at `http://localhost:8020/odoo`, the portal at `http://localhost:8020/my/ess`
 
 1. In the second browser log in as `mona` / `demo`; open `/my/ess` and tap the tile "Time Off" (calendar icon). The page
    `/my/ess/time-off` opens.
-2. Expected: a card "Annual leave" showing "10 days" (14 allocated, minus 2 approved days, minus 2 pending days; the pending
-   days count against the balance as in Odoo's own Time Off dashboard, compare with step 4.6), a card "Casual leave" with "7 days" and a card "Authorization" with "8 hours".
+2. Expected: a card "Annual leave" showing "12 days" (14 allocated, minus 2 approved days) and "2 days pending approval" (they are
+   taken off with the approval; Odoo's own Time Off dashboard takes them off at once, compare with step 4.6), a card "Casual leave" with "7 days" and a card "Authorization" with "8 hours".
    "Compensatory Days" is not shown.
 3. Expected: two requests, newest start date first: one "Pending", one "Approved". On a 360 px wide window the table becomes cards.
 4. Open the approved request: type, dates, duration, "Approved", native state label "Approved", no buttons (it started in the
@@ -45,10 +43,10 @@ is at `http://localhost:8020/odoo`, the portal at `http://localhost:8020/my/ess`
 
 ## 3. Request time off (Mona)
 
-1. Press "Request time off". The type list contains exactly the seven demo types of `specs/018-level-1-changes/data-model.md` §5 ("Annual leave"
+1. Press "Request time off". The type list contains exactly the seven demo types of `specs/018-first-use-changes/data-model.md` §5 ("Annual leave"
    first), and no "Compensatory Days" or "Authorization". Choose
-   "Annual leave": "Available balance" shows "10 days" and there is no full or half day choice. Choose "Unpaid leave": the balance
-   shows "Not needed" and the choice appears; "Half day" asks for one date and shows Morning 08:00 - 12:00 and Afternoon
+   "Annual leave": "Available to request" shows "10 days" and there is no full or half day choice. Choose "Unpaid leave": the balance
+   shows "Not needed" and the choice appears, as for "Casual leave" and "Sick leave"; "Half day" asks for one date and shows Morning 08:00 - 12:00 and Afternoon
    12:00 - 16:00; the duration is half a day.
 2. Choose "Annual leave", start next Monday, end next Tuesday. Without pressing anything else the area under the dates shows
    "2 days" within a second (server-side preview). Change the end date to the Monday after: the preview shows the number of
@@ -75,7 +73,22 @@ is at `http://localhost:8020/odoo`, the portal at `http://localhost:8020/my/ess`
    11:00. Choose 10:00 and send. Expected: the detail page shows the date, "08:00 to 10:00" and "Pending".
 2. Choose a Friday, or 08:00 to 10:00 on the same day again: the form stays and shows a fixed message.
 3. On a Sunday (second allowed time 10:00 - 18:00) the latest end is still 16:00, and the form says to contact HR for another time.
-4. Monthly balance: the demo gives 8 hours a month, and the form shows what is left (spec 018, quickstart §8, also the setup for HR).
+4. Today, for a time that begins in less than one hour: refused, with the first time that is possible. For yesterday: "An authorization cannot
+   start in the past. For an earlier time, please contact HR." A day after the next working day cannot be chosen (spec 019, decision 30).
+5. Monthly balance: the demo gives 8 hours a month, and the form shows what is left (spec 018, quickstart §8, also the setup for HR).
+
+## 3c. Time off on a day with attendance (Mona)
+
+1. Check in, then request "Annual leave" for today: "You have attendance on (date). You cannot request a full day of time off when you have already checked in."
+2. In the morning, request half a day of "Casual leave" for this afternoon: accepted, and the check-out stays possible.
+3. Send a request for today first, then check in: Karim and Hala see a yellow warning on the request in Odoo and decide.
+
+## 3d. Closed days (Mona)
+
+1. In both forms the days before today cannot be chosen in the calendar.
+2. On a working day, when less than 3 hours are left of the later schedule (08:00 - 16:00: after 13:00; on a Sunday Mona may work until 18:00: after
+   15:00), today is closed too.
+3. Choose "Sick leave": the calendar opens the last 7 days. A day with attendance is still refused.
 
 ## 4. Approve in the backend (Karim, then Hala)
 

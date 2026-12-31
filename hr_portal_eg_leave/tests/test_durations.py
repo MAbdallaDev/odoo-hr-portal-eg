@@ -181,4 +181,4 @@ class TestDurations(HpeArabicMixin, HpeLeaveHttpCommon):
     def test_number_in_a_sentence(self):
         self.company_a.hpe_authorization_max_hours = 2.5
         values = self._employee()._hpe_authorization_form_values()
-        self.assertEqual(values["length_text"], "From 1 to 2.5 hours.")
+        self.assertEqual(values["length_text"], "From 1 hour to 2:30 hours.")

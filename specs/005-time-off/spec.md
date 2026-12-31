@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-09
 
-**Status**: Implemented, quickstart pending (T029)
+**Status**: Built
 
 **Input**: User description: "Time off on the employee portal (addon `hr_portal_eg_leave`): a
 `/my/ess/time-off` page with the employee's balances and requests, a request form with a
@@ -128,7 +128,7 @@ day from 08:00 to 10:00 and check in the backend a request of 2 hours in state "
 ### User Story 3 - Withdraw or cancel my request (Priority: P2)
 
 Mona changes her plans. A request still waiting for its first approval and not yet started can be
-withdrawn (it disappears, as in the native Time Off app for employees). An approved request (or
+withdrawn; it stays in her list as "Withdrawn" (spec 019, decision 46). An approved request (or
 one waiting for the second approval) that has not started yet can be cancelled with an optional
 reason; it stays in her list as "Cancelled" and the approvers are notified by Odoo. Requests that
 started in the past, refused or cancelled requests offer no button, and a forged POST is refused.
@@ -137,13 +137,13 @@ started in the past, refused or cancelled requests offer no button, and a forged
 with P1 alone by asking HR.
 
 **Independent Test**: As Mona, withdraw a pending future request and cancel an approved future
-request; check in the backend that the first no longer exists and the second is in state
-"Cancelled" with the reason in its chatter.
+request; check in the backend that both are in state "Cancelled", the first with the label
+"Withdrawn" and the second with the reason in its chatter.
 
 **Acceptance Scenarios**:
 
 1. **Given** a request of Mona in state "To Approve" starting tomorrow, **When** she presses
-   "Withdraw" and confirms, **Then** the request is deleted and she sees "Your time off request was
+   "Withdraw" and confirms, **Then** the request is "Withdrawn" and she sees "Your time off request was
    withdrawn."
 2. **Given** an approved request of Mona starting next week, **When** she presses "Cancel request"
    with the reason "Trip moved", **Then** the request becomes "Cancelled", the reason is logged as
@@ -193,8 +193,7 @@ disappears from the form and that the balance method returns the chosen type's b
 - Employee without working schedule: the native computation uses the company schedule; the preview
   shows what Odoo computes. A duration of 0 (only non-working days) is refused with "The selected
   dates contain no working time."
-- Requests for past dates are allowed only if Odoo allows them for an employee (native behaviour is
-  kept; the employee's manager decides), up to 366 days ago (gaps G-L1-064, G-L1-124).
+- Requests for past dates are possible only for a type that allows them (FR-028); HR records all others in Odoo (gap G-L1-064).
 - A first day more than 366 days from today, before or after, is refused with "Please enter a valid date." (gap G-L1-124).
 - A request over the change of year uses the allocation of each year for its own days, as Odoo does.
 - Types counted in hours other than the authorization type (for example Odoo's own "Unpaid") are not
@@ -233,11 +232,25 @@ disappears from the form and that the balance method returns the chosen type's b
   and not longer than its maximum (defaults 1 and 3 hours), and fully inside the employee's main working
   schedule: the hours Odoo counts MUST equal the hours requested. A second allowed time (spec 003 FR-024) is
   not considered (gap G-L1-114), although check-in is possible in it since spec 018.
+- **FR-026** (spec 019, decision 16): An authorization MUST start at least the hours of the company setting "Ask for an Authorization
+  Before" after the request (default 1, from 0 to 24), and never in the past. The refusal names the first possible time.
+- **FR-027** (spec 019, decision 15): Time off MUST NOT cover time that the employee has already worked, when Odoo's attendance app is
+  installed: a full day is refused as soon as it has an attendance, half a day when at least 15 minutes were worked in that half. HR can
+  still create such a request in Odoo, and sees a warning on a waiting request whose days have attendance.
+- **FR-028** (spec 019, decision 18): Time off MUST NOT start on a day that has passed, nor today when less than the hours of the company
+  setting "Time Off for Today" (default 3) are left until the end of work, half a day included. With a second allowed schedule the later end
+  counts; on a day without fixed hours today stays open. These days MUST be closed in the calendar of the form, and the server refuses
+  them. A time off type can allow a number of past days ("Past Days on Employee Portal", default 0): it can then start that many days ago, today
+  included at any hour (decision 19). The calendar
+  of the authorization begins tomorrow when none is possible any more today.
+- **FR-056** (spec 019, decisions 30 to 32): An authorization MUST be for today or one of the next working days, as many as the
+  company setting says (default 1, 0 to 20). When a new working schedule starts, an authorization outside its hours MUST be
+  refused with the reason, and half a day MUST show its hours before and after.
 - **FR-024**: The monthly balance of authorizations MUST stay native: HR may make the type need an allocation
   with an accrual plan; the addon adds no monthly limit of its own.
 - **FR-002**: The Time Off page MUST show, for each offered type that requires an allocation, the
-  available amount (`virtual_remaining_leaves`) and its unit (days or hours), computed by Odoo for
-  the acting employee only.
+  amount left after the approved requests (`remaining_leaves`), the amount that is pending and the unit (days or
+  hours), computed by Odoo for the acting employee only (changed by spec 019, decision 14).
 - **FR-003**: The page MUST list only the acting employee's own requests, 20 per page, ordered by
   start date descending, each with type name, start and end dates, duration as Odoo displays it,
   and the portal status.
@@ -258,9 +271,9 @@ disappears from the form and that the balance method returns the chosen type's b
 - **FR-007**: The system MUST show a duration preview computed on the server from the same values
   and the employee's working schedule, without creating any record.
 - **FR-008**: On submission the system MUST check, in this order, and stop at the first failure
-  with its fixed message: type offered; dates valid and ordered; half day allowed by the type, or
-  authorization length and working hours (FR-023); duration greater than zero; no overlap with the employee's pending or
-  approved requests; enough balance for allocation types; no mandatory day; supporting document
+  with its fixed message: type offered; dates valid and ordered; first day open (FR-028); half day allowed by the type, or
+  authorization length and working hours (FR-023); duration greater than zero; the time before an authorization (FR-026); no overlap
+  with the employee's pending or approved requests; no time already worked (FR-027); enough balance for allocation types; no mandatory day; supporting document
   present when the type requires one, and valid whenever one is attached (time off form only).
 - **FR-009**: The system MUST create the request as a native time off record for the acting
   employee only, keeping Odoo's own computations, constraints, approval activities and
@@ -269,10 +282,10 @@ disappears from the form and that the balance method returns the chosen type's b
 - **FR-010**: The time off form MUST offer the supporting document for every type and mark it required only when
   the type requires it. An attached document MUST be validated (maximum 10 MB, PDF, JPEG, PNG or WEBP
   detected from the content) and stored as an attachment of the new request, linked by the server.
-- **FR-011**: The employee MUST be able to withdraw (delete) her own request only when it is in
-  state `confirm` and its start date is today or later in her timezone.
+- **FR-011**: The employee MUST be able to withdraw her own request only when it is in
+  state `confirm`, also after its days (spec 019, decision 36).
 - **FR-012**: The employee MUST be able to cancel her own request only when it is in state
-  `validate1` or `validate` and its start date is today or later in her timezone; the optional
+  `validate1` or `validate` and has not started, by the hour (spec 019, decision 34); the optional
   reason (maximum 500 characters) MUST be logged by Odoo's cancellation as an internal note. The approvers MUST be
   told by Odoo also when she gives no reason.
 - **FR-013**: Approval, refusal and second approval MUST stay in the native Time Off app; the
@@ -324,8 +337,8 @@ disappears from the form and that the balance method returns the chosen type's b
 - **SC-002**: 100 % of the security tests of this spec pass: no access to another employee's
   request (404 on detail, withdraw, cancel), no data for a customer portal user, redirect for an
   anonymous visitor, and access errors for JSON-RPC on the three time off models.
-- **SC-003**: The balance shown on the portal equals the "available" amount of the native Time Off
-  dashboard for the same employee and type in 100 % of the tested cases (allocation only, allocation
+- **SC-003**: The balance shown on the portal equals the days that are left after the approved requests in the native Time Off
+  app, with the pending days named below it (spec 019, decision 14), for the same employee and type in 100 % of the tested cases (allocation only, allocation
   with approved and pending requests).
 - **SC-004**: The duration preview equals the duration stored on the created request in 100 % of
   the tested cases (full days, half day, authorization, non-working days inside the range).
@@ -339,8 +352,8 @@ disappears from the form and that the balance method returns the chosen type's b
 
 - The acting employee is resolved by `_hpe_get_portal_employee()` (spec 002); the portal shell,
   layout, notices, validation helpers and the "Employee Portal" settings app come from spec 002.
-- "Withdraw" of a pending request deletes it, as the native rule allows an employee to delete own
-  `confirm`/`validate1` requests that are not in the past (`hr_leave.py:1020-1034`); the portal
+- "Withdraw" of a pending request cancels it with the label "Withdrawn" and deletes the files of the
+  employee (spec 019, decision 46; first it deleted the request, as Odoo); the portal
   limits withdraw to `confirm` and uses cancel for `validate1` (gap G-L1-063).
 - The "today" used for the past check is the date in the employee's timezone, compared with the
   request's start date (`request_date_from`); Odoo compares the UTC date of `date_from` with the
@@ -349,8 +362,8 @@ disappears from the form and that the balance method returns the chosen type's b
   practical value for the employee).
 - A description entered by the employee is stored in the native description field and shown back
   only to her and to the backend users Odoo allows.
-- Supporting documents are uploaded only at submission (one file); adding a document later and
-  downloading it from the portal are out of scope (gap G-L1-066).
+- Supporting documents are uploaded only at submission (one file); adding a document later is out of
+  scope (gap G-L1-066). The employee can open it from the page of the request (spec 019, decision 20).
 - Allocation requests by the employee are out of scope (gap G-L1-067).
 
 ## Out of Scope

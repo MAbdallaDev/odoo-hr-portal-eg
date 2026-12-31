@@ -84,6 +84,8 @@ class TestDetailValues(HpeLeaveCommon):
                 "portal_status": "pending",
                 "status_label": "Pending",
                 "state_label": "To Approve",
+                "schedule_label": "",
+                "schedule_note": "",
                 "description": "",
                 "attachments": [],
                 "can_withdraw": True,
@@ -96,17 +98,24 @@ class TestDetailValues(HpeLeaveCommon):
         leave = self._own_leave(private_name="Family visit")
         self.assertEqual(self._detail(leave)["description"], "Family visit")
 
-    def test_attachment_names_only(self):
+    def test_attachment_id_and_name_only(self):
         leave = self._own_leave()
-        self.env["ir.attachment"].with_user(self.user_a).sudo().create(
-            {
-                "name": "proof.pdf",
-                "raw": b"%PDF-1.4",
-                "res_model": "hr.leave",
-                "res_id": leave.id,
-            }
+        file = (
+            self.env["ir.attachment"]
+            .with_user(self.user_a)
+            .sudo()
+            .create(
+                {
+                    "name": "proof.pdf",
+                    "raw": b"%PDF-1.4",
+                    "res_model": "hr.leave",
+                    "res_id": leave.id,
+                }
+            )
         )
-        self.assertEqual(self._detail(leave)["attachments"], [{"name": "proof.pdf"}])
+        self.assertEqual(
+            self._detail(leave)["attachments"], [{"id": file.id, "name": "proof.pdf"}]
+        )
 
     def test_attachment_of_hr_not_shown(self):
         """A file that HR put on the request or in an internal note stays with HR."""
@@ -148,7 +157,7 @@ class TestDetailValues(HpeLeaveCommon):
         self.assertEqual(values["period_text"], "08:00 to 10:30")
         self.assertIs(values["is_authorization"], True)
 
-    def _matrix(self, key, allowed_states):
+    def _matrix(self, key, allowed_states, past=False):
         for week, state in enumerate(HPE_LEAVE_STATUS_MAP, 1):
             start = self._hpe_day(0, weeks=week)
             leave = self._hpe_make_leave(
@@ -157,7 +166,7 @@ class TestDetailValues(HpeLeaveCommon):
             for label, days, open_day in (
                 ("tomorrow", -1, True),
                 ("today", 0, True),
-                ("yesterday", 1, False),
+                ("yesterday", 1, past),
             ):
                 with (
                     self.subTest(state=state, start=label),
@@ -168,16 +177,13 @@ class TestDetailValues(HpeLeaveCommon):
                     )
 
     def test_can_withdraw_matrix(self):
-        self._matrix("can_withdraw", ("confirm",))
+        self._matrix("can_withdraw", ("confirm",), past=True)
 
     def test_can_cancel_matrix(self):
         self._matrix("can_cancel", ("validate1", "validate"))
 
     def test_today_is_employee_timezone(self):
         """The guards follow the employee's own day, not the server's."""
-        pending = self._own_leave()
-        approved = self._own_leave(start=1, state="validate")
-        for leave in (pending, approved):
-            with self._on_day(leave.request_date_from + timedelta(days=1)):
-                values = self._detail(leave)
-            self.assertFalse(values["can_withdraw"] or values["can_cancel"])
+        leave = self._own_leave(state="validate")
+        with self._on_day(leave.request_date_from + timedelta(days=1)):
+            self.assertIs(self._detail(leave)["can_cancel"], False)

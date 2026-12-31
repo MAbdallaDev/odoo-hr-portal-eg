@@ -7,7 +7,7 @@
 `HpeHttpCommon`, `HpeAccessMixin`, demo personas).
 
 Format: `- [ ] T001 [P] [US1] Description with exact file path`. `[P]` = can run in parallel with other `[P]` tasks (different
-files). `[STRONG]` = touches `sudo()`, security exposure, record access or the wage: implement or review with a strong model.
+files). `[STRONG]` = touches `sudo()`, security exposure, record access or the wage: needs a careful second review.
 Every task: write the test first, see it fail for the right reason, implement, run the `Test:` command, then
 `make test ADDON=hr_portal_eg` and `make lint`. Test command pattern:
 `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:<Class>[.<method>]`. Test classes are
@@ -34,7 +34,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
 - **Evidence.** Every task has an `Evidence:` line. Before you tick a task, replace its placeholder with the exact command, its real
   result (for example `Ran 14 tests ... OK`, `log clean`) and the date. No evidence means no tick. Copy the output; never write "should
   pass". If a command was not run, write `NOT RUN` and leave the task unticked.
-- **MANUAL.** A task marked `[MANUAL]` needs a person (browser, phone width, Arabic, quickstart). An agent never ticks it, never writes
+- **MANUAL.** A task marked `[MANUAL]` needs a person (browser, phone width, Arabic, quickstart). An automated run never ticks it, never writes
   evidence for it and never ticks a Definition of done line marked MANUAL. The report says "not run (MANUAL)". The maintainer ticks it
   with the date.
 - **Every requirement has a test.** "Requirement coverage" below maps each FR and SC to tasks and tests. When you add, rename or drop a
@@ -151,7 +151,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   t-if="profile['avatar']" class="o_hpe_avatar rounded-circle" t-att-src="profile['avatar']" alt=""/>`; name and job title beside the
   photo in `.o_hpe_identity`; rows Company, Department, Work email, Work phone, Work mobile; the note). (2) In `controllers/profile.py` add `hpe_profile` exactly as
   `routes.md` section 1 (decorator with `readonly=True`, `isinstance(employee, models.BaseModel)` guard). (3) Add to
-  `static/src/scss/hpe_portal.scss`: `.o_hpe_avatar`, `.o_hpe_identity`, `.o_hpe_info`, `.o_hpe_profile_body` and `.o_hpe_week` copied from `docs/design/portal-level-1.html`. Logical Bootstrap classes only; follow the design rules checklist (D-01 to D-04, D-10, D-11). Test: `TestProfilePages` passes; `make lint` passes.
+  `static/src/scss/hpe_portal.scss`: `.o_hpe_avatar`, `.o_hpe_identity`, `.o_hpe_info`, `.o_hpe_profile_body` and `.o_hpe_week` copied from the design mockup. Logical Bootstrap classes only; follow the design rules checklist (D-01 to D-04, D-10, D-11). Test: `TestProfilePages` passes; `make lint` passes.
   Covers: FR-001, FR-010, FR-072; design rules D-01 to D-04, D-10, D-11.
   Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfilePages TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 10 tests (navigation test skipped: spec 002 nav has no tiles yet), clean log; whole addon: 0 failed, 0 error(s) of 222 tests, clean log; `make lint` passed (2026-12-22).
 
@@ -221,7 +221,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   set; the wage row `<div id="hpe_contract_wage" t-if="contract.get('wage')">` using `portal_hpe_info_row` with label "Monthly gross wage";
   empty state `hr_portal_eg.portal_hpe_empty_state` with title "No contract information" and text "HR has not recorded your job and contract
   details yet." when `not contract['has_version']`) and the route `hpe_contract` in `controllers/profile.py`. Add to the SCSS the day boxes of `.o_hpe_week` and
-  `#hpe_contract_wage { display: contents }` (from 576 px, with `#hpe_contract_wage > *`) copied from `docs/design/portal-level-1.html` (design decision 11).
+  `#hpe_contract_wage { display: contents }` (from 576 px, with `#hpe_contract_wage > *`) copied from the design mockup (design decision 11).
   Follow the design rules checklist (D-02 to D-09). Test: `TestContractPage` passes.
   Covers: FR-001, FR-020, FR-030, FR-072; design rules D-02 to D-09.
   Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestContractPage TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 16 tests, clean log (`test_shows_second_time` skipped until T030); whole addon 0 failed, 0 error(s) of 268 tests, clean log; all-addons `make test TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 268 tests, clean log; `make lint` passed (2026-12-22). `.o_hpe_columns`, `#hpe_contract_schedule`, day boxes of `.o_hpe_week.o_hpe_rows` and `.o_hpe_section` added; `#hpe_contract_wage` display contents was already present from T008. Checked D-02 to D-09; visual MANUAL checks left to T036.
@@ -451,12 +451,12 @@ design rules that tests can see, the documents that are always forgotten, and th
   Covers: documents of the Definition of done.
   Evidence: (1) `git diff --stat CHANGELOG.md` -> `CHANGELOG.md | 8 ++++++++; 1 file changed, 8 insertions(+)` (Added: three pages + tiles, second schedule, demo contract data; Security: account guard, wage rule). (2) `grep -rn "sudo(" hr_portal_eg/models/hr_employee_profile.py hr_portal_eg/controllers/profile.py hr_portal_eg/controllers/account_guard.py hr_portal_eg/models/resource_calendar.py` -> 6 calls in 5 functions: `models/hr_employee_profile.py:48,91,137,152`; `controllers/account_guard.py:11,18`; none in `controllers/profile.py` or `models/resource_calendar.py`; `data-model.md` 5.4 and `plan.md` "Sudo inventory" updated to five entries / six calls and stale `company_id.sudo()` wording fixed. (3) Gaps: G-L1-023 reviewed and index row added in `docs/gaps/README.md:86`; G-L1-030 to G-L1-039 each has a `Review (2026-12-22, T034)` line in `docs/gaps/L1.md:254-356`; G-L1-036 records the `TestRpcSelfRead` result (0 failed, 0 error(s) of 6 tests, clean log); G-L1-089 records measured warm counts profile 15, contract 20/21, department 19 under the 40 guard (`docs/gaps/L1.md:600`). (4) `research.md`: all 6 rows of "UNVERIFIED summary" verified with source/test paths, none open; D13 cites `web/static/src/libs/fontawesome/css/font-awesome.css:2,161,786,826`; `docs/odoo19-reference.md` gains Font Awesome, `image_data_uri`/`avatar_128` and `res.users._self_accessible_fields` facts. (5) No `hr_portal_eg/i18n/hr_portal_eg.pot`: `pot: owned by spec 006`; translation-construction grep (`env._(f...`, `env._(... % ...`, `_lt(f...`, `_lt(... % ...`) -> `no f-string or % message before translation`. (6) All 8 "Numbers register" greps run; no stale copies; marker register row updated from about 40 to `48 (42 string + 6 date)`; sudo register row updated to five functions / six calls; 90% remains T029. (7) Requirement coverage checked by AST against all test classes: `test classes=47 test methods=382 refs=84 missing=[]`; status and wage wildcards expanded to real method names, SC-007 tasks `T025, T026`. (8) `spec.md` Status -> `Implemented, quickstart pending (T035)`. `git diff --stat` -> `CHANGELOG.md`, `docs/gaps/L1.md`, `docs/gaps/README.md`, `docs/odoo19-reference.md`, `specs/003-profile-contract/data-model.md`, `plan.md`, `research.md`, `spec.md`, `tasks.md` (9 files changed, 55 insertions(+), 25 deletions(-)) (2026-12-22).
 - [ ] T035 [MANUAL] The maintainer runs the whole `quickstart.md` on `hrp_demo` as Mona, Youssef, Ahmed, Hala, Sara, Omar and an anonymous window, in English and then in Arabic, and writes the result here:
-  "Quickstart run on <date>: all steps passed" or the failing step. An agent must not tick this task and must not write its evidence. Test: the maintainer's note.
+  "Quickstart run on <date>: all steps passed" or the failing step. No automated run ticks this task or writes its evidence. Test: the maintainer's note.
   Covers: User Stories 1 to 7 by hand; the Definition of done line marked MANUAL.
   Evidence: _(maintainer: date, result)_
 - [ ] T036 [MANUAL] The maintainer checks the pages at 360 px and at 992 px or wider, in English and Arabic (right to left), with the "Design rules checklist" rows marked MANUAL: label above value on phones and beside
   from 576 px (D-03), Job beside Contract and the five day boxes from 992 px (D-05), no sideways scroll at 360 px (D-10), the navigation links of spec 002 are at least 44 px high (D-12), the wage row does not break the label
-  column with the setting on (D-06), names with brackets show on the correct side in Arabic (D-10). Test: the maintainer's note. An agent must not tick this task.
+  column with the setting on (D-06), names with brackets show on the correct side in Arabic (D-10). Test: the maintainer's note. No automated run ticks this task.
   Covers: design rules marked MANUAL.
   Evidence: _(maintainer: date, result)_
 
@@ -558,7 +558,7 @@ SC-004 counts: 3 path forms (`/my/ess/<page>/<id>`) + 4 query selectors (`employ
 
 ## Definition of done
 
-Lines marked **MANUAL** are ticked only by the maintainer. An agent leaves them unticked and says "not run (MANUAL)".
+Lines marked **MANUAL** are ticked only by the maintainer. An automated run leaves them unticked and says "not run (MANUAL)".
 
 - [X] Every task above except the MANUAL ones is checked, has real Evidence, and its `Test:` passes; `make test ADDON=hr_portal_eg` and `make lint` are clean; the install log has no warning (T029).
 - [X] `make test ADDON=hr_portal_eg TEST_TAGS=hpe_security` passes (all `[STRONG]` security tests tagged).

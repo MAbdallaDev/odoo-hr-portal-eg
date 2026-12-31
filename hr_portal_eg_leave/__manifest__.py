@@ -8,7 +8,9 @@
     "website": "https://github.com/MAbdallaDev/odoo-hr-portal-eg",
     "depends": ["hr_portal_eg", "hr_holidays"],
     "data": [
+        "data/ir_cron_data.xml",
         "views/hr_leave_type_views.xml",
+        "views/hr_leave_views.xml",
         "views/res_config_settings_views.xml",
         "views/portal_templates.xml",
     ],

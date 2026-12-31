@@ -1,144 +1,116 @@
 # Employee Self-Service (ESS) HR Portal – Egypt, for Odoo 19
 
-An **employee self-service (ESS) portal** for Odoo 19 Community. Employees sign in to the standard
-Odoo portal and, from one area at `/my/ess`, see and request everything that concerns them:
-profile, contract summary, geofenced attendance, time off, expenses, equipment in their custody,
-maintenance requests, a catalog of configurable requests with multi-level approval, and a
-conversation with HR about each request.
+An employee portal for Odoo 19 Community. Employees sign in with a **portal user**, which needs no
+internal Odoo user, and find their HR services on one page, `/my/ess`: on a phone or a computer, in
+English or Arabic, in light or dark mode. Managers and HR keep working in the normal Odoo apps.
 
-Employees need only a **portal user** linked to their `hr.employee` record; approvers (managers,
-HR, finance, IT) keep working in the normal Odoo backend apps (Time Off, Expenses, Maintenance,
-Attendances).
+> **Status:** version 1.0 is built and tested. It is not published on the Odoo Apps Store yet.
 
-> **Status: level 1 is implemented (version 1.0.0, see the [changelog](CHANGELOG.md)).**
-> Three addons work today: the portal with its dashboard, profile and contract pages, geofenced
-> attendance, and time off, in English and Arabic. Expenses, equipment, maintenance, the
-> conversation with HR and the request catalog belong to levels 2 and 3, which exist as
-> specifications only, some of them unfinished ([docs/README.md](docs/README.md#specifications)).
-> The addons are not on the Odoo Apps Store yet.
+## What it does today (version 1.0)
+
+- **Dashboard**: cards with today's values and one tile for each service.
+- **Attendance**: one button to check in and check out. The server accepts a check-in only near an
+  allowed work location, in working hours, and with a fresh and accurate position. One week at a
+  time shows the hours of every day.
+- **Time off**: balances, requests for full or half days with a document, and their state. The
+  length is calculated before sending. A request can be withdrawn or cancelled.
+- **Authorizations**: a short absence in hours, with a monthly quota that HR sets.
+- **My Contract**: one sheet, also as a PDF. The wage is hidden unless HR turns it on.
+- **My Profile** and **My Department**, read-only.
+- **For HR**: grant and revoke the portal access, set the place and radius of the work locations, and change the
+  working hours of many employees at once, for example for Ramadan.
 
 | Addon | What it does |
 |---|---|
-| [`hr_portal_eg`](hr_portal_eg/README.rst) | Portal access and groups, the dashboard `/my/ess`, profile, contract and department pages. Install it first. |
+| [`hr_portal_eg_suite`](hr_portal_eg_suite/README.rst) | **The app.** Install this one: it brings the three addons below. |
+| [`hr_portal_eg`](hr_portal_eg/README.rst) | Portal access and groups, the dashboard, profile, contract and department pages. |
 | [`hr_portal_eg_attendance`](hr_portal_eg_attendance/README.rst) | Check in and check out with a geofence, on Odoo's own attendances. |
-| [`hr_portal_eg_leave`](hr_portal_eg_leave/README.rst) | Balances, time off requests and short authorizations, on Odoo's own time off. |
+| [`hr_portal_eg_leave`](hr_portal_eg_leave/README.rst) | Balances, time off requests and authorizations, on Odoo's own time off. |
 
-- Platform: Odoo **19.0 Community** only (no Enterprise module in levels 1-3), Python 3.12,
-  PostgreSQL 16.
-- License: [LGPL-3](LICENSE). Author: Mostafa Abdallah.
-- Target: a public, production-quality addon suite, free on the Odoo Apps Store.
+Every record is a normal Odoo record (`hr.attendance`, `hr.leave`), so reports and approvals work as before.
 
-## Levels, releases and specs
+## Install
 
-Levels 1-3 form one independent project that runs on Community, developed locally in WSL.
+You need Odoo **19.0** Community with Python 3.12 and PostgreSQL 16.
 
-| Level | Release | Estimate | Addons |
-|---|---|---|---|
-| 1 | 1.0 | about 1 week | `hr_portal_eg`, `hr_portal_eg_attendance`, `hr_portal_eg_leave` |
-| 2 | 1.1 | about 2 weeks | `hr_portal_eg_expense`, `hr_portal_eg_equipment` |
-| 3 | 1.2 | about 2-3 weeks | `hr_portal_eg_request`, `hr_portal_eg_request_attendance`, `hr_portal_eg_request_equipment` |
+1. Get the addons:
 
-| Spec | Title | Addon(s) | Level |
-|---|---|---|---|
-| [001](specs/001-project-foundation/) | Project foundation: repository, tooling, addon skeletons, demo data | all L1 skeletons, `hr_portal_eg` | 1 |
-| [002](specs/002-portal-access/) | Portal access, security groups, portal shell | `hr_portal_eg` | 1 |
-| [003](specs/003-profile-contract/) | Profile and contract summary | `hr_portal_eg` | 1 |
-| [004](specs/004-geofenced-attendance/) | Work locations and geofenced attendance | `hr_portal_eg_attendance` | 1 |
-| [005](specs/005-time-off/) | Time off | `hr_portal_eg_leave` | 1 |
-| [006](specs/006-dashboard-release-1-0/) | Dashboard, translations, demo data, release 1.0 | all L1 addons | 1 |
-| [018](specs/018-level-1-changes/) | Level 1 changes after the first use | all L1 addons | 1 |
-| [007](specs/007-my-requests-center/) | My Requests center | `hr_portal_eg` + source addons | 2 |
-| [008](specs/008-employee-chat/) | Employee-visible conversation with HR | `hr_portal_eg` + source addons | 2 |
-| [009](specs/009-expenses/) | Expenses | `hr_portal_eg_expense` | 2 |
-| [010](specs/010-equipment-maintenance/) | Equipment, custody acknowledgement, maintenance requests | `hr_portal_eg_equipment` | 2 |
-| [011](specs/011-release-1-1/) | Release 1.1 | all L1-L2 addons | 2 |
-| [012](specs/012-request-types/) | Request types (catalog configuration) | `hr_portal_eg_request` | 3 |
-| [013](specs/013-request-submission/) | Request submission from the portal catalog | `hr_portal_eg_request` | 3 |
-| [014](specs/014-approval-engine/) | Multi-level approval engine | `hr_portal_eg_request` | 3 |
-| [015](specs/015-fulfilment-tracking/) | Fulfilment, tracking, conversation for catalog requests | `hr_portal_eg_request` | 3 |
-| [016](specs/016-attendance-correction-overtime/) | Attendance correction and overtime request types | `hr_portal_eg_request_attendance` | 3 |
-| [017](specs/017-borrow-items-release-1-2/) | Borrow item request type, release 1.2 | `hr_portal_eg_request_equipment` | 3 |
+   ```bash
+   git clone https://github.com/MAbdallaDev/odoo-hr-portal-eg.git
+   ```
 
-Levels 4 (Enterprise: payslips, documents, sign) and 5 (install on phone, automatic check-in,
-notifications) are a future outline only, possible only with Odoo.sh; levels 1-3
-never depend on them. See [docs/roadmap.md](docs/roadmap.md).
+2. Add the folder to `addons_path` in `odoo.conf` and restart Odoo.
+3. Activate the developer mode, open **Apps**, press **Update Apps List**, and install
+   **Employee Self-Service (ESS) HR Portal – Egypt** (`hr_portal_eg_suite`). Odoo installs
+   Employees, Attendances and Time Off with it.
+4. Open an employee and press **Grant Portal Access**. The employee gets an invitation by email.
+5. Give the work locations a place and a radius: **Employees > Employee Portal > Work Locations**.
+6. Choose the settings: **Settings > Employee Portal**.
 
-## How to navigate this repository
+Good to know:
 
-| Path | What it holds |
-|---|---|
-| [`docs/project-brief.md`](docs/project-brief.md) | The binding decisions: scope, addons, naming, security rules, frontend, geofence, catalog, extension points, demo personas. Read first. |
-| [`.specify/memory/constitution.md`](.specify/memory/constitution.md) | The principles and security rules every spec, task and pull request must satisfy. |
-| [`docs/README.md`](docs/README.md) | Index of all project documentation. |
-| [`docs/architecture.md`](docs/architecture.md) | Addons, dependency graph, extension points with code skeletons, request flows, dashboard layout, multi-company, timezones, i18n/RTL. |
-| [`docs/security-model.md`](docs/security-model.md) | Groups, per-model access and record rules, `sudo()` policy, threats and the tests that prove each mitigation. |
-| [`docs/odoo19-reference.md`](docs/odoo19-reference.md) | Every native Odoo 19 element used, verified with `path:line` in the source. |
-| [`docs/gaps/`](docs/gaps/) | Open decisions with ids, options and the default chosen. |
-| [`specs/NNN-name/`](specs/) | One Spec Kit folder per feature: `spec.md`, `plan.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md`, `tasks.md`, `checklists/`. |
-| [`AGENTS.md`](AGENTS.md) | Instructions for AI coding agents implementing this repository. |
-| `hr_portal_eg*/` | The addons, at the repository root. Other documents write `addons/<addon>/` for the same folders. |
+- Browsers give the position only over **HTTPS** (or on `localhost`).
+- A position can be faked on a phone. The geofence leaves a trail for HR; it is not a proof.
+- PDF files need `wkhtmltopdf`, and Arabic pages need `rtlcss`, as everywhere in Odoo.
 
-## How Spec Kit is used here
-
-The repository was initialised with [Spec Kit](https://github.com/github/spec-kit) for Claude Code.
-The specifications of level 1 are written and implemented; those of levels 2 and 3 are partly written.
-For a complete specification the usual flow starts at implementation:
-
-| Skill (in `.claude/skills/`) | Use it to |
-|---|---|
-| `/speckit-plan` | Regenerate or refine a spec's `plan.md` and design documents after the spec changes. |
-| `/speckit-tasks` | Regenerate `tasks.md` from the plan after the design changes. |
-| `/speckit-implement` | Execute `tasks.md` task by task (tests first), ticking each task. |
-| `/speckit-analyze` | Check consistency between spec, plan and tasks before implementing. |
-| `/speckit-checklist`, `/speckit-clarify` | Extra requirement checklists and clarification passes. |
-
-The Spec Kit scripts find the current feature from the `SPECIFY_FEATURE_DIRECTORY` environment
-variable or from `.specify/feature.json`. Point them at a spec before running a skill, for example:
+To try it with sample employees, in English and Arabic:
 
 ```bash
-export SPECIFY_FEATURE_DIRECTORY=specs/004-geofenced-attendance
+make setup    # Odoo 19, a virtual environment and the tools
+make demo     # the database hrp_demo with sample data
+make run DB=hrp_demo    # http://localhost:8020
 ```
 
-## How an implementer starts
+The setup of a development computer is in [docs/dev-environment.md](docs/dev-environment.md).
 
-1. Set up the development environment in WSL Ubuntu 24.04:
-   [docs/dev-environment.md](docs/dev-environment.md).
-2. Read, in this order: the brief, the constitution, `docs/architecture.md`,
-   `docs/security-model.md`, then the spec folder you are implementing.
-3. Follow [docs/implementation-guide.md](docs/implementation-guide.md): take one task from
-   `tasks.md`, write its test, implement, `make test`, `make lint`, tick the task, record gaps.
-4. AI agents: follow [AGENTS.md](AGENTS.md).
+## Planned
 
-Commands (`make help` lists them all): `make setup`, `make run` (port 8020), `make demo` (database
-`hrp_demo` with the demo personas), `make demo-test` (tests of the demo data), `make test`,
-`make coverage`, `make lint`, `make i18n` (translation catalogs), `make reinstall-check` (install,
-uninstall and install again).
+| Release | What it adds | State |
+|---|---|---|
+| 2.0 | My Requests (one list of everything), a conversation with HR on each request, expenses, equipment in custody and maintenance | partly specified |
+| 3.0 | A catalog of request types that HR configures, with approval in several steps; attendance correction, overtime, borrowing equipment | partly specified |
+| Apps Store | A free listing | planned |
+
+More in [docs/roadmap.md](docs/roadmap.md).
+
+## For developers
+
+| Start here | What it holds |
+|---|---|
+| [docs/architecture.md](docs/architecture.md) | The addons, the extension points and the request flows |
+| [docs/security-model.md](docs/security-model.md) | Groups, access, the `sudo()` policy, threats and the tests that prove each one |
+| [docs/README.md](docs/README.md) | The index of all documents and specifications |
+| [specs/](specs/) | One folder per feature: what, why, plan, tasks and the evidence of the tests |
+| [CHANGELOG.md](CHANGELOG.md) | What each version contains |
+
+The main rules: a portal user has no access rights on any HR model; the employee always comes from
+the session; every record in a link is checked against its owner, and a foreign one gives the same
+404 as a missing one.
+
+```bash
+make test          # all tests on a fresh database; a warning in the log is a failure
+make lint          # ruff, pylint-odoo, prettier and the OCA checks
+make help          # every other command
+```
+
+The project was written with [Spec Kit](https://github.com/github/spec-kit): first the
+specification, then small tasks, each with its test. Rules for AI coding agents are in
+[AGENTS.md](AGENTS.md).
 
 ## License
 
-[LGPL-3](LICENSE), the license of Odoo Community addons.
+[LGPL-3](LICENSE). Author: Mostafa Abdallah.
 
 ## ملخص بالعربي
 
-ده مشروع بوابة خدمة ذاتية للموظفين (ESS) على أودو 19 كوميونيتي. الموظف بيدخل بحساب بوابة عادي
-(portal) مربوط بسجل الموظف بتاعه، ومن صفحة واحدة `/my/ess` يشوف بياناته وملخص العقد، ويسجّل حضور
-وانصراف بالموقع (جيوفنس)، ويطلب إجازة ومصروفات، ويشوف العُهد والأجهزة اللي معاه ويطلب صيانة، ومن
-المستوى التالت يقدّم طلبات من كتالوج فيه موافقات على أكتر من مرحلة، ويكلم الـ HR على كل طلب.
-المديرين والـ HR بيوافقوا من شاشات أودو العادية.
+بوابة خدمة ذاتية للموظفين على أودو 19 كوميونيتي. الموظف بيدخل بحساب بوابة عادي (portal) مربوط بسجل
+الموظف بتاعه، ومن صفحة واحدة `/my/ess` بيلاقي خدماته، بالعربي أو الإنجليزي، من الموبايل أو الكمبيوتر.
+المديرين والـ HR بيشتغلوا من شاشات أودو العادية.
 
-- **الحالة دلوقتي:** المستوى الأول خلص (إصدار 1.0.0) وفيه تلات إضافات شغالة: البوابة نفسها
-  والداشبورد والبروفايل والعقد، والحضور بالموقع، والإجازات، بالعربي والإنجليزي. المصروفات والعُهد
-  والصيانة والمحادثة مع الـ HR وكتالوج الطلبات لسه مواصفات بس، وجزء منها لسه مكملش.
-- **المستويات:** المستوى 1 (إصدار 1.0، حوالي أسبوع): الأساس والصلاحيات والبروفايل والعقد والحضور
-  بالموقع والإجازات والداشبورد. المستوى 2 (1.1، حوالي أسبوعين): طلباتي والمحادثة مع الـ HR
-  والمصروفات والعُهد والصيانة. المستوى 3 (1.2، حوالي 2-3 أسابيع): كتالوج الطلبات ومحرك الموافقات
-  والتنفيذ وتصحيح الحضور والأوفر تايم واستعارة الأجهزة. المستويين 4 و5 محتاجين Odoo.sh وإنتربرايز
-  ولسه متكتبوش.
-- **أهم قاعدة:** الأمان أولًا. ممنوع أي صلاحية على `base.group_portal`، الموظف بيتجاب من الجلسة بس،
-  وأي رقم سجل في اللينك لازم يتأكد إنه بتاع الموظف وإلا 404.
-- **تبدأ منين:** اقرا `docs/project-brief.md` وبعدين الدستور `.specify/memory/constitution.md`
-  وبعدين `docs/architecture.md` و`docs/security-model.md`، وبعدين مجلد المواصفة اللي هتشتغل عليها.
-- **بيئة التطوير:** WSL Ubuntu 24.04، بورت 8020، قاعدة الديمو `hrp_demo`، والتفاصيل في
-  `docs/dev-environment.md`.
-- **الحاجات اللي لسه محتاجة قرار** متسجلة في `docs/gaps/` (زي إذن النشر،
-  وإمكانية Odoo.sh، وموعد التجربة على بيانات حقيقية).
+- **الموجود دلوقتي (إصدار 1.0):** الصفحة الرئيسية، والحضور والانصراف بالموقع، وطلب الإجازات والأذونات
+  بالأرصدة، والعقد وملف PDF، والملف الشخصي والقسم، ووضع داكن.
+- **المخطط:** إصدار 2.0 فيه كل الطلبات في مكان واحد والمحادثة مع الـ HR والمصروفات والعُهد والصيانة،
+  وإصدار 3.0 فيه كتالوج طلبات بموافقات على أكتر من مرحلة، وتصحيح الحضور، والأوفر تايم.
+- **التثبيت:** نزّل المستودع، وضيفه في `addons_path`، وثبّت `hr_portal_eg_suite`، وبعدها افتح الموظف
+  ودوس **Grant Portal Access**.
+- **الأمان:** حساب البوابة مالوش أي صلاحية على جداول الـ HR، والموظف بيشوف بياناته هو بس.

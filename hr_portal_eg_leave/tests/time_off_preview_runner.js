@@ -163,7 +163,14 @@ const Preview = new Function(
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 function snapshot() {
-  const state = {visible: {}, text: {}, values: {}, required: [], end_times: []};
+  const state = {
+    visible: {},
+    text: {},
+    values: {},
+    required: [],
+    end_times: [],
+    disabled: [],
+  };
   for (const [selector, node] of Object.entries(nodes)) {
     state.visible[selector] = !node.classes.has("d-none");
     state.text[selector] = node.textContent;
@@ -173,12 +180,18 @@ function snapshot() {
     if (field.required) {
       state.required.push(name);
     }
+    if (field.disabled) {
+      state.disabled.push(name);
+    }
   }
   if (fields.request_hour_to) {
     state.end_times = fields.request_hour_to.options
       .filter((option) => option.value && !option.hidden && !option.disabled)
       .map((option) => option.value);
   }
+  state.first_days = ["request_date_from", "request_date_to", "half_day_date"]
+    .filter((name) => fields[name])
+    .map((name) => fields[name].min);
   seen.states.push(state);
 }
 

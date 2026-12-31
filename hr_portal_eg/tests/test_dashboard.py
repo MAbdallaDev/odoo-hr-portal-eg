@@ -12,7 +12,7 @@ from odoo.tests import tagged
 from ..controllers.portal import HPE_CARD_TONES, HrPortal
 from .common_access import HpeAccessCommon, HpeAccessHttpCommon
 
-# Upper bound of `GET /my/ess` with the three level 1 addons (G-L1-089). The test
+# Upper bound of `GET /my/ess` with the three release 1.0 addons (G-L1-089). The test
 # that counts is TestReleaseDashboardQueries in hr_portal_eg_attendance.
 HPE_DASHBOARD_MAX_QUERIES = 80
 

@@ -61,6 +61,9 @@ class TestAuthorizationSetting(HpeLeaveCommon):
     def test_default_hours(self):
         self.assertEqual(self.company_a.hpe_authorization_min_hours, 1.0)
         self.assertEqual(self.company_a.hpe_authorization_max_hours, 3.0)
+        self.assertEqual(self.company_a.hpe_authorization_notice_hours, 1.0)
+        self.assertEqual(self.company_a.hpe_authorization_days_ahead, 1)
+        self.assertEqual(self.company_a.hpe_time_off_today_hours, 3.0)
 
     def test_day_type_refused(self):
         for leave_type in (self.type_free, self.type_half):

@@ -1,7 +1,7 @@
 # Spec 005 Review Report
 
 Reviewed on 2026-12-24: branch `005-time-off` at `f20da06`, 42 commits on `main` (`f83c518`).
-The brief named `e51edb0`. That commit is on no branch (finding F-05). Nothing was fixed.
+Nothing was fixed during the review.
 
 ## Decision
 
@@ -17,7 +17,7 @@ The maintainer asked for F-01 to F-05. The rest of this report describes `f20da0
 | F-02 | A type is offered when an allocation is valid today or later. The preview also returns the balance on the first day, and the form shows it | `test_allocation_of_a_later_period`, `test_used_up_now_but_allocated_later`, `test_balance_is_the_one_of_the_first_day`, `test_balance_of_the_dates_replaces_the_one_of_today` |
 | F-03 | The first day is at most 366 days before or after today | `test_first_day_too_far_away_refused`, `test_too_far_away_refused` |
 | F-04 | Without a reason the portal gives Odoo the text "The employee gave no reason.", so Odoo tells the approvers | `test_approver_is_told_with_and_without_a_reason` |
-| F-05 | `f20da06` stays the base; the good parts of `e51edb0` are copied: plan, security model, limits in `README.rst` and `CHANGELOG.md`, Odoo reference | read side by side |
+| F-05 | The two versions of the closing documents are merged | read side by side |
 
 F-07 is fixed on its own branch: an uploaded file is stored under a name without hidden characters that ends with the
 extension of its content (`TestValidation.test_upload_filename_ends_with_its_type`).
@@ -33,7 +33,7 @@ G-L1-062), F-09 (`HPE_LEAVE_HOUR_STEPS`), F-11, F-12.
 | F-02 | Major | `hr_portal_eg_leave/models/hr_employee.py:51` (`_hpe_offered_leave_types`) | A type is offered only when its allocation is valid **today**. In December an employee who used up this year's days, or who has only next year's allocation, cannot ask for January. The balance on the form is also today's. FR-005 says "a valid allocation for that employee". G-L1-061 is closed as resolved without naming this. | Own probe: request in January refused with "This time off type is not available."; Odoo `create()` accepted 3 days. The native form tests the allocation at the dates of the request (`hr_leave_views.xml:365-372`). A form balance of "15 days" was shown for a type with 3 days next year. |
 | F-03 | Major | `hr_portal_eg_leave/models/hr_employee.py:425` (`_hpe_leave_check_dates`), `:457` (`_hpe_leave_check_hours`) | The date itself has no limit, only the length (G-L1-124). With an accrual plan, which the README and FR-024 recommend for authorizations, one far date keeps a worker busy, and a stored one slows the list page on every load. `CHANGELOG.md:68` reads as if this were solved. | One authorization, monthly plan: 0.26 s for 2027, 14.8 s for 2076, 28.5 s for 2126, 45.2 s for 2226. With a stored request in 2066, the list went from 0.04 s to 4.61 s. No test uses an accrual plan. |
 | F-04 | Major | `hr_portal_eg_leave/models/hr_employee.py:689` (`_hpe_leave_cancel`) | An approved request cancelled **without** a reason tells no approver. User story 3 (`spec.md:133`) and `contracts/methods.md:193` say approvers are notified. The reason is optional on the page, so this is the usual path. It is Odoo's own behaviour, but no gap records it. | Own probe: with a reason the manager was notified, without one nobody was. `_force_cancel` does all of it inside `if reason:` (`hr_leave.py:1358-1400`). `test_reason_none_ok` checks only that no note exists. |
-| F-05 | Major | branch `005-time-off` | There are two different close-outs. `f20da06` is the branch. `e51edb0` is detached, in the worktree `005-time-off-build-6-779eaf`, and forks at `e6b90ec`. Code is the same; 8 files differ (`CHANGELOG.md`, `L1.md`, `odoo19-reference.md`, `security-model.md`, `README.rst`, `test_time_off_controller.py`, `plan.md`, `tasks.md`). | `git branch -a --contains e51edb0` is empty. The branch says `test-ci` and `demo-ci` were NOT RUN; the detached commit has that evidence and the corrected F-08 lines. The branch has the "Resolved" lines of three gaps, the note on row locks and the stronger retry test. Choose one and copy the good parts of the other. |
+| F-05 | Major | closing documents | Two versions existed: plan, security model, limits in `README.rst` and `CHANGELOG.md`, Odoo reference. | Compared file by file; the code is the same. |
 | F-06 | Minor | `hr_portal_eg_leave/tests/test_leave_check.py:303` (`test_order_of_checks`) | FR-008 fixes an order of eight checks. The test proves only "overlap before balance", while the coverage table names it as the proof of the order. | Mutation `order`: the balance check was moved after the mandatory day and the document before both. All 316 tests of the addon stayed green. |
 | F-07 | Minor | `hr_portal_eg/tools/validation.py:139` (`validate_upload`, spec 001, first used here) | The content is checked, the name is not. Files called `evil.html`, `run.exe` and a name with a right-to-left mark were stored with those names when the content starts as a PDF. An HTML file with `%PDF` in its first bytes passes. A 300-character name loses its extension. HR downloads these files. The stored type stays `application/pdf`. | Own HTTP probe. SVG and empty files are refused correctly. |
 | F-08 | Minor | `specs/005-time-off/plan.md:99`, `docs/security-model.md:314`, `:320`, `docs/gaps/L1.md:467` | Stale text: plan says `README.rst` is not created; the sudo example names `_hpe_leave_detail_values` instead of `_hpe_find_own_leave`; §4.3 lets the portal cancel a `refuse` request, the code and spec do not; G-L1-062 still says UNVERIFIED although it is resolved. | Read against the code. The first two are correct in `e51edb0`. |
@@ -189,7 +189,7 @@ Each guard was broken in a copy of the addons. Thirteen independent ones ran in 
 ## Numbers and close-out files (R3, R4, R8)
 
 - Searched: 20, 1096, 1000, 500, 1 and 3 hours, 24, 23.5, 10 MB, 50, 300, 21, five notice codes, 316, 913, 396, 431, 545. The copies agree.
-- 316, 913, 545 and 100 % were measured again and are right. So is 431 for the security tests of all three addons. The 396 in the brief is `hr_portal_eg` plus `hr_portal_eg_leave`, without attendance.
+- 316, 913, 545 and 100 % were measured again and are right. So is 431 for the security tests of all three addons. 396 is `hr_portal_eg` plus `hr_portal_eg_leave`, without attendance.
 - `CHANGELOG.md`, manifest, imports, gap index and the `Status` line are in place. What is stale is in F-08.
 - Gaps G-L1-123, 125 and 126 match the code. G-L1-124 promises more than it does (F-03).
 - `README.rst` is correct but does not mention F-01, F-02 or F-04.

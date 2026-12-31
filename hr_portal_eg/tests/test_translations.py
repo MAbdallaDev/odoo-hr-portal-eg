@@ -1,20 +1,33 @@
 """The Arabic catalog of the core addon, and the language of a real page."""
 
+import re
+from pathlib import Path
 from unittest.mock import patch
 
 from lxml import html
 
 from odoo.tests import TransactionCase, tagged
+from odoo.tools import file_path
 
 from ..controllers.portal import HrPortal
 from ..tools.validation import HpeUserError, parse_date, parse_float
 from .common import HpeHttpCommon
 from .translation_helpers import HpeArabicMixin, HpeTranslationMixin
 
+ARABIC = re.compile("[\u0600-\u06ff]")
+
 
 @tagged("post_install", "-at_install")
 class TestTranslations(HpeTranslationMixin, TransactionCase):
     ADDON = "hr_portal_eg"
+
+    def test_no_view_chooses_a_text_by_language(self):
+        """Arabic comes from the catalog alone, so HR can correct it (spec 019)."""
+        views = sorted(Path(file_path(f"{self.ADDON}/views")).glob("*.xml"))
+        self.assertTrue(views)
+        self.assertEqual(
+            [view.name for view in views if ARABIC.search(view.read_text())], []
+        )
 
 
 @tagged("post_install", "-at_install")

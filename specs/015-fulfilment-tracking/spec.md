@@ -246,9 +246,9 @@ queue after each transition.
 - Undoing the effects of behaviour types on cancel (G-L3-063).
 - Editable mail templates for notifications (G-L3-065).
 - Fulfilment by several people in sequence or parallel tasks.
-- Push or SMS notifications (level 5).
+- Push or SMS notifications (later).
 
 ## Gaps
 
-G-L3-060 to G-L3-068 in `docs/gaps/L3.md` (file `agent-tmp/level3/gaps-015.md` until merged); also
+G-L3-060 to G-L3-068 in `docs/gaps/L3.md`; also
 G-L3-004, G-L3-006, G-L3-020 (inherited).

@@ -41,7 +41,7 @@ Rules: call `super()` first and append (never replace); no `ensure_one`, no quer
   3. Return the dict of `data-model.md` 2.1:
      `name = employee._hpe_local_name()` (since spec 018, as `job_title`); `company = employee.company_id.name or ""`; `work_email`, `work_phone`,
      `mobile_phone` from the employee, `or ""`; `job_title = employee._hpe_job_title_text()`;
-     `department = version.department_id.name or ""`;
+     `department = version.department_id.name or ""`; `work_location = version.work_location_id._hpe_local_name()` (spec 019, decision 48);
      `avatar`: `raw = employee.avatar_128`; `""` when falsy; else `image_data_uri(raw if isinstance(raw, bytes) else raw.encode())`.
 - Raises: nothing for missing data. Returns only strings.
 

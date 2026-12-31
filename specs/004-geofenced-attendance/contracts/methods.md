@@ -65,14 +65,14 @@ Pure, no ORM. `haversine_m(a, b, a, b) == 0.0`. Raises nothing for finite inputs
 | `invalid_position` | False | `Your location could not be read correctly. Please try again.` |
 | `invalid_accuracy` | False | `The accuracy of your location is not valid. Please try again.` |
 | `invalid_timestamp` | False | `The time of your device looks wrong. Please check the date and time of your device and try again.` |
-| `stale_position` | False | `Your location is too old. Please try again.` |
+| `stale_position` | False | `Your device sent an old reading of your location, so nothing was recorded. Please try again.` |
 | `already_checked_in` | False | `You are already checked in.` |
 | `not_checked_in` | False | `You are not checked in.` |
 | `already_today`, `too_early`, `too_late`, `day_off`, `public_holiday`, `time_off`, `missed_check_out` | False | since spec 018, contracts/methods.md §12.3 |
 | `no_location` | False | `No work location is set for you. Please contact HR.` |
 | `location_not_configured` | False | `Your work location is not set up for check-in yet. Please contact HR.` |
-| `low_accuracy` | False | `Your location is not accurate enough (%(accuracy)s m, maximum %(max)s m). Move to an open area and try again.` |
-| `outside` | False | `You are %(distance)s m away from %(location)s. The allowed distance is %(radius)s m.` |
+| `low_accuracy` | False | `The reading of your location is weak and may be wrong by about %(accuracy)s m. At most %(max)s m is allowed. Move to an open area and try again.` |
+| `outside` | False | `You are %(distance)s away from %(location)s. The allowed distance is %(radius)s m.` |
 | `error` | False | `Something went wrong. Please try again or contact HR.` |
 
 - Algorithm (order is binding; stop at the first failure; no record is written before step 8):
@@ -95,7 +95,7 @@ Pure, no ORM. `haversine_m(a, b, a, b) == 0.0`. Raises nothing for finite inputs
      distance then id; `open_locations = usable - geofenced`. If `geofenced`: `nearest = geofenced[0]`,
      `distance = round(d)`; `accuracy_ok = accuracy <= nearest.hpe_max_accuracy_m`; `inside = distance <= nearest.hpe_radius_m`;
      accepted when both. Else if `open_locations`: accepted with `open_locations[0]`, `distance = 0`
-     (accuracy not checked). Else refusal: `low_accuracy` if not `accuracy_ok` (placeholders `accuracy` rounded, `max`) else `outside`
+     (accuracy not checked). Else refusal: `low_accuracy` if not `accuracy_ok` and the distance is at most the radius plus the accuracy, so the employee can be at the location (placeholders `accuracy` rounded, `max`) else `outside`
      (placeholders `distance`, `location`, `radius`). For `low_accuracy` and `outside` the result carries the nearest
      `location_name` and `distance_m`.
   8. Write inside `with self.env.cr.savepoint():` (a check-in first ends a forgotten attendance, `_hpe_attendance_end_left_open`, spec 018)
@@ -109,7 +109,7 @@ Pure, no ORM. `haversine_m(a, b, a, b) == 0.0`. Raises nothing for finite inputs
 - Idempotence: a repeated call with the same action answers `already_checked_in` / `not_checked_in`.
 - Test proof: see `tasks.md` (`TestAttendanceCheck*`).
 
-### 3.3 `_hpe_attendance_page_values(self, month=None)`
+### 3.3 `_hpe_attendance_page_values(self)`
 
 Returns a plain dict for the template (no recordsets, all strings already formatted in the employee's timezone and
 the user's language):
@@ -122,20 +122,21 @@ the user's language):
     "can_punch": bool,             # True when at least one allowed location exists
     "location_names": [str],       # names of the allowed locations, for the info line (the same)
     "today_rows": [row],
-    "today_total": str,            # sum of worked_hours dated today as "H:MM" (format_duration without the leading zero, G-L1-121)
-    "month_label": str, "month_total": str, "is_previous": bool, "has_history": bool,
-    "can_check_in": bool, "refusal": str | False, "missed": [str], "confirm_check_out": bool,  # these eight: spec 018 §12.4
-    "weeks": [{"label": str, "dates": str, "total": str, "days": [{"date": str, "total": str, "rows": [row]}]}],
-    # the weeks of the month that have started, newest first; labels "This week" and "Week 1" to "Week 6"; dates are cut at
-    # the month, this week ends today; days newest first, days without attendance omitted; the totals add up to month_total
+    "has_history": bool,
+    "can_check_in": bool, "refusal": str | False, "missed": [str], "confirm_check_out": bool,  # these: spec 018 §12.4
+    "weeks": [{"label": str, "dates": str, "total": str,  # hours as "H:MM", without the leading zero (G-L1-121)
+               "days": [{"date": str, "total": str | False, "rows": [row],
+               "status": str | False, "tone": "off" | "free" | "absent" | False, "absences": [str]}]}],
+    # whole weeks, newest first, back to the one with the first day of last month (spec 019, decision 23); every day up to
+    # today, newest first, but a day off only with rows; without rows "status" says why: time off or holiday by name, not checked in, no attendance
 }
 row = {"check_in": "08:57", "check_out": "17:03" | False, "hours": "8:06" | False, "location": str | False, "missed": bool}
 ```
 
-- Source: `hr.attendance` of `employee_id = self.id`, `date` in the month that is shown or today, `order="check_in desc, id desc"`, `limit=300`, read
+- Source: `hr.attendance` of `employee_id = self.id`, `date` in the weeks and months that are shown, `order="check_in desc, id desc"`, `limit=700`, read
   under sudo (`# sudo: no ACL for portal employees; domain pinned to self.id`). `today = self._hpe_today()`. Grouping by
   the native stored `date`. Hours = native `worked_hours` (open attendance = 0).
-- Never raises for an employee without attendances (empty lists, totals `"0:00"`).
+- Never raises for an employee without attendances (no rows, week totals `"0:00"`).
 
 ### 3.4 `_hpe_attendance_status_card(self)`
 

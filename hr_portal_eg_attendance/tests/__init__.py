@@ -21,3 +21,4 @@ from . import test_status_card
 from . import test_translations
 from . import test_release_dashboard
 from . import test_work_location
+from . import test_weeks_script

@@ -4,6 +4,7 @@
 from datetime import datetime, time, timedelta
 
 import pytz
+from dateutil.relativedelta import relativedelta
 
 from odoo import SUPERUSER_ID, fields, models
 from odoo.fields import Domain
@@ -50,10 +51,7 @@ class HrEmployee(models.Model):
         days = [today + n * DAY for n in range(-HPE_SHIFT_DAYS, HPE_SHIFT_DAYS + 1)]
         calendar = employee._hpe_today_calendar()
         absences = employee._hpe_absences(calendar, days, tz)
-        if not calendar or calendar.flexible_hours:
-            day_windows = employee._hpe_flexible_windows(calendar, days, tz, absences)
-        else:
-            day_windows = employee._hpe_fixed_windows(calendar, days, tz, absences)
+        day_windows = employee._hpe_day_windows(calendar, days, tz, absences)
         shifts, reasons = [], {}
         for day, windows in zip(days, day_windows, strict=True):
             if isinstance(windows, str):
@@ -155,10 +153,14 @@ class HrEmployee(models.Model):
         """The dates of the last forgotten check-outs, the newest first.
 
         An attendance that the portal ended has this mode until HR enters the time.
+        Days before last month are left out: HR may decide that such a day has no hours.
         """
+        today = datetime.now(pytz.timezone(self._get_tz())).date()
+        first = today.replace(day=1) - relativedelta(months=1)
         ended = left_open.search(
             [
                 ("employee_id", "=", self.id),
+                ("date", ">=", first),
                 ("out_mode", "=", "technical"),
                 ("in_mode", "!=", "technical"),
                 ("check_out", "!=", False),
@@ -221,12 +223,83 @@ class HrEmployee(models.Model):
         )
         return code, {"time": time_text}
 
+    def _hpe_day_windows(self, calendar, days, tz, absences):
+        """One item per day: its windows, or the reason why it has none."""
+        if not calendar or calendar.flexible_hours:
+            return self._hpe_flexible_windows(calendar, days, tz, absences)
+        return self._hpe_fixed_windows(calendar, days, tz, absences)
+
+    def _hpe_attendance_days(self, days):
+        """What the schedule says of past days: {day: (reason, [names])}.
+
+        The reason is the one of _hpe_day_windows, or False for a day of work. The
+        names are those of the approved time off and public holidays of the day.
+        The caller passes the own employee under sudo, and days without a gap.
+        """
+        tz = pytz.timezone(self._get_tz())
+        days_by_calendar = {}
+        for day in sorted(days):
+            calendar = self._get_version(day).resource_calendar_id
+            days_by_calendar.setdefault(calendar, []).append(day)
+        result = {}
+        for calendar, own_days in days_by_calendar.items():
+            lines = self._hpe_absence_lines(calendar, own_days, tz)
+            windows = self._hpe_day_windows(
+                calendar, own_days, tz, self._hpe_absence_periods(lines)
+            )
+            fixed = calendar and not calendar.flexible_hours
+            hours = fixed and self._hpe_calendar_shifts(calendar, own_days, tz)
+            for day, item in zip(own_days, windows, strict=True):
+                periods = (
+                    hours.get(day, []) if fixed else [self._hpe_whole_day(day, tz)]
+                )
+                names = [
+                    self._hpe_absence_name(line, day)
+                    for line in lines
+                    if any(
+                        line.date_from < stop and line.date_to > start
+                        for start, stop in periods
+                    )
+                ]
+                reason = item if isinstance(item, str) else False
+                result[day] = reason, list(dict.fromkeys(names))
+        return result
+
+    def _hpe_absence_name(self, line, day):
+        """The name that the employee knows: the holiday or the time off type.
+
+        Half a day says which half, else "No attendance" beside it looks wrong.
+        """
+        if not line.resource_id:
+            return line.name or self.env._("Public holiday")
+        # The field belongs to Odoo's time off app, which this addon does not need
+        leave = "holiday_id" in line._fields and line.holiday_id
+        if not leave:
+            return self.env._("Time off")
+        name = leave.holiday_status_id.name
+        if leave.request_unit_half:
+            if (
+                day == leave.request_date_from
+                and leave.request_date_from_period == "pm"
+            ):
+                return self.env._("%(name)s (afternoon)", name=name)
+            if day == leave.request_date_to and leave.request_date_to_period == "am":
+                return self.env._("%(name)s (morning)", name=name)
+        return name
+
     def _hpe_absences(self, calendar, days, tz):
         """Approved time off and public holidays: [(start, stop, is_public)] (D23)."""
+        return self._hpe_absence_periods(self._hpe_absence_lines(calendar, days, tz))
+
+    def _hpe_absence_periods(self, lines):
+        return [(line.date_from, line.date_to, not line.resource_id) for line in lines]
+
+    def _hpe_absence_lines(self, calendar, days, tz):
+        """The records of _hpe_absences for the days and the day after them."""
         # The last shift may end one day later
         first = self._hpe_whole_day(days[0], tz)[0]
         last = self._hpe_whole_day(days[-1] + DAY, tz)[1]
-        lines = self.env["resource.calendar.leaves"].search(
+        return self.env["resource.calendar.leaves"].search(
             Domain("time_type", "=", "leave")
             & Domain("date_from", "<=", last)
             & Domain("date_to", ">=", first)
@@ -239,7 +312,6 @@ class HrEmployee(models.Model):
                 )
             )
         )
-        return [(line.date_from, line.date_to, not line.resource_id) for line in lines]
 
     def _hpe_absence_reason(self, periods, absences):
         """Why nothing is left of the periods."""

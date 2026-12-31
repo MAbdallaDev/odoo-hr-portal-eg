@@ -1,6 +1,7 @@
 """The demo data of spec 005. Runs only where demo data is loaded (`make demo-ci`)."""
 
 from unittest import SkipTest
+from unittest.mock import patch
 
 from dateutil.relativedelta import TU, relativedelta
 
@@ -14,8 +15,8 @@ from odoo.addons.hr_portal_eg.tools.validation import HpeUserError
 # In the order of the form, with the unit in which a request is counted.
 DEMO_TYPES = {
     "annual": ("Annual leave", "إجازة سنوية", "day"),
-    "casual": ("Casual leave", "إجازة عارضة", "day"),
-    "sick": ("Sick leave", "إجازة مرضية", "day"),
+    "casual": ("Casual leave", "إجازة عارضة", "half_day"),
+    "sick": ("Sick leave", "إجازة مرضية", "half_day"),
     "unpaid": ("Unpaid leave", "إجازة بدون أجر", "half_day"),
     "maternity": ("Maternity leave", "إجازة وضع", "day"),
     "hajj": ("Hajj leave", "إجازة حج", "day"),
@@ -60,6 +61,7 @@ class TestTimeOffDemo(TransactionCase):
             .search([("hpe_portal_available", "=", True)])
         )
         self.assertEqual(set(marked), set(self.types.values()))
+        entitled = {"maternity": "mona", "hajj": "mostafa"}
         for name in WITH_ACCESS:
             with self.subTest(employee=name):
                 offered = self._employee(name)._hpe_leave_form_values()["types"]
@@ -67,8 +69,9 @@ class TestTimeOffDemo(TransactionCase):
                     [(row["name"], row["request_unit"]) for row in offered],
                     [
                         (english, unit)
-                        for english, _arabic, unit in DEMO_TYPES.values()
-                        if unit != "hour"
+                        for key, (english, _arabic, unit) in DEMO_TYPES.items()
+                        # HR gives these two to the employees who are entitled
+                        if unit != "hour" and entitled.get(key, name) == name
                     ],
                 )
 
@@ -88,9 +91,13 @@ class TestTimeOffDemo(TransactionCase):
                 self.assertFalse(leave_type.company_id or leave_type.country_id)
                 self.assertEqual(
                     leave_type.requires_allocation,
-                    name in WITH_BALANCE or name == "authorization",
+                    name in WITH_BALANCE
+                    or name in ("authorization", "maternity", "hajj"),
                 )
                 self.assertEqual(leave_type.support_document, name == "sick")
+                self.assertEqual(
+                    leave_type.hpe_past_days, {"sick": 7, "casual": 2}.get(name, 0)
+                )
 
     def test_native_types_are_kept(self):
         # Only the switch of the portal is off: HR uses them in Odoo as before.
@@ -121,7 +128,7 @@ class TestTimeOffDemo(TransactionCase):
             [("pending", "2 days"), ("approved", "2 days")],
         )
         self.assertTrue(mona["can_request_authorization"])
-        self.assertEqual(self._employee("mona")._hpe_annual_leave_remaining_days(), 10)
+        self.assertEqual(self._employee("mona")._hpe_annual_leave_remaining_days(), 12)
         for name in ("youssef", "mostafa", "ahmed"):
             with self.subTest(employee=name):
                 employee = self._employee(name)
@@ -136,14 +143,18 @@ class TestTimeOffDemo(TransactionCase):
     def _book(self, name, day, hours):
         """An approved authorization, made by the portal, on a working day of all."""
         employee = self._employee(name)
-        leave_id = employee._hpe_leave_create(
-            {
-                "request_date_from": day.isoformat(),
-                "request_hour_from": "9.0",
-                "request_hour_to": str(9.0 + hours),
-            },
-            authorization=True,
-        )
+        # The portal takes the next working day only; the test needs whole weeks
+        with patch.object(
+            type(employee), "_hpe_authorization_last_day", lambda employee: day
+        ):
+            leave_id = employee._hpe_leave_create(
+                {
+                    "request_date_from": day.isoformat(),
+                    "request_hour_from": "9.0",
+                    "request_hour_to": str(9.0 + hours),
+                },
+                authorization=True,
+            )
         leave = self.env["hr.leave"].browse(leave_id)
         leave._action_validate(check_state=False)
         return leave
@@ -172,7 +183,7 @@ class TestTimeOffDemo(TransactionCase):
                 self.assertEqual((left(today), left(next_month)), (8, 3))
                 # Used and approved: the month after is full again, never more.
                 self.assertEqual(left(after), 8)
-                with self.assertRaisesRegex(HpeUserError, "from 1 to 3 hours"):
+                with self.assertRaisesRegex(HpeUserError, "from 1 hour to 3 hours"):
                     self._book(name, first + relativedelta(weeks=2), 3.5)
                 self.assertEqual(employee._hpe_annual_leave_remaining_days(), annual)
 

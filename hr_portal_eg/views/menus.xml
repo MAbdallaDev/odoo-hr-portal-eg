@@ -16,6 +16,14 @@
     groups="hr_portal_eg.group_hpe_officer"
   />
     <menuitem
+    id="menu_hpe_schedule_change"
+    name="Change Working Hours"
+    parent="menu_hpe_root"
+    action="action_hpe_schedule_change"
+    sequence="20"
+    groups="hr.group_hr_manager"
+  />
+    <menuitem
     id="menu_hpe_settings"
     name="Settings"
     parent="menu_hpe_root"

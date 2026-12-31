@@ -155,7 +155,7 @@ G-GEN-011). Paths are relative to `odoo-src/odoo/`. Facts already listed in
 
 - **Decision**: usable geofenced locations are sorted by distance; the nearest must pass accuracy, then radius. If it
   fails and the employee has a usable location with the geofence disabled, that location accepts the punch (distance
-  stored as 0). Otherwise the answer is `low_accuracy` (checked first) or `outside`. The distance is rounded to the
+  stored as 0). Otherwise the answer is `low_accuracy` when the employee can still be inside (distance up to the radius plus the accuracy), else `outside`. The distance is rounded to the
   metre before comparing (`round(distance) <= radius`).
 - **Rationale**: spec scenarios US1.4 and US1.5, brief §8.
 

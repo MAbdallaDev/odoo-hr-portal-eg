@@ -317,15 +317,39 @@ class TestAttendanceTemplate(HpeAttendancePageMixin, HpeAttendanceHttpCommon):
         self.assertIn("No work location is set for you. Please contact HR.", section)
         self.assertNotIn("o_hpe_punch", section)
 
-    def test_no_attendance_shows_empty_history(self):
+    def test_days_without_any_attendance(self):
+        self.employee_a.version_id.date_version = date(2026, 1, 1)
+        with patch.object(
+            type(self.env["hr.employee"]),
+            "_hpe_today",
+            lambda employee: date(2026, 12, 16),
+        ):
+            self._hpe_login("hpe_emp_a")
+            section = self._section()
+        self.assertIn("o_hpe_weeks", section)
+        self.assertIn("o_hpe_week_move", section)
+        self.assertIn("Tuesday 15 December", section)
+        self.assertNotIn("No attendance yet", section)
+
+    def test_empty_history_without_a_day_of_work(self):
+        # Hired today, on a day off
+        employee = self.employee_a
+        today = employee._hpe_today()
+        other_day = str((today.weekday() + 1) % 7)
+        # The same timezone as before, else "today" can change with the schedule
+        employee.resource_calendar_id = self._hpe_schedule(
+            [(other_day, 8, 16)], tz=employee.resource_calendar_id.tz
+        )
+        employee.version_id.date_version = today
         self._hpe_login("hpe_emp_a")
         section = self._section()
-        self.assertIn("You have no attendance yet. Press Check in to start.", section)
+        self.assertIn("No attendance yet", section)
+        self.assertIn("Your check-ins will be shown here.", section)
         self.assertNotIn("o_hpe_weeks", section)
-        self.assertNotIn("o_hpe_month_link", section)
+        self.assertNotIn("o_hpe_week_move", section)
 
-    def test_rows_and_week_tabs(self):
-        # In the middle of a month, so that three weeks have started
+    def test_one_week_at_a_time(self):
+        self.employee_a.version_id.date_version = date(2026, 1, 1)
         with patch.object(
             type(self.env["hr.employee"]),
             "_hpe_today",
@@ -340,23 +364,25 @@ class TestAttendanceTemplate(HpeAttendancePageMixin, HpeAttendanceHttpCommon):
             )
             self._hpe_login("hpe_emp_a")
             section = self._section()
-            previous = html.fromstring(
-                self.url_open(PAGE + "?month=previous", allow_redirects=False).text
-            )
-        self.assertEqual(section.count('role="tab"'), 3)
-        self.assertEqual(section.count('class="tab-pane active"'), 1)
-        for label in ("This week", "Week 2", "Week 1", "December 2026"):
-            self.assertIn(label, section)
         self.assertIn('class="table table-sm mb-0"', section)
-        self.assertNotIn("You have no attendance yet.", section)
-        self.assertIn('href="/my/ess/attendance?month=previous"', section)
-        self.assertIn("Previous month", section)
-        [section] = previous.find_class("o_hpe_attendance")
-        self.assertEqual(len(section.xpath(".//*[@role='tab']")), 5)
-        self.assertIn("November 2026", section.text_content())
-        [link] = section.find_class("o_hpe_month_link")
-        self.assertEqual(link.get("href"), PAGE)
-        self.assertEqual(link.text_content().strip(), "This month")
+        self.assertNotIn("No attendance yet", section)
+        section = html.fromstring(section + "</section>")
+        for name in ("o_hpe_week", "o_hpe_week_title"):
+            with self.subTest(name=name):
+                nodes = section.find_class(name)
+                self.assertEqual(len(nodes), 7)
+                hidden = ["d-none" in node.get("class") for node in nodes]
+                self.assertEqual(hidden, [False] + 6 * [True])
+        older, newer = section.find_class("o_hpe_week_move")
+        self.assertEqual(older.get("aria-label"), "Previous week")
+        self.assertEqual(older.get("aria-disabled"), "false")
+        self.assertEqual(newer.get("aria-label"), "Next week")
+        self.assertEqual(newer.get("aria-disabled"), "true")
+        text = section.text_content()
+        for label in ("This week", "Last week", "Wednesday 16"):
+            self.assertIn(label, text)
+        # The total of last month looked like a part of every week
+        self.assertNotIn("November 2026", text)
 
     def test_value_of_month_is_not_shown(self):
         self._hpe_login("hpe_emp_a")
@@ -405,6 +431,21 @@ class TestAttendanceTemplate(HpeAttendancePageMixin, HpeAttendanceHttpCommon):
         section = self._section()
         self.assertNotIn("<dialog", section)
         self.assertIn('data-action="check_out"', section)
+
+    def test_dialog_with_authorizations(self):
+        # Somebody who comes back must not end the day; who goes home checks out
+        self.assertTrue(self._hpe_check(self.employee_a)["ok"])
+        self._hpe_login("hpe_emp_a")
+        with patch.object(
+            type(self.env["hr.employee"]), "_hpe_has_authorizations", lambda self: True
+        ):
+            page = html.fromstring(self._page())
+        [text] = page.xpath("//dialog//*[@id='hpe_confirm_text']")
+        self.assertEqual(
+            text.text_content().strip(),
+            "You cannot check in again today. If you are out on an authorization and "
+            "will come back today, do not check out.",
+        )
 
     def test_dialog_markup(self):
         self.assertTrue(self._hpe_check(self.employee_a)["ok"])

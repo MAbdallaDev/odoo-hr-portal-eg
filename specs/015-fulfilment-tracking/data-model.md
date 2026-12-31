@@ -2,7 +2,7 @@
 
 Addon `hr_portal_eg_request`. This spec adds fields to `hr.portal.request` (defined by 013 and 014),
 activity types, one wizard field, views and one record-rule change. No new table except one
-relation table. Names are final (design notes §3.4, §4, §9, §10).
+relation table. Names are final.
 
 ## 1. Fields added to `hr.portal.request`
 
@@ -111,7 +111,7 @@ Values of `comment_help`:
 
 If 014 already added `comment_help` with the first two values, add the other three.
 
-## 4. State machine additions (full machine in design notes §6)
+## 4. State machine additions
 
 | From | To | Method | Guard |
 |---|---|---|---|

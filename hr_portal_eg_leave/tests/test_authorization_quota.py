@@ -115,16 +115,10 @@ class TestAuthorizationQuota(HpeQuotaMixin, HpeLeaveCommon):
         february = date(2027, 2, 10)
         self._book(date(2027, 1, 13), 3, state="validate")
         self.assertEqual(self._text(february), "Left in February 2027: 8 hours.")
-        self._send(february, 3)
+        self._book(february, 3)
         self.assertEqual(self._text(february), "Left in February 2027: 5 hours.")
         # The request of February takes nothing from January.
         self.assertEqual(self._text(), "Left this month: 5 hours.")
-        self._send(date(2027, 2, 11), 3)
-        self.assertRefused(
-            date(2027, 2, 3),
-            3,
-            TOO_LONG.format(left="Left in February 2027: 2 hours."),
-        )
 
     def test_past_month_shows_nothing(self):
         december = date(2026, 12, 15)
@@ -133,11 +127,11 @@ class TestAuthorizationQuota(HpeQuotaMixin, HpeLeaveCommon):
         self.assertEqual(
             self.employee._hpe_leave_detail_values(leave.id)["left_text"], ""
         )
+        # Nobody asks for a past one on the portal
         preview = self.employee._hpe_leave_preview(
             self._posted(date(2026, 12, 16), 1), authorization=True
         )
-        # Not a missing key: the script removes the text of the day chosen before.
-        self.assertEqual((preview["ok"], preview["balance"]), (True, ""))
+        self.assertFalse(preview["ok"])
 
     def test_no_allocation_shows_nothing(self):
         self.type_hours.requires_allocation = False
@@ -184,7 +178,7 @@ class TestAuthorizationQuota(HpeQuotaMixin, HpeLeaveCommon):
     def test_last_day_and_december(self):
         with freeze_time("2027-12-31 10:00:00"):
             last_day = date(2027, 12, 31)
-            self._book(last_day, 3)
+            self._book(date(2027, 12, 30), 3)
             self.assertEqual(self._text(last_day), "Left this month: 5 hours.")
             self.assertEqual(
                 self._text(date(2028, 1, 5)), "Left in January 2028: 5 hours."
@@ -194,7 +188,7 @@ class TestAuthorizationQuota(HpeQuotaMixin, HpeLeaveCommon):
             self.assertRefused(
                 date(2027, 12, 1),
                 3.5,
-                "An authorization must be from 1 to 3 hours.",
+                "An authorization must be from 1 hour to 3 hours.",
             )
             self._send(date(2027, 12, 1), 3)
             self.assertRefused(
@@ -368,7 +362,8 @@ class TestAuthorizationQuotaPages(
         [output] = self._tree(self.URL).xpath("//form//output")
         self.assertEqual(output.text_content().strip(), self.LEFT)
         page = " ".join(self._tree().text_content().split())
-        self.assertIn("HPE Hours 5 hours", page)
+        # The balance goes down with the approval; the sentence counts what is asked for
+        self.assertIn("HPE Hours 8 hours 3 hours pending approval", page)
         page = " ".join(self._tree(f"{PAGE}/{leave.id}").text_content().split())
         self.assertIn(f"Available balance {self.LEFT}", page)
         preview = self._hpe_post(

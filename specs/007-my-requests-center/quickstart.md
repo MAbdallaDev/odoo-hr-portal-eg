@@ -4,8 +4,8 @@ Manual validation with the demo personas of brief §13 (password `demo`, demo da
 
 ## Prerequisites
 
-- Level 1 merged (specs 001-006) and this spec implemented.
-- In WSL, from the repository root `~/odoo_projects/odoo-hr-portal-eg`:
+- Release 1.0 merged (specs 001-006) and this spec implemented.
+- From the repository root:
 
 ```bash
 make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestHpeRequestsFilter,/hr_portal_eg:TestHpeRequestsDashboard,/hr_portal_eg:TestHpeRequestsPage

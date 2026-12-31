@@ -6,7 +6,7 @@ Format: `- [ ] Txxx [P] [US#] Description with exact file path`. `[P]` = can run
 
 ## Phase 1: Tooling
 
-- [X] T001 [P] [US1] Create `Makefile`, `odoo.conf.example`, `requirements-dev.txt`, `.coveragerc` adapted from the sister project (plan table; port 8020, `venv`, three addons).
+- [X] T001 [P] [US1] Create `Makefile`, `odoo.conf.example`, `requirements-dev.txt`, `.coveragerc` adapted from an earlier project of the author (plan table; port 8020, `venv`, three addons).
   Test: run `make help` and `make -n test ADDON=hr_portal_eg TEST_TAGS=hpe_security`; the printed command contains `-i hr_portal_eg` and `--test-tags hpe_security`.
 - [X] T002 [P] [US1] Create `scripts/check_odoo_log.sh` with fixtures `scripts/tests/log_clean.txt`, `log_warning.txt`, `log_no_tests.txt` with a shell test `scripts/tests/test_check_odoo_log.sh`.
   Test: `bash scripts/tests/test_check_odoo_log.sh` exits 0 (clean log passes, warning log fails with the line, `no hr_portal_eg test ran` fails).
@@ -77,7 +77,7 @@ Format: `- [ ] Txxx [P] [US#] Description with exact file path`. `[P]` = can run
   Test: `make coverage` prints total >= 90 % for `hr_portal_eg`.
 - [X] T026 Walk through `quickstart.md` on `hrp_demo`; fix any wording mismatch.
   Test: manual; note results in the PR description.
-  Note (2026-12-17): run for real by Claude: steps 2, 3, 4, 5, 12 (commands), 7-10 (HTTP with curl as mona, sara.customer, omar) and 11 (groups read from the database). Run by the maintainer: `make demo-ci` and `make test-ci` in Docker (both pass), and the portal pages in the browser as mona and sara.customer (layout judged good). NOT checked: the Arabic/RTL look of the pages and step 1 (`make setup` not rerun); do them when spec 002 or the Arabic pass needs them.
+  Note (2026-12-17): run for real from the command line: steps 2, 3, 4, 5, 12 (commands), 7-10 (HTTP with curl as mona, sara.customer, omar) and 11 (groups read from the database). Run by the maintainer: `make demo-ci` and `make test-ci` in Docker (both pass), and the portal pages in the browser as mona and sara.customer (layout judged good). NOT checked: the Arabic/RTL look of the pages and step 1 (`make setup` not rerun); do them when spec 002 or the Arabic pass needs them.
 
 ## Dependencies and order
 

@@ -6,8 +6,8 @@
 templates, `HpeTestCommon` / `HpeHttpCommon`, demo personas).
 
 Format: `- [ ] T001 [P] [US1] Description with exact file path`. `[P]` = can run in parallel with other `[P]` tasks (different
-files). `[STRONG]` = touches groups, ACL, record rules, `sudo()`, concurrency, report access or chatter filtering: implement or
-review with a strong model. Every task: write the test first, see it fail for the right reason, implement, run the `Test:`
+files). `[STRONG]` = touches groups, ACL, record rules, `sudo()`, concurrency, report access or chatter filtering: needs a careful
+second review. Every task: write the test first, see it fail for the right reason, implement, run the `Test:`
 command, then `make test ADDON=hr_portal_eg` and `make lint`. Test command pattern:
 `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:<Class>[.<method>]`. Test classes are
 `@tagged("post_install", "-at_install")`; security classes add `"hpe_security"`. Names, messages and signatures come from
@@ -158,7 +158,7 @@ Fixtures added by T002: `_hpe_make_employee(name, email, company=None, **vals)`,
   `test_company_b_header`. Test: `TestPortalShell`, `TestPortalShellSecurity`.
 - [X] T025 [P] [US2] Extend `addons/hr_portal_eg/static/src/scss/hpe_portal.scss` (file created by 001) with the look of `docs/design/design-guide.md`: rules for `.o_hpe_card`,
   `.o_hpe_card_neutral|success|warning|danger`, `.o_hpe_tile` (block, centred, icon sizes of section 3 of the guide),
-  `.o_hpe_nav`, and Odoo's header (`body:has(.o_hpe_page) header .navbar`, FR-027, copied from `docs/design/portal-level-1.html`), using logical properties only (`margin-inline-*`, `padding-inline-*`, `text-align: center`), no hard-coded left/right, no colours outside Bootstrap variables (Odoo 19 has no `bs-` prefix: `--border-color`).
+  `.o_hpe_nav`, and Odoo's header (`body:has(.o_hpe_page) header .navbar`, FR-027, copied from the design mockup), using logical properties only (`margin-inline-*`, `padding-inline-*`, `text-align: center`), no hard-coded left/right, no colours outside Bootstrap variables (Odoo 19 has no `bs-` prefix: `--border-color`).
   Test: `TestPortalShell.test_assets_compile` (GET `/my/ess` as Mona is 200 and `ir.asset` bundle `web.assets_frontend` builds: `self.env["ir.qweb"]._get_asset_bundle("web.assets_frontend").css()` does not raise).
 - [X] T026 [US2] Add class `TestPortalNav(HpeAccessHttpCommon)` to `tests/test_portal_shell.py`: patch tiles with three items; a stub page rendered through `_hpe_render` with `page_key="b"` shows the nav with the same
   order as the grid and `active` only on key `b`; the dashboard page shows no nav; nav hidden when there are no tiles; tiles of `_hpe_render` pass through `_hpe_clean_tiles`. Test: `TestPortalNav` (fails until T027).

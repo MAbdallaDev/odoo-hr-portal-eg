@@ -43,7 +43,7 @@ Against brief §6, §7 and §10 (no separate constitution text is needed beyond 
 | §6.7 sudo policy | only inside the methods of the inventory, after resolution, each with a `# sudo:` comment, results reduced to plain values |
 | §6.8 validation | `parse_int`, `parse_float`, `parse_date`, `validate_upload` from 002; dates and hours checked server-side |
 | §6.9 chatter | not exposed (spec 008); the cancellation reason is posted by native code as an internal note |
-| §6.10 reports and downloads | no report, no download in this spec (G-L1-066) |
+| §6.10 reports and downloads | no report; the own document of an own request, by `_hpe_leave_document` (spec 019, decision 20) |
 | §6.12 fixed messages | every message is a literal translated string of `contracts/routes.md` §3; native errors are logged, never shown |
 | §6.13 security tests | `test_time_off_security.py`: other employee, other company, customer, anonymous, CSRF, extra parameters, `call_kw` |
 | §7 frontend | QWeb extending `hr_portal_eg.portal_hpe_layout`, Interaction API only, logical classes |
@@ -171,7 +171,7 @@ role="alert" t-out="hpe_error"/>`. Fields (names as in `routes.md` §2.1):
 
 Form `<form method="post" action="/my/ess/time-off/authorization" class="o_hpe_time_off_form o_hpe_authorization_form">` with
 `csrf_token`, a hidden `form` = `authorization` (read only by the preview route), the same error alert, `<input type="date" name="request_date_from" required>`, two
-`<select required>` (`request_hour_from`, `request_hour_to`) from `hour_options`, help `length_text` ("From 1 to 3 hours."), the hint of `routes.md` §1.2b,
+`<select required>` (`request_hour_from`, `request_hour_to`) from `hour_options`, help `length_text` ("From 1 hour to 3 hours."), the hint of `routes.md` §1.2b,
 `<output>` "Available balance" only with `remaining_text`, `.o_hpe_duration`, `<textarea name="name" maxlength="1000">`, "Send request"
 and "Back". The Interaction keeps only end times from start + `data-min-hours` to start + `data-max-hours`; without JavaScript
 every time is listed and the server checks.
@@ -224,14 +224,14 @@ a grep); no `console.log`.
 
 `.o_hpe_time_off .o_hpe_leave_card { display: block; }`, `.o_hpe_time_off_form .o_hpe_duration { min-height: 1.5rem; }`.
 The classes `o_hpe_choice`, `o_hpe_half`, `o_hpe_balance`,
-`o_hpe_heading_actions` follow `docs/design/portal-level-1.html`. No `left`/`right` (spec 006 T016 scans for them).
+`o_hpe_heading_actions` follow the design mockup. No `left`/`right` (spec 006 T016 scans for them).
 
 ## sudo inventory (security-model §4.2)
 
 | File | Method | Why sudo | Bound by |
 |---|---|---|---|
 | `models/hr_employee.py` | `_hpe_offered_leave_types` | portal employee has no ACL on `hr.leave.type` / allocations | domain on the employee's company; employee fixed in the context |
-| `models/hr_employee.py` | `_hpe_authorization_type`, `_hpe_authorization_limits`, `_hpe_working_hours`, `_hpe_half_day_hours` | no ACL on company settings, types, `resource.calendar` | company and schedule of `self`; plain values leave the method |
+| `models/hr_employee.py` | `_hpe_authorization_type`, `_hpe_authorization_limits`, `_hpe_authorization_notice`, `_hpe_leave_open_from`, `_hpe_hours_left_today`, `_hpe_calendar_on`, `_hpe_authorization_days_ahead`, `_hpe_half_day_hours` | no ACL on company settings, types, `resource.calendar` | company and schedule of `self`; plain values leave the method |
 | `models/hr_employee.py` | `_hpe_time_off_balances` | same | types of the previous method; employee is `self` |
 | `models/hr_employee.py` | `_hpe_authorization_left` (spec 018) | no ACL on allocations and `hr.leave` | employee is `self`; the type of the settings or of an own request; one number and two texts leave the method |
 | `models/hr_employee.py` | `_hpe_time_off_page_values` | no ACL on `hr.leave` | `employee_id = self.id` |
@@ -243,6 +243,9 @@ The classes `o_hpe_choice`, `o_hpe_half`, `o_hpe_balance`,
 | `models/hr_employee.py` | `_hpe_leave_create` | native create without ACL | `employee_id` forced, allow-listed vals, row lock |
 | `models/hr_employee.py` | `_hpe_leave_attach` | no ACL on `hr.leave` for the file | the leave created in the same call |
 | `models/hr_employee.py` | `_hpe_annual_leave_balance`, `_hpe_pending_leave_count` | no ACL on types / `hr.leave` | `self.id`, company of the employee |
+| `models/hr_leave.py` | `_hpe_attendances` (spec 019) | who asks for or approves time off may not read `hr.attendance` | the employees and the days of the requests; `_hpe_worked_days` gives only dates to the callers |
+| `models/hr_leave.py` | `_cron_hpe_close_unanswered` (spec 019) | a scheduled job for every company | authorizations of the types of the settings, not approved, after the end of their day |
+| `models/hr_leave.py` | `_hpe_before_new_schedule` (spec 019) | who changes a schedule may not read time off | coming requests of the employees whose schedule changes; the records stay sudo for `_hpe_after_new_schedule`, which refuses or marks them |
 | `models/res_company.py` | `_check_hpe_annual_leave_type_company`, `_check_hpe_authorization_type` | settings user may not read every type | reads `company_id` and `request_unit` of the validated type only |
 
 Withdraw and cancel call `_hpe_find_own_leave` and then act on the record it returned; they add no `sudo()` of their own.

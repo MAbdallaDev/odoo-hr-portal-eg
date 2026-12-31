@@ -28,7 +28,8 @@ class TestFormValues(HpeLeaveCommon):
                 "request_unit": "day",
                 "support_document": True,
                 "requires_allocation": False,
-                "remaining_text": "",
+                "available_text": "",
+                "first_day": self.employee_a._hpe_leave_open_from().isoformat(),
             },
         )
         self.assertEqual(self._type(self.type_half)["request_unit"], "half_day")
@@ -38,8 +39,8 @@ class TestFormValues(HpeLeaveCommon):
         self.assertNotIn(self.type_hours.id, ids)
         self.assertNotIn(self.type_hours_other.id, ids)
 
-    def test_remaining_text_only_for_allocation_types(self):
-        texts = {t["id"]: t["remaining_text"] for t in self._form()["types"]}
+    def test_available_text_only_for_allocation_types(self):
+        texts = {t["id"]: t["available_text"] for t in self._form()["types"]}
         self.assertEqual(texts.pop(self.type_paid.id), "10 days")
         self.assertEqual(set(texts.values()), {""})
 
@@ -65,9 +66,10 @@ class TestFormValues(HpeLeaveCommon):
                 self.employee_a.resource_calendar_id = value
                 self.assertEqual(self._form()["half_day_hours"], {})
 
-    def test_today_is_iso_date_of_employee_timezone(self):
+    def test_first_day_is_an_iso_date(self):
         self.assertEqual(
-            self._form()["today"], self.employee_a._hpe_today().isoformat()
+            self._form()["first_day"],
+            self.employee_a._hpe_leave_open_from().isoformat(),
         )
 
     def test_description_max(self):

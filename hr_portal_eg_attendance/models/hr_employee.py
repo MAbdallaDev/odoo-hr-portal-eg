@@ -13,13 +13,14 @@ from odoo.tools.misc import format_date, format_datetime, format_duration, forma
 from odoo.addons.hr_portal_eg.tools.validation import parse_float, parse_int
 
 from ..tools.geo import MAX_FUTURE_SKEW_MS, MAX_POSITION_AGE_MS, haversine_m
+from ..tools.shifts import DAY
 
 _logger = logging.getLogger(__name__)
 
 HPE_CHECK_ACTIONS = ("check_in", "check_out")
 HPE_MAX_POSITION_TS = 4102444800000
 HPE_MAX_ACCURACY_INPUT = 100000
-HPE_PAGE_ROW_LIMIT = 300
+HPE_PAGE_ROW_LIMIT = 700
 
 
 def _hpe_number_text(value):
@@ -85,6 +86,9 @@ class HrEmployee(models.Model):
         return {
             "checked_in": self.env._("You are checked in at %(location)s."),
             "checked_out": self.env._("You are checked out."),
+            "checked_out_external": self.env._(
+                "You are checked out away from your work location. HR can see this."
+            ),
             "invalid_action": self.env._("This action is not valid."),
             "invalid_position": self.env._(
                 "Your location could not be read correctly. Please try again."
@@ -96,7 +100,10 @@ class HrEmployee(models.Model):
                 "The time of your device looks wrong. Please check the date and "
                 "time of your device and try again."
             ),
-            "stale_position": self.env._("Your location is too old. Please try again."),
+            "stale_position": self.env._(
+                "Your device sent an old reading of your location, so nothing was "
+                "recorded. Please try again."
+            ),
             "already_checked_in": self.env._("You are already checked in."),
             "not_checked_in": self.env._("You are not checked in."),
             "already_today": self.env._(
@@ -127,11 +134,12 @@ class HrEmployee(models.Model):
                 "Your work location is not set up for check-in yet. Please contact HR."
             ),
             "low_accuracy": self.env._(
-                "Your location is not accurate enough (%(accuracy)s m, maximum "
-                "%(max)s m). Move to an open area and try again."
+                "The reading of your location is weak and may be wrong by about "
+                "%(accuracy)s m. At most %(max)s m is allowed. Move to an open area "
+                "and try again."
             ),
             "outside": self.env._(
-                "You are %(distance)s m away from %(location)s. "
+                "You are %(distance)s away from %(location)s. "
                 "The allowed distance is %(radius)s m."
             ),
             "error": self.env._(
@@ -220,12 +228,16 @@ class HrEmployee(models.Model):
         open_locations = usable - geofenced
         if open_locations:
             return open_locations[0], 0, False
+        # Surely outside: a weak position near the location is not
+        outside = distance > nearest.hpe_radius_m + (not accuracy_ok) * accuracy
         refusal = {
             "state": state,
             "location_name": nearest._hpe_local_name(),
             "distance_m": distance,
+            "external": outside,
         }
-        if not accuracy_ok:
+        # An open area helps only somebody who can be at the location
+        if not outside:
             params = {"accuracy": round(accuracy), "max": nearest.hpe_max_accuracy_m}
             return (
                 False,
@@ -235,7 +247,7 @@ class HrEmployee(models.Model):
                 ),
             )
         params = {
-            "distance": distance,
+            "distance": self._hpe_distance_text(distance),
             "location": nearest._hpe_local_name(),
             "radius": nearest.hpe_radius_m,
         }
@@ -244,6 +256,14 @@ class HrEmployee(models.Model):
             distance,
             self._hpe_attendance_result("outside", False, params=params, **refusal),
         )
+
+    def _hpe_distance_text(self, metres):
+        """Return "350 m", "2.4 km" or "164 km"."""
+        if metres < 1000:
+            return self.env._("%(metres)s m", metres=metres)
+        kilometres = metres / 1000
+        digits = 1 if kilometres < 10 else 0
+        return self.env._("%(kilometres)s km", kilometres=f"{kilometres:.{digits}f}")
 
     def _hpe_attendance_check(
         self,
@@ -304,20 +324,26 @@ class HrEmployee(models.Model):
         matched, distance, refusal = self._hpe_attendance_decide(
             usable, values["latitude"], values["longitude"], values["accuracy"], state
         )
-        if refusal:
+        external = refusal and action == "check_out" and refusal["external"]
+        if external:
+            # The work day can end at a customer: accepted and marked (019, decision 41)
+            matched = usable.browse()
+        elif refusal:
+            refusal.pop("external")
             return refusal
         # 8. Open or close the native attendance; a native refusal undoes the
         # savepoint and answers the fixed "error" text (S-12).
         # HR reads the stored location in the backend: the normal name, no translation.
         geo_information = {
             "mode": "hpe_portal",
-            "location": matched.name,
+            "location": "Off-site" if external else matched.name,
             "latitude": values["latitude"],
             "longitude": values["longitude"],
             "ip_address": ip_address if isinstance(ip_address, str) else False,
             "browser": browser[:255] if isinstance(browser, str) else False,
         }
         prefix = "hpe_in_" if action == "check_in" else "hpe_out_"
+        marks = {} if action == "check_in" else {"hpe_out_external": bool(external)}
         try:
             with self.env.cr.savepoint():
                 if status["left_open"]:
@@ -329,6 +355,7 @@ class HrEmployee(models.Model):
                         prefix + "work_location_id": matched.id,
                         prefix + "distance_m": distance,
                         prefix + "accuracy_m": round(values["accuracy"]),
+                        **marks,
                     }
                 )
         except (UserError, ValidationError):
@@ -351,10 +378,10 @@ class HrEmployee(models.Model):
                 distance_m=distance,
             )
         return self._hpe_attendance_result(
-            "checked_out",
+            "checked_out_external" if external else "checked_out",
             True,
             state=employee.attendance_state,
-            location_name=matched._hpe_local_name(),
+            location_name=not external and matched._hpe_local_name(),
             distance_m=distance,
         )
 
@@ -380,33 +407,79 @@ class HrEmployee(models.Model):
             "hours": not missed and _hpe_hours_text(attendance.worked_hours),
             "location": attendance.hpe_in_work_location_id._hpe_local_name() or False,
             "missed": missed,
+            "external": not missed and attendance.hpe_out_external,
         }
 
-    def _hpe_month_weeks(self, first, last, today):
-        """The weeks of the month from first to last, newest first: (label, start,
-        end). Cut at the month, so that they add up to it (spec 018, D27)."""
-        lang = self.env["res.lang"]._lang_get(self.env.lang or "en_US")
-        week_start = int(lang.week_start or 7)
-        weeks = []
-        start = first
-        while start <= last:
-            days_left = 6 - (start.weekday() + 1 - week_start) % 7
-            end = min(start + timedelta(days=days_left), last)
-            label = (
-                self.env._("This week")
-                if start <= today <= end
-                else self.env._("Week %(number)s", number=len(weeks) + 1)
-            )
-            weeks.append((label, start, end))
-            start = end + timedelta(days=1)
-        return weeks[::-1]
+    def _hpe_week_label(self, start, today):
+        """ "This week", "Last week", or the week by the month of its middle day, so
+        that a week over two months is counted once."""
+        env = self.env
+        weeks_ago = (today - start).days // 7
+        if not weeks_ago:
+            return env._("This week")
+        if weeks_ago == 1:
+            return env._("Last week")
+        middle = start + timedelta(days=3)
+        labels = (
+            env._("First week of %(month)s"),
+            env._("Second week of %(month)s"),
+            env._("Third week of %(month)s"),
+            env._("Fourth week of %(month)s"),
+            env._("Fifth week of %(month)s"),
+        )
+        month = format_date(env, middle, date_format="LLLL")
+        return labels[(middle.day - 1) // 7] % {"month": month}
 
-    def _hpe_attendance_page_values(self, month=None):
-        """Plain values of the attendance page; spec 004, contracts/methods.md §3.3,
-        and spec 018, contracts/methods.md §12.4.
+    def _hpe_attendance_periods(self, today):
+        """The days of the history: [(label, start, [days])], the newest first.
 
-        month is a raw request value: "previous", or else the current month.
+        Whole weeks up to today, back to the week with the first day of last month,
+        but not before the employee was here (spec 019, decision 23). The caller
+        passes the own employee under sudo.
         """
+        lang = self.env["res.lang"]._lang_get(self.env.lang or "en_US")
+        [[first_date]] = self.env["hr.attendance"]._read_group(
+            Domain("employee_id", "=", self.id), aggregates=["date:min"]
+        )
+        dates = [today, first_date, *self.version_ids.mapped("date_version")]
+        known = min(filter(None, dates))
+        oldest = max((today.replace(day=1) - DAY).replace(day=1), known)
+        start = today - (today.weekday() + 1 - int(lang.week_start or 7)) % 7 * DAY
+        weeks = []
+        stop = today
+        while stop >= oldest:
+            days = [stop - n * DAY for n in range((stop - start).days + 1)]
+            days = [day for day in days if day >= known]
+            weeks.append((self._hpe_week_label(start, today), start, days))
+            start, stop = start - 7 * DAY, start - DAY
+        return weeks
+
+    def _hpe_attendance_day(self, day, rows, hours, plan, is_today):
+        """One day of the history: worked, off with a reason, or without attendance."""
+        env = self.env
+        reason, names = plan
+        counted = any(not row["missed"] for row in rows)
+        status, tone = False, False
+        if not rows:
+            if reason in ("time_off", "public_holiday"):
+                status, tone = ", ".join(names), "off"
+                names = []
+            elif is_today:
+                status, tone = env._("Not checked in"), "free"
+            else:
+                status, tone = env._("No attendance"), "absent"
+        return {
+            "date": format_date(env, day, date_format="EEEE d MMMM"),
+            "total": counted and _hpe_hours_text(hours),
+            "rows": rows,
+            "status": status,
+            "tone": tone,
+            "absences": names,
+        }
+
+    def _hpe_attendance_page_values(self):
+        """Plain values of the attendance page; spec 004, contracts/methods.md §3.3,
+        and spec 019, decision 23."""
         self.ensure_one()
         env = self.env
         # sudo: no ACL for portal employees; domain pinned to self.id
@@ -414,18 +487,11 @@ class HrEmployee(models.Model):
         tz = employee._get_tz()
         today = self._hpe_today()
         status = self._hpe_attendance_status()
-        is_previous = month == "previous"
-        first, last = today.replace(day=1), today
-        if is_previous:
-            last = first - timedelta(days=1)
-            first = last.replace(day=1)
-        # Today's rows are shown with both months
+        periods = employee._hpe_attendance_periods(today)
         attendances = employee.env["hr.attendance"].search(
             Domain("employee_id", "=", self.id)
-            & (
-                Domain("date", "=", today)
-                | (Domain("date", ">=", first) & Domain("date", "<=", last))
-            ),
+            & Domain("date", ">=", periods[-1][1])
+            & Domain("date", "<=", today),
             order="check_in desc, id desc",
             limit=HPE_PAGE_ROW_LIMIT,
         )
@@ -440,32 +506,51 @@ class HrEmployee(models.Model):
             hours_by_day[day] = hours_by_day.get(day, 0.0) + (
                 0.0 if missed else attendance.worked_hours or 0.0
             )
-        weeks = []
-        for label, start, end in self._hpe_month_weeks(first, last, today):
-            days = sorted(
-                (day for day in rows_by_day if start <= day <= end), reverse=True
+        plans = employee._hpe_attendance_days(
+            [day for _label, _start, days in periods for day in days]
+        )
+        # A day off is a line only when the employee worked on it
+        periods = [
+            (label, shown)
+            for label, _start, days in periods
+            if (
+                shown := [
+                    day
+                    for day in days
+                    if day in rows_by_day or plans[day][0] != "day_off"
+                ]
             )
-            weeks.append(
-                {
-                    "label": label,
-                    "dates": f"{format_date(env, start)} - {format_date(env, end)}",
-                    "total": _hpe_hours_text(sum(hours_by_day[day] for day in days)),
-                    "days": [
-                        {
-                            "date": format_date(env, day),
-                            "total": _hpe_hours_text(hours_by_day[day]),
-                            "rows": rows_by_day[day],
-                        }
-                        for day in days
-                    ],
-                }
-            )
+        ]
+        weeks = [
+            {
+                "label": label,
+                "dates": f"{format_date(env, days[-1])} - {format_date(env, days[0])}",
+                "total": _hpe_hours_text(
+                    sum(hours_by_day.get(day, 0.0) for day in days)
+                ),
+                "days": [
+                    self._hpe_attendance_day(
+                        day,
+                        rows_by_day.get(day, []),
+                        hours_by_day.get(day, 0.0),
+                        plans[day],
+                        day == today,
+                    )
+                    for day in days
+                ],
+            }
+            for label, days in periods
+        ]
+
         open_attendance = status["open"]
         locations = employee._hpe_allowed_work_locations()
         messages = self._hpe_attendance_messages()
         refusal = status["refusal"]
         return {
             "state": status["state"],
+            # The words of the card: "Checked out at 16:03", "Day off", ...
+            "status": status["state"] == "checked_out"
+            and self._hpe_attendance_card_texts(status)[0],
             "since": bool(open_attendance)
             and self._hpe_attendance_since(open_attendance, today),
             "since_location": open_attendance.hpe_in_work_location_id._hpe_local_name()
@@ -481,17 +566,11 @@ class HrEmployee(models.Model):
             ],
             # With several a day a mistake is easy to repair: no question (FR-038)
             "confirm_check_out": not employee.company_id.hpe_several_check_ins,
+            "has_authorizations": self._hpe_has_authorizations(),
             "location_names": [location._hpe_local_name() for location in locations],
             "today_rows": rows_by_day.get(today, []),
-            "today_total": _hpe_hours_text(hours_by_day.get(today, 0.0)),
-            "is_previous": is_previous,
-            "month_label": format_date(env, first, date_format="LLLL yyyy"),
-            "month_total": _hpe_hours_text(
-                sum(
-                    hours for day, hours in hours_by_day.items() if first <= day <= last
-                )
-            ),
-            "has_history": bool(employee.last_attendance_id),
+            # Also before the first check-in: days without attendance are days too
+            "has_history": bool(weeks),
             "weeks": weeks,
         }
 

@@ -72,6 +72,15 @@ class HrAttendance(models.Model):
         groups=ATTENDANCE_OFFICER,
     )
 
+    hpe_out_external = fields.Boolean(
+        string="Off-site check-out",
+        readonly=True,
+        copy=False,
+        groups=ATTENDANCE_OFFICER,
+        help="The employee checked out away from every allowed work location. The "
+        "distance is the one to the nearest location.",
+    )
+
     def write(self, vals):
         result = super().write(vals)
         # HR entered the real time. Newer builds of Odoo 19 do this themselves, builds

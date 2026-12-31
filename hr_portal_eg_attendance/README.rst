@@ -7,8 +7,9 @@ Geofenced check-in and check-out from the employee portal.
 Install
 =======
 
-Install ``hr_portal_eg_attendance`` from the Apps menu. It needs
-``hr_portal_eg`` and ``hr_attendance``.
+Normally install ``hr_portal_eg_suite``, which brings all parts. To install
+only this part, remove the filter "Apps" in the Apps menu and install
+``hr_portal_eg_attendance``. It needs ``hr_portal_eg`` and ``hr_attendance``.
 
 Groups
 ======
@@ -20,9 +21,11 @@ Geofenced attendance
 
 Employees check in and check out on the portal page ``/my/ess/attendance``.
 HR gives each work location a centre, a radius and a maximum accuracy
-(Employees > Employee Portal > Work Locations). The server accepts a check-in or
-check-out only when the position is inside the radius of an allowed work
-location, accurate enough and fresh (at most 120 seconds old).
+(Employees > Employee Portal > Work Locations). The server accepts a check-in only
+when the position is inside the radius of an allowed work location, accurate enough
+and fresh (at most 120 seconds old). A check-out from another place is accepted and
+marked "Off-site check-out", because a day can end at a customer: Attendances > filter
+"Off-site check-out" finds these days, with the distance to the nearest location.
 
 When a check-in is possible:
 
@@ -56,11 +59,12 @@ Forgotten check-out:
 - With that check-in the old attendance ends without hours and with a note.
   Attendances > filter "Missing check-out" finds these days. Type the real
   check-out time, and the hours count again and the message is gone.
+- The message ends after the next month, also when HR leaves the day without hours.
 - Odoo's own "Automatic Check-Out" (Settings > Attendances) also works. It comes
   first when it is on, and then nothing is marked.
 
-The page shows today, the weeks of the current month with a total for the month,
-and the previous month.
+The page shows today, and one week at a time with its total, back to last month. Every day has a line: the hours, the name of the approved time
+off or public holiday, or no attendance. Days off are left out.
 
 Browser rules:
 
@@ -74,6 +78,8 @@ Limits:
 
 - Browser location can be faked (developer tools, fake GPS apps): the geofence
   is a deterrent with an audit trail, not proof of presence.
+- A work location without a position, such as "Home", accepts a check-in from any
+  place, on every day. Give it only to employees who may work anywhere.
 - The kiosk of Odoo's Attendances app does not check the location, and anyone
   who has its address can use it. Where a kiosk is used, turn on its employee
   PIN in the Attendances settings, and create a new address if the old one
@@ -82,8 +88,8 @@ Limits:
 Retention:
 
 - Settings > Employee Portal > Attendance > "Location retention" (days, per
-  company, 0 to 3650). With 0 (the default) the stored positions are kept as
-  long as the attendance. With a number of days, a daily scheduled action
+  company, 0 to 3650). The default is 180. With 0 the stored positions are
+  kept as long as the attendance. With a number of days, a daily scheduled action
   clears the coordinates, location text, IP address and accuracy of older
   attendances. The times, the browser, the matched work location and the
   distance are kept.

@@ -8,6 +8,7 @@
             <xpath expr="//group[@name='configuration']" position="after">
                 <group name="hpe_portal" string="Employee Portal">
                     <field name="hpe_portal_available" />
+                    <field name="hpe_past_days" invisible="not hpe_portal_available" />
                 </group>
             </xpath>
         </field>

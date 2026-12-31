@@ -43,11 +43,12 @@ services:
       - ../hr_portal_eg:/mnt/extra-addons/hr_portal_eg:ro
       - ../hr_portal_eg_attendance:/mnt/extra-addons/hr_portal_eg_attendance:ro
       - ../hr_portal_eg_leave:/mnt/extra-addons/hr_portal_eg_leave:ro
+      - ../hr_portal_eg_suite:/mnt/extra-addons/hr_portal_eg_suite:ro
     # Same test run as `make test`. Demo data is already off by default in Odoo 19.
     command:
       - odoo
       - --database=hrp_test
-      - --init=hr_portal_eg,hr_portal_eg_attendance,hr_portal_eg_leave
+      - --init=hr_portal_eg_suite
       - --test-tags=/hr_portal_eg,/hr_portal_eg_attendance,/hr_portal_eg_leave
       - --stop-after-init
       - --http-interface=127.0.0.1

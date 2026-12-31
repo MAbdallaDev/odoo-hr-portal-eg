@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 23:53+0000\n"
-"PO-Revision-Date: 2026-12-26 23:53+0000\n"
+"POT-Creation-Date: 2026-12-31 00:27+0000\n"
+"PO-Revision-Date: 2026-12-31 00:27+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ar\n"
@@ -27,6 +27,12 @@ msgstr "%(amount)s يوم"
 #: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
 msgid "%(amount)s hours"
 msgstr "%(amount)s ساعة"
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid "%(amount)s pending approval"
+msgstr "%(amount)s قيد الموافقة"
 
 #. module: hr_portal_eg_leave
 #. odoo-python
@@ -132,8 +138,47 @@ msgstr "مساءً"
 #. module: hr_portal_eg_leave
 #. odoo-python
 #: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
-msgid "An authorization must be from %(min)s to %(max)s hours."
-msgstr "يجب أن تكون مدة الإذن من %(min)s إلى %(max)s ساعة."
+msgid ""
+"An authorization cannot start in the past. For an earlier time, please "
+"contact HR."
+msgstr ""
+"لا يمكن أن يبدأ الإذن في وقت مضى. لوقت سابق، تواصل مع الموارد البشرية."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid ""
+"An authorization must be asked for at least %(amount)s before it starts. It "
+"is too late for today: please choose another day or contact HR."
+msgstr ""
+"أقل مدة بين طلب الإذن وبدايته: %(amount)s. فات الوقت لليوم: اختر يومًا آخر "
+"أو تواصل مع الموارد البشرية."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid ""
+"An authorization must be asked for at least %(amount)s before it starts. The"
+" first one can start at %(time)s."
+msgstr ""
+"أقل مدة بين طلب الإذن وبدايته: %(amount)s. أقرب وقت لبداية الإذن هو "
+"%(time)s."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid "An authorization must be from %(min)s to %(max)s."
+msgstr "أقل مدة للإذن: %(min)s، وأقصى مدة: %(max)s."
+
+#. module: hr_portal_eg_leave
+#: model:ir.model.fields,help:hr_portal_eg_leave.field_res_company__hpe_authorization_notice_hours
+#: model:ir.model.fields,help:hr_portal_eg_leave.field_res_config_settings__hpe_authorization_notice_hours
+msgid ""
+"An authorization on the portal must be asked for at least this long before "
+"it starts. 0: until it starts."
+msgstr ""
+"يجب طلب الإذن من البوابة قبل بدايته بهذه المدة على الأقل. القيمة 0: حتى وقت "
+"بدايته."
 
 #. module: hr_portal_eg_leave
 #: model:ir.model.fields,field_description:hr_portal_eg_leave.field_res_company__hpe_annual_leave_type_id
@@ -155,6 +200,33 @@ msgid "Approved"
 msgstr "تمت الموافقة"
 
 #. module: hr_portal_eg_leave
+#: model:ir.model.fields,field_description:hr_portal_eg_leave.field_res_company__hpe_authorization_notice_hours
+#: model:ir.model.fields,field_description:hr_portal_eg_leave.field_res_config_settings__hpe_authorization_notice_hours
+msgid "Ask for an Authorization Before (hours)"
+msgstr "طلب الإذن قبل بدايته (ساعات)"
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid "Ask for it at least %(amount)s before it starts."
+msgstr "أقل مدة بين الطلب وبداية الإذن: %(amount)s."
+
+#. module: hr_portal_eg_leave
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.res_config_settings_view_form_hpe_leave
+msgid "Asked for at least"
+msgstr "يُطلب قبل بدايته بـ"
+
+#. module: hr_portal_eg_leave
+#: model:ir.model.fields,field_description:hr_portal_eg_leave.field_hr_leave__hpe_attendance_warning
+msgid "Attendance Warning"
+msgstr "تنبيه الحضور"
+
+#. module: hr_portal_eg_leave
+#: model:ir.model.fields,field_description:hr_portal_eg_leave.field_hr_leave__hpe_attendance_label
+msgid "Attendance on These Days"
+msgstr "الحضور في هذه الأيام"
+
+#. module: hr_portal_eg_leave
 #. odoo-python
 #: code:addons/hr_portal_eg_leave/controllers/portal.py:0
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_detail
@@ -169,6 +241,12 @@ msgid "Authorization Type"
 msgstr "نوع الإذن"
 
 #. module: hr_portal_eg_leave
+#: model:ir.model.fields,field_description:hr_portal_eg_leave.field_res_company__hpe_authorization_days_ahead
+#: model:ir.model.fields,field_description:hr_portal_eg_leave.field_res_config_settings__hpe_authorization_days_ahead
+msgid "Authorization Up To (working days ahead)"
+msgstr "الإذن حتى (عدد أيام العمل القادمة)"
+
+#. module: hr_portal_eg_leave
 #. odoo-python
 #: code:addons/hr_portal_eg_leave/models/hr_employee_dashboard.py:0
 msgid "Available"
@@ -177,7 +255,6 @@ msgstr "المتاح"
 #. module: hr_portal_eg_leave
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_authorization
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_detail
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_new
 msgid "Available balance"
 msgstr "الرصيد المتاح"
 
@@ -187,11 +264,9 @@ msgid "Available on Employee Portal"
 msgstr "متاح في بوابة الموظف"
 
 #. module: hr_portal_eg_leave
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_authorization
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_detail
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_new
-msgid "Back"
-msgstr "رجوع"
+msgid "Available to request"
+msgstr "المتاح للطلب"
 
 #. module: hr_portal_eg_leave
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_detail
@@ -203,6 +278,27 @@ msgstr "إلغاء الطلب"
 #: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
 msgid "Cancelled"
 msgstr "ملغي"
+
+#. module: hr_portal_eg_leave
+#: model:ir.model.fields,field_description:hr_portal_eg_leave.field_hr_leave__hpe_schedule_note
+msgid "Change of the Working Hours"
+msgstr "تغيير مواعيد العمل"
+
+#. module: hr_portal_eg_leave
+#: model:ir.model.fields,field_description:hr_portal_eg_leave.field_hr_leave__hpe_schedule_change
+msgid "Changed by a New Schedule"
+msgstr "تغيّر بسبب جدول عمل جديد"
+
+#. module: hr_portal_eg_leave
+#: model:ir.model.fields,field_description:hr_portal_eg_leave.field_hr_leave__hpe_closed_unanswered
+msgid "Closed Without an Answer"
+msgstr "أُغلق بدون رد"
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_leave.py:0
+msgid "Closed without an answer"
+msgstr "أُغلق بدون رد"
 
 #. module: hr_portal_eg_leave
 #: model:ir.model,name:hr_portal_eg_leave.model_res_company
@@ -227,14 +323,10 @@ msgid "Date"
 msgstr "التاريخ"
 
 #. module: hr_portal_eg_leave
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_detail
-msgid "Description"
-msgstr "الوصف"
-
-#. module: hr_portal_eg_leave
 #: model:ir.model.fields,field_description:hr_portal_eg_leave.field_hr_employee__display_name
 #: model:ir.model.fields,field_description:hr_portal_eg_leave.field_hr_leave__display_name
 #: model:ir.model.fields,field_description:hr_portal_eg_leave.field_hr_leave_type__display_name
+#: model:ir.model.fields,field_description:hr_portal_eg_leave.field_hr_version__display_name
 #: model:ir.model.fields,field_description:hr_portal_eg_leave.field_res_company__display_name
 #: model:ir.model.fields,field_description:hr_portal_eg_leave.field_res_config_settings__display_name
 #: model:ir.model.fields,field_description:hr_portal_eg_leave.field_res_partner__display_name
@@ -259,14 +351,34 @@ msgid "Employee"
 msgstr "الموظف"
 
 #. module: hr_portal_eg_leave
+#: model:ir.model,name:hr_portal_eg_leave.model_hr_version
+msgid "Employee Contract"
+msgstr "عقد الموظف"
+
+#. module: hr_portal_eg_leave
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.hr_leave_type_view_form_hpe
 msgid "Employee Portal"
 msgstr "بوابة الموظف"
 
 #. module: hr_portal_eg_leave
+#: model:ir.actions.server,name:hr_portal_eg_leave.ir_cron_hpe_close_unanswered_ir_actions_server
+msgid "Employee Portal: Close unanswered requests"
+msgstr "بوابة الموظف: إغلاق الطلبات التي لم يُرد عليها"
+
+#. module: hr_portal_eg_leave
+#: model:ir.model.fields,field_description:hr_portal_eg_leave.field_hr_leave__hpe_schedule_hour_to
+msgid "End Before the New Schedule"
+msgstr "النهاية قبل الجدول الجديد"
+
+#. module: hr_portal_eg_leave
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_authorization
 msgid "End time"
 msgstr "وقت النهاية"
+
+#. module: hr_portal_eg_leave
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.res_config_settings_view_form_hpe_leave
+msgid "For today and the next"
+msgstr "لليوم الحالي وعدد"
 
 #. module: hr_portal_eg_leave
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off
@@ -279,8 +391,8 @@ msgstr "من"
 #. module: hr_portal_eg_leave
 #. odoo-python
 #: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
-msgid "From %(min)s to %(max)s hours."
-msgstr "من %(min)s إلى %(max)s ساعة."
+msgid "From %(min)s to %(max)s."
+msgstr "أقل مدة: %(min)s، وأقصى مدة: %(max)s."
 
 #. module: hr_portal_eg_leave
 #. odoo-python
@@ -295,15 +407,78 @@ msgid "Half an hour"
 msgstr "نصف ساعة"
 
 #. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_leave.py:0
+msgid "Has attendance"
+msgstr "لديه حضور"
+
+#. module: hr_portal_eg_leave
+#: model:ir.model.fields,field_description:hr_portal_eg_leave.field_hr_leave__hpe_closed_label
+msgid "How It Ended"
+msgstr "كيف انتهى الطلب"
+
+#. module: hr_portal_eg_leave
+#: model:ir.model.fields,help:hr_portal_eg_leave.field_hr_leave_type__hpe_past_days
+msgid ""
+"How many days ago time off of this type can start on the Employee Portal, "
+"for example 7 for sick leave. 0: today or later."
+msgstr ""
+"كم يومًا سابقًا يمكن أن تبدأ فيه إجازة من هذا النوع في بوابة الموظف، مثلًا 7"
+" للإجازة المرضية. القيمة 0: اليوم أو بعده."
+
+#. module: hr_portal_eg_leave
+#: model:ir.model.fields,help:hr_portal_eg_leave.field_res_company__hpe_authorization_days_ahead
+#: model:ir.model.fields,help:hr_portal_eg_leave.field_res_config_settings__hpe_authorization_days_ahead
+msgid ""
+"How many working days after today an authorization on the portal can be for."
+" 0: today only. A later day is a request for time off."
+msgstr ""
+"عدد أيام العمل بعد اليوم الحالي التي يمكن طلب إذن فيها من البوابة. 0: اليوم "
+"الحالي فقط. اليوم الأبعد من ذلك يُطلب كإجازة."
+
+#. module: hr_portal_eg_leave
 #: model:ir.model.fields,field_description:hr_portal_eg_leave.field_hr_employee__id
 #: model:ir.model.fields,field_description:hr_portal_eg_leave.field_hr_leave__id
 #: model:ir.model.fields,field_description:hr_portal_eg_leave.field_hr_leave_type__id
+#: model:ir.model.fields,field_description:hr_portal_eg_leave.field_hr_version__id
 #: model:ir.model.fields,field_description:hr_portal_eg_leave.field_res_company__id
 #: model:ir.model.fields,field_description:hr_portal_eg_leave.field_res_config_settings__id
 #: model:ir.model.fields,field_description:hr_portal_eg_leave.field_res_partner__id
 #: model:ir.model.fields,field_description:hr_portal_eg_leave.field_res_users__id
 msgid "ID"
 msgstr "المُعرف"
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_leave.py:0
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_detail
+msgid "If this is a problem, please contact HR."
+msgstr "إذا كان ذلك لا يناسبك، يرجى التواصل مع الموارد البشرية."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid ""
+"It is too late to request time off for today. Please choose another day or "
+"contact HR."
+msgstr "فات وقت طلب إجازة لليوم. اختر يومًا آخر أو تواصل مع الموارد البشرية."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid ""
+"It is too late to request time off for today. You can request an "
+"authorization instead, or choose another day."
+msgstr "فات وقت طلب إجازة لليوم. يمكنك طلب إذن بدلًا منها، أو اختيار يوم آخر."
+
+#. module: hr_portal_eg_leave
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.res_config_settings_view_form_hpe_leave
+msgid ""
+"Later on the day, an employee can only choose the next days. Days that have "
+"passed are always closed."
+msgstr ""
+"بعد ذلك لا يمكن للموظف أن يختار إلا الأيام التالية. الأيام الماضية مغلقة "
+"دائمًا."
 
 #. module: hr_portal_eg_leave
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_new
@@ -347,19 +522,69 @@ msgid "Morning"
 msgstr "صباحًا"
 
 #. module: hr_portal_eg_leave
+#: model:ir.model.fields.selection,name:hr_portal_eg_leave.selection__hr_leave__hpe_schedule_change__moved
+msgid "Moved"
+msgstr "تغيّرت ساعاته"
+
+#. module: hr_portal_eg_leave
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off
 msgid "No time off yet"
 msgstr "لا توجد إجازات بعد"
 
 #. module: hr_portal_eg_leave
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_new
-msgid "Not needed"
-msgstr "غير مطلوب"
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_leave.py:0
+msgid "Nobody approved it by the end of its last day."
+msgstr "لم تتم الموافقة عليه حتى نهاية آخر يوم فيه."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid "On %(date)s the working hours are %(start)s to %(end)s."
+msgstr "مواعيد العمل يوم %(date)s من %(start)s إلى %(end)s."
+
+#. module: hr_portal_eg_leave
+#: model:ir.model.fields,help:hr_portal_eg_leave.field_res_company__hpe_time_off_today_hours
+#: model:ir.model.fields,help:hr_portal_eg_leave.field_res_config_settings__hpe_time_off_today_hours
+msgid ""
+"On the portal, time off can start today as long as this many hours of the "
+"working day are left. Later, the day is closed in the calendar. 0: until the"
+" end of the working day."
+msgstr ""
+"في البوابة، يمكن أن تبدأ الإجازة اليوم ما دام متبقيًا من يوم العمل هذا العدد"
+" من الساعات. بعد ذلك يُغلق اليوم في التقويم. القيمة 0: حتى نهاية يوم العمل."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid "Only one authorization a day is possible."
+msgstr "يمكن طلب إذن واحد فقط في اليوم."
 
 #. module: hr_portal_eg_leave
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_new
 msgid "PDF, JPEG, PNG or WEBP, up to"
 msgstr "PDF أو JPEG أو PNG أو WEBP، حتى"
+
+#. module: hr_portal_eg_leave
+#: model:ir.model.fields,field_description:hr_portal_eg_leave.field_hr_leave__hpe_past_label
+msgid "Past Days"
+msgstr "أيام سابقة"
+
+#. module: hr_portal_eg_leave
+#: model:ir.model.fields,field_description:hr_portal_eg_leave.field_hr_leave__hpe_past_warning
+msgid "Past Days Warning"
+msgstr "تنبيه الأيام السابقة"
+
+#. module: hr_portal_eg_leave
+#: model:ir.model.fields,field_description:hr_portal_eg_leave.field_hr_leave_type__hpe_past_days
+msgid "Past Days on Employee Portal"
+msgstr "أيام سابقة في بوابة الموظف"
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_leave.py:0
+msgid "Past days"
+msgstr "أيام سابقة"
 
 #. module: hr_portal_eg_leave
 #. odoo-python
@@ -406,7 +631,13 @@ msgid "Please enter a valid date."
 msgstr "أدخل تاريخًا صحيحًا."
 
 #. module: hr_portal_eg_leave
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.res_config_settings_view_form_hpe_leave
+msgid "Possible until"
+msgstr "متاحة حتى"
+
+#. module: hr_portal_eg_leave
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_authorization
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_detail
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_new
 msgid "Reason"
 msgstr "السبب"
@@ -419,8 +650,27 @@ msgstr "السبب (اختياري)"
 #. module: hr_portal_eg_leave
 #. odoo-python
 #: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+#: model:ir.model.fields.selection,name:hr_portal_eg_leave.selection__hr_leave__hpe_schedule_change__refused
 msgid "Refused"
 msgstr "مرفوض"
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_leave.py:0
+msgid ""
+"Refused because the working hours changed: %(start)s to %(end)s is not in "
+"the new working hours."
+msgstr ""
+"تم الرفض بسبب تغيير مواعيد العمل: الوقت من %(start)s إلى %(end)s خارج مواعيد"
+" العمل الجديدة."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_leave.py:0
+msgid ""
+"Refused because the working hours changed: there is no work in this time any"
+" more."
+msgstr "تم الرفض بسبب تغيير مواعيد العمل: لم يعد هناك عمل في هذا الوقت."
 
 #. module: hr_portal_eg_leave
 #. odoo-python
@@ -463,6 +713,16 @@ msgstr ""
 #: model:ir.model.fields,field_description:hr_portal_eg_leave.field_res_config_settings__hpe_authorization_min_hours
 msgid "Shortest Authorization (hours)"
 msgstr "أقصر مدة للإذن (ساعات)"
+
+#. module: hr_portal_eg_leave
+#: model:ir.model.fields.selection,name:hr_portal_eg_leave.selection__hr_leave__hpe_schedule_change__split
+msgid "Split"
+msgstr "مقسّم"
+
+#. module: hr_portal_eg_leave
+#: model:ir.model.fields,field_description:hr_portal_eg_leave.field_hr_leave__hpe_schedule_hour_from
+msgid "Start Before the New Schedule"
+msgstr "البداية قبل الجدول الجديد"
 
 #. module: hr_portal_eg_leave
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_authorization
@@ -528,9 +788,35 @@ msgstr "لم يذكر الموظف سببًا."
 
 #. module: hr_portal_eg_leave
 #. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_leave.py:0
+msgid ""
+"The employee has attendance on %(dates)s. If you approve this request, the "
+"same time counts as work and as time off."
+msgstr ""
+"للموظف حضور مسجل في %(dates)s. إذا وافقت على هذا الطلب، سيُحسب الوقت نفسه "
+"عملًا وإجازة."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid "The employee withdrew this request."
+msgstr "سحب الموظف هذا الطلب."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
 #: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
 msgid "The end date must be on or after the start date."
 msgstr "يجب أن يكون تاريخ النهاية في يوم البداية أو بعده."
+
+#. module: hr_portal_eg_leave
+#: model:ir.model.constraint,message:hr_portal_eg_leave.constraint_res_company_hpe_time_off_today_check
+msgid "The hours left for time off today must be from 0 to 24."
+msgstr "يجب أن تكون الساعات المتبقية لإجازة اليوم من 0 إلى 24."
+
+#. module: hr_portal_eg_leave
+#: model:ir.model.constraint,message:hr_portal_eg_leave.constraint_hr_leave_type_hpe_past_days_check
+msgid "The past days on the Employee Portal must be from 0 to 366."
+msgstr "يجب أن تكون الأيام السابقة في بوابة الموظف من 0 إلى 366."
 
 #. module: hr_portal_eg_leave
 #. odoo-python
@@ -550,6 +836,35 @@ msgstr "لا توجد ساعات عمل في التواريخ المختارة."
 #: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
 msgid "The selected period is not valid."
 msgstr "الفترة المختارة غير صحيحة."
+
+#. module: hr_portal_eg_leave
+#: model:ir.model.constraint,message:hr_portal_eg_leave.constraint_res_company_hpe_authorization_notice_check
+msgid "The time before an authorization must be from 0 to 24 hours."
+msgstr "يجب أن تكون المدة قبل الإذن من 0 إلى 24 ساعة."
+
+#. module: hr_portal_eg_leave
+#: model:ir.model.constraint,message:hr_portal_eg_leave.constraint_res_company_hpe_authorization_days_check
+msgid "The working days of an authorization must be from 0 to 20."
+msgstr "عدد أيام العمل للإذن يجب أن يكون من 0 إلى 20."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_leave.py:0
+msgid ""
+"The working hours change during this time off, so it was replaced by one "
+"request for each working schedule."
+msgstr ""
+"تتغير مواعيد العمل خلال هذه الإجازة، لذلك استُبدلت بطلب منفصل لكل جدول عمل."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_leave.py:0
+msgid ""
+"The working hours changed: this time off was from %(start)s to %(end)s and "
+"is now from %(new_start)s to %(new_end)s."
+msgstr ""
+"تغيّرت مواعيد العمل: كانت هذه الإجازة من %(start)s إلى %(end)s وأصبحت من "
+"%(new_start)s إلى %(new_end)s."
 
 #. module: hr_portal_eg_leave
 #. odoo-python
@@ -582,6 +897,36 @@ msgstr ""
 
 #. module: hr_portal_eg_leave
 #. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_leave.py:0
+msgid ""
+"This request is for a past day: it was made on %(requested)s for %(start)s. "
+"Please check the date before you approve it."
+msgstr ""
+"هذا الطلب ليوم سابق: قُدّم في %(requested)s ليوم %(start)s. راجع التاريخ قبل"
+" الموافقة عليه."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_leave.py:0
+msgid ""
+"This request is for past days: it was made on %(requested)s for %(start)s to"
+" %(end)s. Please check the dates before you approve it."
+msgstr ""
+"هذا الطلب لأيام سابقة: قُدّم في %(requested)s للفترة من %(start)s إلى "
+"%(end)s. راجع التواريخ قبل الموافقة عليه."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid ""
+"This time off type can start at most %(amount)s ago. For earlier days, "
+"please contact HR."
+msgstr ""
+"أقصى مدة سابقة لهذا النوع من الإجازات: %(amount)s. للأيام الأقدم، تواصل مع "
+"الموارد البشرية."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
 #: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
 msgid "This time off type cannot be taken as a half day."
 msgstr "لا يمكن أخذ هذا النوع من الإجازات كنصف يوم."
@@ -611,6 +956,36 @@ msgstr "الإجازات"
 #: model:ir.model,name:hr_portal_eg_leave.model_hr_leave_type
 msgid "Time Off Type"
 msgstr "نوع الإجازة"
+
+#. module: hr_portal_eg_leave
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.res_config_settings_view_form_hpe_leave
+msgid "Time Off for Today"
+msgstr "إجازة لليوم نفسه"
+
+#. module: hr_portal_eg_leave
+#: model:ir.model.fields,field_description:hr_portal_eg_leave.field_res_company__hpe_time_off_today_hours
+#: model:ir.model.fields,field_description:hr_portal_eg_leave.field_res_config_settings__hpe_time_off_today_hours
+msgid "Time Off for Today Until (hours before the end)"
+msgstr "آخر موعد لإجازة اليوم (ساعات قبل النهاية)"
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid ""
+"Time off cannot start on a day that has passed. For earlier days, please "
+"contact HR."
+msgstr ""
+"لا يمكن أن تبدأ الإجازة في يوم مضى. للأيام السابقة، تواصل مع الموارد "
+"البشرية."
+
+#. module: hr_portal_eg_leave
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.hr_schedule_change_wizard_view_form_hpe_leave
+msgid ""
+"Time off on these days moves to the new hours. An authorization outside the "
+"new hours is refused, and the employee is told why."
+msgstr ""
+"الإجازات في هذه الأيام تنتقل إلى المواعيد الجديدة. الإذن خارج المواعيد "
+"الجديدة يُرفض ويظهر السبب للموظف."
 
 #. module: hr_portal_eg_leave
 #. odoo-python
@@ -691,6 +1066,28 @@ msgid "Withdraw this request?"
 msgstr "هل تريد سحب هذا الطلب؟"
 
 #. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_leave.py:0
+msgid "Withdrawn"
+msgstr "مسحوب"
+
+#. module: hr_portal_eg_leave
+#: model:ir.model.fields,field_description:hr_portal_eg_leave.field_hr_leave__hpe_withdrawn
+msgid "Withdrawn by the Employee"
+msgstr "سحبه الموظف"
+
+#. module: hr_portal_eg_leave
+#: model:ir.model.fields,field_description:hr_portal_eg_leave.field_hr_leave__hpe_schedule_label
+msgid "Working Hours"
+msgstr "مواعيد العمل"
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_leave.py:0
+msgid "Working hours changed"
+msgstr "تغيّرت مواعيد العمل"
+
+#. module: hr_portal_eg_leave
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_authorization
 msgid "Working hours:"
 msgstr "ساعات العمل: من"
@@ -736,8 +1133,72 @@ msgstr "غير مسموح لك بقراءة تقويم الشركة."
 #. module: hr_portal_eg_leave
 #. odoo-python
 #: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid ""
+"You can request an authorization for today only. For a later day, please "
+"request time off."
+msgstr "يمكنك طلب إذن لليوم الحالي فقط. لأي يوم بعد ذلك، يرجى طلب إجازة."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid ""
+"You can request an authorization for today or tomorrow only. For a later "
+"day, please request time off."
+msgstr "يمكنك طلب إذن لليوم أو لغدٍ فقط. لأي يوم بعد ذلك، يُرجى طلب إجازة."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid ""
+"You can request an authorization until %(date)s. For a later day, please "
+"request time off."
+msgstr "يمكنك طلب إذن حتى %(date)s. لأي يوم بعد ذلك، يرجى طلب إجازة."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid ""
+"You can request an authorization until the next working day only, %(date)s. "
+"For a later day, please request time off."
+msgstr ""
+"يمكنك طلب إذن حتى يوم العمل التالي فقط، %(date)s. لأي يوم بعد ذلك، يُرجى طلب"
+" إجازة."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
 msgid "You do not have enough balance for this time off type."
 msgstr "رصيدك لا يكفي لهذا النوع من الإجازات."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid ""
+"You have attendance on %(date)s. You cannot request a full day of time off "
+"when you have already checked in."
+msgstr ""
+"لديك حضور مسجل يوم %(date)s. لا يمكنك طلب إجازة يوم كامل وأنت مسجل حضور "
+"بالفعل."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid ""
+"You have attendance on %(date)s. You cannot request a full day of time off "
+"when you have already checked in. You can request the half day that you did "
+"not work."
+msgstr ""
+"لديك حضور مسجل يوم %(date)s. لا يمكنك طلب إجازة يوم كامل وأنت مسجل حضور "
+"بالفعل. يمكنك طلب نصف اليوم الذي لم تعمل فيه."
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid ""
+"You have attendance on %(date)s. You cannot request time off for a half day "
+"in which you already worked."
+msgstr ""
+"لديك حضور مسجل يوم %(date)s. لا يمكنك طلب إجازة عن نصف يوم عملت فيه بالفعل."
 
 #. module: hr_portal_eg_leave
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off
@@ -802,7 +1263,22 @@ msgid "hours"
 msgstr "ساعة"
 
 #. module: hr_portal_eg_leave
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.res_config_settings_view_form_hpe_leave
+msgid "hours before it starts"
+msgstr "ساعة على الأقل"
+
+#. module: hr_portal_eg_leave
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.res_config_settings_view_form_hpe_leave
+msgid "hours before the end of work"
+msgstr "ساعات قبل نهاية العمل"
+
+#. module: hr_portal_eg_leave
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.portal_hpe_time_off_authorization
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.res_config_settings_view_form_hpe_leave
 msgid "to"
 msgstr "إلى"
+
+#. module: hr_portal_eg_leave
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_leave.res_config_settings_view_form_hpe_leave
+msgid "working days (0: today only)"
+msgstr "من أيام العمل التالية (0: اليوم الحالي فقط)"

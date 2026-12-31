@@ -39,6 +39,12 @@
                             <span class="o_hpe_card_value mb-0">
                                 <bdi t-out="balance['remaining_text']" />
                             </span>
+                            <span
+                t-if="balance['pending_text']"
+                class="o_hpe_card_subtitle"
+              >
+                                <bdi t-out="balance['pending_text']" />
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -85,6 +91,16 @@
                                         </td>
                                         <td>
                                             <bdi t-out="row['duration']" />
+                                            <bdi
+                        t-if="row['period_text']"
+                        class="d-block text-muted small"
+                        t-out="row['period_text']"
+                      />
+                                            <span
+                        t-if="row['schedule_label']"
+                        class="badge text-bg-warning"
+                        t-out="row['schedule_label']"
+                      />
                                         </td>
                                         <td>
                                             <t
@@ -117,6 +133,14 @@
                                     - <bdi dir="ltr" t-out="row['date_to']" />
                                 </t>
                                 · <bdi t-out="row['duration']" />
+                                <t t-if="row['period_text']">
+                                    · <bdi t-out="row['period_text']" />
+                                </t>
+                                <span
+                  t-if="row['schedule_label']"
+                  class="badge text-bg-warning"
+                  t-out="row['schedule_label']"
+                />
                             </span>
                         </a>
                     </div>
@@ -139,10 +163,14 @@
 
     <template id="portal_hpe_time_off_new" name="ESS: Request Time Off">
         <t t-call="hr_portal_eg.portal_hpe_layout">
-            <t t-set="not_needed">Not needed</t>
             <t t-set="is_half" t-value="form.get('leave_length') == 'half'" />
             <section class="o_hpe_time_off o_hpe_narrow">
-                <h2 class="h4 mb-3">Request time off</h2>
+<div class="o_hpe_title_bar">
+<t t-call="hr_portal_eg.portal_hpe_back">
+<t t-set="back_url" t-value="'/my/ess/time-off'" />
+</t>
+                <h2 class="h4 mb-0">Request time off</h2>
+</div>
                 <div
           t-if="hpe_error"
           class="alert alert-danger"
@@ -156,6 +184,7 @@
               action="/my/ess/time-off/new"
               enctype="multipart/form-data"
               class="o_hpe_time_off_form"
+              t-att-data-first-day="first_day"
             >
                             <input
                 type="hidden"
@@ -180,8 +209,9 @@
                       t-as="leave_type"
                       t-att-value="leave_type['id']"
                       t-att-data-unit="leave_type['request_unit']"
+                      t-att-data-first-day="leave_type['first_day']"
                       t-att-data-support="'1' if leave_type['support_document'] else '0'"
-                      t-att-data-balance="leave_type['remaining_text'] or not_needed"
+                      t-att-data-balance="leave_type['available_text']"
                       t-att-selected="'selected' if form.get('holiday_status_id') == str(leave_type['id']) else None"
                       t-out="leave_type['name']"
                     />
@@ -191,7 +221,7 @@
                                     <label
                     class="form-label"
                     for="hpe_balance"
-                  >Available balance</label>
+                  >Available to request</label>
                                     <output class="form-control" id="hpe_balance" />
                                 </div>
                             </div>
@@ -221,6 +251,7 @@
                     class="form-control"
                     id="hpe_date_from"
                     name="request_date_from"
+                    t-att-min="earliest_day"
                     t-att-value="form.get('request_date_from')"
                   />
                                 </div>
@@ -234,6 +265,7 @@
                     class="form-control"
                     id="hpe_date_to"
                     name="request_date_to"
+                    t-att-min="earliest_day"
                     t-att-value="form.get('request_date_to')"
                   />
                                 </div>
@@ -249,6 +281,7 @@
                     class="form-control"
                     id="hpe_half_date"
                     name="half_day_date"
+                    t-att-min="earliest_day"
                     t-att-value="form.get('half_day_date')"
                   />
                                 </div>
@@ -317,7 +350,6 @@
                   type="submit"
                   class="btn btn-primary"
                 >Send request</button>
-                                <a href="/my/ess/time-off" class="btn btn-link">Back</a>
                             </div>
                         </form>
                     </div>
@@ -330,7 +362,12 @@
     <template id="portal_hpe_time_off_authorization" name="ESS: Request Authorization">
         <t t-call="hr_portal_eg.portal_hpe_layout">
             <section class="o_hpe_time_off o_hpe_narrow">
-                <h2 class="h4 mb-3">Request authorization</h2>
+<div class="o_hpe_title_bar">
+<t t-call="hr_portal_eg.portal_hpe_back">
+<t t-set="back_url" t-value="'/my/ess/time-off'" />
+</t>
+                <h2 class="h4 mb-0">Request authorization</h2>
+</div>
                 <div
           t-if="hpe_error"
           class="alert alert-danger"
@@ -362,6 +399,8 @@
                   class="form-control"
                   id="hpe_authorization_date"
                   name="request_date_from"
+                  t-att-min="first_day"
+                  t-att-max="last_day"
                   required="required"
                   t-att-value="form.get('request_date_from')"
                 />
@@ -413,7 +452,9 @@
                                 </div>
                             </div>
                             <div class="form-text mb-3" id="hpe_hours_help">
+                                <div t-out="days_text" />
                                 <div t-out="length_text" />
+                                <div t-if="notice_text" t-out="notice_text" />
                                 <div>Working hours: <bdi
                     dir="ltr"
                     t-out="work_start"
@@ -421,6 +462,7 @@
                     dir="ltr"
                     t-out="work_end"
                   />. For another time, please contact HR.</div>
+                                <div t-if="new_hours_text" t-out="new_hours_text" />
                             </div>
                             <!-- Hidden while empty: the script changes it with the date. -->
                             <div t-if="has_quota" class="o_hpe_left mb-3">
@@ -453,7 +495,6 @@
                   type="submit"
                   class="btn btn-primary"
                 >Send request</button>
-                                <a href="/my/ess/time-off" class="btn btn-link">Back</a>
                             </div>
                         </form>
                     </div>
@@ -466,10 +507,15 @@
     <template id="portal_hpe_time_off_detail" name="ESS: Time Off Request">
         <t t-call="hr_portal_eg.portal_hpe_layout">
             <section class="o_hpe_time_off o_hpe_narrow">
-                <h2 class="h4 mb-3">
+<div class="o_hpe_title_bar">
+<t t-call="hr_portal_eg.portal_hpe_back">
+<t t-set="back_url" t-value="'/my/ess/time-off'" />
+</t>
+                <h2 class="h4 mb-0">
                     <t t-if="leave['is_authorization']">Authorization</t>
                     <t t-else="">Time off request</t>
                 </h2>
+</div>
                 <div class="card mb-3">
                     <div class="card-body">
                         <dl class="o_hpe_info row mb-0">
@@ -524,16 +570,22 @@
                                 <t
                   t-call="hr_portal_eg_leave.portal_hpe_time_off_status"
                 />
+                                <!-- "To Approve" says more than "Pending"; "Refused" twice does not. -->
                                 <span
+                  t-if="leave['state_label'] != leave['status_label']"
                   class="text-muted small ms-1"
                   t-out="leave['state_label']"
                 />
+                                <div t-if="leave['schedule_note']" class="mt-1">
+                                    <bdi t-out="leave['schedule_note']" />
+                                    If this is a problem, please contact HR.
+                                </div>
                             </dd>
                             <t
                 t-if="leave['description']"
                 t-call="hr_portal_eg.portal_hpe_info_row"
               >
-                                <t t-set="label">Description</t>
+                                <t t-set="label">Reason</t>
                                 <t t-set="value" t-value="leave['description']" />
                             </t>
                             <t t-if="leave['attachments']">
@@ -542,7 +594,12 @@
                                     <div
                     t-foreach="leave['attachments']"
                     t-as="attachment"
-                  ><bdi t-out="attachment['name']" /></div>
+                  ><a
+                      class="o_hpe_document"
+                      t-attf-href="/my/ess/time-off/#{leave['id']}/document/#{attachment['id']}"
+                      target="_blank"
+                      rel="noopener"
+                    ><bdi t-out="attachment['name']" /></a></div>
                                 </dd>
                             </t>
                             <t t-call="hr_portal_eg.portal_hpe_info_row">
@@ -619,7 +676,6 @@
                         </div>
                     </div>
                 </div>
-                <a href="/my/ess/time-off" class="btn btn-link px-0">Back</a>
             </section>
         </t>
     </template>
