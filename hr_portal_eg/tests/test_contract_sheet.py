@@ -155,7 +155,7 @@ class TestContractSheet(HpeContractSheetMixin, HpeProfileHttpCommon):
         self.assertEqual(len(rows), 6)
 
     def test_logo_or_initials(self):
-        self.company_a.name = "Nile Heights Developments"
+        self.company_a.name = "Nile Harbour Developments"
         sheet = self._sheet(self._hpe_get_page(PAGE).text)
         self.assertFalse(sheet.xpath(".//img"))
         [mark] = sheet.find_class("o_hpe_sheet_mark")

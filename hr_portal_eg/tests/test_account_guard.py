@@ -37,6 +37,9 @@ class TestAccountGuard(HpeProfileHttpCommon):
     def _partner_snapshot(self, partner):
         return partner.read(["name", "email", "phone", "street", "city"])[0]
 
+    def _digits(self, phone):
+        return "".join(char for char in phone if char.isdigit())
+
     def test_account_page_redirects_employee(self):
         self._hpe_login("hpe_emp_a")
 
@@ -180,7 +183,9 @@ class TestAccountGuard(HpeProfileHttpCommon):
         updated = self._partner_snapshot(partner)
         self.assertEqual(updated["name"], "HPE Customer Updated")
         self.assertEqual(updated["email"], data["email"])
-        self.assertEqual(updated["phone"], data["phone"])
+        # With the library phonenumbers Odoo rewrites the spaces, and each version of
+        # the library places them differently: compare the digits.
+        self.assertEqual(self._digits(updated["phone"]), self._digits(data["phone"]))
 
     def test_child_address_of_employee_unaffected(self):
         partner = self.env["res.partner"].create(

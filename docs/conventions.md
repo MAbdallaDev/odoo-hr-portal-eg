@@ -132,6 +132,9 @@ Repository root: the addons (`hr_portal_eg*/`), `docs/`, `specs/`, `scripts/`, `
   classes add `"hpe_security"`.
 - Users are created in `setUpClass` with `new_test_user(cls.env, login=..., groups=...)`; tests
   never use admin for the behaviour under test and never rely on demo data.
+  The tests must also pass on a database that has the demo data (Odoo.sh loads it): never give a test
+  record a unique value of a demo record, such as the company name "Nile Heights Developments".
+  Check with `make test ARGS=--with-demo`.
 - Files per area: `test_<area>_model.py`, `test_<area>_controller.py`,
   `test_<area>_security.py`; shared fixtures in `tests/common.py` (the core's
   `HpeTestCommon` from spec 002, imported by other addons as

@@ -54,7 +54,9 @@ Access: press *Grant Portal Access* on the employee form, and *Revoke Portal
 Access* to end it. A revoked employee loses the pages at the next click.
 Employees > Employee Portal > Portal Access lists who has access and who needs attention.
 
-Arabic: fill in *Arabic Name* on the employee and on the work location. Arabic
+Arabic: add it to the database first, in Settings > Languages > Add Languages. The
+portal offers the choice of language only when two languages are active.
+Then fill in *Arabic Name* on the employee and on the work location. Arabic
 pages show it; when it is empty, they show the normal name. Departments and jobs
 use the translation button of Odoo.
 
