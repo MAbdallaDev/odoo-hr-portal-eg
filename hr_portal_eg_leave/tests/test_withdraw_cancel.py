@@ -117,10 +117,44 @@ class TestWithdraw(HpeLeaveActionMixin, HpeLeaveTwoTransactionsMixin, HpeLeaveCo
     def _withdraw(self, leave_id):
         return self._portal()._hpe_leave_withdraw(leave_id)
 
-    def test_withdraw_confirm_future_deletes(self):
+    def test_withdraw_keeps_the_request(self):
+        """The employee and the approver still see that there was a request."""
         leave = self._leave()
+        leave.sudo().activity_schedule(
+            "hr_holidays.mail_act_leave_approval", user_id=self.env.user.id
+        )
         self.assertIs(self._withdraw(leave.id), True)
-        self.assertFalse(leave.exists())
+        self.assertEqual((leave.state, leave.hpe_withdrawn), ("cancel", True))
+        self.assertEqual(leave.hpe_closed_label, "Withdrawn")
+        self.assertFalse(leave.sudo().activity_ids)
+        self.assertIn(
+            "The employee withdrew this request.",
+            " ".join(leave.sudo().message_ids.mapped("body")),
+        )
+        [row] = self._portal()._hpe_time_off_page_values()["rows"]
+        self.assertEqual(
+            (row["portal_status"], row["status_label"]), ("cancelled", "Withdrawn")
+        )
+        # The same days can be asked for again, and a second click changes nothing
+        self._leave()
+        self.assertIs(self._withdraw(leave.id), True)
+
+    def test_withdraw_deletes_only_the_own_files(self):
+        leave = self._leave()
+        attachment = self.env["ir.attachment"]
+        values = {"raw": b"file", "res_model": "hr.leave", "res_id": leave.id}
+        own = attachment.with_user(self.user_a).sudo().create({**values, "name": "a"})
+        other = attachment.create({**values, "name": "b"})
+        self._withdraw(leave.id)
+        self.assertFalse(own.exists())
+        self.assertTrue(other.exists())
+
+    def test_reopened_by_hr_is_not_withdrawn(self):
+        leave = self._leave()
+        self._withdraw(leave.id)
+        leave.sudo().state = "confirm"
+        self.assertFalse(leave.hpe_closed_label)
+        self.assertTrue(self._portal()._hpe_leave_can_withdraw(leave))
 
     def test_withdraw_foreign_returns_false(self):
         leave = self._leave(self.employee_b)
@@ -140,7 +174,6 @@ class TestWithdraw(HpeLeaveActionMixin, HpeLeaveTwoTransactionsMixin, HpeLeaveCo
     def test_withdraw_after_the_days(self):
         """Nobody answered: the employee can still take the request back."""
         leave = self._leave()
-        # The real clock: Odoo itself refuses to delete what is in the past
         with freeze_time(f"{self._hpe_day(2)} 09:00:00"):
             for state in ("validate1", "validate", "refuse"):
                 with self.subTest(state=state):
@@ -148,20 +181,20 @@ class TestWithdraw(HpeLeaveActionMixin, HpeLeaveTwoTransactionsMixin, HpeLeaveCo
                     self._assert_locked(self._withdraw, leave)
             leave.sudo().write({"state": "confirm"})
             self.assertIs(self._withdraw(leave.id), True)
-        self.assertFalse(leave.exists())
+        self.assertEqual(leave.state, "cancel")
 
-    def test_withdraw_native_unlink_refusal_is_mapped(self):
+    def test_withdraw_native_refusal_is_mapped(self):
         """The controller answers after the error, so nothing may stay behind."""
         leave = self._leave()
         native_error = UserError("native text")
 
-        def unlink(records):
+        def force_cancel(records, *args):
             records.write({"private_name": "half done"})
             raise native_error
 
         caught = None
         with (
-            patch.object(self.env.registry["hr.leave"], "unlink", unlink),
+            patch.object(self.env.registry["hr.leave"], "_force_cancel", force_cancel),
             self.assertLogs("odoo.addons.hr_portal_eg_leave", "INFO"),
         ):
             # Not assertRaises: the one of Odoo undoes the work itself.
@@ -185,7 +218,7 @@ class TestWithdraw(HpeLeaveActionMixin, HpeLeaveTwoTransactionsMixin, HpeLeaveCo
             employee._hpe_leave_withdraw(leave_id)
 
         result = self._race("_hpe_leave_withdraw", withdraw)
-        self.assertEqual(result, (False, False))
+        self.assertEqual(result, (True, "cancel"))
 
 
 @tagged("post_install", "-at_install", "hpe_security")

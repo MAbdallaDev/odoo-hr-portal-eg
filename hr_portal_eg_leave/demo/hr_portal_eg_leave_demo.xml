@@ -254,6 +254,37 @@
       eval="(DateTime.today() + relativedelta(days=21)).strftime('%Y-12-31')"
     />
     </record>
+    <!-- HR gives these two only to the employees who are entitled: one of each -->
+    <record id="hpe_leave_alloc_mona_maternity" model="hr.leave.allocation">
+        <field name="name">Maternity leave (demo)</field>
+        <field name="holiday_status_id" ref="hpe_leave_type_maternity" />
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_mona" />
+        <field name="number_of_days">120</field>
+        <field name="state">confirm</field>
+        <field
+      name="date_from"
+      eval="(DateTime.today() + relativedelta(days=-21)).strftime('%Y-01-01')"
+    />
+        <field
+      name="date_to"
+      eval="(DateTime.today() + relativedelta(days=21)).strftime('%Y-12-31')"
+    />
+    </record>
+    <record id="hpe_leave_alloc_mostafa_hajj" model="hr.leave.allocation">
+        <field name="name">Hajj leave (demo)</field>
+        <field name="holiday_status_id" ref="hpe_leave_type_hajj" />
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_mostafa" />
+        <field name="number_of_days">30</field>
+        <field name="state">confirm</field>
+        <field
+      name="date_from"
+      eval="(DateTime.today() + relativedelta(days=-21)).strftime('%Y-01-01')"
+    />
+        <field
+      name="date_to"
+      eval="(DateTime.today() + relativedelta(days=21)).strftime('%Y-12-31')"
+    />
+    </record>
     <function model="hr.leave.allocation" name="action_approve">
         <value eval="[ref('hpe_leave_alloc_mona_annual')]" />
     </function>
@@ -277,6 +308,12 @@
     </function>
     <function model="hr.leave.allocation" name="action_approve">
         <value eval="[ref('hpe_leave_alloc_ahmed_casual')]" />
+    </function>
+    <function model="hr.leave.allocation" name="action_approve">
+        <value eval="[ref('hpe_leave_alloc_mona_maternity')]" />
+    </function>
+    <function model="hr.leave.allocation" name="action_approve">
+        <value eval="[ref('hpe_leave_alloc_mostafa_hajj')]" />
     </function>
 
     <!-- 8 paid hours of authorizations in every month, apart from annual leave (spec 018,

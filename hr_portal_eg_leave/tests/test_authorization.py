@@ -14,7 +14,7 @@ from .common import HpeLeaveCommon
 TYPE = "This time off type is not available."
 DATE = "Please enter a valid date."
 HOURS = "Please choose a start and end time. The end must be after the start."
-LENGTH = "An authorization must be from 1 to 3 hours."
+LENGTH = "An authorization must be from 1 hour to 3 hours."
 SCHEDULE = (
     "Please choose a working day and a time inside your working hours. "
     "For another time, please contact HR."
@@ -105,15 +105,16 @@ class TestAuthorization(HpeLeaveCommon):
                 "work_end": "17:00",
                 "min_hours": 1.0,
                 "max_hours": 3.0,
-                "length_text": "From 1 to 3 hours.",
+                "length_text": "From 1 hour to 3 hours.",
                 "notice_text": "Ask for it at least 1 hour before it starts.",
                 "has_quota": False,
                 "remaining_text": "",
                 "left_text": "",
                 "first_day": self.employee_a._hpe_authorization_open_from().isoformat(),
                 "last_day": "9999-12-31",
-                "days_text": "You can request an authorization until 12/31/9999. For a "
-                "later day, please request time off.",
+                "days_text": "You can request an authorization until the next working "
+                "day only, Friday 31 December. For a later day, please request time "
+                "off.",
                 "new_hours_text": "",
                 "description_max": 1000,
             },
@@ -152,7 +153,7 @@ class TestAuthorization(HpeLeaveCommon):
 
     def test_company_limits_used(self):
         self.company_a.hpe_authorization_max_hours = 2.5
-        self.assertRefused("An authorization must be from 1 to 2.5 hours.", 9, 12)
+        self.assertRefused("An authorization must be from 1 hour to 2:30 hours.", 9, 12)
         self.assertEqual(self._create(9, 11.5).number_of_hours, 2.5)
 
     def test_bad_hours(self):

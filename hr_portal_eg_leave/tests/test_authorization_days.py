@@ -41,8 +41,8 @@ class TestAuthorizationDays(HpeAttendedCommon):
     def test_today_and_the_next_working_day(self):
         tomorrow = date(2027, 1, 13)
         text = (
-            "You can request an authorization until 01/13/2027. For a later day, "
-            "please request time off."
+            "You can request an authorization for today or tomorrow only. For a later "
+            "day, please request time off."
         )
         values = self.employee._hpe_authorization_form_values()
         self.assertEqual(
@@ -76,6 +76,24 @@ class TestAuthorizationDays(HpeAttendedCommon):
             }
         )
         self.assertEqual(self._last_day(day=friday), date(2027, 1, 19))
+
+    def test_words_for_the_next_working_day(self):
+        text = (
+            "You can request an authorization until the next working day only, {}. For "
+            "a later day, please request time off."
+        )
+        for moment, day in (
+            # Before a weekend, on a day off, and too late for today
+            (at(9, date(2027, 1, 15)), "Monday 18 January"),
+            (at(9, date(2027, 1, 17)), "Monday 18 January"),
+            (at(18), "Wednesday 13 January"),
+        ):
+            with self.subTest(moment=moment), freeze_time(moment):
+                self.assertEqual(
+                    self.employee._hpe_authorization_days_text(), text.format(day)
+                )
+        self.company_a.hpe_authorization_days_ahead = 2
+        self.assertIn("until 01/14/2027.", self.employee._hpe_authorization_days_text())
 
     def test_company_number(self):
         self.company_a.hpe_authorization_days_ahead = 0

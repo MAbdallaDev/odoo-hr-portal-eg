@@ -211,6 +211,10 @@ their English or Arabic form from the language of the page until T008. Tests are
   Covers: C-62 to C-66, decisions 41, 44 and 45.
   Evidence: 2026-12-31. All 384 attendance tests in six parts and 37 tests on the demo data, 0 failed. Tried on the demo as mona and rolled back: 21 km away with a
   weak reading gives the distance, at the location with a weak reading the new words, with a good one a check-in.
+- [X] T037 Notes of the check by hand of all of level 1 (decisions 46 to 48, C-67 to C-71): a withdrawn request stays as "Withdrawn" and loses its files, the
+  words of the authorization form, the work location in My Profile, maternity and Hajj leave in the demo, the Arabic of the window for working hours.
+  Evidence: 2026-12-31, time off and attendance tests in six parts and 37 demo tests, 0 failed; the two pages seen in Arabic at 360 px; a withdrawal
+  tried on the demo database with a rollback.
 
 ## Phase 4: After 018
 

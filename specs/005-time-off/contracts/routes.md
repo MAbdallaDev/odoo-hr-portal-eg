@@ -99,7 +99,7 @@ Parameters: `leave_id` (path), `csrf_token`. No other parameter is read.
 
 | Outcome | Response |
 |---|---|
-| Deleted | redirect `/my/ess/time-off?hpe_notice=time_off_withdrawn` |
+| Withdrawn, also with a second click | redirect `/my/ess/time-off?hpe_notice=time_off_withdrawn` |
 | Not found or not owned | `request.not_found()` (404), nothing changed |
 | Found but not allowed (state or date), or an unexpected error (logged) | redirect `/my/ess/time-off/<leave_id>?hpe_notice=time_off_locked`, nothing changed |
 | Missing CSRF | HTTP 400 |

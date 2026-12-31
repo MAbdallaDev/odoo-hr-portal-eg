@@ -70,6 +70,7 @@ class HrEmployee(models.Model):
             "job_title": employee._hpe_job_title_text(),
             "company": employee.company_id.name or "",
             "department": (version.department_id.name or "" if version else ""),
+            "work_location": version.work_location_id._hpe_local_name(),
             "work_email": employee.work_email or "",
             "work_phone": employee.work_phone or "",
             "mobile_phone": employee.mobile_phone or "",

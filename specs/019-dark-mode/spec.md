@@ -173,6 +173,9 @@ Internal users, visitors and pages drawn by `website` keep the header and footer
 | 43 | Time off over the first day of new hours | one request for each schedule, with the same status and documents; the old one is refused and says why | as Odoo: with two schedules in one contract it stops with an error, so this employee could not get the new hours |
 | 44 | Totals on the attendance page | only the total of each week, below its days (the maintainer, 2026-12-31): the hours of today are in the table of today, and an employee with a fixed salary needs the days, not a sum of the month. HR has all hours in Odoo | two cards, "Today" and the month, with hours that did not say what they are |
 | 45 | A weak position far from every location | the message says the distance when the employee is outside even with the error of the reading (the maintainer, 2026-12-31); near the location it says that the reading is weak | always the weak reading first: "move to an open area" does not help 21 km away |
+| 46 | A withdrawn request | stays in the lists as "Withdrawn", in Odoo as cancelled with this label and a note (the maintainer, 2026-12-31); it takes nothing from the balance, and the same days can be asked for again. Its files are deleted. A second click gets the same answer | deleted, as Odoo does |
+| 47 | The days of an authorization in words | "today or tomorrow" when both are possible, else the next working day by name; the date only when a company allows more days (the maintainer, 2026-12-31) | always "until" and a date |
+| 48 | The place of work in My Profile | the main work location, as in My Contract (the maintainer, 2026-12-31); the other allowed locations are on the attendance page | not shown |
 
 ## Out of scope
 

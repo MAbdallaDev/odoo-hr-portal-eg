@@ -334,7 +334,6 @@ class HrPortalLeave(HrPortal):
         employee = self._hpe_employee_or_redirect()
         if not isinstance(employee, models.BaseModel):
             return employee
-        # Asked first: a withdrawn request is gone.
         authorization = employee._hpe_leave_is_authorization(leave_id)
         notice = self._hpe_notice_code(done, authorization)
         try:

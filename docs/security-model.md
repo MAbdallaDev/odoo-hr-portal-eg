@@ -333,7 +333,7 @@ the original values on the request, and is covered by a `[STRONG]` task.
 |---|---|---|---|
 | `hr.leave._check_approval_update` (`hr_holidays/models/hr_leave.py:1467-1470`) | allowed state transitions per user | returns `True` (superuser) | check owner, current state in (`validate1`, `validate`, `refuse`) and `date_from` not in the past (employee's timezone) before `_action_user_cancel(reason)` |
 | `hr.leave` record rules (`hr_leave_rule_employee_*`) | owner, editable states | not applied | add the owner condition and allowed states to its own search |
-| `hr.leave._unlink_if_correct_states` (`:1020-1034`) | non-officer may delete only `confirm`/`validate1`/`cancel`, not in the past | still applied (uses `env.user.has_group`, sudo keeps the user) | still check owner and `state == 'confirm'` first (withdraw) |
+| `hr.leave._unlink_if_correct_states` (`:1020-1034`) | non-officer may delete only `confirm`/`validate1`/`cancel`, not in the past | still applied (uses `env.user.has_group`, sudo keeps the user) | not used by the portal: a withdrawn request is cancelled, after a check of the owner and `state == 'confirm'` |
 | `hr.expense.action_submit` (`hr_expense/models/hr_expense.py:1132-1146`) | caller is the expense employee | still applied (`env.user.employee_id`), depends on `env.company` | check owner and `state == 'draft'` first |
 | `hr.expense` record rules | own draft only for write | not applied | check owner and `state == 'draft'` before any write or unlink |
 | `ir.attachment._check_access` | linked record readable | not applied | only attach to an owned record; serve only through the ESS route |

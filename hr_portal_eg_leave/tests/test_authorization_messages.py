@@ -72,7 +72,7 @@ class TestAuthorizationMessages(
 
         response = self._hpe_post(f"{PAGE}/{leave.id}/withdraw")
 
-        self.assertFalse(leave.exists())
+        self.assertEqual(leave.state, "cancel")
         self._assert_done(
             response,
             "",

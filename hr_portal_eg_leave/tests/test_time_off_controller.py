@@ -687,7 +687,7 @@ class TestAuthorizationRoutes(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
         self.assertIn(
             "Working hours: 08:00 to 17:00. For another time, please contact HR.", text
         )
-        self.assertIn("From 1 to 2.5 hours.", text)
+        self.assertIn("From 1 hour to 2:30 hours.", text)
         self.assertNotIn("Available balance", text)
 
     def test_form_shows_the_balance_of_an_allocation(self):
@@ -726,7 +726,7 @@ class TestAuthorizationRoutes(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
     def test_post_invalid_refills_form(self):
         values = self._hours("9.0", "15.0", name='A "quoted" <b>reason</b>')
         tree = self._assert_refused(
-            "An authorization must be from 1 to 3 hours.", values
+            "An authorization must be from 1 hour to 3 hours.", values
         )
         self.assertEqual(
             tree.xpath("//input[@name='request_date_from']/@value"),
@@ -783,7 +783,10 @@ class TestAuthorizationRoutes(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
         )
         self.assertEqual(
             self._preview(self._hours("9.0", "9.5", form="authorization")),
-            {"ok": False, "message": "An authorization must be from 1 to 3 hours."},
+            {
+                "ok": False,
+                "message": "An authorization must be from 1 hour to 3 hours.",
+            },
         )
         # Any other value is the time off form, which needs a type.
         for form in ({}, {"form": "other"}):
@@ -829,9 +832,9 @@ class TestWithdrawCancelRoutes(HpeTimeOffPageMixin, HpeLeaveHttpCommon):
         text = "Your time off request was withdrawn."
         notice = ("time_off_withdrawn", "alert-success", text)
         self._assert_change(leave, "withdraw", notice, back="")
-        self.assertFalse(leave.exists())
-        # A second click finds nothing
-        self.assertHpeNotFound(f"{PAGE}/{leave.id}/withdraw", "POST")
+        self.assertEqual(leave.state, "cancel")
+        # A second click gets the same answer
+        self._assert_change(leave, "withdraw", notice, back="")
 
     def test_cancel_success_redirect(self):
         self._assert_cancelled(self._own_leave(state="validate"))

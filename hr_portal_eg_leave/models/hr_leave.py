@@ -47,6 +47,12 @@ class HrLeave(models.Model):
     hpe_closed_unanswered = fields.Boolean(
         string="Closed Without an Answer", readonly=True, copy=False
     )
+    hpe_withdrawn = fields.Boolean(
+        string="Withdrawn by the Employee", readonly=True, copy=False
+    )
+    hpe_closed_label = fields.Char(
+        string="How It Ended", compute="_compute_hpe_closed_label"
+    )
 
     # What a new working schedule did to this request, and its hours before that
     hpe_schedule_change = fields.Selection(
@@ -81,6 +87,18 @@ class HrLeave(models.Model):
     hpe_past_warning = fields.Char(
         string="Past Days Warning", compute="_compute_hpe_past_label", compute_sudo=True
     )
+
+    @api.depends("state", "hpe_closed_unanswered", "hpe_withdrawn")
+    @api.depends_context("lang")
+    def _compute_hpe_closed_label(self):
+        """Say more than "Cancelled": withdrawn, or closed without an answer."""
+        for leave in self:
+            label = False
+            if leave.state == "cancel" and leave.hpe_withdrawn:
+                label = self.env._("Withdrawn")
+            elif leave.state == "cancel" and leave.hpe_closed_unanswered:
+                label = self.env._("Closed without an answer")
+            leave.hpe_closed_label = label
 
     @api.depends("request_date_from", "request_date_to", "create_date", "tz")
     @api.depends_context("lang")

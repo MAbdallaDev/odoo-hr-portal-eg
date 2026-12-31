@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 18:29+0000\n"
-"PO-Revision-Date: 2026-12-30 18:29+0000\n"
+"POT-Creation-Date: 2026-12-31 00:27+0000\n"
+"PO-Revision-Date: 2026-12-31 00:27+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -159,7 +159,7 @@ msgstr ""
 #. module: hr_portal_eg_leave
 #. odoo-python
 #: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
-msgid "An authorization must be from %(min)s to %(max)s hours."
+msgid "An authorization must be from %(min)s to %(max)s."
 msgstr ""
 
 #. module: hr_portal_eg_leave
@@ -286,7 +286,7 @@ msgstr ""
 
 #. module: hr_portal_eg_leave
 #. odoo-python
-#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+#: code:addons/hr_portal_eg_leave/models/hr_leave.py:0
 msgid "Closed without an answer"
 msgstr ""
 
@@ -381,7 +381,7 @@ msgstr ""
 #. module: hr_portal_eg_leave
 #. odoo-python
 #: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
-msgid "From %(min)s to %(max)s hours."
+msgid "From %(min)s to %(max)s."
 msgstr ""
 
 #. module: hr_portal_eg_leave
@@ -400,6 +400,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_portal_eg_leave/models/hr_leave.py:0
 msgid "Has attendance"
+msgstr ""
+
+#. module: hr_portal_eg_leave
+#: model:ir.model.fields,field_description:hr_portal_eg_leave.field_hr_leave__hpe_closed_label
+msgid "How It Ended"
 msgstr ""
 
 #. module: hr_portal_eg_leave
@@ -769,6 +774,12 @@ msgstr ""
 #. module: hr_portal_eg_leave
 #. odoo-python
 #: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid "The employee withdrew this request."
+msgstr ""
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
 msgid "The end date must be on or after the start date."
 msgstr ""
 
@@ -1012,6 +1023,17 @@ msgid "Withdraw this request?"
 msgstr ""
 
 #. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_leave.py:0
+msgid "Withdrawn"
+msgstr ""
+
+#. module: hr_portal_eg_leave
+#: model:ir.model.fields,field_description:hr_portal_eg_leave.field_hr_leave__hpe_withdrawn
+msgid "Withdrawn by the Employee"
+msgstr ""
+
+#. module: hr_portal_eg_leave
 #: model:ir.model.fields,field_description:hr_portal_eg_leave.field_hr_leave__hpe_schedule_label
 msgid "Working Hours"
 msgstr ""
@@ -1077,8 +1099,24 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
 msgid ""
+"You can request an authorization for today or tomorrow only. For a later "
+"day, please request time off."
+msgstr ""
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid ""
 "You can request an authorization until %(date)s. For a later day, please "
 "request time off."
+msgstr ""
+
+#. module: hr_portal_eg_leave
+#. odoo-python
+#: code:addons/hr_portal_eg_leave/models/hr_employee.py:0
+msgid ""
+"You can request an authorization until the next working day only, %(date)s. "
+"For a later day, please request time off."
 msgstr ""
 
 #. module: hr_portal_eg_leave

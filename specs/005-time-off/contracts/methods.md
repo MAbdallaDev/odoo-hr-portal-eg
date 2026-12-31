@@ -136,7 +136,7 @@ Not in this spec (007, 008).
 
 - `_hpe_authorization_limits` returns `(min, max)` hours of the employee's company.
 - Returns `None` when `_hpe_authorization_type()` is empty, else
-  `{"hour_options": [{"value": "8.0", "label": "08:00"}, ...], "work_start": "08:00", "work_end": "16:00", "min_hours": float, "max_hours": float, "length_text": "From 1 to 3 hours.", "notice_text": "Ask for it at least 1 hour before it starts." or "", "has_quota": bool, "remaining_text": str|"", "left_text": str|"", "first_day": "YYYY-MM-DD", "description_max": 1000}`.
+  `{"hour_options": [{"value": "8.0", "label": "08:00"}, ...], "work_start": "08:00", "work_end": "16:00", "min_hours": float, "max_hours": float, "length_text": "From 1 hour to 3 hours.", "notice_text": "Ask for it at least 1 hour before it starts." or "", "has_quota": bool, "remaining_text": str|"", "left_text": str|"", "first_day": "YYYY-MM-DD", "description_max": 1000}`.
   `has_quota`: the type needs an allocation; `remaining_text` and `left_text`: amount and sentence of 1.9c for today.
   `hour_options` are the half hours from start to end of `_hpe_working_hours()`.
 
@@ -197,10 +197,10 @@ Not in this spec (007, 008).
 
 ### 1.13 `_hpe_leave_withdraw(self, leave_id)` [STRONG]
 
-- Returns `True` when deleted; `False` when not found or not owned (controller -> 404). Raises
+- Returns `True` when withdrawn, also for a second click; `False` when not found or not owned (controller -> 404). Raises
   `UserError("This request can no longer be changed from the portal. Please contact HR.")` when found but the guard fails
-  (`state != 'confirm'` or `request_date_from < today`), and also when the native `unlink()` refuses (`UserError`).
-- Steps: `leave = self._hpe_find_own_leave(leave_id)`; guard `self._hpe_leave_can_withdraw(leave)`; `leave.unlink()` in a savepoint.
+  (`state != 'confirm'`), and also when Odoo refuses (`UserError`).
+- Steps: `leave = self._hpe_find_own_leave(leave_id)`; guard `self._hpe_leave_can_withdraw(leave)`; in a savepoint delete the own files, set `hpe_withdrawn` and `_force_cancel()` with a note (spec 019, decision 46).
 - `# sudo:` via `_hpe_find_own_leave`; the guard repeats what the record rules would check.
 
 ### 1.14 `_hpe_leave_cancel(self, leave_id, reason=None)` [STRONG]

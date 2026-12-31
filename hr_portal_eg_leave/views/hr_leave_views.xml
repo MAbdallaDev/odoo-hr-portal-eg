@@ -53,6 +53,7 @@
           widget="badge"
           decoration-warning="hpe_schedule_label"
         />
+                <field name="hpe_closed_label" widget="badge" />
             </field>
         </field>
     </record>
@@ -74,6 +75,9 @@
                 </div>
                 <div t-if="record.hpe_schedule_label.raw_value">
                     <field name="hpe_schedule_label" class="badge text-bg-warning" />
+                </div>
+                <div t-if="record.hpe_closed_label.raw_value">
+                    <field name="hpe_closed_label" class="badge text-bg-secondary" />
                 </div>
             </xpath>
         </field>

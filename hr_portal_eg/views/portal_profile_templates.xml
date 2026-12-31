@@ -42,6 +42,13 @@
                                     <t t-set="value" t-value="profile['department']" />
                                 </t>
                                 <t t-call="hr_portal_eg.portal_hpe_info_row">
+                                    <t t-set="label">Work location</t>
+                                    <t
+                    t-set="value"
+                    t-value="profile['work_location']"
+                  />
+                                </t>
+                                <t t-call="hr_portal_eg.portal_hpe_info_row">
                                     <t t-set="label">Work email</t>
                                     <t t-set="value" t-value="profile['work_email']" />
                                 </t>

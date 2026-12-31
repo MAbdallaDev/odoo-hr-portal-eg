@@ -138,8 +138,9 @@ On the portal
   attendance comes after the request, HR sees a warning on the request in Odoo
   and decides. For an earlier time, the employee contacts HR.
 - The employee can withdraw a request that nobody approved yet, also after its
-  days, and cancel an approved one until it starts. Later changes go through HR. Odoo tells the
-  approvers about a cancellation.
+  days. It stays in the lists as "Withdrawn", and its files are deleted. The
+  employee can cancel an approved one until it starts. Later changes go through
+  HR. Odoo tells the approvers about a cancellation, not about a withdrawal.
 - A type that needs an allocation is offered when the employee has one that is
   valid today or later. A request over the change of year uses both years.
 - A type counted in hours is offered only as the authorization type. Set

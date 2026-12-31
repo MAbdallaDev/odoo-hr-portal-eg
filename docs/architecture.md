@@ -741,8 +741,8 @@ sequenceDiagram
     Mona->>Ctl: GET /my/ess/time-off/<id> shows Approved
 ```
 
-Withdraw and cancel: a `confirm` request is withdrawn by deletion (native rule allows the owner to
-delete `confirm`/`validate1` leaves that are not in the past); a `validate1`, `validate` or
+Withdraw and cancel: a `confirm` request is withdrawn: `_force_cancel()` with the mark
+`hpe_withdrawn`, and the files of the employee are deleted; a `validate1`, `validate` or
 `refuse` leave is cancelled with `_action_user_cancel(reason)`. Because
 `_check_approval_update()` returns `True` under `sudo()`, the portal method checks ownership,
 state and date itself first (security-model §4).

@@ -57,7 +57,7 @@ open the page as that employee and compare each value.
 
 ### User Story 2 - An employee sees her profile and knows how to change it (Priority: P1)
 
-Mona opens "My Profile": her photo (or initials), name, job title, company, work email, work phone and work mobile.
+Mona opens "My Profile": her photo (or initials), name, job title, company, department, work location, work email, work phone and work mobile.
 Every value is read-only. A short text tells her that these details are managed by HR and that she must contact HR to
 change them. There is no form, no button and no POST route on the page: in level 1 the employee changes **nothing**
 herself (decision of gap G-L1-023 and G-L1-031; requests for changes come with the catalog of level 3).
@@ -70,7 +70,7 @@ what an employee may change.
 
 **Acceptance Scenarios**:
 
-1. **Given** Mona, **When** she opens `/my/ess/profile`, **Then** she sees her own name, job title, company, work email,
+1. **Given** Mona, **When** she opens `/my/ess/profile`, **Then** she sees her own name, job title, company, department, work location, work email,
    work phone and work mobile, and the sentence that the details are managed by HR.
 2. **Given** a work phone that is empty, **Then** the row shows "Not set".
 3. **Given** Mona, **When** the page content is inspected, **Then** it contains no form control and no link that carries

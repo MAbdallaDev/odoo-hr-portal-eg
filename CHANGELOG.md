@@ -80,7 +80,7 @@ The first release: level 1, the addons `hr_portal_eg`, `hr_portal_eg_attendance`
 - Demo data: an older demo database is not completed by an update. Make a new one with `make demo`; real data is not affected.
 - `hr_portal_eg_leave`: the pages `/my/ess/time-off`: balances, own requests (20 per page) and their details; request
   full days or one half day with an optional or required document; a duration preview calculated by the server; withdraw a
-  pending request; cancel an approved one up to its first day. Approval stays in Odoo's Time Off app.
+  pending request, which stays in the list as "Withdrawn"; cancel an approved one up to its first day. Approval stays in Odoo's Time Off app.
 - `hr_portal_eg_leave`: "Request authorization", a short absence in hours, when the company has set an authorization type.
 - `hr_portal_eg_leave`: an authorization has its own messages after sending, withdrawing and cancelling. When its type needs an allocation, the
   form, the message and the page of the request say what is left in that month, pending requests included; a longer request is refused with
@@ -107,7 +107,7 @@ The first release: level 1, the addons `hr_portal_eg`, `hr_portal_eg_attendance`
   "authorization", its dates or hours, and whether it is approved.
 - `hr_portal_eg_leave`: demo data with a short list of time off types, in English and Arabic: annual, casual, sick, unpaid, maternity, Hajj
   and bereavement leave, and the authorization with 8 paid hours a month. Every other type is switched off on the demo portal and unchanged in Odoo. Annual (14 days)
-  and casual leave (7 days) for the four employees with access, one approved and one pending request of Mona, and Hala as second approver.
+  and casual leave (7 days) for the four employees with access, maternity leave for Mona and Hajj leave for Mostafa, one approved and one pending request of Mona, and Hala as second approver.
   The days are examples (G-L1-140).
 - `hr_portal_eg_leave`: known limits: one request covers at most 1096 days and starts at most 366 days from today
   (G-L1-124); a portal employee cannot be the manager of another employee (G-L1-125); a shared type with the country

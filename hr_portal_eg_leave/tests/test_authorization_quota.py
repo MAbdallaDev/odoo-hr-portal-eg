@@ -188,7 +188,7 @@ class TestAuthorizationQuota(HpeQuotaMixin, HpeLeaveCommon):
             self.assertRefused(
                 date(2027, 12, 1),
                 3.5,
-                "An authorization must be from 1 to 3 hours.",
+                "An authorization must be from 1 hour to 3 hours.",
             )
             self._send(date(2027, 12, 1), 3)
             self.assertRefused(

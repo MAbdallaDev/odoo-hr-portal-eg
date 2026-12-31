@@ -392,7 +392,7 @@ class TestTimeOffSecurity(HpeTimeOffPageMixin, HpeLeaveHttpCommon):
         self.assertNotIn("secret", preview.text)
         with (
             patch.object(leave_class, "create", fail),
-            patch.object(leave_class, "unlink", fail),
+            patch.object(leave_class, "_force_cancel", fail),
             patch.object(leave_class, "_action_user_cancel", fail),
         ):
             for url, values in self._posts():

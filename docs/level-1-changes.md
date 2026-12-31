@@ -121,6 +121,11 @@ Built in [spec 019](../specs/019-dark-mode/spec.md) (decisions 7 to 12, tasks T0
 | C-64 | No cards with hours on the attendance page | "Today 0:25" and "December 2026 0:25": not clear, and the first is in the table below | Both removed; each week keeps its total | done |
 | C-65 | A check-out away from the work location says that it is the check-out | "External work" beside the location of the check-in: reads as one thing | "Off-site check-out" (انصراف من خارج الموقع) for the employee and HR | done |
 | C-66 | A weak location reading: clear words, and only for somebody who can be at the location | "Not accurate enough (150 m, maximum 50 m)" also 21 km away; the bigger number looks like the better one | "The reading of your location is weak and may be wrong by about 150 m. At most 50 m is allowed." Surely outside, also with the error of the reading: the distance | done |
+| C-67 | A withdrawn request stays in the lists | It was deleted, as in Odoo: nobody could see that there had been a request | "Withdrawn" (مسحوب) for the employee and in Odoo, with a note. Its files are deleted: they can be medical, and nobody needs them | done |
+| C-68 | The words of the authorization form | "Until 31/12/2026", "From 1 to 3 hours" | "For today or tomorrow only", or the next working day by name; "From 1 hour to 3 hours" (أقل مدة: ساعة واحدة، وأقصى مدة: 3 ساعات) | done |
+| C-69 | The work location in My Profile | Only in My Contract | A line under the department: the main work location | done |
+| C-70 | The demo shows maternity and Hajj leave | Nobody had an allocation, so nobody could see these types | An allocation of maternity leave for Mona and of Hajj leave for Mostafa | done |
+| C-71 | The Arabic of the result of "Change Working Hours" | Two lines that did not say whom they count | Each line begins with the employees it counts | done |
 
 ## Order
 

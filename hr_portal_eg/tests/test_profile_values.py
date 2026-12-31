@@ -15,6 +15,7 @@ class TestProfileValues(HpeProfileCommon):
                 "job_title",
                 "company",
                 "department",
+                "work_location",
                 "work_email",
                 "work_phone",
                 "mobile_phone",
@@ -27,6 +28,7 @@ class TestProfileValues(HpeProfileCommon):
         self.assertEqual(values["job_title"], "HPE Sales Rep")
         self.assertEqual(values["company"], self.company_a.name)
         self.assertEqual(values["department"], "HPE Sales")
+        self.assertEqual(values["work_location"], self.location.name)
         self.assertEqual(values["work_email"], "emp.a@example.test")
         self.assertEqual(values["work_phone"], "+20 100 000 0001")
         self.assertEqual(values["mobile_phone"], "+20 100 000 0002")
@@ -57,7 +59,13 @@ class TestProfileValues(HpeProfileCommon):
             {"name": "HPE Empty", "company_id": self.company_a.id}
         )
         values = employee._hpe_profile_values()
-        for key in ("department", "work_email", "work_phone", "mobile_phone"):
+        for key in (
+            "department",
+            "work_location",
+            "work_email",
+            "work_phone",
+            "mobile_phone",
+        ):
             self.assertEqual(values[key], "", key)
 
     def test_job_title_falls_back_to_job_position(self):

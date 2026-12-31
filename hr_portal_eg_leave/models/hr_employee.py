@@ -5,7 +5,7 @@ from datetime import date, datetime, time, timedelta
 import pytz
 from psycopg2 import OperationalError
 
-from odoo import SUPERUSER_ID, fields, models
+from odoo import fields, models
 from odoo.exceptions import UserError
 from odoo.tools import SQL, date_utils, float_compare, formatLang
 from odoo.tools.misc import format_date
@@ -408,8 +408,8 @@ class HrEmployee(models.Model):
         portal_status = leave._hpe_portal_status()
         status_label = self._hpe_status_labels()[portal_status]
         state_label = leave._hpe_time_off_state_labels()[leave.state]
-        if leave.hpe_closed_unanswered and portal_status == "cancelled":
-            status_label = state_label = self.env._("Closed without an answer")
+        if leave.hpe_closed_label:
+            status_label = state_label = leave.hpe_closed_label
         return {
             "id": leave.id,
             "type_name": leave.holiday_status_id.name,
@@ -703,11 +703,26 @@ class HrEmployee(models.Model):
 
     def _hpe_authorization_days_text(self):
         """Say for which days an authorization can be requested."""
-        last = self._hpe_authorization_last_day()
-        if last == self._hpe_today():
+        today, last = self._hpe_today(), self._hpe_authorization_last_day()
+        if last == today:
             return self.env._(
                 "You can request an authorization for today only. For a later day, "
                 "please request time off."
+            )
+        if self._hpe_authorization_days_ahead() == 1:
+            if (
+                last == today + timedelta(days=1)
+                and self._hpe_authorization_open_from() == today
+                and self._hpe_is_working_day(today)
+            ):
+                return self.env._(
+                    "You can request an authorization for today or tomorrow only. For "
+                    "a later day, please request time off."
+                )
+            return self.env._(
+                "You can request an authorization until the next working day only, "
+                "%(date)s. For a later day, please request time off.",
+                date=format_date(self.env, last, date_format="EEEE d MMMM"),
             )
         return self.env._(
             "You can request an authorization until %(date)s. For a later day, please "
@@ -748,9 +763,9 @@ class HrEmployee(models.Model):
             "min_hours": shortest,
             "max_hours": longest,
             "length_text": self.env._(
-                "From %(min)s to %(max)s hours.",
-                min=self._hpe_number_text(shortest),
-                max=self._hpe_number_text(longest),
+                "From %(min)s to %(max)s.",
+                min=self._hpe_amount_text(shortest, "hour"),
+                max=self._hpe_amount_text(longest, "hour"),
             ),
             "notice_text": notice
             and self.env._(
@@ -883,9 +898,9 @@ class HrEmployee(models.Model):
         if not shortest <= end - start <= longest:
             raise HpeUserError(
                 self.env._(
-                    "An authorization must be from %(min)s to %(max)s hours.",
-                    min=self._hpe_number_text(shortest),
-                    max=self._hpe_number_text(longest),
+                    "An authorization must be from %(min)s to %(max)s.",
+                    min=self._hpe_amount_text(shortest, "hour"),
+                    max=self._hpe_amount_text(longest, "hour"),
                 )
             )
         return {
@@ -1328,7 +1343,7 @@ class HrEmployee(models.Model):
         )
 
     def _hpe_leave_withdraw(self, leave_id):
-        """Delete an own request nobody approved yet.
+        """Withdraw an own request nobody approved yet; it stays in the list.
 
         Return False if it is not found; raise HpeUserError if it is too late.
         """
@@ -1336,17 +1351,21 @@ class HrEmployee(models.Model):
         leave = self._hpe_find_own_leave(leave_id)
         if not leave:
             return False
+        if leave.hpe_withdrawn and leave.state == "cancel":
+            # A second click
+            return True
         if not self._hpe_leave_can_withdraw(leave):
             raise self._hpe_leave_locked_error()
-        if leave.request_date_from < self._hpe_today():
-            # Odoo lets only HR delete a request for past days; the owner and the state
-            # are checked above
-            leave = leave.with_user(SUPERUSER_ID)
         try:
             # An approval or a second click at the same moment changes the same row:
             # PostgreSQL refuses the later one, and Odoo runs it again from the start.
             with self.env.cr.savepoint():
-                leave.unlink()
+                # Nobody needs the files any more, and they can be medical
+                self._hpe_leave_own_documents(leave).unlink()
+                leave.hpe_withdrawn = True
+                leave._force_cancel(
+                    self.env._("The employee withdrew this request."), "mail.mt_note"
+                )
         except UserError as error:
             _logger.info("time off withdraw refused: %s", error)
             raise self._hpe_leave_locked_error() from None

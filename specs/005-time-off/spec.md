@@ -128,7 +128,7 @@ day from 08:00 to 10:00 and check in the backend a request of 2 hours in state "
 ### User Story 3 - Withdraw or cancel my request (Priority: P2)
 
 Mona changes her plans. A request still waiting for its first approval and not yet started can be
-withdrawn (it disappears, as in the native Time Off app for employees). An approved request (or
+withdrawn; it stays in her list as "Withdrawn" (spec 019, decision 46). An approved request (or
 one waiting for the second approval) that has not started yet can be cancelled with an optional
 reason; it stays in her list as "Cancelled" and the approvers are notified by Odoo. Requests that
 started in the past, refused or cancelled requests offer no button, and a forged POST is refused.
@@ -137,13 +137,13 @@ started in the past, refused or cancelled requests offer no button, and a forged
 with P1 alone by asking HR.
 
 **Independent Test**: As Mona, withdraw a pending future request and cancel an approved future
-request; check in the backend that the first no longer exists and the second is in state
-"Cancelled" with the reason in its chatter.
+request; check in the backend that both are in state "Cancelled", the first with the label
+"Withdrawn" and the second with the reason in its chatter.
 
 **Acceptance Scenarios**:
 
 1. **Given** a request of Mona in state "To Approve" starting tomorrow, **When** she presses
-   "Withdraw" and confirms, **Then** the request is deleted and she sees "Your time off request was
+   "Withdraw" and confirms, **Then** the request is "Withdrawn" and she sees "Your time off request was
    withdrawn."
 2. **Given** an approved request of Mona starting next week, **When** she presses "Cancel request"
    with the reason "Trip moved", **Then** the request becomes "Cancelled", the reason is logged as
@@ -282,7 +282,7 @@ disappears from the form and that the balance method returns the chosen type's b
 - **FR-010**: The time off form MUST offer the supporting document for every type and mark it required only when
   the type requires it. An attached document MUST be validated (maximum 10 MB, PDF, JPEG, PNG or WEBP
   detected from the content) and stored as an attachment of the new request, linked by the server.
-- **FR-011**: The employee MUST be able to withdraw (delete) her own request only when it is in
+- **FR-011**: The employee MUST be able to withdraw her own request only when it is in
   state `confirm`, also after its days (spec 019, decision 36).
 - **FR-012**: The employee MUST be able to cancel her own request only when it is in state
   `validate1` or `validate` and has not started, by the hour (spec 019, decision 34); the optional
@@ -352,8 +352,8 @@ disappears from the form and that the balance method returns the chosen type's b
 
 - The acting employee is resolved by `_hpe_get_portal_employee()` (spec 002); the portal shell,
   layout, notices, validation helpers and the "Employee Portal" settings app come from spec 002.
-- "Withdraw" of a pending request deletes it, as the native rule allows an employee to delete own
-  `confirm`/`validate1` requests that are not in the past (`hr_leave.py:1020-1034`); the portal
+- "Withdraw" of a pending request cancels it with the label "Withdrawn" and deletes the files of the
+  employee (spec 019, decision 46; first it deleted the request, as Odoo); the portal
   limits withdraw to `confirm` and uses cancel for `validate1` (gap G-L1-063).
 - The "today" used for the past check is the date in the employee's timezone, compared with the
   request's start date (`request_date_from`); Odoo compares the UTC date of `date_from` with the

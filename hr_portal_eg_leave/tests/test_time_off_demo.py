@@ -61,6 +61,7 @@ class TestTimeOffDemo(TransactionCase):
             .search([("hpe_portal_available", "=", True)])
         )
         self.assertEqual(set(marked), set(self.types.values()))
+        entitled = {"maternity": "mona", "hajj": "mostafa"}
         for name in WITH_ACCESS:
             with self.subTest(employee=name):
                 offered = self._employee(name)._hpe_leave_form_values()["types"]
@@ -70,7 +71,7 @@ class TestTimeOffDemo(TransactionCase):
                         (english, unit)
                         for key, (english, _arabic, unit) in DEMO_TYPES.items()
                         # HR gives these two to the employees who are entitled
-                        if unit != "hour" and key not in ("maternity", "hajj")
+                        if unit != "hour" and entitled.get(key, name) == name
                     ],
                 )
 
@@ -182,7 +183,7 @@ class TestTimeOffDemo(TransactionCase):
                 self.assertEqual((left(today), left(next_month)), (8, 3))
                 # Used and approved: the month after is full again, never more.
                 self.assertEqual(left(after), 8)
-                with self.assertRaisesRegex(HpeUserError, "from 1 to 3 hours"):
+                with self.assertRaisesRegex(HpeUserError, "from 1 hour to 3 hours"):
                     self._book(name, first + relativedelta(weeks=2), 3.5)
                 self.assertEqual(employee._hpe_annual_leave_remaining_days(), annual)
 
