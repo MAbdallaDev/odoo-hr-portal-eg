@@ -6,8 +6,8 @@
 `HpeTestCommon` / `HpeHttpCommon`, `_hpe_today()`) are implemented.
 
 Format: `- [ ] T001 [P] [US1] Description with exact file path`. `[P]` = can run in parallel with other `[P]` tasks (different
-files). `[STRONG]` = security groups, ACL, rules, `sudo()`, concurrency, report access or chatter filtering: implement or
-review with a strong model. Every task: write the test first, see it fail for the right reason, implement, run the `Test:`
+files). `[STRONG]` = security groups, ACL, rules, `sudo()`, concurrency, report access or chatter filtering: needs a careful
+second review. Every task: write the test first, see it fail for the right reason, implement, run the `Test:`
 command, then `make test ADDON=hr_portal_eg_leave` and `make lint`. Test command pattern:
 `make test ADDON=hr_portal_eg_leave TEST_TAGS=/hr_portal_eg_leave:<Class>[.<method>]`. Test classes are
 `@tagged("post_install", "-at_install")`; security classes add `"hpe_security"`. Names, messages and signatures come from
@@ -552,7 +552,7 @@ These tasks add checks; they do not change what T001 to T032 ask for.
   `make demo-ci` 17 tests, the 2 of `TestTimeOffDemo` included, 0 failed, clean logs.
 - [X] T037 [STRONG] Findings F-01 to F-05 of `review.md`. Balance of a request over two allocations (F-01), types with an allocation
   that starts later (F-02), a limit on how far away the first day is (F-03), approvers told of a cancellation without a reason (F-04),
-  one close-out out of `f20da06` and the detached `e51edb0` (F-05).
+  one set of closing documents (F-05).
   Covers: FR-005, FR-007, FR-008, FR-012, FR-024.
   Evidence: the new tests fail on the code of `f20da06`. The addon, as its `hpe_security` tests and the others: 195 + 133 = 328 tests; the
   other two addons 597; 0 failed, clean logs. `make coverage ADDON=hr_portal_eg_leave` 100 % (600 statements, 327 tests). `make lint`

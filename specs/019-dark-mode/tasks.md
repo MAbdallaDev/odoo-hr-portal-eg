@@ -178,7 +178,7 @@ their English or Arabic form from the language of the page until T008. Tests are
   Covers: the maintainer's notes C-49 to C-51.
   Evidence: 2026-12-30. Attendance 377 tests (all), core 191 and time off 166 (style, page and text tests), 0 failed; `make lint` clean. The other tests of core and time off did not run again:
   their Python code was not changed. Pictures at 390 and 1280 px, Arabic in Cairo, English as before, dark too: nothing scrolls sideways.
-- [X] T030 Two testers, one as employees and one as HR, used the demo at the same time; the small findings are fixed.
+- [X] T030 Two test passes on the demo at the same time, one as employees and one as HR; the small findings are fixed.
   Covers: C-52 to C-54. The findings that change a rule wait for the maintainer (C-55).
   Evidence: 2026-12-30. All 1,427 tests of the three addons in six parts: 2 failed (the shape of a row, one Arabic term), corrected, their classes ran again with 0 failed. Pager,
   double click, console, labels of HR tried in Chrome; seven number settings refuse values out of range. Not tried: real phones, password change, public holidays, flexible schedules.
@@ -196,7 +196,7 @@ their English or Arabic form from the language of the page until T008. Tests are
   0 failed; 37 tests on the demo data, 0 failed. Tried in Odoo with a schedule for March made and given to an employee by hand: half a day moved from 12:00-16:00 to 14:00-18:00,
   an authorization 08:00-10:00 was refused, one from 14:00 to 16:00 stayed.
 - [X] T034 The review of the business rules: one authorization a day, requests that nobody answered are closed, "Off-site check-out", one window for new
-  working hours of many employees, time off over the first day of new hours; the internal talk of the specs reworded.
+  working hours of many employees, time off over the first day of new hours.
   Covers: C-59, C-60, decisions 29 and 34 to 43.
   Evidence: 2026-12-30. Core 639, attendance 380 and time off 457 tests in seven parts, 0 failed; 37 tests on the demo data, 0 failed. The first full run had 6
   failures: five old tests of rules that changed, and time off over the first day of new hours, where Odoo stops with an error (decision 43). The window was tried on
@@ -215,10 +215,14 @@ their English or Arabic form from the language of the page until T008. Tests are
   words of the authorization form, the work location in My Profile, maternity and Hajj leave in the demo, the Arabic of the window for working hours.
   Evidence: 2026-12-31, time off and attendance tests in six parts and 37 demo tests, 0 failed; the two pages seen in Arabic at 360 px; a withdrawal
   tried on the demo database with a rollback.
-- [X] T038 Documents outside the specs, read line by line: wrong and old statements corrected, "level 1, 2, 3" is now "release 1.0, 1.1, 1.2", a new README
-  with the installation, the setup guide for any Linux computer, an index of all open questions, and the working papers of the first weeks taken out.
+- [X] T038 Documents outside the specs, read line by line: wrong and old statements corrected, "level 1, 2, 3" is now "release 1.0, 2.0, 3.0", a new README
+  with the installation, the setup guide for any Linux computer and an index of all open questions.
   Evidence: 2026-12-31, all tests of the three addons in six parts and 37 demo tests: 1 failed of 1520 (the changelog wanted a date for 1.0.0; the test now
   also takes "not released yet"), its class ran again with 0 failed; every link and path in the documents exists; lint clean.
+- [X] T039 The setting "Location retention" is not readable by portal users by RPC (left open in the review of spec 018); all specs read once more as an outside
+  reader; the large steps of the product are releases 1.0, 2.0 and 3.0. Test: `TestAttendanceRulesSecurity.test_settings_not_readable_or_writable_by_rpc`.
+  Evidence: 2026-12-31, the test failed 4 times without the group on the field and passes with it. All tests of the three addons in six parts, 0 failed of 1483;
+  37 demo tests, 0 failed.
 
 ## Phase 4: After 018
 

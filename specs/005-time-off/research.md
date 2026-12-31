@@ -28,7 +28,7 @@ Paths are relative to `odoo-src/odoo/addons/` unless they start with `odoo/` (fr
   written; the server sets `request_date_from_period` and `request_date_to_period` from the choice.
 - **Rationale**: writing computed stored fields is silently overwritten or raises; the native form works the same way.
   This corrects the wording "half-day flag" of FR-006 (clarified there).
-- **Alternatives**: two period selects for the first and last day (rejected: the maintainer found it hard to use).
+- **Alternatives**: two period selects for the first and last day (rejected: hard to use).
 
 ### D3. The duration preview uses a transient `hr.leave` built with `new()`
 

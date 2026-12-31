@@ -107,7 +107,7 @@ addons/hr_portal_eg/
 │                                                #   portal_hpe_status_badge
 └── tests/
     ├── __init__.py                              # CHANGE: import the new test modules
-    ├── common_l2.py                             # NEW: HpeL2Fixtures (shared by all release 1.1 tests)
+    ├── common_l2.py                             # NEW: HpeL2Fixtures (shared by all release 2.0 tests)
     ├── test_requests_filter.py                  # NEW: TestHpeRequestsFilter (TransactionCase)
     ├── test_requests_dashboard.py               # NEW: TestHpeRequestsDashboard (TransactionCase)
     └── test_requests_page.py                    # NEW: TestHpeRequestsPage (HttpCase)
@@ -142,7 +142,7 @@ brief §4 and §12. The files `models/hr_employee.py` of both addons already exi
 3. **Merge then filter.** Sources honour only the date bounds and the limit (cheap, index-friendly
    on `create_date`); status, source, search, sort and pagination run in Python on at most
    `500 x sources` rows (gap G-L2-006). This keeps the source contract small and identical for
-   release 1.2.
+   release 3.0.
 4. **Row validation in the core.** `_hpe_validate_request_row()` drops rows with missing keys, an
    unknown `portal_status`, a non-`datetime` date or a `url` that does not start with `/my/ess/`,
    and logs one warning per dropped row. A broken source can never inject links or crash the page.

@@ -4,13 +4,13 @@
 
 **Created**: 2026-12-25
 
-**Status**: Rounds one to five implemented (US9 to US11: attendance rules; US12: C-29 to C-33); review (T044) and manual checks (T030) pending
+**Status**: Built and reviewed
 
 **Input**: The maintainer used release 1.0 by hand and wrote down what must change before the release 1.0 pictures and tag:
 the maintainer's list of notes (`C-nn` is the number of a note), rows C-01 and C-03 to C-13. After trying the result on 2026-12-26 the maintainer added C-14, C-15 and C-17 to C-23: the
 second round. The contract page (C-16) is the third round, the attendance rules (C-24 to C-28) are the fourth. Dark mode (C-02) is not part of it.
 
-The number 018 only means "the next free number": 007 to 017 belong to releases 1.1 and 1.2. This spec is built before 007.
+The number 018 only means "the next free number": 007 to 017 belong to releases 2.0 and 3.0. This spec is built before 007.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -362,7 +362,7 @@ Confirmed by the maintainer on 2026-12-25.
 - Limits for the kiosk, the systray and HR in the backend: Odoo's own ways stay as they are.
 - Real time off types and numbers of days: HR decides them. The demo holds examples only.
 - Arabic names of companies, contract types and time off types beyond Odoo's own translations.
-- New content on the dashboard, and any page of release 1.1.
+- New content on the dashboard, and any page of release 2.0.
 - The pictures, the checks by hand and the tag of release 1.0: tasks T019, T031 and T034 to T037 of spec 006, after this spec.
 
 ## Related gaps

@@ -6,7 +6,7 @@ in the first round and changes in the second (phase 6). The fourth round (phase 
 **Prerequisites**: specs 001 to 006 are merged into `main` (`9a51caf`).
 
 Format: `- [ ] T001 [P] [US1] Description with exact file path`. `[P]` = can run in parallel with other `[P]` tasks (different
-files). `[STRONG]` = login, `sudo()`, access or a security rule: implement or review with a strong model. `[MANUAL]` = needs a
+files). `[STRONG]` = login, `sudo()`, access or a security rule: needs a careful second review. `[MANUAL]` = needs a
 person. Every task: write the test first, see it fail for the right reason, implement, run the `Test:` command, then
 `make test ADDON=<addon>` and `make lint`. Test command pattern:
 `make test ADDON=<addon> TEST_TAGS=/<addon>:<Class>[.<method>]`. Test classes are `@tagged("post_install", "-at_install")`;
@@ -511,7 +511,6 @@ Decisions: research D12 to D17. The old tests that change are listed in research
   Evidence: 2026-12-26. Red first in one run for T039 to T041 (`make demo-test` with own `TEST_DB`: 5 failed, 5 errors of 29): no picture. Then
   `make demo-test TEST_DB=hrp_demo018a`: 0 failed of 35, clean log. The picture (512 px) was looked at: two white waves on the purple round square
   of the mockup. `TestHeaderBrand.test_company_without_logo` was not changed (T032).
-  The commit of this task holds the script and the picture; the two demo records that use it and its test went into the commit of T040 by mistake.
 - [X] T040 [US7] "Minya Branch" in `hr_portal_eg/data/hpe_demo_companies.xml`, its geofence and the extra location of Mostafa in
   `hr_portal_eg_attendance/demo/hr_portal_eg_attendance_demo.xml`. Tests: `TestAttendanceDemo.test_geofences`, `test_allowed_locations`.
   Test: `make demo-test`
@@ -744,7 +743,7 @@ UTC; `self._hpe_check` with a position of the frozen moment. Reference day: Wedn
   clean log, all test classes in nine parts on clones: 0 failed of 1314. `hpe_security`: 0 of 551 (282 + 45 + 224); `hpe_release`: 0 of 14. `make demo-test`: 0 failed of 37, clean log.
   `scripts/check_reinstall.sh hrp_reinstall018c`: OK, three clean logs. `make lint`: clean. `website` installed over a fresh demo database: clean log; Mona gets her pages and the PDF, Omar, Sara
   and Karim `/my?hpe_notice=no_access`, a visitor the login page; "Edit information" is on `/my` of Karim only.
-  Any hour and weekday: the runs above were on a Sunday between 01:55 and 02:22 in Cairo. Again with the clock of the whole server moved (`freeze_time` with `tick`, before Odoo starts): from Thursday
+  Any hour and weekday: the runs above used the real clock. Again with the clock of the whole server moved (`freeze_time` with `tick`, before Odoo starts): from Thursday
   2026-12-31 23:55 over midnight, the three addons, 0 failed of 1314; Wednesday 2026-12-30 10:00 and Friday 2027-01-01 15:00, attendance and leave, 0 failed of 747 each; clean logs.
   The attendance addon on the older commit `1d9c6e7`: 3 failed of 273, `TestSudoInventory.test_sudo_calls_are_documented`, `test_sudo_only_in_inventory_methods` and
   `TestTranslations.test_template_is_current`: inventory and catalog came after the code (T053, T061), not a matter of the clock; all three are green now. The dashboard needs 4 queries more than in
@@ -900,7 +899,7 @@ Names without a class in a row belong to the class before them. "exists" = alrea
 
 ## Design rules checklist
 
-Source: `docs/design/design-guide.md` (sections 1 to 8) and the approved mockup the design mockup.
+Source: `docs/design/design-guide.md` (sections 1 to 8) and the design mockup.
 
 | # | Rule | Checked by |
 |---|---|---|

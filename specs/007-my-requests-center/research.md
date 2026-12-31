@@ -81,7 +81,7 @@ or to `odoo-src/odoo/` when they start with `odoo/`. Facts already listed in
 
 ### D9. Shared test fixtures
 
-- **Decision**: release 1.1 tests use one fixture mixin `HpeL2Fixtures` in
+- **Decision**: release 2.0 tests use one fixture mixin `HpeL2Fixtures` in
   `addons/hr_portal_eg/tests/common_l2.py`, creating their own companies, users and employees with
   test logins prefixed `hpe_` (never demo data, never admin). Gap G-L2-013 records the option to
   reuse a release 1.0 fixture class if 002 provides one.

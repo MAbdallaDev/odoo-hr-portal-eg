@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-12
 
-**Status**: Implemented, quickstart pending (T035)
+**Status**: Built
 
 **Input**: User description: "Release 1.0, spec 003 of the HR Self-Service Portal: give a portal employee three read-only
 pages inside `/my/ess`: My Profile (who I am and how to reach me), My Contract (job, department, manager, work
@@ -60,7 +60,7 @@ open the page as that employee and compare each value.
 Mona opens "My Profile": her photo (or initials), name, job title, company, department, work location, work email, work phone and work mobile.
 Every value is read-only. A short text tells her that these details are managed by HR and that she must contact HR to
 change them. There is no form, no button and no POST route on the page: in release 1.0 the employee changes **nothing**
-herself (decision of gap G-L1-023 and G-L1-031; requests for changes come with the catalog of release 1.2).
+herself (decision of gap G-L1-023 and G-L1-031; requests for changes come with the catalog of release 3.0).
 
 **Why this priority**: It is the second of the two pages the product promises (brief section 1) and it settles
 what an employee may change.
@@ -385,7 +385,7 @@ and, for Mona, an older and a future-dated version so that every rule above can 
 
 ## Out of Scope
 
-- Editing any profile or contract value, profile change requests (release 1.2 catalog; gap G-L1-031).
+- Editing any profile or contract value, profile change requests (release 3.0 catalog; gap G-L1-031).
 - Private data of the employee, bank accounts, identity documents, emergency contact (gap G-L1-032).
 - Contract documents, signed contracts, payslips, salary history and any Enterprise feature (gap G-L1-033).
 - Contract history and other versions, announcements of future versions (gap G-L1-034).

@@ -4,13 +4,13 @@ from odoo import fields, models
 class ResCompany(models.Model):
     _inherit = "res.company"
 
+    # Every portal user may read the own company (base/security/ir.model.access.csv)
     hpe_location_retention_days = fields.Integer(
         string="Location retention (days)",
         default=180,
         help="0 keeps the stored positions as long as the attendance.",
+        groups="base.group_user",
     )
-
-    # Every portal user may read the own company (base/security/ir.model.access.csv)
     hpe_check_in_early_minutes = fields.Integer(
         string="Check-in before work (minutes)",
         default=60,

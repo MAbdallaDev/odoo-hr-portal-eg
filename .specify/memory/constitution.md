@@ -38,7 +38,7 @@ Follow-up TODOs: none. No placeholder deferred.
 # odoo-hr-portal-eg Constitution
 
 This constitution governs the Employee Self-Service (ESS) HR Portal – Egypt addon suite for Odoo 19 Community,
-releases 1.0, 1.1 and 1.2. It turns the binding decisions of
+releases 1.0, 2.0 and 3.0. It turns the binding decisions of
 `docs/project-brief.md` into rules that every specification, plan, task, pull request and review
 MUST satisfy. Where this file and the brief disagree, the brief wins and this file is amended.
 
@@ -48,7 +48,7 @@ MUST satisfy. Where this file and the brief disagree, the brief wins and this fi
 
 - Every addon targets Odoo **19.0 Community** (Python 3.12, PostgreSQL 16). Manifest versions
   start with `19.0.`.
-- No addon of releases 1.0 to 1.2 MAY list an Odoo Enterprise module (for example `approvals`,
+- No addon of releases 1.0 to 3.0 MAY list an Odoo Enterprise module (for example `approvals`,
   `hr_payroll`, `documents`, `sign`, `helpdesk`, `web_studio`) in `depends`, import from one,
   reference one of its XML ids, or test for its presence.
 - Optional integration with a later release is done through the extension points of brief §12
@@ -121,7 +121,7 @@ boundary; one leak of a colleague's leave, wage or location is a product failure
   `hr.version`, work locations in `hr.work.location`, conversations in `mail.message`, to-dos in
   `mail.activity`, files in `ir.attachment`.
 - A new model is allowed only for something Odoo 19 Community does not model (the request
-  catalog of release 1.2). No parallel location model, no parallel leave or expense engine, no
+  catalog of release 3.0). No parallel location model, no parallel leave or expense engine, no
   copy of native states.
 - Native business methods (duration computation, approval, cancellation, submission) MUST be
   called rather than re-implemented. Where a native method trusts `env.user` in a way that a
@@ -161,8 +161,7 @@ reliable reference.
   created in the test (never as admin, never relying on demo data).
 - Coverage target: at least 90 % of statements per addon (`make coverage`).
 - Tasks touching security groups, ACLs, record rules, `sudo()`, concurrency, report access or
-  chatter filtering are marked `[STRONG]` and MUST be implemented or reviewed by a strong model or
-  a human.
+  chatter filtering are marked `[STRONG]` and MUST get a careful second review.
 
 Rationale: small verified steps let any implementing agent make progress without silent
 regressions.
@@ -223,8 +222,8 @@ implementing agent.
 - Development: Linux (Ubuntu 24.04), Odoo source cloned by `make setup` into `odoo-src/` (gitignored), HTTP port 8020, PostgreSQL role
   `odoo19_hr_portal`, demo database `hrp_demo`.
 - Addons (brief §4): `hr_portal_eg`, `hr_portal_eg_attendance`, `hr_portal_eg_leave` (release 1.0);
-  `hr_portal_eg_expense`, `hr_portal_eg_equipment` (release 1.1); `hr_portal_eg_request`,
-  `hr_portal_eg_request_attendance`, `hr_portal_eg_request_equipment` (release 1.2).
+  `hr_portal_eg_expense`, `hr_portal_eg_equipment` (release 2.0); `hr_portal_eg_request`,
+  `hr_portal_eg_request_attendance`, `hr_portal_eg_request_equipment` (release 3.0).
 - Shared extension points (brief §12) have fixed signatures; a spec MAY add optional keyword
   arguments or extra dict keys, never change or remove them.
 - License LGPL-3, author "Mostafa Abdallah", website

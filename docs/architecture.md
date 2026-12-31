@@ -1,6 +1,6 @@
 # Architecture
 
-How the nine addons of releases 1.0 to 1.2 fit together: what each owns, the shared extension points of
+How the nine addons of releases 1.0 to 3.0 fit together: what each owns, the shared extension points of
 brief §12 with code skeletons, the main request flows, the dashboard layout, and the rules for
 multi-company, timezones and Arabic.
 
@@ -31,11 +31,11 @@ flowchart BT
         leave[hr_portal_eg_leave]
         suite["hr_portal_eg_suite (the app, no code)"]
     end
-    subgraph L2["Release 1.1"]
+    subgraph L2["Release 2.0"]
         exp[hr_portal_eg_expense]
         equ[hr_portal_eg_equipment]
     end
-    subgraph L3["Release 1.2"]
+    subgraph L3["Release 3.0"]
         req[hr_portal_eg_request]
         reqatt["hr_portal_eg_request_attendance (auto_install)"]
         reqequ["hr_portal_eg_request_equipment (auto_install)"]
@@ -63,11 +63,11 @@ flowchart BT
 
 Rules (brief §4, constitution I):
 
-- Arrows point to dependencies. `hr_portal_eg_suite` depends on every free addon, those of release 1.1 from release 1.1; no other addon depends on an addon of a later release, and no addon of
-  releases 1.0 to 1.2 depends on an Enterprise module.
+- Arrows point to dependencies. `hr_portal_eg_suite` depends on every free addon, from release 2.0 also the new ones; no other addon depends on an addon of a later release, and no addon of
+  releases 1.0 to 3.0 depends on an Enterprise module.
 - Source addons never test whether another addon is installed. They contribute through the
   `super()` hooks of §4 below; a missing addon simply contributes nothing.
-- The two bridge addons of release 1.2 are `auto_install: True`: they install themselves when both of
+- The two bridge addons of release 3.0 are `auto_install: True`: they install themselves when both of
   their dependencies are present.
 
 ## 2. What each addon owns
@@ -712,7 +712,7 @@ Design points:
   either catches `LockError` (fixed message "Your previous check-in is still being processed")
   or takes a waiting `SELECT ... FOR UPDATE`. The explicit `action` makes a repeated tap
   harmless either way.
-- Rejections are not stored in releases 1.0 to 1.2 (privacy, constitution VII); spec 004 records the
+- Rejections are not stored in releases 1.0 to 3.0 (privacy, constitution VII); spec 004 records the
   decision.
 
 ### 5.3 Time off request (spec 005)
@@ -846,7 +846,7 @@ Mobile-first, one column on phones, centred and wider on desktop:
 │ 12.5 days          │ 2                   │  (_hpe_dashboard_cards)
 ├────────────────────┴─────────────────────┤
 │ Attendance                               │  a last odd card takes the full row
-│ Checked in since 08:57                   │  (no card for assets in release 1.1: a
+│ Checked in since 08:57                   │  (no card for assets in release 2.0: a
 ├────────────┬─────────────┬───────────────┤   number on the tile, G-GEN-018)
 │ My Contract│ My Department│ My Profile    │  3-column grid of service tiles
 ├────────────┼─────────────┼───────────────┤  (_hpe_service_tiles): icon + label
@@ -860,11 +860,11 @@ Mobile-first, one column on phones, centred and wider on desktop:
 
 - The look (colours, sizes, card tones) is in `docs/design/design-guide.md`.
 - Cards: `row g-2` with `col-6` per card; tiles: `row g-2` with `col-4` per tile (three columns
-  also on phones, icon above label; from release 1.1 two columns below 768 px, label beside the icon).
+  also on phones, icon above label; from release 2.0 two columns below 768 px, label beside the icon).
   Logical spacing classes only.
-- The mockup's "documents" counter needs the Enterprise Documents app; releases 1.0 to 1.2 show
-  three cards (gap G-GEN-014), and from release 1.1 the "My Assets" tile has the number of assets as
-  its badge (G-GEN-018). Release 1.2 adds "Requests to correct" on the days it is needed (spec 015).
+- The mockup's "documents" counter needs the Enterprise Documents app; releases 1.0 to 3.0 show
+  three cards (gap G-GEN-014), and from release 2.0 the "My Assets" tile has the number of assets as
+  its badge (G-GEN-018). Release 3.0 adds "Requests to correct" on the days it is needed (spec 015).
 
 | Tile | `key` | URL | Addon | Spec | Release | Icon (default) | Sequence |
 |---|---|---|---|---|---|---|---|
@@ -873,12 +873,12 @@ Mobile-first, one column on phones, centred and wider on desktop:
 | My Profile | `profile` | `/my/ess/profile` | `hr_portal_eg` | 003 | 1.0 | `fa-user` | 30 |
 | Attendance | `attendance` | `/my/ess/attendance` | `hr_portal_eg_attendance` | 004 | 1.0 | `fa-clock-o` | 40 |
 | Time Off | `time_off` | `/my/ess/time-off` | `hr_portal_eg_leave` | 005 | 1.0 | `fa-calendar` | 50 |
-| My Assets | `equipment` | `/my/ess/equipment` | `hr_portal_eg_equipment` | 010 | 1.1 | `fa-laptop` | 60 |
-| Expenses | `expenses` | `/my/ess/expenses` | `hr_portal_eg_expense` | 009 | 1.1 | `fa-money` | 70 |
-| Maintenance | `maintenance` | `/my/ess/maintenance` | `hr_portal_eg_equipment` | 010 | 1.1 | `fa-wrench` | 80 |
-| My Requests | `requests` | `/my/ess/requests` | `hr_portal_eg` | 007 | 1.1 | `fa-list-alt` | 90 |
-| HR Requests | `catalog` | `/my/ess/catalog` | `hr_portal_eg_request` | 013 | 1.2 | `fa-th-large` | 100 |
-| Overtime | `overtime` | overtime request type page under `/my/ess/catalog` | `hr_portal_eg_request_attendance` | 016 | 1.2 | `fa-hourglass-half` | 110 |
+| My Assets | `equipment` | `/my/ess/equipment` | `hr_portal_eg_equipment` | 010 | 2.0 | `fa-laptop` | 60 |
+| Expenses | `expenses` | `/my/ess/expenses` | `hr_portal_eg_expense` | 009 | 2.0 | `fa-money` | 70 |
+| Maintenance | `maintenance` | `/my/ess/maintenance` | `hr_portal_eg_equipment` | 010 | 2.0 | `fa-wrench` | 80 |
+| My Requests | `requests` | `/my/ess/requests` | `hr_portal_eg` | 007 | 2.0 | `fa-list-alt` | 90 |
+| HR Requests | `catalog` | `/my/ess/catalog` | `hr_portal_eg_request` | 013 | 3.0 | `fa-th-large` | 100 |
+| Overtime | `overtime` | overtime request type page under `/my/ess/catalog` | `hr_portal_eg_request_attendance` | 016 | 3.0 | `fa-hourglass-half` | 110 |
 
 | Card | `key` | Addon | Spec | Release | Value |
 |---|---|---|---|---|---|
@@ -896,7 +896,7 @@ G-GEN-015).
   the one in `env.company`; in portal pages this is the user's main company
   (`res.users.company_id`), because portal requests carry no `allowed_company_ids` context.
 - A user with employees in two companies (for example an internal user who also uses the portal)
-  sees only the employee of their main company in releases 1.0 to 1.2. A company selector is gap
+  sees only the employee of their main company in releases 1.0 to 3.0. A company selector is gap
   G-GEN-005.
 - Every new model has `company_id` (required, default `env.company`) and a global multi-company
   record rule `[('company_id', 'in', company_ids)]`; native models keep their native

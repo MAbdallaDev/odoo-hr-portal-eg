@@ -1,9 +1,9 @@
 # Roadmap
 
-Release 1.0 is built. Releases 1.1 and 1.2 are partly specified (state of each spec: [README.md](README.md#specifications)).
+Release 1.0 is built. Releases 2.0 and 3.0 are partly specified (state of each spec: [README.md](README.md#specifications)).
 The later ideas are an outline only. All of it runs on Odoo Community, except where section 4 says so.
 
-## 1. Releases 1.0 to 1.2
+## 1. Releases 1.0 to 3.0
 
 ### Release 1.0
 
@@ -21,7 +21,7 @@ The later ideas are an outline only. All of it runs on Odoo Community, except wh
 Outcome: a portal employee checks in and out inside a geofence, requests and follows time off,
 sees profile and contract summary, on a mobile-first dashboard in English and Arabic.
 
-### Release 1.1
+### Release 2.0
 
 | Spec | Title | Addon(s) | Depends on |
 |---|---|---|---|
@@ -29,12 +29,12 @@ sees profile and contract summary, on a mobile-first dashboard in English and Ar
 | 008 | Employee-visible conversation with HR | `hr_portal_eg` + source addons | 002, 005, 007 |
 | 009 | Expenses | `hr_portal_eg_expense` | 007, 008 |
 | 010 | Equipment, custody acknowledgement, maintenance requests | `hr_portal_eg_equipment` | 007, 008 |
-| 011 | Release 1.1 | all addons of 1.0 and 1.1 | 009, 010 |
+| 011 | Release 2.0 | all addons of 1.0 and 2.0 | 009, 010 |
 
 Outcome: one list of everything the employee asked for, a safe conversation with HR on each
 item, expenses with receipts, custody and repairs.
 
-### Release 1.2
+### Release 3.0
 
 | Spec | Title | Addon(s) | Depends on |
 |---|---|---|---|
@@ -43,7 +43,7 @@ item, expenses with receipts, custody and repairs.
 | 014 | Multi-level approval engine | `hr_portal_eg_request` | 013 |
 | 015 | Fulfilment, tracking, conversation for catalog requests | `hr_portal_eg_request` | 014, 008 |
 | 016 | Attendance correction and overtime request types (overtime also before the work: note of 2026-12-26 in the spec) | `hr_portal_eg_request_attendance` | 015, 004 |
-| 017 | Borrow item request type, release 1.2 | `hr_portal_eg_request_equipment` | 015, 010, 016 |
+| 017 | Borrow item request type, release 3.0 | `hr_portal_eg_request_equipment` | 015, 010, 016 |
 
 Outcome: HR configures request types with a fixed field set, ordered approval steps and an
 optional fulfilment team, without Enterprise Approvals.
@@ -67,9 +67,9 @@ flowchart LR
     s008 --> s009
     s007 --> s010[010 equipment and maintenance]
     s008 --> s010
-    s009 --> s011[011 release 1.1]
+    s009 --> s011[011 release 2.0]
     s010 --> s011
-    s011 -. release 1.1 .-> s012
+    s011 -. release 2.0 .-> s012
     s002 --> s012[012 request types]
     s012 --> s013[013 submission]
     s007 --> s013
@@ -78,7 +78,7 @@ flowchart LR
     s008 --> s015
     s015 --> s016[016 attendance correction, overtime]
     s004 --> s016
-    s015 --> s017[017 borrow item, release 1.2]
+    s015 --> s017[017 borrow item, release 3.0]
     s010 --> s017
     s016 --> s017
 ```
@@ -97,13 +97,13 @@ done.
 |---|---|---|
 | M1: foundation green | Spec 001 done | `make setup`, `make test`, `make lint`, `make demo` work; CI green on an empty-but-installable suite |
 | M2: release 1.0 | Specs 002-006, 018, 019 | Implementation-guide §6.4; tag `v1.0.0` |
-| M3: release 1.1 | Specs 007-011 | Same; tag `v1.1.0` |
-| M4: release 1.2 | Specs 012-017 | Same; tag `v1.2.0` |
+| M3: release 2.0 | Specs 007-011 | Same; tag `v2.0.0` |
+| M4: release 3.0 | Specs 012-017 | Same; tag `v3.0.0` |
 | Apps Store | A free listing | Planned |
 
 ## 4. The later ideas (future, not specified)
 
-These are ideas, **not specified yet** (gap G-GEN-010). Releases 1.0 to 1.2 never depend on them: a later addon may
+These are ideas, **not specified yet** (gap G-GEN-010). Releases 1.0 to 3.0 never depend on them: a later addon may
 depend on the addons of these releases, never the other way round.
 
 ### Enterprise integrations
@@ -113,7 +113,7 @@ depend on the addons of these releases, never the other way round.
 | Payslips on the portal (list and PDF of the employee's own payslips) | Odoo Enterprise `hr_payroll`; the PDF must check owner and state in the report code (S-10) |
 | Employee documents (a card "documents") | Enterprise `documents` (and `documents_hr`) |
 | Signing documents from the portal | Enterprise `sign` |
-| Optional bridge from the request catalog to the Enterprise Approvals app | Enterprise `approvals`; the native catalog of release 1.2 stays the default |
+| Optional bridge from the request catalog to the Enterprise Approvals app | Enterprise `approvals`; the native catalog of release 3.0 stays the default |
 | Licensing check | Enterprise counts employees not linked to an internal user as "Light Users"; the company must accept the cost |
 
 Requirements: Odoo.sh project (or Enterprise on-premise), a version 19 development branch,
@@ -125,7 +125,7 @@ Enterprise-dependent addons.
 | Feature | Needs |
 |---|---|
 | Install on phone (web app manifest, icons, offline page) and the bottom navigation bar | HTTPS on a real domain; testing on real devices |
-| Automatic check-in when arriving at a work location | Background location is against the privacy principle of releases 1.0 to 1.2; needs explicit consent design, legal review and a native wrapper or a browser capability that does not exist today |
+| Automatic check-in when arriving at a work location | Background location is against the privacy principle of releases 1.0 to 3.0; needs explicit consent design, legal review and a native wrapper or a browser capability that does not exist today |
 | Forgotten check-out safeguard | Odoo 19 already offers automatic check-out (`res.company.auto_check_out`); decide whether more is needed (G-GEN-016) |
 | Notifications (push or WhatsApp/SMS) | A push service or a messaging provider, HTTPS, consent |
 

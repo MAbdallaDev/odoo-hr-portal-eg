@@ -56,7 +56,7 @@ hr_portal_eg/
   controllers/__init__.py  controllers/portal.py
   tools/__init__.py  tools/validation.py
   views/portal_templates.xml
-  static/src/scss/hpe_portal.scss  static/description/icon.png (placeholder from the sister project)
+  static/src/scss/hpe_portal.scss  static/description/icon.png (placeholder)
   data/hpe_demo_companies.xml  data/hpe_demo_users.xml  data/hpe_demo_employees.xml
   tests/__init__.py  tests/common.py  tests/test_groups.py  tests/test_portal_employee.py
   tests/test_validation.py  tests/test_portal_controller.py  tests/test_demo_data.py
@@ -124,14 +124,13 @@ breadcrumbs because `portal.portal_breadcrumbs` hard-codes `page_name` checks (`
 
 ### Tooling adaptation table
 
-| File | Change from sister project |
+| File | Change from the earlier project |
 |---|---|
 | `Makefile` | variables `ADDONS = hr_portal_eg hr_portal_eg_attendance hr_portal_eg_leave`, port 8020, DB names, `venv` |
 | `odoo.conf.example` | `addons_path`, `db_user = odoo19_hr_portal`, `http_port = 8020`; no `db_password` line (`False` logs a warning in Odoo 19 and fails the log check) |
 | `.pre-commit-config.yaml` | same hooks; excludes `odoo-src/` |
-| `scripts/check_odoo_log.sh` | same logic; the addon name is hard-coded in the sister script, so take the tested addons from `ADDON` / `ADDONS` |
+| `scripts/check_odoo_log.sh` | same logic; the addon name is hard-coded in the earlier script, so take the tested addons from `ADDON` / `ADDONS` |
 | `docker/docker-compose.ci.yml` | stack name, image name, database and addon list; same pinned images |
-| `scripts/check_us_tests.sh` | not copied (it reads the sister project's business document); remove its hook too |
 | `scripts/release_apps.sh` | module list of three addons |
 | `.github/workflows/ci.yml` | job `test` with Postgres 16 service, installs the three addons, runs `check_odoo_log.sh` |
 

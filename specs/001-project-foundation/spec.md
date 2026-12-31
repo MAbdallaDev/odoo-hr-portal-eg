@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-09
 
-**Status**: Draft
+**Status**: Built
 
 **Input**: User description: "Release 1.0, spec 001 of the HR Self-Service Portal: create the repository
 tooling (Makefile, odoo.conf.example, pre-commit, CI, log checker, release script), the three
@@ -249,7 +249,7 @@ available), and `make coverage` reports per addon.
 - Granting and revoking portal access, the `/my/ess` tile grid, the `/my` card, the settings app,
   backend menus (spec 002).
 - Profile and contract pages (003), attendance (004), time off (005), translations and release (006).
-- Models of releases 1.1 and 1.2, the chatter mixin, the My Requests framework.
+- Models of releases 2.0 and 3.0, the chatter mixin, the My Requests framework.
 
 ## Related gaps
 

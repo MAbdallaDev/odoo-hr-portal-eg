@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-09
 
-**Status**: Implemented, quickstart pending (T029)
+**Status**: Built
 
 **Input**: User description: "Time off on the employee portal (addon `hr_portal_eg_leave`): a
 `/my/ess/time-off` page with the employee's balances and requests, a request form with a

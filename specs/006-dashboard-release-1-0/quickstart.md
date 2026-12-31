@@ -88,7 +88,7 @@ DRY_RUN=1 make release-apps                              # prints the Apps Store
 1. Log in as `sara.customer` / `demo`. `/my` has no Employee Self-Service entry. Open `/my/ess` directly: you are redirected to
    `/my` with the "no access" notice. Open `/my/ess/time-off` and `/my/ess/attendance`: same redirect.
 
-### 2.8 Omar Nabil (portal user without portal access, release 1.2 persona)
+### 2.8 Omar Nabil (portal user without portal access, release 3.0 persona)
 
 1. The demo gives Omar the group but not the flag "Employee Portal Access" (G-L1-020). Log in as `omar` / `demo`: `/my/ess`
    redirects to `/my` with the "no access" notice. Nothing else is tested for this persona in release 1.0.

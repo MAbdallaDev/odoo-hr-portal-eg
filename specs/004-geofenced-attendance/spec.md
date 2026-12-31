@@ -311,7 +311,7 @@ remain.
 ## Out of Scope
 
 - Kiosk mode, badge or PIN check-in (native `hr_attendance`).
-- Attendance correction and overtime requests (spec 016, release 1.2).
+- Attendance correction and overtime requests (spec 016, release 3.0).
 - Automatic check-in, background location, forgotten check-out reminders (later).
 - Storing refused attempts or an audit trail of locations (gap G-L1-043).
 - Map display inside the portal page; backend uses a plain map link.

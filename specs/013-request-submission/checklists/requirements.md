@@ -35,6 +35,6 @@
   spec because the brief and the user description fix them; they are user-visible, not
   implementation choices.
 - The exact user messages are part of the requirements (brief §6 rule 12: fixed messages).
-- Decisions taken without the user: G-L3-009 (request files outside chatter), G-L3-010 (numbering
+- Defaults chosen, open for change: G-L3-009 (request files outside chatter), G-L3-010 (numbering
   at creation), G-L3-018 (double click), G-L3-019 (on-behalf requests), G-L3-022 (`parse_int`
   signature).

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-09
 
-**Status**: Implemented, manual checks pending (T034, T035)
+**Status**: Built; pictures and tag left
 
 **Input**: User description: "Release 1.0 of odoo-hr-portal-eg, last spec: summary cards on
 the Employee Self-Service dashboard (attendance today, annual leave balance, pending time off),
@@ -144,7 +144,7 @@ CHANGELOG and the tag.
   (`employee._get_tz()`), ending in UTC.
 - Employee without any tile (impossible with the core installed, but tested): the dashboard shows
   an empty state, never an empty grid.
-- A release 1.1 or 1.2 addon is not installed: its tile and card never appear; nothing checks whether it
+- A release 2.0 or 3.0 addon is not installed: its tile and card never appear; nothing checks whether it
   is installed.
 - Arabic not loaded on the database: pages fall back to English without error.
 - An Interaction string missing from `ar.po`: the English text is shown (no crash, test flags it).
@@ -274,7 +274,7 @@ CHANGELOG and the tag.
 
 ## Out of Scope
 
-- The release 1.1 cards and tiles (assets in custody, expenses, maintenance, My Requests) and the release 1.2
+- The release 2.0 cards and tiles (assets in custody, expenses, maintenance, My Requests) and the release 3.0
   tiles; they come with their specs.
 - A company switcher on the portal (G-GEN-005), a documents counter (G-GEN-014).
 - Bottom navigation bar, installable app, push notifications (later).
@@ -289,4 +289,4 @@ review by a native speaker), G-L1-086 (screenshot and GIF tooling), G-L1-087 (ve
 release), G-L1-089 (performance budget of the
 dashboard). See [docs/gaps/L1.md](../../docs/gaps/L1.md). Gaps found while completing the documents:
 G-L1-101, G-L1-107 to G-L1-110 and G-L1-127 (`DRY_RUN` of the release script) in [docs/gaps/L1-part2.md](../../docs/gaps/L1-part2.md).
-Found in the review, open for release 1.1: G-L1-128 (link rule), G-L1-129 (hook without a list) and G-L1-130 (card without a work location).
+Found in the review, open for release 2.0: G-L1-128 (link rule), G-L1-129 (hook without a list) and G-L1-130 (card without a work location).

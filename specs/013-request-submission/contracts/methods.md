@@ -108,7 +108,7 @@ the allow-list of the form (never `**kw`); `uploaded_files` is a list of validat
 
 ### `_hpe_behaviour_parse(self, request_type, employee, post, for_submit)` (`@api.model`)
 
-- Hook of the shared contract (design §4). Core: returns `{}`. Bridges (016, 017) override, call
+- Hook of the shared contract. Core: returns `{}`. Bridges (016, 017) override, call
   `super()`, return extra vals. Declared here, used by `_hpe_parse_portal_values`.
 
 ## 3. Attachments
@@ -147,7 +147,7 @@ the allow-list of the form (never `**kw`); `uploaded_files` is a list of validat
   6. `return True`.
 - **Callers**: `_hpe_portal_create`, `_hpe_portal_update`, controller route `hpe_request_submit`.
 - **Spec 014** overrides step 5 only by redefining `_hpe_start_approval()`; the method order above
-  must not change (design §4 lists `_hpe_submit` as "013 entry, 014 engine").
+  must not change (`_hpe_submit`: the entry is in 013, the engine in 014).
 
 ### `_hpe_start_approval(self)`
 

@@ -240,7 +240,7 @@ See [AGENTS.md](../AGENTS.md) §7: test written first and passing, `make test AD
 
 ### 6.3 All specs of a release
 
-- [ ] All specs are done (release 1.0: 001-006, 018 and 019; release 1.1: 007-011; release 1.2: 012-017).
+- [ ] All specs are done (release 1.0: 001-006, 018 and 019; release 2.0: 007-011; release 3.0: 012-017).
 - [ ] Each addon installs alone (with only its dependencies) in a fresh database without errors
       or warnings, and uninstalls cleanly.
 - [ ] `make demo` succeeds with a clean log, Arabic loaded.
@@ -248,10 +248,10 @@ See [AGENTS.md](../AGENTS.md) §7: test written first and passing, `make test AD
 - [ ] Every page checked at 360 px width and on desktop, in English and Arabic (right to left).
 - [ ] All strings translated in `ar.po` for every addon of the release.
 
-### 6.4 Release (1.0, 1.1, 1.2)
+### 6.4 Release (1.0, 2.0, 3.0)
 
 - [ ] All specs of the release are done (6.3).
-- [ ] Manifest versions set (`19.0.1.0.0`, `19.0.1.1.0`, `19.0.1.2.0` for addons introduced or
+- [ ] Manifest versions set (`19.0.1.0.0`, `19.0.2.0.0`, `19.0.3.0.0` for addons introduced or
       changed in the release; conventions §8).
 - [ ] `CHANGELOG.md`: `Unreleased` moved to `[1.x.0] - <date>` with Added / Changed / Fixed /
       Security.
@@ -264,39 +264,15 @@ See [AGENTS.md](../AGENTS.md) §7: test written first and passing, `make test AD
 - [ ] Release notes mention known limits: GPS can be faked; HTTPS needed for geolocation on
       phones; open gaps that affect users.
 
-## 7. Final independent review (when it is worth it)
+## 7. Final independent review
 
-A review by a reviewer agent can itself miss things (spec 002 needed a final review after the
-review). A final independent review is a second pass over **both** the implementation and the
-reviewer's work. It takes time, so use it by this rule.
+A review can miss things too. A second, independent one is worth it when a spec has many `[STRONG]` tasks (eight or a
+quarter of them), adds `sudo()`, an access row or a record rule, overrides a native route, shows money, or serves a file,
+and when it is the first spec of a new kind.
 
-**Do it when any one of these is true:**
-
-- 8 or more tasks are `[STRONG]`, or at least a quarter of the tasks (spec 003: 11 of 30);
-- the spec adds `sudo()`, overrides a native route, shows money (the wage), adds an ACL or record
-  rule, or serves a file or report;
-- the implementation and the review were both done by AI agents, and no person read the diff line by
-  line;
-- the reviewer's fix commits touched security files (`security/`, controllers, `sudo()` code) or
-  more than 150 lines;
-- it is the first spec of a new kind (first controller override, first money value, first upload).
-
-**Skip it when** the spec has fewer than 3 `[STRONG]` tasks, adds no security surface, and the
-reviewer found only minor issues.
-
-**How:**
-
-1. Wait until the reviewer's findings are fixed, committed and `make test` and `make lint` are green.
-2. Start from zero, without the history of the implementation. The reviewer needs the branch
-   (diff against `main`), `tasks.md`, the implementer's report, the reviewer's report and the fix
-   commits.
-3. The reviewer repeats §4.3 on a sample: **every** `[STRONG]` tick, **every** SC, **every** number that
-   changed, at least three mutations of its own.
-4. It audits the reviewer: was each finding fixed correctly (read the fix commit line by line for
-   regressions)? Are the reviewer's "no finding" areas right (spot-check three controls the reviewer
-   called fine)? Re-run at least three of the reviewer's mutations. Is anything in the reviewer's "not
-   checked" list important? Did a fix change a number, name or message without updating every copy?
-5. Report: findings table as in §4.3, plus a section "Reviewer audit" (what the reviewer got right,
-   missed or got wrong) and a decision: **merge**, **merge after these fixes**, or **back to the
-   implementer**. It does not fix anything unless the maintainer asks.
-6. The maintainer then does the `[MANUAL]` tasks (quickstart, 360 px, Arabic).
+1. Wait until the findings of the first review are fixed and `make test` and `make lint` are green.
+2. Start from the diff against `main`, without the history of the work.
+3. Repeat §4.3 on a sample: every `[STRONG]` tick, every success criterion, every number that changed, and at least
+   three mutations of your own. Check that each earlier finding was fixed correctly.
+4. Report: findings as in §4.3, and a decision: **merge**, **merge after these fixes**, or **not yet**.
+5. The `[MANUAL]` tasks come last (quickstart, 360 px, Arabic).

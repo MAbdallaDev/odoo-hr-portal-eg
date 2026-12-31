@@ -67,8 +67,8 @@ The setup of a development computer is in [docs/dev-environment.md](docs/dev-env
 
 | Release | What it adds | State |
 |---|---|---|
-| 1.1 | My Requests (one list of everything), a conversation with HR on each request, expenses, equipment in custody and maintenance | partly specified |
-| 1.2 | A catalog of request types that HR configures, with approval in several steps; attendance correction, overtime, borrowing equipment | partly specified |
+| 2.0 | My Requests (one list of everything), a conversation with HR on each request, expenses, equipment in custody and maintenance | partly specified |
+| 3.0 | A catalog of request types that HR configures, with approval in several steps; attendance correction, overtime, borrowing equipment | partly specified |
 | Apps Store | A free listing | planned |
 
 More in [docs/roadmap.md](docs/roadmap.md).
@@ -109,8 +109,8 @@ specification, then small tasks, each with its test. Rules for AI coding agents 
 
 - **الموجود دلوقتي (إصدار 1.0):** الصفحة الرئيسية، والحضور والانصراف بالموقع، وطلب الإجازات والأذونات
   بالأرصدة، والعقد وملف PDF، والملف الشخصي والقسم، ووضع داكن.
-- **المخطط:** إصدار 1.1 فيه كل الطلبات في مكان واحد والمحادثة مع الـ HR والمصروفات والعُهد والصيانة،
-  وإصدار 1.2 فيه كتالوج طلبات بموافقات على أكتر من مرحلة، وتصحيح الحضور، والأوفر تايم.
+- **المخطط:** إصدار 2.0 فيه كل الطلبات في مكان واحد والمحادثة مع الـ HR والمصروفات والعُهد والصيانة،
+  وإصدار 3.0 فيه كتالوج طلبات بموافقات على أكتر من مرحلة، وتصحيح الحضور، والأوفر تايم.
 - **التثبيت:** نزّل المستودع، وضيفه في `addons_path`، وثبّت `hr_portal_eg_suite`، وبعدها افتح الموظف
   ودوس **Grant Portal Access**.
 - **الأمان:** حساب البوابة مالوش أي صلاحية على جداول الـ HR، والموظف بيشوف بياناته هو بس.

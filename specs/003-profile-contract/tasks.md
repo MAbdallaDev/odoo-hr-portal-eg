@@ -7,7 +7,7 @@
 `HpeHttpCommon`, `HpeAccessMixin`, demo personas).
 
 Format: `- [ ] T001 [P] [US1] Description with exact file path`. `[P]` = can run in parallel with other `[P]` tasks (different
-files). `[STRONG]` = touches `sudo()`, security exposure, record access or the wage: implement or review with a strong model.
+files). `[STRONG]` = touches `sudo()`, security exposure, record access or the wage: needs a careful second review.
 Every task: write the test first, see it fail for the right reason, implement, run the `Test:` command, then
 `make test ADDON=hr_portal_eg` and `make lint`. Test command pattern:
 `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:<Class>[.<method>]`. Test classes are

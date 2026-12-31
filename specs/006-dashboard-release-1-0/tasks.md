@@ -5,7 +5,7 @@
 **Prerequisites**: specs 001 to 005 are implemented and merged (they are on `main` since 2026-12-24).
 
 Format: `- [ ] T001 [P] [US1] Description with exact file path`. `[P]` = can run in parallel with other `[P]` tasks (different
-files). `[STRONG]` = security, `sudo()`, access or the release script: implement or review with a strong model. `[MANUAL]` = needs
+files). `[STRONG]` = security, `sudo()`, access or the release script: needs a careful second review. `[MANUAL]` = needs
 a person. Every task: write the test first, see it fail for the right reason, implement, run the `Test:` command, then
 `make test ADDON=<addon>` and `make lint`. Test command pattern:
 `make test ADDON=<addon> TEST_TAGS=/<addon>:<Class>[.<method>]`. Test classes are `@tagged("post_install", "-at_install")`;
@@ -374,7 +374,7 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   Evidence: `make reinstall-check` -> three clean logs, `check_reinstall: OK`, exit 0, 61 s, database dropped. Must fail, and
   did (exit 1): `ADDONS="hr_portal_eg hr_portal_xx" scripts/check_reinstall.sh hrp_reinstall_wrong` (invalid module name in the
   log); a copy that does not uninstall the core addon ("left after the uninstall: hr_portal_eg.model_res_company, ..."); the
-  databases `hrp_dev`, `hrp_demo` and one of another project (refused before anything is dropped) (2026-12-25).
+  databases `hrp_dev`, `hrp_demo` and one with another name (refused before anything is dropped) (2026-12-25).
 - [X] T021 [P] [US4] `scripts/make_addon_images.py` (Pillow is in `venv`): `static/description/icon.png` (128 x 128) for the attendance and
   leave addons in the style of the existing core icon (white symbol on the same purple; a pin and a calendar), and
   `static/description/cover.png` (1200 x 630, title and subtitle) for all three. The core icon exists: do not overwrite it. Run it once and

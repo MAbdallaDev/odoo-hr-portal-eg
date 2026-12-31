@@ -1,6 +1,6 @@
-# Feature Specification: Borrow item request type and release 1.2
+# Feature Specification: Borrow item request type and release 3.0
 
-**Feature Branch**: `017-borrow-items-release-1-2`
+**Feature Branch**: `017-borrow-items-release-3-0`
 
 **Created**: 2026-12-08
 
@@ -10,12 +10,12 @@
 through the request catalog. The request goes through approval and fulfilment (specs 012-015). When the
 fulfilment team hands the item over, the item is assigned to the employee in the native equipment
 records with an expected return date. The employee can ask to return it from the portal, the team
-confirms the return in the backend, and a daily reminder warns about overdue items. Then release 1.2:
-Arabic translations, demo data, an upgrade test from 1.1, documentation, screenshots, changelog and the
-`v1.2.0` tag."
+confirms the return in the backend, and a daily reminder warns about overdue items. Then release 3.0:
+Arabic translations, demo data, an upgrade test from 2.0, documentation, screenshots, changelog and the
+`v3.0.0` tag."
 
 Addon: `hr_portal_eg_request_equipment` (auto-install bridge of `hr_portal_eg_request` and
-`hr_portal_eg_equipment`). The release part touches every addon of release 1.2 and the repository root.
+`hr_portal_eg_equipment`). The release part touches every addon of release 3.0 and the repository root.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -168,11 +168,11 @@ item field visible, or without a fulfilment team.
 
 ---
 
-### User Story 6 - Release 1.2 (Priority: P1)
+### User Story 6 - Release 3.0 (Priority: P1)
 
-The author publishes release 1.2: all release 1.2 strings exist in Arabic, the demo database shows the whole
-catalog, an existing 1.1 installation upgrades without data loss, the documentation and screenshots are
-current, the changelog is written, the tag `v1.2.0` exists. Publishing to the Odoo Apps Store happens only
+The author publishes release 3.0: all release 3.0 strings exist in Arabic, the demo database shows the whole
+catalog, an existing 2.0 installation upgrades without data loss, the documentation and screenshots are
+current, the changelog is written, the tag `v3.0.0` exists. Publishing to the Odoo Apps Store happens only
 when the author approves it.
 
 **Why this priority**: a release that cannot be installed, upgraded or understood is not a release.
@@ -181,14 +181,14 @@ when the author approves it.
 
 **Acceptance Scenarios**:
 
-1. **Given** a database with release 1.1 installed and data entered, **When** the 1.2 code is deployed
-   and the database is upgraded and the release 1.2 addons installed, **Then** no error or warning appears and
-   the 1.1 data is unchanged (counts and key values asserted by `make upgrade-test`).
-2. **Given** the Arabic language loaded, **When** every release 1.2 portal page and backend form is opened,
+1. **Given** a database with release 2.0 installed and data entered, **When** the 3.0 code is deployed
+   and the database is upgraded and the release 3.0 addons installed, **Then** no error or warning appears and
+   the 2.0 data is unchanged (counts and key values asserted by `make upgrade-test`).
+2. **Given** the Arabic language loaded, **When** every release 3.0 portal page and backend form is opened,
    **Then** no English string remains except proper names, and the layout is right to left.
 3. **Given** a clean clone, **When** `make demo` runs, **Then** it ends with a clean log and the quickstart
    of specs 012-017 can be followed with the demo personas.
-4. **Given** the release is ready, **When** the tag `v1.2.0` is created, **Then** it points at a commit
+4. **Given** the release is ready, **When** the tag `v3.0.0` is created, **Then** it points at a commit
    where `make lint`, `make test` and `make coverage` (at least 90 % per addon) are green.
 5. **Given** no explicit approval from the author, **When** the release tasks are done, **Then** nothing
    is pushed to or scanned by the Odoo Apps Store.
@@ -248,9 +248,9 @@ when the author approves it.
 - **FR-013**: The type configuration MUST be validated: active borrow types need at least one category, a
   required date range, a hidden generic item field and a fulfilment team.
 - **FR-014**: Uninstalling the addon MUST NOT delete requests; borrow types fall back to "Generic".
-- **FR-015**: Release 1.2 MUST deliver: Arabic translations of the three release 1.2 addons, completed demo
-  data, an automated upgrade test from tag `v1.1.0`, updated documentation, screenshots, changelog, version
-  bumps, the tag `v1.2.0`, and a documented Apps Store procedure that is executed only with the author's
+- **FR-015**: Release 3.0 MUST deliver: Arabic translations of the three release 3.0 addons, completed demo
+  data, an automated upgrade test from tag `v2.0.0`, updated documentation, screenshots, changelog, version
+  bumps, the tag `v3.0.0`, and a documented Apps Store procedure that is executed only with the author's
   written approval.
 
 ### Key Entities
@@ -273,10 +273,10 @@ when the author approves it.
   fixed message (automated concurrency test with two cursors).
 - **SC-004**: With 250 overdue items, the cron finishes with all items reminded and at most 100 records
   per transaction.
-- **SC-005**: The upgrade test from `v1.1.0` shows 0 differences in the asserted 1.1 data.
-- **SC-006**: Coverage of each release 1.2 addon is at least 90 %, `make lint` is clean, CI is green on the
+- **SC-005**: The upgrade test from `v2.0.0` shows 0 differences in the asserted 2.0 data.
+- **SC-006**: Coverage of each release 3.0 addon is at least 90 %, `make lint` is clean, CI is green on the
   release commit.
-- **SC-007**: 100 % of the release 1.2 strings have an Arabic translation (checked by a script that counts
+- **SC-007**: 100 % of the release 3.0 strings have an Arabic translation (checked by a script that counts
   empty `msgstr`).
 
 ## Assumptions
@@ -294,7 +294,7 @@ when the author approves it.
 - The reminder interval (3 days) and batch size (100) are constants (G-L3-046).
 - Templates of spec 013/015 expose the placeholders and variables named in `contracts/routes.md`
   (G-L3-045).
-- Release 1.2 upgrades from 1.1 only; release 1.2 addons are new, so the upgrade test installs them on a 1.1
+- Release 3.0 upgrades from 2.0 only; release 3.0 addons are new, so the upgrade test installs them on a 2.0
   database (G-L3-049).
 
 ## Out of Scope

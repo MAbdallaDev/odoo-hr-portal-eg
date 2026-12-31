@@ -14,13 +14,12 @@ contracts/methods.md, quickstart.md. Release 1.0 (001-006) merged.
 implement. All test classes are decorated `@tagged('post_install', '-at_install')`.
 
 **Organization**: grouped by user story. `[P]` = can run in parallel (different files, no
-dependency). `[STRONG]` = security-sensitive (sudo, ownership); implement or review with a strong
-model.
+dependency). `[STRONG]` = security-sensitive (sudo, ownership); needs a careful second review.
 
 **Commands**: `make test ADDON=<addon> TEST_TAGS=/<addon>:<Class>[.<method>]` (spec 001). Example:
 `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestHpeRequestsFilter`.
 
-## Phase 1: Setup (shared release 1.1 test fixtures)
+## Phase 1: Setup (shared release 2.0 test fixtures)
 
 - [ ] T001 Create `addons/hr_portal_eg/tests/common_l2.py` with class `HpeL2Fixtures` (plain mixin, no base class) and classmethod `_hpe_setup_l2_fixtures(cls)` that creates, using `odoo.tests.common.new_test_user` and the password constant `HPE_TEST_PASSWORD = 'hpe-Test-2026!'`: company `cls.company_eg = cls.env.company`; `cls.company_ksa` (`res.company`, name "HPE Test KSA", currency `base.SAR`); department `cls.dept_sales` ("HPE Sales", company EG); users `cls.user_karim` (groups `base.group_user`), `cls.user_hala` (groups `base.group_user,hr_portal_eg.group_hpe_officer`), `cls.user_mona`, `cls.user_youssef` (groups `base.group_portal,hr_portal_eg.group_hpe_employee`), `cls.user_ahmed` (same groups, `company_id`/`company_ids` = KSA), `cls.user_sara` (groups `base.group_portal` only); logins `hpe_karim`, `hpe_hala`, `hpe_mona`, `hpe_youssef`, `hpe_ahmed`, `hpe_sara`; employees `cls.emp_karim` (user karim, dept sales), `cls.emp_mona` (user mona, `parent_id` karim, dept sales, `tz='Africa/Cairo'`, `hpe_portal_enabled=True`), `cls.emp_youssef` (same pattern), `cls.emp_ahmed` (user ahmed, company KSA, `hpe_portal_enabled=True`). Add `tests/__init__.py` import of nothing for this file (it is a helper, not a test module). Also add a test class `TestHpeL2Fixtures(TransactionCase, HpeL2Fixtures)` in `addons/hr_portal_eg/tests/test_requests_filter.py` (created here) with `setUpClass` calling `super()` then `cls._hpe_setup_l2_fixtures()`.
   Test: `TestHpeL2Fixtures.test_fixtures_resolve_portal_employee` asserts `self.env['hr.employee'].with_user(self.user_mona)._hpe_get_portal_employee() == self.emp_mona` and `... .with_user(self.user_sara)._hpe_get_portal_employee()` is empty. Command: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestHpeL2Fixtures`.

@@ -20,7 +20,7 @@ enough. Approvers (managers, HR, finance, IT) are internal users and work in the
 1. A public, self-built, production-quality addon suite, free under LGPL-3.
 2. Usable by a real company: Odoo's own records, approvals and reports, with a portal on top.
 
-### Non-goals (for releases 1.0 to 1.2)
+### Non-goals (for releases 1.0 to 3.0)
 
 - Anything that needs Odoo Enterprise (Payroll, Approvals app, Documents, Sign, Helpdesk).
 - Payroll calculations, salary deductions, work entries.
@@ -41,13 +41,13 @@ enough. Approvers (managers, HR, finance, IT) are internal users and work in the
 
 ## 2. Releases and specs
 
-Releases 1.0 to 1.2 form one **independent project** that runs on Community.
+Releases 1.0 to 3.0 form one **independent project** that runs on Community.
 
 | Release | Specs |
 |---|---|
 | 1.0 | 001-006, 018, 019 |
-| 1.1 | 007-011 |
-| 1.2 | 012-017 |
+| 2.0 | 007-011 |
+| 3.0 | 012-017 |
 
 | Spec | Title | Addon(s) |
 |---|---|---|
@@ -61,29 +61,29 @@ Releases 1.0 to 1.2 form one **independent project** that runs on Community.
 | 008 | Employee-visible conversation with HR | `hr_portal_eg` (helpers) + source addons |
 | 009 | Expenses | `hr_portal_eg_expense` |
 | 010 | Equipment, custody acknowledgement, maintenance requests | `hr_portal_eg_equipment` |
-| 011 | Release 1.1 | all addons of 1.0 and 1.1 |
+| 011 | Release 2.0 | all addons of 1.0 and 2.0 |
 | 012 | Request types (catalog configuration) | `hr_portal_eg_request` |
 | 013 | Request submission from the portal catalog | `hr_portal_eg_request` |
 | 014 | Multi-level approval engine | `hr_portal_eg_request` |
 | 015 | Fulfilment, tracking, conversation for catalog requests | `hr_portal_eg_request` |
 | 016 | Attendance correction and overtime request types | `hr_portal_eg_request_attendance` |
-| 017 | Borrow item request type, release 1.2 | `hr_portal_eg_request_equipment` |
+| 017 | Borrow item request type, release 3.0 | `hr_portal_eg_request_equipment` |
 | 018 | Changes after the first use of release 1.0 | all addons of 1.0 |
 | 019 | Dark mode, the account menu, and rules after the first use | all addons of 1.0 |
 
 Later ideas (not specified): Enterprise features such as payslips, documents and signing, and mobile features such as
-an installable app and notifications. Releases 1.0 to 1.2 must never depend on them.
+an installable app and notifications. Releases 1.0 to 3.0 must never depend on them.
 
 ## 3. Platform
 
-- Odoo **19.0 Community** only. No Enterprise module in any `depends` of releases 1.0 to 1.2.
+- Odoo **19.0 Community** only. No Enterprise module in any `depends` of releases 1.0 to 3.0.
 - Python 3.12, PostgreSQL 16, Linux (developed on Ubuntu 24.04).
 - Repository: GitHub `MAbdallaDev/odoo-hr-portal-eg`.
 - Tooling: Makefile, `odoo.conf.example`, pre-commit with OCA hooks, GitHub Actions CI with
   Postgres 16 and the official Odoo 19 image, coverage. HTTP port **8020**, database role
   `odoo19_hr_portal`, demo database `hrp_demo`. `make setup` clones Odoo 19 into `odoo-src/`.
 - License LGPL-3. Author "Mostafa Abdallah". Manifest versions `19.0.1.0.0` (release 1.0),
-  `19.0.1.1.0` (release 1.1), `19.0.1.2.0` (release 1.2).
+  `19.0.2.0.0` (release 2.0), `19.0.3.0.0` (release 3.0).
 
 ## 4. Addons
 
@@ -92,12 +92,12 @@ an installable app and notifications. Releases 1.0 to 1.2 must never depend on t
 | `hr_portal_eg` | `hr`, `portal` | no | 1.0 |
 | `hr_portal_eg_attendance` | `hr_portal_eg`, `hr_attendance` | no | 1.0 |
 | `hr_portal_eg_leave` | `hr_portal_eg`, `hr_holidays` | no | 1.0 |
-| `hr_portal_eg_suite` | the free addons above and, from release 1.1, the new ones | no | 1.0 |
-| `hr_portal_eg_expense` | `hr_portal_eg`, `hr_expense` | no | 1.1 |
-| `hr_portal_eg_equipment` | `hr_portal_eg`, `hr_maintenance` | no | 1.1 |
-| `hr_portal_eg_request` | `hr_portal_eg` | no | 1.2 |
-| `hr_portal_eg_request_attendance` | `hr_portal_eg_request`, `hr_portal_eg_attendance` | yes | 1.2 |
-| `hr_portal_eg_request_equipment` | `hr_portal_eg_request`, `hr_portal_eg_equipment` | yes | 1.2 |
+| `hr_portal_eg_suite` | the free addons above and, from release 2.0, the new ones | no | 1.0 |
+| `hr_portal_eg_expense` | `hr_portal_eg`, `hr_expense` | no | 2.0 |
+| `hr_portal_eg_equipment` | `hr_portal_eg`, `hr_maintenance` | no | 2.0 |
+| `hr_portal_eg_request` | `hr_portal_eg` | no | 3.0 |
+| `hr_portal_eg_request_attendance` | `hr_portal_eg_request`, `hr_portal_eg_attendance` | yes | 3.0 |
+| `hr_portal_eg_request_equipment` | `hr_portal_eg_request`, `hr_portal_eg_equipment` | yes | 3.0 |
 
 `hr_portal_eg` (core) owns: groups and security base, employee-to-user link and grant/revoke
 access, the `/my/ess` shell and navigation, the dashboard framework (widgets contributed by other
@@ -152,7 +152,7 @@ never break another one (use extension hooks, not `if module installed` checks).
 4. **Employee resolution.** The employee always comes from the session:
    `env.user.employee_ids` (active, in the user's companies, with `hpe_portal_enabled`). Never from
    a URL, form field or JSON payload. One user may have several employees in different companies:
-   releases 1.0 to 1.2 use the employee of the current company; a company selector is a gap (see gaps).
+   releases 1.0 to 3.0 use the employee of the current company; a company selector is a gap (see gaps).
 5. **Every id in a URL or form** is looked up together with its owner. Not owned = HTTP 404
    (never 403, never a different message).
 6. **Routes.** `auth='user'` always (never `public` or `none`). State changes are `POST` with CSRF.
@@ -214,7 +214,7 @@ never break another one (use extension hooks, not `if module installed` checks).
 - Browser geolocation needs HTTPS or `localhost`. Manual testing uses Chrome DevTools location
   override. GPS can be faked: documentation must say so and never claim otherwise.
 
-## 9. Request catalog (release 1.2)
+## 9. Request catalog (release 3.0)
 
 - `hr.portal.request.type`: name, description, icon/image, active, company, sequence, category,
   eligibility (all employees, departments, job positions), and a **fixed field set**, each field
@@ -228,7 +228,7 @@ never break another one (use extension hooks, not `if module installed` checks).
   `in_fulfilment` → `done`, plus `refused`, `returned` (back to employee for correction) and
   `cancelled`. Every transition is logged in chatter and creates/closes a `mail.activity` for the
   next actor.
-- Request types with effects (release 1.2 bridge addons): attendance correction (applies the approved
+- Request types with effects (release 3.0 bridge addons): attendance correction (applies the approved
   times to `hr.attendance` and keeps the original values), overtime, borrow item (links to
   `maintenance.equipment`).
 
@@ -248,7 +248,7 @@ never break another one (use extension hooks, not `if module installed` checks).
   public methods), `quickstart.md` (manual test script), `tasks.md` (small tasks).
 - Tasks are small: one model, one method, one route, one template or one test group each, with exact
   file paths and names, and the test that proves it. Tasks that touch security, `sudo()`,
-  concurrency or record rules are marked **[STRONG]**: implement or review them with a strong model.
+  concurrency or record rules are marked **[STRONG]**: they need a careful second review.
 - Anything not decided goes into `docs/gaps/` with an id, never left as silent guesswork.
 
 ## 12. Shared extension points (contract between releases)
@@ -278,7 +278,7 @@ Demo data is loaded only with demo data enabled. Passwords are `demo` in the dem
 | `mostafa` | Mostafa Abdalla | Portal | Employee, Cairo HQ, manager Karim, department Sales |
 | `karim` | Karim Fathy | Internal | Sales department manager, direct manager of Mona, Youssef and Mostafa |
 | `hala` | Hala Samir | Internal | HR officer (`group_hpe_officer`) |
-| `omar` | Omar Nabil | Portal | Employee without portal access; IT fulfilment team in release 1.2 |
+| `omar` | Omar Nabil | Portal | Employee without portal access; IT fulfilment team in release 3.0 |
 | `ahmed` | Ahmed Saleh | Portal | Employee of the second company (multi-company tests) |
 | `sara.customer` | Sara Customer | Portal | A customer, **not** an employee (negative security tests) |
 

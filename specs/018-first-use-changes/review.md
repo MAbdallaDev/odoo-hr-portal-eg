@@ -114,4 +114,4 @@ Each one in a throw-away copy of the addons, with the test classes of its area. 
 - Odoo's kiosk and the check-in button of the backend beside the portal: read only.
 - The documents were read where a claim mattered, not line by line; the Arabic catalogs were not read.
 - `make lint`, Docker (`test-ci`, `demo-ci`), `make demo-test` and `make reinstall-check` were not run again.
-- `hpe_location_retention_days` (spec 004) can still be read by portal users by RPC. It is one number and older than this diff.
+- `hpe_location_retention_days` (spec 004) could be read by portal users by RPC. It is one number and older than this diff. Fixed on 2026-12-31 (T039 of spec 019).

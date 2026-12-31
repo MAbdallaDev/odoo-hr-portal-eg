@@ -315,7 +315,7 @@ native data is logged, protected and visible to the right people only.
 - The effect is applied at final approval (not at "Mark done") because these types have no
   fulfilment step; see `research.md` D1.
 - Correction and overtime are requested after the fact: the date is today or in the past
-  (G-L3-032; the maintainer wants a request before the work too, see "Wanted by the maintainer").
+  (G-L3-032; a request before the work is planned too, see "Planned change").
 - Only completed attendance records can be corrected; a forgotten check-out of an open record is
   handled by the native automatic check-out and then a correction (G-L3-033).
 - Default limits: 31 days back, 16 hours per attendance, 8 hours of overtime per request (G-L3-037).
@@ -329,14 +329,14 @@ native data is logged, protected and visible to the right people only.
 - A wrongly applied correction is not undone by the system; HR edits the attendance natively and the
   log keeps the original values (G-L3-035).
 
-## Wanted by the maintainer (2026-12-26)
+## Planned change (2026-12-26)
 
 Not worked out yet: do it before the plan of this spec is written, or updated.
 
 - **Overtime request before the work.** The employee asks in advance, with the date, the expected hours and the reason: "I will stay until
   20:00 tomorrow" or "I will work on Friday". The request after the work (User Story 4) stays. This changes scenario 4 of User Story 4, FR-010
   and G-L3-032, which allow only today and past dates.
-- An approved request can open the check-in on a day off, which rule C-25 of the maintainer's list of notes closes.
+- An approved request can open the check-in on a day off, which the rules of spec 018 close.
 - To decide: how the approved hours and the hours really worked are compared, and what happens when the employee works more, less or not at all.
 
 ## Out of Scope

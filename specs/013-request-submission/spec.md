@@ -26,7 +26,7 @@ Purchasing, IT, HR letters) with cards. Each card shows the icon or image, the t
 description and a "New request" button. She only sees the types she is allowed to use in her
 company.
 
-**Why this priority**: the catalog is the entry point to every release 1.2 request.
+**Why this priority**: the catalog is the entry point to every release 3.0 request.
 
 **Independent Test**: log in as Mona and as Ahmed and compare the cards shown with the eligible
 types of each.

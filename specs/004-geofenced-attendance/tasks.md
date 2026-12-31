@@ -6,7 +6,7 @@
 `HpeTestCommon`/`HpeHttpCommon`) are implemented.
 
 Format: `- [ ] T001 [P] [US1] Description with exact file path`. `[P]` = can run in parallel with other `[P]` tasks (different
-files). `[STRONG]` = security groups, ACL, rules, `sudo()`, concurrency: implement or review with a strong model.
+files). `[STRONG]` = security groups, ACL, rules, `sudo()`, concurrency: needs a careful second review.
 Every task: write the test first, see it fail, implement, run the `Test:` command, then `make test ADDON=hr_portal_eg_attendance`
 and `make lint`. Test command pattern: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:<Class>[.<method>]`.
 Test classes are `@tagged("post_install", "-at_install")`; security classes add `"hpe_security"`.
@@ -137,7 +137,7 @@ halves at the same time, `TEST_TAGS=hpe_security` and `TEST_TAGS=/hr_portal_eg,/
 
 - [X] T034 [US1] [STRONG] (F1) The native systray routes refuse portal users. Tests in `tests/test_native_guard.py` class `TestNativeAttendanceGuard` tagged `hpe_security`; code in `controllers/native_guard.py` and `models/ir_http.py` (`contracts/routes.md` "Native routes", research D18). Internal users keep the native behaviour (G-L1-040).
   Test: `TestNativeAttendanceGuard`
-  Evidence: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestNativeAttendanceGuard` before the guard -> 9 failed (subtests counted) of 6 tests: `hpe_emp_a` was checked in and out with no position; after -> with `TestSudoInventory` 0 failed, 0 error(s) of 8 tests, clean log. `test_portal_user_cannot_read_kiosk_address` and `test_internal_user_keeps_native_check_in` passed before and after. Guard of `ir_http.py` broken -> `test_portal_user_gets_no_native_attendance_data` FAIL (2026-12-24). A strong model wrote it; the final review reads it again.
+  Evidence: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestNativeAttendanceGuard` before the guard -> 9 failed (subtests counted) of 6 tests: `hpe_emp_a` was checked in and out with no position; after -> with `TestSudoInventory` 0 failed, 0 error(s) of 8 tests, clean log. `test_portal_user_cannot_read_kiosk_address` and `test_internal_user_keeps_native_check_in` passed before and after. Guard of `ir_http.py` broken -> `test_portal_user_gets_no_native_attendance_data` FAIL (2026-12-24).
 - [X] T035 [US4] (F2) The status is shown also without an allowed location (FR-006). Test in `tests/test_attendance_controller.py`; template `views/portal_templates.xml`.
   Test: `TestAttendanceTemplate.test_status_shown_without_location`
   Evidence: `make test ADDON=hr_portal_eg_attendance TEST_TAGS=/hr_portal_eg_attendance:TestAttendanceTemplate` with the old template -> 1 failed of 8 tests (`'Not checked in' not found`); with the new one the full suite passes, see "Measured numbers" (2026-12-24). The employee still cannot check out without a location: gap G-L1-044, unchanged.

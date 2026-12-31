@@ -160,7 +160,7 @@ business logic lives in model methods (brief §5).
    the many2many `attachment_ids`; the download route looks the file up through the request. Generic
    `/web/content` stays closed because employees cannot read the request (G-L3-009).
 7. **Empty approval hook**: `_hpe_start_approval()` keeps 013 shippable and testable alone; 014
-   overrides it (design §4: `_hpe_submit` "013 entry, 014 engine").
+   overrides it (`_hpe_submit`: the entry is in 013, the engine in 014).
 8. **Errors re-render the form with HTTP 200** (no 4xx), keeping the plain-HTML flow simple and
    compatible with JavaScript disabled; only unknown ids return 404.
 9. **Record rule for internal users in 013 is "own requests"**; 014 widens it to approvers and

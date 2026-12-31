@@ -36,7 +36,7 @@ MAX_YEARS_AHEAD = 2
 TEXT_LIMITS = {'item_reference': 200, 'location': 200, 'description': 5000}
 ```
 
-`PROTECTED_FIELDS` is the `_HPE_PROTECTED_FIELDS` of the design notes; the name here has no
+`PROTECTED_FIELDS`: the name has no
 underscore so that tests and bridges can import it. Fields that do not exist yet in this spec
 (`approval_ids`, `approval_round`, `fulfilment_*`, `resolution`, `closed_date`) are listed already:
 `set(vals) & PROTECTED_FIELDS` is harmless for names that are not fields.

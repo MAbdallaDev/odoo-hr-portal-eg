@@ -1,6 +1,6 @@
 # Odoo 19 reference (verified)
 
-Every native Odoo 19 element that releases 1.0 to 1.2 use, checked in the source with its `path:line`.
+Every native Odoo 19 element that releases 1.0 to 3.0 use, checked in the source with its `path:line`.
 Specs cite this file; a spec's `research.md` adds facts only that spec needs. If you need a
 native name that is not here or in a spec, verify it in `odoo-src/` first (see `AGENTS.md` §4)
 and add it here.

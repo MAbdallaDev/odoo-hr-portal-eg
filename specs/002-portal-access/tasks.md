@@ -6,8 +6,8 @@
 templates, `HpeTestCommon` / `HpeHttpCommon`, demo personas).
 
 Format: `- [ ] T001 [P] [US1] Description with exact file path`. `[P]` = can run in parallel with other `[P]` tasks (different
-files). `[STRONG]` = touches groups, ACL, record rules, `sudo()`, concurrency, report access or chatter filtering: implement or
-review with a strong model. Every task: write the test first, see it fail for the right reason, implement, run the `Test:`
+files). `[STRONG]` = touches groups, ACL, record rules, `sudo()`, concurrency, report access or chatter filtering: needs a careful
+second review. Every task: write the test first, see it fail for the right reason, implement, run the `Test:`
 command, then `make test ADDON=hr_portal_eg` and `make lint`. Test command pattern:
 `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:<Class>[.<method>]`. Test classes are
 `@tagged("post_install", "-at_install")`; security classes add `"hpe_security"`. Names, messages and signatures come from

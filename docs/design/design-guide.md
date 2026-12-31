@@ -26,7 +26,7 @@ Odoo portal it is a light orange.
 - **Card tones** (`o_hpe_card_<tone>`): the card stays white; the tone colours a dot before the title and the
   subtitle label. `neutral` has no dot; `danger` also colours the value. The text must be clear without colour.
 - **Cards:** two per row on phones; a last odd card takes the full row. One row from 992 px.
-- **Tiles:** three per row on every width, inside one white panel without borders between tiles. From release 1.1, below
+- **Tiles:** three per row on every width, inside one white panel without borders between tiles. From release 2.0, below
   768 px: two per row, the name beside the icon and the number at the end of the row.
 - **Status badges:** the specs' classes (`text-bg-success`, ...); the SCSS gives them soft colours.
 - **Alerts:** `alert-success` done, `alert-info` working, `alert-warning` notice, `alert-danger` error.
@@ -96,7 +96,7 @@ Accepted on 2026-12-17. The specs follow them.
 |---|---|---|
 | 1 | Tone named `good` in spec 002, `success` in spec 006 | `success` |
 | 2 | Attendance card was second | Leave balance 10, pending requests 20, attendance 30: attendance takes the full row on phones |
-| 3 | Release 1.1 adds a fourth card, so attendance loses the full row | No card for assets: their number is the badge of the "My Assets" tile (2026-12-27, G-GEN-018) |
+| 3 | Release 2.0 adds a fourth card, so attendance loses the full row | No card for assets: their number is the badge of the "My Assets" tile (2026-12-27, G-GEN-018) |
 | 4 | The shell of spec 001 repeated the employee's name on every page | No shell header; the welcome band (002) and the page titles replace it |
 | 5 | Every notice was yellow | Each notice code has a tone: `success` for submitted, withdrawn and cancelled, `warning` for the others |
 | 6 | Tile icon was `fs-2` in spec 002 | The sizes of section 3 |

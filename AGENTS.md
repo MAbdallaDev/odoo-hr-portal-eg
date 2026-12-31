@@ -1,7 +1,7 @@
 # Instructions for AI coding agents
 
 This repository is `odoo-hr-portal-eg`: an employee self-service portal for **Odoo 19
-Community** (see `README.md`). Release 1.0 is built; the specs of releases 1.1 and 1.2 are partly
+Community** (see `README.md`). Release 1.0 is built; the specs of releases 2.0 and 3.0 are partly
 written (`docs/README.md`). Code is written from a complete spec, one small task at a time. These instructions apply to
 any agent (Claude Code, Copilot, Codex, Gemini, a local model). They do not replace the
 constitution; they tell you how to follow it.
@@ -163,7 +163,7 @@ When a document is silent, ambiguous or contradicts the Odoo source:
 1. Choose the safest reasonable default (more restrictive, less data) and continue if it does not
    block.
 2. Add an entry to the file of the release in `docs/gaps/` (`L1-part2.md` for release 1.0; `L2.md` and `L3.md` are made
-   when releases 1.1 and 1.2 start) or to `docs/gaps/general.md`:
+   when releases 2.0 and 3.0 start) or to `docs/gaps/general.md`:
 
    ```markdown
    ## G-L1-012: <short title>

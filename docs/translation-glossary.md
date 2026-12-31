@@ -183,7 +183,7 @@ every screen, message and PDF says the same thing the same way.
 | Maintenance request | طلب صيانة | |
 | Problem description | وصف المشكلة | |
 | Priority | الأولوية | |
-| Borrow item | استعارة جهاز | Release 1.2 request type |
+| Borrow item | استعارة جهاز | Release 3.0 request type |
 | Return date | تاريخ الإرجاع | |
 
 ## Requests, approvals and fulfilment
@@ -214,7 +214,7 @@ every screen, message and PDF says the same thing the same way.
 | Fulfilment | التنفيذ | "In fulfilment": قيد التنفيذ; chosen over الاستيفاء |
 | Fulfilment team | فريق التنفيذ | |
 | Mark as done | تم التنفيذ | |
-| Attendance correction | تصحيح الحضور | Release 1.2 |
+| Attendance correction | تصحيح الحضور | Release 3.0 |
 | Original / Requested time | الوقت الأصلي / الوقت المطلوب | |
 | Overtime | عمل إضافي | Hours: ساعات العمل الإضافي |
 | Attachment | مرفق | |

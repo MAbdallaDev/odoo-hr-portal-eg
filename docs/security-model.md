@@ -1,18 +1,18 @@
 # Security model
 
-The security design of releases 1.0 to 1.2: groups, access per model, the `sudo()` policy, the threats
+The security design of releases 1.0 to 3.0: groups, access per model, the `sudo()` policy, the threats
 and the test that proves each mitigation, and the handling of location data. It implements
 brief §6 and constitution principle II (rules S-01..S-13). Native facts are verified in
 [odoo19-reference.md](odoo19-reference.md).
 
-> Field names of the release 1.2 models (`hr.portal.request*`) are the defaults used across these
+> Field names of the release 3.0 models (`hr.portal.request*`) are the defaults used across these
 > documents; specs 012-015 (`data-model.md`) are authoritative. When a spec renames a field, the
 > rule domains below are updated in the same change.
 
 ## 1. Core decisions
 
 1. **The employee user gets no model access by default.** `group_hpe_employee` receives **no
-   `ir.model.access` row** on any native or new model in releases 1.0 to 1.2. Every portal page reads and
+   `ir.model.access` row** on any native or new model in releases 1.0 to 3.0. Every portal page reads and
    writes through a narrow model method that runs after employee resolution and an ownership
    check and uses `sudo()` for the minimum operation (brief §6.3, "prefer no ACL at all").
    Reason: an ACL, even read-only with an owner rule, opens the generic routes to the employee:
@@ -67,12 +67,12 @@ Native groups the personas rely on (not created by this project):
 | Persona | Native groups (demo) | Why |
 |---|---|---|
 | Mona, Youssef, Ahmed | `base.group_portal` + `group_hpe_employee` | Portal employees |
-| Karim | `base.group_user`; `leave_manager_id` of Mona and Youssef; `hr_expense.group_hr_expense_team_approver`; `parent_id.user_id` of their employees | Approves time off and expenses natively; approver of release 1.2 "direct manager" steps |
+| Karim | `base.group_user`; `leave_manager_id` of Mona and Youssef; `hr_expense.group_hr_expense_team_approver`; `parent_id.user_id` of their employees | Approves time off and expenses natively; approver of release 3.0 "direct manager" steps |
 | Hala | `group_hpe_officer` (+ implied `hr.group_hr_user`), `hr_holidays.group_hr_holidays_user`, `hr_attendance.group_hr_attendance_user` (demo) | HR officer |
-| Omar | `base.group_portal` + `group_hpe_employee`, without the access flag | An employee without portal access; IT fulfilment in release 1.2 |
+| Omar | `base.group_portal` + `group_hpe_employee`, without the access flag | An employee without portal access; IT fulfilment in release 3.0 |
 | Sara Customer | `base.group_portal` only | Negative tests: must get nothing |
 
-Capability matrix (releases 1.0 to 1.2):
+Capability matrix (releases 1.0 to 3.0):
 
 | Capability | Sara (portal, not employee) | Employee (`group_hpe_employee`) | Karim (manager, internal) | Officer | Manager |
 |---|---|---|---|---|---|
@@ -80,9 +80,9 @@ Capability matrix (releases 1.0 to 1.2):
 | Own profile, department, contract pages | no | yes (wage only with `hpe_show_wage`) | as employee | as employee | as employee |
 | Check in/out with geofence | no | yes | as employee | as employee | as employee |
 | Request / withdraw / cancel own time off | no | yes | as employee; approves in backend | approves in backend | approves in backend |
-| Create / submit own expenses (1.1) | no | yes | approves (team approver) | native expense rights | native expense rights |
-| Own equipment, acknowledge custody, request maintenance (1.1) | no | yes | native | native | native |
-| Submit, resubmit, cancel own catalog requests (1.2) | no | yes | approves own steps | approves own steps, reads all | reads all, configures |
+| Create / submit own expenses (2.0) | no | yes | approves (team approver) | native expense rights | native expense rights |
+| Own equipment, acknowledge custody, request maintenance (2.0) | no | yes | native | native | native |
+| Submit, resubmit, cancel own catalog requests (3.0) | no | yes | approves own steps | approves own steps, reads all | reads all, configures |
 | Grant / revoke portal access | no | no | no | yes | yes |
 | Configure geofences, request types | no | no | no | yes | yes |
 | Employee Portal settings (`hpe_show_wage`, retention, upload size) | no | no | no | no | yes; Odoo saves settings only for its own administrator (G-L1-021) |
@@ -167,7 +167,7 @@ Since spec 018 the server also decides whether a check-in is possible now (one a
 Opening the page writes nothing: a forgotten attendance is ended only by the next accepted check-in
 (`_hpe_attendance_end_left_open`, inside its savepoint).
 
-**`hr.leave`** (native; `hr_portal_eg_leave` adds `hr.portal.chatter.mixin` at release 1.1)
+**`hr.leave`** (native; `hr_portal_eg_leave` adds `hr.portal.chatter.mixin` at release 2.0)
 
 | Group | R | W | C | D | Source |
 |---|---|---|---|---|---|
@@ -195,7 +195,7 @@ the settings view, restricted to `group_hpe_manager` (the settings `<app>` has
 (`base/security/ir.model.access.csv:44`), so a new company field needs a group: `hpe_check_in_early_minutes` and `hpe_several_check_ins`
 have `base.group_user` (`TestAttendanceRulesSecurity.test_settings_not_readable_or_writable_by_rpc`).
 
-### 3.2 Release 1.1
+### 3.2 Release 2.0
 
 **`hr.expense`** (native; `hr_portal_eg_expense` adds the chatter mixin)
 
@@ -248,7 +248,7 @@ through the ESS attachment route that checks: attachment in `message.attachment_
 message of an owned record of an allow-listed source. Attachments uploaded by the employee are
 created under sudo with `res_model`/`res_id` of the owned record.
 
-### 3.3 Release 1.2 (new models of `hr_portal_eg_request`)
+### 3.3 Release 3.0 (new models of `hr_portal_eg_request`)
 
 **`hr.portal.request.type`**
 
@@ -381,7 +381,7 @@ personas with `new_test_user` (never demo data), and assertions
 | Browser | `in_browser`, `out_browser` (native) | Attendance officers | Same as the attendance (kept by the cleanup, gap G-L1-120) |
 | Accuracy of accepted check-in/out | `hpe_in_accuracy_m`, `hpe_out_accuracy_m` (spec 004, FR-010) | Attendance officers | Same as coordinates (gap G-L1-120) |
 | Position timestamp | Request only, not stored | n/a | n/a |
-| Rejected attempts | Not stored in releases 1.0 to 1.2 (only a server log line without coordinates) | n/a | n/a |
+| Rejected attempts | Not stored in releases 1.0 to 3.0 (only a server log line without coordinates) | n/a | n/a |
 
 Rules:
 

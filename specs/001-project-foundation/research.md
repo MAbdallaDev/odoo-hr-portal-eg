@@ -32,7 +32,7 @@ Anything not read is marked `UNVERIFIED` and has a gap.
 | F23 | Version fields used by the demo: `country_id :71`, `identification_id :73`, `date_version :64`, `department_id :127`, `job_id :130`, `job_title :131`, `work_location_id :142`, `resource_calendar_id :150`, `contract_date_start :156`, `wage :178`, `contract_type_id :185` | `addons/hr/models/hr_version.py` |
 | F24 | `hr.employee.work_contact_id` and user sync | `hr_employee.py:125`, `:1360` |
 | F25 | `--dev`, `--test-tags`, `--with-demo`, `--load-language` options; `reload` needs `inotify` or `watchdog` | `odoo/tools/config.py:428,292,238,412`; `odoo/service/server.py:32-47` |
-| F26 | Resource calendar demo `resource_calendar_std_38h` (38 h, id used by the sister demo) | `addons/resource/data/resource_demo.xml:28` |
+| F26 | Resource calendar demo `resource_calendar_std_38h` (38 h, the id used here) | `addons/resource/data/resource_demo.xml:28` |
 
 ## Decisions
 
@@ -70,7 +70,7 @@ Anything not read is marked `UNVERIFIED` and has a gap.
 ### D11. Demo companies activate currencies
 - **Decision**: the companies file sets `active` on `base.EGP` and `base.SAR` first (F22). **Alternatives**: USD companies (wrong for the personas).
 
-### D12. Tooling from the sister project
+### D12. Tooling from an earlier project of the author
 - **Decision**: copy and adapt (plan table). Venv `venv` (G-L1-001); no auto-reload (F25, G-L1-003).
 
 ### D13. Log checker

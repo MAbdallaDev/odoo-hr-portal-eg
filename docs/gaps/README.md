@@ -11,7 +11,7 @@ and the date, because the specs point to it.
 | [L1.md](L1.md) | `G-L1-001` to `G-L1-099` | Release 1.0 |
 | [L1-part2.md](L1-part2.md) | from `G-L1-101` | Release 1.0, continued |
 
-`L1`, `L2` and `L3` in the numbers mean the releases 1.0, 1.1 and 1.2. The specs of releases 1.1 and 1.2 name
+`L1`, `L2` and `L3` in the numbers mean the releases 1.0, 2.0 and 3.0. The specs of releases 2.0 and 3.0 name
 some `G-L2` and `G-L3` numbers: their files are made when that work starts. A missing number was withdrawn.
 
 ## Format
@@ -58,7 +58,7 @@ and its row below.
 | G-GEN-015 | Contact data on the My Department page | 003 | default in use |
 | G-GEN-016 | Forgotten check-out safeguard beyond native auto check-out | 004; roadmap | default in use |
 | G-GEN-017 | Local mail catcher | 001 | default in use |
-| G-GEN-018 | Place of the attendance card when release 1.1 adds a fourth card | 010 | decided 2026-12-27 |
+| G-GEN-018 | Place of the attendance card when release 2.0 adds a fourth card | 010 | decided 2026-12-27 |
 
 ### Release 1.0 ([L1.md](L1.md))
 

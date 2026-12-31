@@ -1,4 +1,4 @@
-# Research: Borrow item request type and release 1.2
+# Research: Borrow item request type and release 3.0
 
 Source checked: Odoo 19.0 Community in `odoo-src/odoo`
 (`addons/` for apps, `odoo/` for the framework; see G-GEN-011 for the commit). Paths below are relative to
@@ -46,7 +46,7 @@ Source checked: Odoo 19.0 Community in `odoo-src/odoo`
 
 ### D5. Assignment happens in the "Mark done" transaction
 
-- **Decision**: `_hpe_behaviour_on_done()` (hook of design §12) calls the narrow equipment method that locks
+- **Decision**: `_hpe_behaviour_on_done()` (hook) calls the narrow equipment method that locks
   and checks the row, so either the request is done and the item assigned, or neither.
 - **Rationale**: the fulfilment user has no write access to equipment; the narrow sudo method writes only the
   assignment fields (brief §6.3, §6.7). Failure raises `UserError`, rolling back the transition.
@@ -74,9 +74,9 @@ Source checked: Odoo 19.0 Community in `odoo-src/odoo`
 
 ### D9. Release: per-addon versions, scripted upgrade test, approval gate
 
-- **Decision**: all three release 1.2 addons are new (`19.0.1.2.0`); older addons are bumped only when their
-  files changed since `v1.1.0`; the upgrade test installs the release 1.2 addons on a database created from the
-  `v1.1.0` tree and asserts the 1.1 data; publishing needs the author's written approval.
+- **Decision**: all three release 3.0 addons are new (`19.0.3.0.0`); older addons are bumped only when their
+  files changed since `v2.0.0`; the upgrade test installs the release 3.0 addons on a database created from the
+  `v2.0.0` tree and asserts the 2.0 data; publishing needs the author's written approval.
 - **Rationale**: conventions §8 and implementation guide §6.4; brief §1 (public Apps Store listing is a
   goal, but it must never happen by accident).
 
@@ -115,7 +115,7 @@ Source checked: Odoo 19.0 Community in `odoo-src/odoo`
 | Item | Owner | Handling |
 |---|---|---|
 | Names of the custody-acknowledgement fields on `maintenance.equipment` | 010 (spec text is a placeholder) | this addon never writes them (G-L3-043) |
-| Hook contract names (`_hpe_behaviour_*`, `_hpe_protected_fields`, `_hpe_lock`, `_hpe_notify_employee`, `_hpe_close_activities`, `_hpe_hr_officer_users`, `fulfilment_user_ids`) | 013-015 (design notes) | used exactly as in `design.md` §4 and §12 |
+| Hook contract names (`_hpe_behaviour_*`, `_hpe_protected_fields`, `_hpe_lock`, `_hpe_notify_employee`, `_hpe_close_activities`, `_hpe_hr_officer_users`, `fulfilment_user_ids`) | 013-015 | used exactly as there |
 | Variable names inside spec 013 templates (`type_values`, `form_values`, `post`, `detail`, `request_id`) | 013 | G-L3-045 |
 | Whether `web_read` of a many2one to equipment works for a user without read access | native | UNVERIFIED; avoided by showing `borrow_item_name` and restricting the many2one to officers |
-| Tag `v1.1.0` and the `make` targets `i18n`, `upgrade-test` | 011 / 001 | `make upgrade-test` and `make i18n` are created by this spec (T040, T036); the tag is created by spec 011 (G-L3-049) |
+| Tag `v2.0.0` and the `make` targets `i18n`, `upgrade-test` | 011 / 001 | `make upgrade-test` and `make i18n` are created by this spec (T040, T036); the tag is created by spec 011 (G-L3-049) |

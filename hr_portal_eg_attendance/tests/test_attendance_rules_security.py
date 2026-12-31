@@ -16,7 +16,11 @@ from .common import (
 from .test_attendance_controller import CHECK, PAGE, HpeAttendancePageMixin
 
 ADDON_LOGGER = "odoo.addons.hr_portal_eg_attendance"
-SETTINGS = ("hpe_check_in_early_minutes", "hpe_several_check_ins")
+SETTINGS = (
+    "hpe_check_in_early_minutes",
+    "hpe_several_check_ins",
+    "hpe_location_retention_days",
+)
 NOON = "2026-12-16 12:00"
 
 
@@ -69,7 +73,7 @@ class TestAttendanceRulesOwner(HpeShiftCommon):
         self.assertEqual(self._status(), before)
 
     def test_settings_of_another_company_have_no_effect(self):
-        self.company_b.write(dict(zip(SETTINGS, (720, True), strict=True)))
+        self.company_b.write(dict(zip(SETTINGS, (720, True, 30), strict=True)))
         self.user_a.company_ids = [Command.link(self.company_b.id)]
         # The session may name another company: the one of the employee decides
         for companies in (
@@ -203,7 +207,7 @@ class TestAttendanceRulesSecurity(HpeAttendancePageMixin, HpeAttendanceHttpCommo
             self.assertCallKwDenied(
                 login, "res.config.settings", "create", [{SETTINGS[1]: True}]
             )
-        self.assertEqual([company[name] for name in SETTINGS], [60, False])
+        self.assertEqual([company[name] for name in SETTINGS], [60, False, 180])
 
     def test_opening_the_page_writes_nothing(self):
         self.employee_a.resource_calendar_id = self._hpe_schedule(

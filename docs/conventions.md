@@ -179,16 +179,18 @@ English. AI-assisted commits keep the co-author trailer the tool adds.
   commit after CI is green and the review checklist (implementation-guide §4) is complete.
 - `19.0`: the branch the Odoo Apps Store reads, generated from `main` by `make release-apps`
   after a release (addons at the repository root), never edited by hand. Created at release 1.0.
-- Tags `v1.0.0`, `v1.1.0`, `v1.2.0` (and `v1.0.1` style for fixes) on `main` at each release.
+- Tags `v1.0.0`, `v2.0.0`, `v3.0.0` (and `v1.0.1` style for fixes) on `main` at each release.
 
 ## 8. Versions
 
 | Release | Manifest version of the addons that are new or changed in it |
 |---|---|
 | 1.0 | `19.0.1.0.0` |
-| 1.1 | `19.0.1.1.0` |
-| 1.2 | `19.0.1.2.0` |
+| 2.0 | `19.0.2.0.0` |
+| 3.0 | `19.0.3.0.0` |
 
+- A release that adds a large part of the product raises the first number (2.0, 3.0). Small additions to a release
+  raise the second one (1.1).
 - A new addon starts at the version of its release; an existing addon that a later release changes
   gets the version of that release; an unchanged addon keeps its version.
 - Fixes after a release bump the last digit (`19.0.1.0.1`).

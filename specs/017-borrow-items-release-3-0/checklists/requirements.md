@@ -1,4 +1,4 @@
-# Specification Quality Checklist: Borrow item request type and release 1.2
+# Specification Quality Checklist: Borrow item request type and release 3.0
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-08
@@ -36,7 +36,7 @@
 - The exact user messages are part of the requirements (brief §6 rule 12).
 - The release part (FR-015, User Story 6) is a process requirement; its detailed steps are in
   `tasks.md` phase 9.
-- Decisions taken without the user: G-L3-040 (return tracked outside the state machine), G-L3-041
+- Defaults chosen, open for change: G-L3-040 (return tracked outside the state machine), G-L3-041
   (empty categories lend nothing), G-L3-042 (soft hold, no calendar), G-L3-043 (custody
   acknowledgement compatibility), G-L3-044 (no item swap), G-L3-045 (template contract with 013),
   G-L3-046 (reminder constants, no escalation), G-L3-047 (Apps Store only with approval), G-L3-048
