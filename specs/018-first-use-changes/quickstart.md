@@ -1,4 +1,4 @@
-# Quickstart: Level 1 changes after the first use
+# Quickstart: Changes after the first use
 
 Checks by hand on the demo database. Every persona has the password `demo`.
 

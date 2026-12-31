@@ -6,9 +6,9 @@ numbering: `19.0.x.y.z` in the manifest, tagged `vx.y.z` in git.
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-12-25
+## [1.0.0] - not released yet
 
-The first release: level 1, the addons `hr_portal_eg`, `hr_portal_eg_attendance`, `hr_portal_eg_leave` and `hr_portal_eg_suite`
+The first release: the addons `hr_portal_eg`, `hr_portal_eg_attendance`, `hr_portal_eg_leave` and `hr_portal_eg_suite`
 (manifest version `19.0.1.0.0`).
 
 ### Added
@@ -25,8 +25,8 @@ The first release: level 1, the addons `hr_portal_eg`, `hr_portal_eg_attendance`
   with a notice.
 - `hr_portal_eg`: after the login, from the login form, `/` or `/odoo`, a portal employee opens `/my/ess`; an employee without access
   opens `/my` with the notice. An explicit target of the login link is kept; customers and internal users see no change.
-- `hr_portal_eg`: every portal page of a logged-in user shows the logo and the name of the company (without a logo: its initials). A portal
-  employee with access has one menu with My Profile, Password and Log out. Every other portal user finds "Addresses" and "Connection &
+- `hr_portal_eg`: every portal page of a logged-in user shows the logo and the name of the company (without a logo: its initials). Portal
+  users without access find "Addresses" and "Connection &
   Security" in Odoo's own menu; the two cards are on no `/my` of a portal user. The block with the name on `/my` shows the
   Arabic name on an Arabic page and has no link "Edit information" for portal users.
 - `hr_portal_eg`: the header of a portal user holds the company and one round button, "My account". Its menu shows, for an employee
@@ -35,13 +35,11 @@ The first release: level 1, the addons `hr_portal_eg`, `hr_portal_eg_attendance`
 - `hr_portal_eg`: dark mode on the pages of an employee with access, `/my` and the password page included. It follows the device; in
   Appearance the employee chooses Light, Dark or Auto, remembered in that browser. PDF and print stay light. Customers, employees
   without access, internal users and the login page stay light.
-- `hr_portal_eg`: the line under the welcome of the dashboard names the job only, without the department.
 - `hr_portal_eg`: Arabic pages have the font Cairo (SIL Open Font License), which is part of the addon.
-- `hr_portal_eg`: the company has its own line under the welcome of the dashboard, and the working week on the contract page begins with the
-  first day of the week of the language.
+- `hr_portal_eg`: the working week on the contract page begins with the first day of the week of the language.
 - `hr_portal_eg`: the optional field "Arabic Name" on the employee (HR only) and on the work location, shown on Arabic pages in all three
   addons; an empty one shows the normal name. The job and the department use the translation of Odoo; a custom job title is shown as typed.
-- `hr_portal_eg`: the read-only pages `/my/ess/profile`, `/my/ess/contract` and `/my/ess/department`,
+- `hr_portal_eg`: the read-only pages `/my/ess/profile` (with the work location), `/my/ess/contract` and `/my/ess/department`,
   with their three dashboard tiles; the second schedule `resource.calendar.hpe_second_calendar_id`
   shown on the contract page; demo contract types, Youssef's fixed-term dates, Mona's older version
   and Karim as Sales department manager in `data/hpe_demo_contracts.xml`.
@@ -73,7 +71,7 @@ The first release: level 1, the addons `hr_portal_eg`, `hr_portal_eg_attendance`
   "Missing check-out" and a warning on the form.
 - `hr_portal_eg_attendance`: company setting "Location retention" (0-3650 days, default 180, 0 keeps) and a daily
   scheduled action that clears the coordinates, location text, IP address and accuracy of older attendances
-  (times, browser, matched location and distance stay; G-L1-120).
+  (times, browser, matched location and distance stay).
 - `hr_portal_eg_attendance`: demo geofences of Cairo HQ, Alexandria Branch, Riyadh Office and Minya (an extra
   location of Mostafa), the attendance officer group for Hala, closed portal attendances of Mona and Youssef on the three previous working
   days, and the schedule "Demo: every day, any time", given to nobody, to try the page on a day off or at night.
@@ -108,10 +106,10 @@ The first release: level 1, the addons `hr_portal_eg`, `hr_portal_eg_attendance`
 - `hr_portal_eg_leave`: demo data with a short list of time off types, in English and Arabic: annual, casual, sick, unpaid, maternity, Hajj
   and bereavement leave, and the authorization with 8 paid hours a month. Every other type is switched off on the demo portal and unchanged in Odoo. Annual (14 days)
   and casual leave (7 days) for the four employees with access, maternity leave for Mona and Hajj leave for Mostafa, one approved and one pending request of Mona, and Hala as second approver.
-  The days are examples (G-L1-140).
+  The days are examples.
 - `hr_portal_eg_leave`: known limits: one request covers at most 1096 days and starts at most 366 days from today
-  (G-L1-124); a portal employee cannot be the manager of another employee (G-L1-125); a shared type with the country
-  of another company is not offered (G-L1-126).
+ ; a portal employee cannot be the manager of another employee; a shared type with the country
+  of another company is not offered.
 - Arabic translation of the three addons, the browser messages included; pages run from right to left in Arabic.
 - Release files of each addon: `README.rst`, store page, icon and cover.
 - `make demo` loads Arabic after the installation, so that the translated names of departments, jobs and contract types are loaded too.
@@ -121,13 +119,12 @@ The first release: level 1, the addons `hr_portal_eg`, `hr_portal_eg_attendance`
 ### Security
 
 - `hr_portal_eg`: portal users can no longer read fields limited to a group on their own `res.users`
-  record through RPC (`_self_accessible_fields` override, G-L1-036, FR-053); the write protection of
-  spec 002 is unchanged.
+  record through RPC (`_self_accessible_fields` override).
 - `hr_portal_eg`: the first page after the login and the header read only the user of the session: no value of the request chooses the
   employee, and `/my/ess` checks the access again. Only HR reads the Arabic name of an employee outside the portal pages.
 - `hr_portal_eg`: the native employee contact paths `/my/account`, `/my/address/submit` and
-  `/my/deactivate_account` are guarded for employees (G-L1-023), also against a new Tax ID sent with an
-  address (G-L1-118); customers keep the native behaviour.
+  `/my/deactivate_account` are guarded for employees, also against a new Tax ID sent with an
+  address; customers keep the native behaviour.
 - `hr_portal_eg`: the wage is shown only on the contract page and only when the company setting
   `hpe_show_wage` is on; when off the field is not read and the key is absent.
 - `hr_portal_eg_attendance`: no access rights for portal or Portal Employee users on attendances or work
@@ -146,6 +143,6 @@ The first release: level 1, the addons `hr_portal_eg`, `hr_portal_eg_attendance`
 - `hr_portal_eg`: an uploaded file is stored under a name that ends with the extension of its content and has no hidden or
   direction characters, so a PDF sent as `run.exe` reaches HR as `run.exe.pdf`.
 - `hr_portal_eg_leave`: two requests sent at the same moment cannot both pass the overlap check; one request is limited to
-  1096 days and to a first day at most 366 days from today, because a wrong year kept a server process busy (G-L1-124).
+  1096 days and to a first day at most 366 days from today, because a wrong year kept a server process busy.
 - `hr_portal_eg_leave`: portal users, customers included, can no longer read public holidays and mandatory days through
   native methods of `hr_holidays`, nor the return date and "on leave" status of a colleague under the same parent contact.

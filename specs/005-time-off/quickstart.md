@@ -43,7 +43,7 @@ is at `http://localhost:8020/odoo`, the portal at `http://localhost:8020/my/ess`
 
 ## 3. Request time off (Mona)
 
-1. Press "Request time off". The type list contains exactly the seven demo types of `specs/018-level-1-changes/data-model.md` §5 ("Annual leave"
+1. Press "Request time off". The type list contains exactly the seven demo types of `specs/018-first-use-changes/data-model.md` §5 ("Annual leave"
    first), and no "Compensatory Days" or "Authorization". Choose
    "Annual leave": "Available to request" shows "10 days" and there is no full or half day choice. Choose "Unpaid leave": the balance
    shows "Not needed" and the choice appears, as for "Casual leave" and "Sick leave"; "Half day" asks for one date and shows Morning 08:00 - 12:00 and Afternoon

@@ -1,4 +1,4 @@
-# Research: Level 1 changes after the first use
+# Research: Changes after the first use
 
 **Date**: 2026-12-25 | **Spec**: [spec.md](spec.md)
 

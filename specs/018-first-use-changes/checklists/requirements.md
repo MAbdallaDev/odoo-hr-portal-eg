@@ -1,4 +1,4 @@
-# Specification Quality Checklist: Level 1 changes after the first use
+# Specification Quality Checklist: Changes after the first use
 
 **Purpose**: Validate the specification before the implementation
 **Created**: 2026-12-25

@@ -8,7 +8,7 @@ description: "Task list for 007 My Requests center"
 **Input**: Design documents from `specs/007-my-requests-center/`
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/routes.md,
-contracts/methods.md, quickstart.md. Level 1 (001-006) merged.
+contracts/methods.md, quickstart.md. Release 1.0 (001-006) merged.
 
 **Tests**: mandatory (constitution principle V). Write each test first, see it fail, then
 implement. All test classes are decorated `@tagged('post_install', '-at_install')`.
@@ -20,7 +20,7 @@ model.
 **Commands**: `make test ADDON=<addon> TEST_TAGS=/<addon>:<Class>[.<method>]` (spec 001). Example:
 `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestHpeRequestsFilter`.
 
-## Phase 1: Setup (shared level 2 test fixtures)
+## Phase 1: Setup (shared release 1.1 test fixtures)
 
 - [ ] T001 Create `addons/hr_portal_eg/tests/common_l2.py` with class `HpeL2Fixtures` (plain mixin, no base class) and classmethod `_hpe_setup_l2_fixtures(cls)` that creates, using `odoo.tests.common.new_test_user` and the password constant `HPE_TEST_PASSWORD = 'hpe-Test-2026!'`: company `cls.company_eg = cls.env.company`; `cls.company_ksa` (`res.company`, name "HPE Test KSA", currency `base.SAR`); department `cls.dept_sales` ("HPE Sales", company EG); users `cls.user_karim` (groups `base.group_user`), `cls.user_hala` (groups `base.group_user,hr_portal_eg.group_hpe_officer`), `cls.user_mona`, `cls.user_youssef` (groups `base.group_portal,hr_portal_eg.group_hpe_employee`), `cls.user_ahmed` (same groups, `company_id`/`company_ids` = KSA), `cls.user_sara` (groups `base.group_portal` only); logins `hpe_karim`, `hpe_hala`, `hpe_mona`, `hpe_youssef`, `hpe_ahmed`, `hpe_sara`; employees `cls.emp_karim` (user karim, dept sales), `cls.emp_mona` (user mona, `parent_id` karim, dept sales, `tz='Africa/Cairo'`, `hpe_portal_enabled=True`), `cls.emp_youssef` (same pattern), `cls.emp_ahmed` (user ahmed, company KSA, `hpe_portal_enabled=True`). Add `tests/__init__.py` import of nothing for this file (it is a helper, not a test module). Also add a test class `TestHpeL2Fixtures(TransactionCase, HpeL2Fixtures)` in `addons/hr_portal_eg/tests/test_requests_filter.py` (created here) with `setUpClass` calling `super()` then `cls._hpe_setup_l2_fixtures()`.
   Test: `TestHpeL2Fixtures.test_fixtures_resolve_portal_employee` asserts `self.env['hr.employee'].with_user(self.user_mona)._hpe_get_portal_employee() == self.emp_mona` and `... .with_user(self.user_sara)._hpe_get_portal_employee()` is empty. Command: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestHpeL2Fixtures`.
@@ -64,7 +64,7 @@ table on desktop, cards on mobile, empty state.
   Test: `TestHpeRequestsPage.test_anonymous_redirected_to_login`, `test_non_employee_portal_user_redirected` pass (after T011 for the others). Command as T008.
 - [ ] T010 [P] [US1] Create `addons/hr_portal_eg/views/portal_requests_templates.xml` with template `portal_hpe_status_badge` (params `status`, `label`, `badge_class`: `<span t-attf-class="badge rounded-pill {{badge_class}}" t-out="label"/>`, all text via `t-out` on plain strings) and template `portal_hpe_requests` that calls `portal.portal_layout`, shows the title "My Requests", then `portal_hpe_requests_table` (a `<table>` inside `div.table-responsive.d-none.d-md-block.o_hpe_request_table`, columns Request / Type / Requested on / Status; each name is `<a t-att-href="row['url']" t-out="row['name']"/>`, summary under it in `small.text-muted`) and `portal_hpe_requests_cards` (`div.d-md-none.o_hpe_request_cards`, one `a.list-group-item` per row with name, source, date, badge), the two empty states and `<t t-call="portal.pager"/>` when `pager['page_count'] > 1`. Use only logical classes (`ms-*`, `me-*`, `text-start`, `text-end`); no inline style.
   Test: `TestHpeRequestsPage.test_page_lists_rows`, `test_empty_state_without_rows`, `test_invalid_row_not_rendered`, `test_mobile_cards_markup_present` pass. Command as T008.
-- [ ] T011 [US1] Add `'views/portal_requests_templates.xml'` to the `data` list of `addons/hr_portal_eg/__manifest__.py` (after the level 1 portal templates).
+- [ ] T011 [US1] Add `'views/portal_requests_templates.xml'` to the `data` list of `addons/hr_portal_eg/__manifest__.py` (after the release 1.0 portal templates).
   Test: all `TestHpeRequestsPage` tests of T008 pass. Command as T008.
 
 ### Time-off source (part of User Story 1)
@@ -107,7 +107,7 @@ page 2 links keep the filters.
 
 **Independent Test**: 2 pending + 1 approved rows: card value "2", tone `warning`, tile badge 2.
 
-- [ ] T019 [P] [US3] Create `addons/hr_portal_eg/tests/test_requests_dashboard.py`, class `TestHpeRequestsDashboard(TransactionCase, HpeL2Fixtures)` with the same row patch: `test_pending_count` (2), `test_card_contribution` (card with `key == 'requests_pending'`, `value == '2'`, `tone == 'warning'`, `url == '/my/ess/requests?status=pending'`), `test_card_neutral_when_zero`, `test_tile_contribution` (tile `key == 'requests'`, `url == '/my/ess/requests'`, `icon == 'fa-inbox'`, `badge == 2`; `badge is None` when no pending), `test_super_chain_kept` (cards and tiles from level 1 still present: compare keys with the result of the unpatched level 1 methods).
+- [ ] T019 [P] [US3] Create `addons/hr_portal_eg/tests/test_requests_dashboard.py`, class `TestHpeRequestsDashboard(TransactionCase, HpeL2Fixtures)` with the same row patch: `test_pending_count` (2), `test_card_contribution` (card with `key == 'requests_pending'`, `value == '2'`, `tone == 'warning'`, `url == '/my/ess/requests?status=pending'`), `test_card_neutral_when_zero`, `test_tile_contribution` (tile `key == 'requests'`, `url == '/my/ess/requests'`, `icon == 'fa-inbox'`, `badge == 2`; `badge is None` when no pending), `test_super_chain_kept` (cards and tiles from release 1.0 still present: compare keys with the result of the unpatched release 1.0 methods).
   Test: fail before T020. Command: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestHpeRequestsDashboard`.
 - [ ] T020 [US3] In `addons/hr_portal_eg/models/hr_employee.py` add `_hpe_pending_request_count` and the overrides of `_hpe_service_tiles` and `_hpe_dashboard_cards` exactly as in `contracts/methods.md` (call `super()` first; append; return).
   Test: all `TestHpeRequestsDashboard` tests pass. Command as T019.
@@ -139,7 +139,7 @@ page 2 links keep the filters.
 - Phase 1 (T001) → Phase 2 (T002-T007) → Phase 3 (T008-T016) → Phases 4, 5, 6 (independent of
   each other) → Phase 7.
 - Within Phase 3: T008 → T009 → T010 → T011; T012 → T013 → T014 → T015; T016 after T011 and T014.
-- Level 1 dependencies: 002 (`HrPortal`, `_hpe_render`, `_hpe_employee_or_redirect`,
+- Release 1.0 dependencies: 002 (`HrPortal`, `_hpe_render`, `_hpe_employee_or_redirect`,
   `_hpe_get_portal_employee`, `_hpe_service_tiles`, `parse_date`), 005 (`hr_portal_eg_leave`
   addon, `models/hr_employee.py`), 006 (`_hpe_dashboard_cards`, dashboard template).
 

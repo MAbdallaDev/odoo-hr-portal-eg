@@ -1,4 +1,4 @@
-"""The dashboard with the three level 1 addons together (spec 006).
+"""The dashboard with the three release 1.0 addons together (spec 006).
 
 `make test ADDON=hr_portal_eg_attendance` skips these classes. Run them with
 `make test TEST_TAGS=hpe_release CHECK_ARGS=hr_portal_eg_attendance`.
@@ -28,7 +28,7 @@ _logger = logging.getLogger(__name__)
 CORE_ADDON = "hr_portal_eg"
 ATTENDANCE_ADDON = "hr_portal_eg_attendance"
 LEAVE_ADDON = "hr_portal_eg_leave"
-# The five pages of level 1 that show the employee or colleagues (spec 018, SC-004)
+# The five pages of release 1.0 that show the employee or colleagues (spec 018, SC-004)
 PAGES = ("", "/profile", "/contract", "/department", "/attendance")
 
 

@@ -1,10 +1,10 @@
-# Implementation Plan: Level 1 changes after the first use
+# Implementation Plan: Changes after the first use
 
 **Branch**: `018-level-1-changes` | **Date**: 2026-12-25 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-Change what the maintainer met in the first use of level 1, before the pictures and the tag of release 1.0: (1) a portal employee lands on
+Change what the maintainer met in the first use of release 1.0, before the pictures and the tag of release 1.0: (1) a portal employee lands on
 `/my/ess` after every kind of login, and an employee without access gets the message at once; (2) every portal page of an employee shows the
 logo and the name of the company, and one menu with My Profile, Password and Log out replaces two cards on `/my`; (3) names, jobs,
 departments and work locations are Arabic on Arabic pages; (4) three findings of the review of spec 006 are closed. No new page, no new
@@ -13,7 +13,7 @@ model, no new access row.
 ## Technical Context
 
 **Language/Version**: Python 3.12, Odoo 19.0 Community, QWeb, SCSS; no new JavaScript
-**Primary Dependencies**: `hr`, `portal` (native: `web`, `auth_signup`, `auth_totp` classes of the login); the three addons of level 1
+**Primary Dependencies**: `hr`, `portal` (native: `web`, `auth_signup`, `auth_totp` classes of the login); the three addons of release 1.0
 **Storage**: two optional text fields, `hpe_name_ar` on `hr.employee` and `hr.work.location` (data-model §1)
 **Testing**: `TransactionCase`, `HttpCase`; tags `post_install`, `-at_install`, `hpe_security`, `hpe_release`; demo tests with `make demo-test`
 **Target Platform**: Odoo portal on a 360 px phone and on a desktop, English and Arabic (right to left)
@@ -91,7 +91,7 @@ Fifth round, in `hr_portal_eg_leave/models/hr_employee.py`:
 ### Documentation (this feature)
 
 ```text
-specs/018-level-1-changes/
+specs/018-first-use-changes/
 ├── spec.md, plan.md, research.md, data-model.md, quickstart.md, tasks.md
 ├── checklists/requirements.md
 └── contracts/routes.md, contracts/methods.md

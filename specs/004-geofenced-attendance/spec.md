@@ -6,7 +6,7 @@
 
 **Status**: Built
 
-**Input**: User description: "Level 1, spec 004 of the HR Self-Service Portal (brief §8): HR
+**Input**: User description: "Release 1.0, spec 004 of the HR Self-Service Portal (brief §8): HR
 configures a geofence (centre, radius, maximum accuracy) on the existing work locations; a linked
 employee checks in and out from the portal page `/my/ess/attendance`; the browser reads the
 position only when the button is pressed; the server validates the position, its accuracy and its
@@ -311,8 +311,8 @@ remain.
 ## Out of Scope
 
 - Kiosk mode, badge or PIN check-in (native `hr_attendance`).
-- Attendance correction and overtime requests (spec 016, level 3).
-- Automatic check-in, background location, forgotten check-out reminders (level 5).
+- Attendance correction and overtime requests (spec 016, release 1.2).
+- Automatic check-in, background location, forgotten check-out reminders (later).
 - Storing refused attempts or an audit trail of locations (gap G-L1-043).
 - Map display inside the portal page; backend uses a plain map link.
 - The attendance status card on the dashboard (spec 006).

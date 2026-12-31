@@ -1,6 +1,6 @@
 # Architecture
 
-How the nine addons of levels 1-3 fit together: what each owns, the shared extension points of
+How the nine addons of releases 1.0 to 1.2 fit together: what each owns, the shared extension points of
 brief §12 with code skeletons, the main request flows, the dashboard layout, and the rules for
 multi-company, timezones and Arabic.
 
@@ -25,17 +25,17 @@ flowchart BT
         hr_expense[hr_expense]
         hr_maintenance[hr_maintenance]
     end
-    subgraph L1["Level 1 - release 1.0"]
+    subgraph L1["Release 1.0"]
         core[hr_portal_eg]
         att[hr_portal_eg_attendance]
         leave[hr_portal_eg_leave]
         suite["hr_portal_eg_suite (the app, no code)"]
     end
-    subgraph L2["Level 2 - release 1.1"]
+    subgraph L2["Release 1.1"]
         exp[hr_portal_eg_expense]
         equ[hr_portal_eg_equipment]
     end
-    subgraph L3["Level 3 - release 1.2"]
+    subgraph L3["Release 1.2"]
         req[hr_portal_eg_request]
         reqatt["hr_portal_eg_request_attendance (auto_install)"]
         reqequ["hr_portal_eg_request_equipment (auto_install)"]
@@ -63,11 +63,11 @@ flowchart BT
 
 Rules (brief §4, constitution I):
 
-- Arrows point to dependencies. `hr_portal_eg_suite` depends on every free addon, those of level 2 from release 1.1; no other addon depends on an addon of a higher level, and no addon of
-  levels 1-3 depends on an Enterprise module.
+- Arrows point to dependencies. `hr_portal_eg_suite` depends on every free addon, those of release 1.1 from release 1.1; no other addon depends on an addon of a later release, and no addon of
+  releases 1.0 to 1.2 depends on an Enterprise module.
 - Source addons never test whether another addon is installed. They contribute through the
   `super()` hooks of §4 below; a missing addon simply contributes nothing.
-- The two bridge addons of level 3 are `auto_install: True`: they install themselves when both of
+- The two bridge addons of release 1.2 are `auto_install: True`: they install themselves when both of
   their dependencies are present.
 
 ## 2. What each addon owns
@@ -122,7 +122,7 @@ addons/hr_portal_eg_attendance/
   (`controllers/web.py`) decides this in `_login_redirect`, `/` and `/odoo`, because the login form often holds `redirect=/odoo?`. A
   target chosen by the person is kept, `/my` never redirects, and Odoo decides for customers and internal users (spec 018).
 - The header of every portal page comes from `portal.frontend_layout` and reads `hr.employee._hpe_account_header_values()` once: the logo
-  (or the initials) and the name of the company for every logged-in user; one menu (My Profile, Password, Log out) for a portal employee
+  (or the initials) and the name of the company for every logged-in user; one menu (My Profile, Password, Language, Appearance, Log out) for a portal employee
   with access. Every other portal user finds "Addresses" and "Connection & Security" in Odoo's own account menu; no portal user has these two
   cards on `/my`. Internal users keep the cards and Odoo's menu (G-L1-136).
 - `/my/ess` is the dashboard: header, welcome line, summary cards, grid of service tiles
@@ -705,14 +705,14 @@ Design points:
 
 - The server decides everything; the browser only reports raw values. The distance is never
   taken from the client.
-- `in_mode` must be one of the native values `kiosk`, `systray`, `manual`, `technical`
-  (`hr_attendance/models/hr_attendance.py:65-71`); spec 004 chooses which one and records it.
+- The attendance addon adds the value `hpe_portal` ("Employee Portal") to `in_mode` and `out_mode`
+  (`hr_attendance/models/hr_attendance.py:65-71`).
 - Concurrency: the employee row is locked before reading the open attendance. Because
   `lock_for_update()` uses `SKIP LOCKED` and raises `LockError` instead of waiting, spec 004
   either catches `LockError` (fixed message "Your previous check-in is still being processed")
   or takes a waiting `SELECT ... FOR UPDATE`. The explicit `action` makes a repeated tap
   harmless either way.
-- Rejections are not stored in levels 1-3 (privacy, constitution VII); spec 004 records the
+- Rejections are not stored in releases 1.0 to 1.2 (privacy, constitution VII); spec 004 records the
   decision.
 
 ### 5.3 Time off request (spec 005)
@@ -742,8 +742,8 @@ sequenceDiagram
 ```
 
 Withdraw and cancel: a `confirm` request is withdrawn: `_force_cancel()` with the mark
-`hpe_withdrawn`, and the files of the employee are deleted; a `validate1`, `validate` or
-`refuse` leave is cancelled with `_action_user_cancel(reason)`. Because
+`hpe_withdrawn`, and the files of the employee are deleted; a `validate1` or `validate`
+leave that has not started is cancelled with `_action_user_cancel(reason)`. Because
 `_check_approval_update()` returns `True` under `sudo()`, the portal method checks ownership,
 state and date itself first (security-model §4).
 
@@ -840,13 +840,13 @@ Mobile-first, one column on phones, centred and wider on desktop:
 ```text
 ┌──────────────────────────────────────────┐
 │ Employee Self-Service                    │  header (h1), page title
-│ Welcome, Mona Adel                       │  welcome line: name, job title, department
+│ Welcome, Mona Adel                       │  welcome line: name, job title
 ├────────────────────┬─────────────────────┤
 │ Annual leave       │ Pending requests    │  summary cards, two per row
 │ 12.5 days          │ 2                   │  (_hpe_dashboard_cards)
 ├────────────────────┴─────────────────────┤
 │ Attendance                               │  a last odd card takes the full row
-│ Checked in since 08:57                   │  (no card for assets in level 2: a
+│ Checked in since 08:57                   │  (no card for assets in release 1.1: a
 ├────────────┬─────────────┬───────────────┤   number on the tile, G-GEN-018)
 │ My Contract│ My Department│ My Profile    │  3-column grid of service tiles
 ├────────────┼─────────────┼───────────────┤  (_hpe_service_tiles): icon + label
@@ -856,36 +856,35 @@ Mobile-first, one column on phones, centred and wider on desktop:
 ├────────────┼─────────────┼───────────────┤
 │ HR Requests│ Overtime    │               │
 └────────────┴─────────────┴───────────────┘
-   (bottom navigation bar: level 5, not built in levels 1-3)
 ```
 
 - The look (colours, sizes, card tones) is in `docs/design/design-guide.md`.
 - Cards: `row g-2` with `col-6` per card; tiles: `row g-2` with `col-4` per tile (three columns
-  also on phones, icon above label; from level 2 two columns below 768 px, label beside the icon).
+  also on phones, icon above label; from release 1.1 two columns below 768 px, label beside the icon).
   Logical spacing classes only.
-- The mockup's "documents" counter needs the Enterprise Documents app (level 4); levels 1-3 show
-  three cards (gap G-GEN-014), and from level 2 the "My Assets" tile has the number of assets as
-  its badge (G-GEN-018). Level 3 adds "Requests to correct" on the days it is needed (spec 015).
+- The mockup's "documents" counter needs the Enterprise Documents app; releases 1.0 to 1.2 show
+  three cards (gap G-GEN-014), and from release 1.1 the "My Assets" tile has the number of assets as
+  its badge (G-GEN-018). Release 1.2 adds "Requests to correct" on the days it is needed (spec 015).
 
-| Tile | `key` | URL | Addon | Spec | Level | Icon (default) | Sequence |
+| Tile | `key` | URL | Addon | Spec | Release | Icon (default) | Sequence |
 |---|---|---|---|---|---|---|---|
-| My Contract | `contract` | `/my/ess/contract` | `hr_portal_eg` | 003 | 1 | `fa-file-text-o` | 10 |
-| My Department | `department` | `/my/ess/department` | `hr_portal_eg` | 003 | 1 | `fa-sitemap` | 20 |
-| My Profile | `profile` | `/my/ess/profile` | `hr_portal_eg` | 003 | 1 | `fa-user` | 30 |
-| Attendance | `attendance` | `/my/ess/attendance` | `hr_portal_eg_attendance` | 004 | 1 | `fa-clock-o` | 40 |
-| Time Off | `time_off` | `/my/ess/time-off` | `hr_portal_eg_leave` | 005 | 1 | `fa-calendar` | 50 |
-| My Assets | `equipment` | `/my/ess/equipment` | `hr_portal_eg_equipment` | 010 | 2 | `fa-laptop` | 60 |
-| Expenses | `expenses` | `/my/ess/expenses` | `hr_portal_eg_expense` | 009 | 2 | `fa-money` | 70 |
-| Maintenance | `maintenance` | `/my/ess/maintenance` | `hr_portal_eg_equipment` | 010 | 2 | `fa-wrench` | 80 |
-| My Requests | `requests` | `/my/ess/requests` | `hr_portal_eg` | 007 | 2 | `fa-list-alt` | 90 |
-| HR Requests | `catalog` | `/my/ess/catalog` | `hr_portal_eg_request` | 013 | 3 | `fa-th-large` | 100 |
-| Overtime | `overtime` | overtime request type page under `/my/ess/catalog` | `hr_portal_eg_request_attendance` | 016 | 3 | `fa-hourglass-half` | 110 |
+| My Contract | `contract` | `/my/ess/contract` | `hr_portal_eg` | 003 | 1.0 | `fa-file-text-o` | 10 |
+| My Department | `department` | `/my/ess/department` | `hr_portal_eg` | 003 | 1.0 | `fa-sitemap` | 20 |
+| My Profile | `profile` | `/my/ess/profile` | `hr_portal_eg` | 003 | 1.0 | `fa-user` | 30 |
+| Attendance | `attendance` | `/my/ess/attendance` | `hr_portal_eg_attendance` | 004 | 1.0 | `fa-clock-o` | 40 |
+| Time Off | `time_off` | `/my/ess/time-off` | `hr_portal_eg_leave` | 005 | 1.0 | `fa-calendar` | 50 |
+| My Assets | `equipment` | `/my/ess/equipment` | `hr_portal_eg_equipment` | 010 | 1.1 | `fa-laptop` | 60 |
+| Expenses | `expenses` | `/my/ess/expenses` | `hr_portal_eg_expense` | 009 | 1.1 | `fa-money` | 70 |
+| Maintenance | `maintenance` | `/my/ess/maintenance` | `hr_portal_eg_equipment` | 010 | 1.1 | `fa-wrench` | 80 |
+| My Requests | `requests` | `/my/ess/requests` | `hr_portal_eg` | 007 | 1.1 | `fa-list-alt` | 90 |
+| HR Requests | `catalog` | `/my/ess/catalog` | `hr_portal_eg_request` | 013 | 1.2 | `fa-th-large` | 100 |
+| Overtime | `overtime` | overtime request type page under `/my/ess/catalog` | `hr_portal_eg_request_attendance` | 016 | 1.2 | `fa-hourglass-half` | 110 |
 
-| Card | `key` | Addon | Spec | Level | Value |
+| Card | `key` | Addon | Spec | Release | Value |
 |---|---|---|---|---|---|
-| Annual leave balance | `leave_balance` | `hr_portal_eg_leave` | 005/006 | 1 | Remaining days of the company's annual leave type |
-| Pending requests | `pending_requests` | `hr_portal_eg_leave` (L1), then `hr_portal_eg` from 007 | 006/007 | 1 | Count of `pending` + `returned` rows |
-| Attendance status | `attendance_status` | `hr_portal_eg_attendance` | 004/006 | 1 | One text for every state of the working day (spec 018, contracts/methods.md §12.5): "Checked in since HH:MM" (tone `success`), "Not checked in" with "Tap to check in" only when a check-in is possible now, "Checked out at HH:MM", "Day off" (`neutral`); a forgotten check-out is `warning` |
+| Annual leave balance | `leave_balance` | `hr_portal_eg_leave` | 005/006 | 1.0 | Remaining days of the company's annual leave type |
+| Pending requests | `pending_requests` | `hr_portal_eg_leave` (1.0), then `hr_portal_eg` from 007 | 006/007 | 1.0 | Count of `pending` + `returned` rows |
+| Attendance status | `attendance_status` | `hr_portal_eg_attendance` | 004/006 | 1.0 | One text for every state of the working day (spec 018, contracts/methods.md §12.5): "Checked in since HH:MM" (tone `success`), "Not checked in" with "Tap to check in" only when a check-in is possible now, "Checked out at HH:MM", "Day off" (`neutral`); a forgotten check-out is `warning` |
 
 The My Department page shows only the department name, its manager's name and the colleagues'
 names and job titles (no contact data beyond work email/phone if spec 003 allows it; gap
@@ -897,7 +896,7 @@ G-GEN-015).
   the one in `env.company`; in portal pages this is the user's main company
   (`res.users.company_id`), because portal requests carry no `allowed_company_ids` context.
 - A user with employees in two companies (for example an internal user who also uses the portal)
-  sees only the employee of their main company in levels 1-3. A company selector is gap
+  sees only the employee of their main company in releases 1.0 to 1.2. A company selector is gap
   G-GEN-005.
 - Every new model has `company_id` (required, default `env.company`) and a global multi-company
   record rule `[('company_id', 'in', company_ids)]`; native models keep their native
@@ -943,7 +942,7 @@ G-GEN-015).
 - Names in Arabic: `_hpe_local_name()` of `hr.employee` and `hr.work.location` gives `hpe_name_ar` on an Arabic page, or the normal name
   when it is empty; departments and jobs use Odoo's own translation. Texts that Odoo stores keep the normal name (spec 018).
 - Numbers and dates are formatted by Odoo helpers, never concatenated by hand in a sentence.
-- Arabic PDFs (if a spec adds one) need `fonts-noto-core` (Noto Naskh Arabic) on the server.
+- The Arabic contract PDF brings its own font (Cairo), so the server needs no Arabic font.
 
 ## 11. Errors and messages
 

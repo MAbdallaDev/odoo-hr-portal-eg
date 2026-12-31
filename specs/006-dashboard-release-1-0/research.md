@@ -30,9 +30,9 @@ Odoo source: Odoo 19.0 Community (`docs/odoo19-reference.md`, gap G-GEN-011). Pa
 - **Alternatives**: move the attendance card to a file of its own (rejected: a rename without a gain; the
   sudo inventory test and the contract of spec 004 name the method).
 
-### D3. The pending card of level 1 counts time off only
+### D3. The pending card of release 1.0 counts time off only
 
-- **Decision**: key `pending_requests`, sequence 20, owned by `hr_portal_eg_leave` in level 1; spec
+- **Decision**: key `pending_requests`, sequence 20, owned by `hr_portal_eg_leave` in release 1.0; spec
   007 moves ownership to the core (architecture §7 table, gap G-L1-084). The key and sequence do
   not change, so a later move is invisible to the employee.
 
@@ -116,11 +116,11 @@ Odoo source: Odoo 19.0 Community (`docs/odoo19-reference.md`, gap G-GEN-011). Pa
 - **Decision** (corrected on 2026-12-24): the automated tasks end at a dry run of `make release-apps`
   (`DRY_RUN=1`). The tag `v1.0.0` belongs on the merged commit of `main` (conventions §7) and is made on the
   author's request (T036, MANUAL). Pushing the tag, pushing the `19.0` branch and pressing Scan in the Apps dashboard
-  are separate, explicit actions of the author (FR-023, gap G-L1-088).
+  are separate, explicit actions of the author (FR-023).
 
 ### D11. Manifest version stays `19.0.1.0.0`
 
-- **Decision**: brief §3 and conventions §8: level 1 = `19.0.1.0.0`; first release, no migration.
+- **Decision**: brief §3 and conventions §8: release 1.0 = `19.0.1.0.0`; first release, no migration.
   Upgrade safety is checked with `scripts/check_reinstall.sh` (install, uninstall, reinstall,
   clean log) and by stable XML ids (G-L1-087).
 

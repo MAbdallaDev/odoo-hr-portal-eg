@@ -224,7 +224,7 @@ a grep); no `console.log`.
 
 `.o_hpe_time_off .o_hpe_leave_card { display: block; }`, `.o_hpe_time_off_form .o_hpe_duration { min-height: 1.5rem; }`.
 The classes `o_hpe_choice`, `o_hpe_half`, `o_hpe_balance`,
-`o_hpe_heading_actions` follow `docs/design/portal-level-1.html`. No `left`/`right` (spec 006 T016 scans for them).
+`o_hpe_heading_actions` follow the design mockup. No `left`/`right` (spec 006 T016 scans for them).
 
 ## sudo inventory (security-model §4.2)
 

@@ -1,8 +1,8 @@
 # Conventions
 
 Naming, code style, file layout, tests, commits, branches, versions and translations for every
-addon of this repository. Brief §5 is the source of the naming rules; tooling follows the
-author's `odoo-real-estate-eg` repository (OCA hooks).
+addon of this repository. Brief §5 is the source of the naming rules; tooling follows the OCA
+hooks.
 
 ## 1. Naming (brief §5)
 
@@ -35,8 +35,7 @@ pure helpers without ORM state under `tools/`.
 
 ## 2. Code style and quality gates
 
-The same `.pre-commit-config.yaml` as `odoo-real-estate-eg`, with the repository URL changed
-(spec 001 copies it):
+The hooks of `.pre-commit-config.yaml`:
 
 | Hook | Checks |
 |---|---|
@@ -68,7 +67,7 @@ JS rules: ES modules, Interaction API only, `_t()` for strings, no `console.log`
     "name": "ESS HR Portal – Egypt: Attendance",
     "summary": "Geofenced check-in and check-out from the employee portal",
     "version": "19.0.1.0.0",
-    "category": "Human Resources/Employees",
+    "category": "Human Resources",
     "license": "LGPL-3",
     "author": "Mostafa Abdallah",
     "website": "https://github.com/MAbdallaDev/odoo-hr-portal-eg",
@@ -104,7 +103,7 @@ JS rules: ES modules, Interaction API only, `_t()` for strings, no `console.log`
 ## 4. File layout of an addon
 
 ```text
-addons/<addon>/
+<addon>/
 ├── __init__.py                 # from . import controllers, models (and tools if any)
 ├── __manifest__.py
 ├── README.rst                  # OCA-style module readme (Apps Store)
@@ -121,7 +120,7 @@ addons/<addon>/
 └── views/<model>_views.xml, portal_templates.xml, res_config_settings_views.xml, menus.xml
 ```
 
-Repository root (created by spec 001): `addons/`, `docs/`, `specs/`, `scripts/`, `docker/`,
+Repository root: the addons (`hr_portal_eg*/`), `docs/`, `specs/`, `scripts/`, `docker/`,
 `.github/workflows/ci.yml`, `Makefile`, `odoo.conf.example`, `requirements-dev.txt`,
 `.pre-commit-config.yaml`, `.pylintrc`, `.ruff.toml`, `prettier.config.cjs`, `.coveragerc`,
 `.gitignore`, `CHANGELOG.md`, `LICENSE`, `README.md`, `AGENTS.md`, `CLAUDE.md`.
@@ -142,7 +141,7 @@ Repository root (created by spec 001): `addons/`, `docs/`, `specs/`, `scripts/`,
   `[-][tag][/module][:class][.method]`, for example `/hr_portal_eg_leave:TestTimeOffSecurity` or
   `hpe_security`.
 - `make test` fails on any failing test, on any `WARNING`/`ERROR`/`CRITICAL` line in the log, and
-  when no test of the addon ran (log checker script copied from the real-estate project).
+  when no test of the addon ran (`scripts/check_odoo_log.sh`).
 - Coverage: `make coverage` (all addons) or `make coverage ADDON=<addon>` (that addon only), target at least 90 %
   per addon; tests, demo loaders and manifests
   are not counted (`.coveragerc`).
@@ -184,14 +183,14 @@ English. AI-assisted commits keep the co-author trailer the tool adds.
 
 ## 8. Versions
 
-| Level | Release | Manifest version of addons introduced or changed in that level |
-|---|---|---|
-| 1 | 1.0 | `19.0.1.0.0` |
-| 2 | 1.1 | `19.0.1.1.0` |
-| 3 | 1.2 | `19.0.1.2.0` |
+| Release | Manifest version of the addons that are new or changed in it |
+|---|---|
+| 1.0 | `19.0.1.0.0` |
+| 1.1 | `19.0.1.1.0` |
+| 1.2 | `19.0.1.2.0` |
 
-- An addon introduced in a level starts at that level's version; an existing addon changed in a
-  later level is bumped to that level's version; an unchanged addon keeps its version.
+- A new addon starts at the version of its release; an existing addon that a later release changes
+  gets the version of that release; an unchanged addon keeps its version.
 - Fixes after a release bump the last digit (`19.0.1.0.1`).
 - A change that needs data migration ships a script in
   `migrations/<new version>/pre-migrate.py` or `post-migrate.py`, with a test.
@@ -201,7 +200,7 @@ English. AI-assisted commits keep the co-author trailer the tool adds.
 ## 9. Translations
 
 1. Write every user-visible string in English in code and templates (translatable).
-2. Export the template and the Arabic catalog (inside WSL, from the repository root):
+2. Export the template and the Arabic catalog (from the repository root):
 
    ```bash
    make i18n ADDON=<addon>      # without ADDON: every addon

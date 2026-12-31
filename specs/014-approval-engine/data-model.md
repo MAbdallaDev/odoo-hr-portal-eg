@@ -1,6 +1,6 @@
 # Data Model: Multi-level approval engine
 
-Addon `hr_portal_eg_request`. Names are final (they come from the level 3 design and are used by
+Addon `hr_portal_eg_request`. Names are final (they come from the release 1.2 design and are used by
 specs 015-017). No field is added to a native Odoo model.
 
 ## 1. New model `hr.portal.request.approval`
@@ -56,7 +56,7 @@ waiting or pending --(request cancelled, refused, returned)--> cancelled
 
 File `addons/hr_portal_eg_request/models/hr_portal_request_engine.py`,
 `_inherit = 'hr.portal.request'` (spec 013 owns `hr_portal_request.py`; the engine lives in its own
-file to keep both files small). Names are those of the level 3 design.
+file to keep both files small). Names are those of the release 1.2 design.
 
 | Field | Type | Attributes |
 |---|---|---|

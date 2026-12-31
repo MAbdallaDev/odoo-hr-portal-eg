@@ -6,10 +6,10 @@
 
 **Status**: Built, waiting for the manual check
 
-**Input**: C-02 of `docs/level-1-changes.md`. It changes D-13 of spec 006 and `docs/design/design-guide.md` §7 ("not in 1.0"). Built on
+**Input**: C-02 of the maintainer's list of notes (`C-nn` is the number of a note). It changes D-13 of spec 006 and `docs/design/design-guide.md` §7 ("not in 1.0"). Built on
 top of `018-level-1-changes`, which changed the header, the dashboard, the contract page and most styles.
 
-The number 019 only means "the next free number": 007 to 017 belong to levels 2 and 3.
+The number 019 only means "the next free number": 007 to 017 belong to releases 1.1 and 1.2.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -149,7 +149,7 @@ Internal users, visitors and pages drawn by `website` keep the header and footer
 | 19 | Sick leave of past days | allowed up to 7 days ago in the demo (the maintainer, 2026-12-27), because who is ill often cannot ask on the same day, and a document is required. A number on each time off type, 0 by default, set by HR | only through HR; one number for all types |
 | 20 | The attached document on the page of a request | its name opens the file in a new tab (the maintainer, 2026-12-27), by a route that checks the owner and the file. Replaces the answer A of G-L1-066 for time off | the name only |
 | 21 | A request for days that had passed when it was made | HR sees a yellow label "Past days" in the list and on the cards, where a request is approved without opening it, and the dates in a warning on the form (the maintainer, 2026-12-27); for every type and also for requests made in Odoo | sick leave only; the dates only |
-| 22 | How many apps people see | one (the maintainer, 2026-12-30): the addon `hr_portal_eg_suite` has no code and installs the others; level 2 adds its addons to it | three apps; one addon with all the code |
+| 22 | How many apps people see | one (the maintainer, 2026-12-30): the addon `hr_portal_eg_suite` has no code and installs the others; release 1.1 adds its addons to it | three apps; one addon with all the code |
 | 23 | The history on the attendance page | one whole week at a time, by two buttons or a swipe (the maintainer, 2026-12-30), back to the week with the first day of last month; a week over two months is named after its middle day. Every day up to today has a line: attendance, approved time off or a public holiday by name, or no attendance; a day off of the schedule only when the employee worked. The days are shown before the first check-in too (the maintainer, 2026-12-30). A request that waits is not shown. Replaces FR-048 and D27 of spec 018 | tabs for the weeks of one month, a button for the other month, only days with attendance |
 | 24 | The way back from a form | a round arrow beside the title, with the name "Back" for screen readers (the maintainer, 2026-12-30) | a link beside "Send request" |
 | 25 | The font of right-to-left pages | Cairo, weight 500, titles 700 (the maintainer, 2026-12-30), from the addon and not from Google; SIL Open Font License. The Arabic contract PDF has it too. English pages stay | the font of the device; Tajawal; IBM Plex Sans Arabic |
@@ -169,7 +169,7 @@ Internal users, visitors and pages drawn by `website` keep the header and footer
 | 39 | How long positions are kept | 180 days by default, a company setting (the maintainer, 2026-12-30) | for ever |
 | 40 | The message about a forgotten check-out | until the end of the next month | for ever, also when HR leaves the day without hours |
 | 41 | Check-out away from the work location | accepted and marked "Off-site check-out" for the employee and HR (first "External work", which looked like a name for the location of the check-in), with the distance to the nearest location (the maintainer, 2026-12-30). A weak position near the location is still refused, and so is a check-in from outside | refused: a day that ended at a customer had 0 hours until HR corrected it |
-| 42 | New hours for many employees | one window: schedule, first day, last day, and all employees, departments or chosen ones (the maintainer, 2026-12-30: level 1 should not go out without it). Each employee is changed by itself, so one that fails is named and does not stop the others | by hand on each employee, twice for Ramadan; level 2 |
+| 42 | New hours for many employees | one window: schedule, first day, last day, and all employees, departments or chosen ones (the maintainer, 2026-12-30: release 1.0 should not go out without it). Each employee is changed by itself, so one that fails is named and does not stop the others | by hand on each employee, twice for Ramadan; release 1.1 |
 | 43 | Time off over the first day of new hours | one request for each schedule, with the same status and documents; the old one is refused and says why | as Odoo: with two schedules in one contract it stops with an error, so this employee could not get the new hours |
 | 44 | Totals on the attendance page | only the total of each week, below its days (the maintainer, 2026-12-31): the hours of today are in the table of today, and an employee with a fixed salary needs the days, not a sum of the month. HR has all hours in Odoo | two cards, "Today" and the month, with hours that did not say what they are |
 | 45 | A weak position far from every location | the message says the distance when the employee is outside even with the error of the reading (the maintainer, 2026-12-31); near the location it says that the reading is weak | always the weak reading first: "move to an open area" does not help 21 km away |

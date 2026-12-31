@@ -6,11 +6,11 @@
 
 **Status**: Implemented, quickstart pending (T035)
 
-**Input**: User description: "Level 1, spec 003 of the HR Self-Service Portal: give a portal employee three read-only
+**Input**: User description: "Release 1.0, spec 003 of the HR Self-Service Portal: give a portal employee three read-only
 pages inside `/my/ess`: My Profile (who I am and how to reach me), My Contract (job, department, manager, work
 location, working schedule, contract type and dates, and the wage only when the company allows it) and My Department
 (department, its manager, colleagues' names and job titles); contribute their three service tiles to the dashboard;
-decide what the employee may change (nothing, in level 1) and close the last write path that lets a portal employee
+decide what the employee may change (nothing, in release 1.0) and close the last write path that lets a portal employee
 edit HR-managed contact data (gap G-L1-023: the native "My account" page)."
 
 Addon: `hr_portal_eg` only. Specs 001 and 002 already delivered the groups, `hr.employee._hpe_get_portal_employee()`,
@@ -59,8 +59,8 @@ open the page as that employee and compare each value.
 
 Mona opens "My Profile": her photo (or initials), name, job title, company, department, work location, work email, work phone and work mobile.
 Every value is read-only. A short text tells her that these details are managed by HR and that she must contact HR to
-change them. There is no form, no button and no POST route on the page: in level 1 the employee changes **nothing**
-herself (decision of gap G-L1-023 and G-L1-031; requests for changes come with the catalog of level 3).
+change them. There is no form, no button and no POST route on the page: in release 1.0 the employee changes **nothing**
+herself (decision of gap G-L1-023 and G-L1-031; requests for changes come with the catalog of release 1.2).
 
 **Why this priority**: It is the second of the two pages the product promises (brief section 1) and it settles
 what an employee may change.
@@ -377,7 +377,7 @@ and, for Mona, an older and a future-dated version so that every rule above can 
   means the contract fields of the current version.
 - The wage field shown is `hr.version.wage` (monthly gross wage, `hr_version.py:178-179`), formatted with the company
   currency (gap G-L1-035).
-- Employees change nothing in level 1; HR changes data in the backend (gap G-L1-031).
+- Employees change nothing in release 1.0; HR changes data in the backend (gap G-L1-031).
 - Private data is not shown even to its owner (gap G-L1-032); contract documents are excluded (gap G-L1-033).
 - The department list shows names and job titles only (gap G-GEN-015, option A) and at most 100 rows (gap G-L1-038).
 - Hours per week are read from the calendar's stored `hours_per_week`; day order is Monday to Sunday (gap G-L1-038).
@@ -385,7 +385,7 @@ and, for Mona, an older and a future-dated version so that every rule above can 
 
 ## Out of Scope
 
-- Editing any profile or contract value, profile change requests (level 3 catalog; gap G-L1-031).
+- Editing any profile or contract value, profile change requests (release 1.2 catalog; gap G-L1-031).
 - Private data of the employee, bank accounts, identity documents, emergency contact (gap G-L1-032).
 - Contract documents, signed contracts, payslips, salary history and any Enterprise feature (gap G-L1-033).
 - Contract history and other versions, announcements of future versions (gap G-L1-034).

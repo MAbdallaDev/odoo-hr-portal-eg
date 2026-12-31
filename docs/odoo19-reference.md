@@ -1,15 +1,13 @@
 # Odoo 19 reference (verified)
 
-Every native Odoo 19 element that levels 1-3 use, checked in the source with its `path:line`.
+Every native Odoo 19 element that releases 1.0 to 1.2 use, checked in the source with its `path:line`.
 Specs cite this file; a spec's `research.md` adds facts only that spec needs. If you need a
 native name that is not here or in a spec, verify it in `odoo-src/` first (see `AGENTS.md` §4)
 and add it here.
 
-- **Source checked:** Odoo 19.0 Community, branch `19.0`, commit `64caf95d` (2026-12-02), the
-  clone at `~/odoo_projects/odoo-real-estate-eg/odoo-src/odoo` in WSL Ubuntu-24.04. The brief
-  cites `64caf95d`; that is the `odoo-real-estate-eg` repository commit, not the Odoo commit (gap
-  G-GEN-011). `make setup` of this repository clones the same branch into `odoo-src/odoo`; line
-  numbers can move slightly on a newer commit of the branch, names do not.
+- **Source checked:** Odoo 19.0 Community, branch `19.0`, commit `64caf95d` (2026-12-02). `make setup`
+  clones the same branch into `odoo-src/odoo`; line numbers can move slightly on a newer commit of
+  the branch, names do not.
 - **Path convention:** paths like `hr/models/hr_employee.py:88` are relative to
   `odoo-src/odoo/addons/`; paths starting with `odoo/` (framework) are relative to
   `odoo-src/odoo/`.
@@ -405,9 +403,9 @@ defined on `hr.version` and readable on the employee.
    `UPDATE hr_employee SET id = id WHERE id = %s` (spec 005, research D9).
 5. **Native automatic check-out exists** (`res.company.auto_check_out`,
    `hr_attendance/models/res_company.py:40`; cron `_cron_auto_check_out`,
-   `hr_attendance/models/hr_attendance.py:614`). Level 1 documents it; it does not build its own
-   (gap G-GEN-016).
+   `hr_attendance/models/hr_attendance.py:614`). The addon does not use it: it ends a forgotten
+   attendance with the next check-in (gap G-GEN-016).
 6. **`hr_homeworking` is auto-installed with `hr`** and adds per-weekday locations; the geofence
-   of level 1 uses `work_location_id` plus `hpe_extra_work_location_ids` only (gap G-GEN-013).
+   of release 1.0 uses `work_location_id` plus `hpe_extra_work_location_ids` only (gap G-GEN-013).
 7. **One employee per user per company** (`hr/models/hr_employee.py:250`), so
    `env.user.employee_ids` filtered on `env.company` yields at most one employee.

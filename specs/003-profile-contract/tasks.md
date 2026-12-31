@@ -151,7 +151,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   t-if="profile['avatar']" class="o_hpe_avatar rounded-circle" t-att-src="profile['avatar']" alt=""/>`; name and job title beside the
   photo in `.o_hpe_identity`; rows Company, Department, Work email, Work phone, Work mobile; the note). (2) In `controllers/profile.py` add `hpe_profile` exactly as
   `routes.md` section 1 (decorator with `readonly=True`, `isinstance(employee, models.BaseModel)` guard). (3) Add to
-  `static/src/scss/hpe_portal.scss`: `.o_hpe_avatar`, `.o_hpe_identity`, `.o_hpe_info`, `.o_hpe_profile_body` and `.o_hpe_week` copied from `docs/design/portal-level-1.html`. Logical Bootstrap classes only; follow the design rules checklist (D-01 to D-04, D-10, D-11). Test: `TestProfilePages` passes; `make lint` passes.
+  `static/src/scss/hpe_portal.scss`: `.o_hpe_avatar`, `.o_hpe_identity`, `.o_hpe_info`, `.o_hpe_profile_body` and `.o_hpe_week` copied from the design mockup. Logical Bootstrap classes only; follow the design rules checklist (D-01 to D-04, D-10, D-11). Test: `TestProfilePages` passes; `make lint` passes.
   Covers: FR-001, FR-010, FR-072; design rules D-01 to D-04, D-10, D-11.
   Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestProfilePages TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 10 tests (navigation test skipped: spec 002 nav has no tiles yet), clean log; whole addon: 0 failed, 0 error(s) of 222 tests, clean log; `make lint` passed (2026-12-22).
 
@@ -221,7 +221,7 @@ Fixture names come from spec 001: `company_a/b`, `employee_a/b` (company A), `em
   set; the wage row `<div id="hpe_contract_wage" t-if="contract.get('wage')">` using `portal_hpe_info_row` with label "Monthly gross wage";
   empty state `hr_portal_eg.portal_hpe_empty_state` with title "No contract information" and text "HR has not recorded your job and contract
   details yet." when `not contract['has_version']`) and the route `hpe_contract` in `controllers/profile.py`. Add to the SCSS the day boxes of `.o_hpe_week` and
-  `#hpe_contract_wage { display: contents }` (from 576 px, with `#hpe_contract_wage > *`) copied from `docs/design/portal-level-1.html` (design decision 11).
+  `#hpe_contract_wage { display: contents }` (from 576 px, with `#hpe_contract_wage > *`) copied from the design mockup (design decision 11).
   Follow the design rules checklist (D-02 to D-09). Test: `TestContractPage` passes.
   Covers: FR-001, FR-020, FR-030, FR-072; design rules D-02 to D-09.
   Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestContractPage TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 16 tests, clean log (`test_shows_second_time` skipped until T030); whole addon 0 failed, 0 error(s) of 268 tests, clean log; all-addons `make test TEST_DB=hrp_test003 ARGS="--http-port=8021"` -> 0 failed, 0 error(s) of 268 tests, clean log; `make lint` passed (2026-12-22). `.o_hpe_columns`, `#hpe_contract_schedule`, day boxes of `.o_hpe_week.o_hpe_rows` and `.o_hpe_section` added; `#hpe_contract_wage` display contents was already present from T008. Checked D-02 to D-09; visual MANUAL checks left to T036.

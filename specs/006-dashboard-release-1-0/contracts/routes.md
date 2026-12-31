@@ -1,7 +1,7 @@
 # Contracts: routes of spec 006
 
 This spec adds **no new route**. It changes how one route of spec 002 behaves and fixes what the
-other level 1 routes must answer for the dashboard links.
+other release 1.0 routes must answer for the dashboard links.
 
 ## `GET /my/ess` (defined in spec 002, `HrPortal.hpe_dashboard`)
 
@@ -56,7 +56,7 @@ Fixed user messages of the empty state (they exist since spec 002; this spec tra
 | `/my/ess/time-off` | 005 |
 
 The test `test_every_dashboard_link_returns_200` (T006) opens each `url` of every card and tile as
-Mona with all level 1 addons installed and asserts status 200 (follows no redirect).
+Mona with all release 1.0 addons installed and asserts status 200 (follows no redirect).
 
 ## Not exposed
 

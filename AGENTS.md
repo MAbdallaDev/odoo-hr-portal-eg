@@ -1,31 +1,29 @@
 # Instructions for AI coding agents
 
 This repository is `odoo-hr-portal-eg`: an employee self-service portal for **Odoo 19
-Community**, built as nine addons over three levels (see `README.md`). The documents are
-complete; the code is written from them, one small task at a time. These instructions apply to
+Community** (see `README.md`). Release 1.0 is built; the specs of releases 1.1 and 1.2 are partly
+written (`docs/README.md`). Code is written from a complete spec, one small task at a time. These instructions apply to
 any agent (Claude Code, Copilot, Codex, Gemini, a local model). They do not replace the
 constitution; they tell you how to follow it.
 
 ## 1. What to read (before the first edit of a session)
 
-Reading everything costs a large part of a session, so read by session type
-(`docs/session-guide.md` §2).
+Read by the kind of work, not everything.
 
-**Work session** (implementing tasks):
+**Implementing tasks:**
 
-1. `docs/session-guide.md`: size, model, learning mode, answers.
-2. `docs/project-brief.md`: binding decisions. Never contradict it.
-3. `specs/NNN-name/plan.md` and, in `tasks.md`, the introduction, the current phase and the
+1. `docs/project-brief.md`: binding decisions. Never contradict it.
+2. `specs/NNN-name/plan.md` and, in `tasks.md`, the introduction, the current phase and the
    "Dependencies" section.
-4. Per task: only the parts it refers to in `spec.md`, `data-model.md`, `contracts/*.md` and
+3. Per task: only the parts it refers to in `spec.md`, `data-model.md`, `contracts/*.md` and
    `research.md`.
-5. For a `[STRONG]` task, also: rules S-01..S-13 in `.specify/memory/constitution.md` and the parts
+4. For a `[STRONG]` task, also: rules S-01..S-13 in `.specify/memory/constitution.md` and the parts
    of `docs/security-model.md` about the models it touches.
 
-**Main and review sessions, or any change to a spec:** also the full constitution,
+**Reviewing, or changing a spec:** also the full constitution,
 `docs/architecture.md`, `docs/security-model.md` and the whole spec folder.
 
-**Review sessions** also read `docs/implementation-guide.md` §4 and §7 in full: they are the procedure.
+**Reviewing** also needs `docs/implementation-guide.md` §4 and §7 in full: they are the procedure.
 
 **Paths.** Specs write `addons/<addon>/...`. In this checkout the addons sit at the repository root
 (`hr_portal_eg/`, `hr_portal_eg_attendance/`, ...): read `addons/hr_portal_eg/x` as `hr_portal_eg/x` and check with
@@ -34,14 +32,13 @@ Reading everything costs a large part of a session, so read by session type
 Search, do not read in full: `docs/odoo19-reference.md` (verified Odoo facts),
 `docs/architecture.md` (extension points, request flows), `docs/conventions.md` (naming, style,
 tests, commits) and `docs/implementation-guide.md` (task loop, review checklist). If a task is
-unclear after this, read more; never guess to save tokens.
+unclear after this, read more; never guess.
 
 ## 2. Pick and execute one task
 
 1. Take the **first unticked task** in `tasks.md` whose dependencies are done (tasks marked `[P]`
    may run in parallel only if they touch different files).
-2. If the task is marked **`[STRONG]`**, follow section 6. Sonnet 5.5 may implement it, but must
-   name it in the report for the strong-model review before merge. A weaker model stops and reports.
+2. If the task is marked **`[STRONG]`**, follow section 6 and name it in the report, so that it is reviewed before the merge.
    If the task is marked **`[MANUAL]`**, skip it: a person does it (section 7). Never tick it.
 3. Read the files the task names, plus the contract (`contracts/*.md`) and data model entries it
    refers to.
@@ -60,7 +57,7 @@ unclear after this, read more; never guess to save tokens.
 8. One task, one commit (see `docs/conventions.md`). Never commit, push or merge unless the human
    maintainer asked you to.
 
-## 3. Forbidden (never, in any addon of levels 1-3)
+## 3. Forbidden (never, in any addon)
 
 | Forbidden | Do instead |
 |---|---|
@@ -78,7 +75,7 @@ unclear after this, read more; never guess to save tokens.
 | `publicWidget`, OWL apps, jQuery widgets, external JS/CSS libraries | `Interaction` from `@web/public/interaction`, registry `public.interactions` |
 | `**kw` (or any unfiltered dict) into `create` / `write` | Read allow-listed parameters, validate with `odoo.addons.hr_portal_eg.tools.validation` |
 | `str(e)`, tracebacks or database errors in a response, URL or flash message | Fixed, translated messages; log details server-side with `_logger` |
-| Any Enterprise module (`approvals`, `hr_payroll`, `documents`, `sign`, `helpdesk`, `web_studio`, ...) in `depends`, imports or XML ids | Community only; level 4/5 integration is out of scope |
+| Any Enterprise module (`approvals`, `hr_payroll`, `documents`, `sign`, `helpdesk`, `web_studio`, ...) in `depends`, imports or XML ids | Community only; later integration is out of scope |
 | Invented field, method, XML id or route names | Use the names in `docs/odoo19-reference.md` or the spec; verify anything else in `odoo-src/` |
 | `groups_id` on `res.users`, `users` or `category_id` on `res.groups` | `group_ids`, `user_ids`, `privilege_id` (Odoo 19) |
 | Showing the wage anywhere except the contract page with `hpe_show_wage` on | Never on dashboard, cards, tiles, logs |
@@ -108,7 +105,7 @@ write `UNVERIFIED` and open a gap.
 
 ## 5. Commands
 
-Run from the repository root inside WSL.
+Run from the repository root.
 
 | Command | What it does |
 |---|---|
@@ -128,7 +125,7 @@ Run from the repository root inside WSL.
 A task is marked `[STRONG]` when it touches security groups, `ir.model.access.csv`, record rules,
 `sudo()`, concurrency (locks), report or download access, or chatter filtering. For such a task:
 
-- a strong model or a human implements it, or reviews the weaker model's diff line by line;
+- a person or a second, independent review reads the diff line by line;
 - the review uses the security part of the checklist in `docs/implementation-guide.md`;
 - its tests include the negative cases of rule S-13 (other employee, non-employee portal user,
   anonymous, `/web/dataset/call_kw`);
@@ -165,7 +162,8 @@ When a document is silent, ambiguous or contradicts the Odoo source:
 
 1. Choose the safest reasonable default (more restrictive, less data) and continue if it does not
    block.
-2. Add an entry to `docs/gaps/L1.md`, `L2.md`, `L3.md` (by level) or `docs/gaps/general.md`:
+2. Add an entry to the file of the release in `docs/gaps/` (`L1-part2.md` for release 1.0; `L2.md` and `L3.md` are made
+   when releases 1.1 and 1.2 start) or to `docs/gaps/general.md`:
 
    ```markdown
    ## G-L1-012: <short title>
@@ -181,7 +179,7 @@ When a document is silent, ambiguous or contradicts the Odoo source:
 
 Never leave `TODO`, `FIXME` or a silent guess in code or documents.
 
-## 9. Report template (every work session, at the end)
+## 9. Report template (at the end of the work)
 
 Copy this, fill every line, write `none` where nothing applies. Do not shorten it, do not add
 praise. The reviewer compares it with `git diff` and with the `Evidence:` lines.
@@ -222,7 +220,7 @@ Result in one line: <what works, what does not>.
 - <anything you are not sure about, in one line each>
 ```
 
-## 10. Review sessions
+## 10. Reviews
 
 A reviewer agent follows `docs/implementation-guide.md` §4 (checklist) and §4.3 (evidence checks),
 and reports findings first, without fixing. When the spec has many `[STRONG]` tasks, a final

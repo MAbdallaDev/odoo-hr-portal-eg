@@ -1,4 +1,4 @@
-# Feature Specification: Level 1 changes after the first use
+# Feature Specification: Changes after the first use
 
 **Feature Branch**: `018-level-1-changes`
 
@@ -6,11 +6,11 @@
 
 **Status**: Rounds one to five implemented (US9 to US11: attendance rules; US12: C-29 to C-33); review (T044) and manual checks (T030) pending
 
-**Input**: The maintainer used level 1 by hand and wrote down what must change before the release 1.0 pictures and tag:
-`docs/level-1-changes.md`, rows C-01 and C-03 to C-13. After trying the result on 2026-12-26 the maintainer added C-14, C-15 and C-17 to C-23: the
+**Input**: The maintainer used release 1.0 by hand and wrote down what must change before the release 1.0 pictures and tag:
+the maintainer's list of notes (`C-nn` is the number of a note), rows C-01 and C-03 to C-13. After trying the result on 2026-12-26 the maintainer added C-14, C-15 and C-17 to C-23: the
 second round. The contract page (C-16) is the third round, the attendance rules (C-24 to C-28) are the fourth. Dark mode (C-02) is not part of it.
 
-The number 018 only means "the next free number": 007 to 017 belong to levels 2 and 3. This spec is built before 007.
+The number 018 only means "the next free number": 007 to 017 belong to releases 1.1 and 1.2. This spec is built before 007.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -324,7 +324,7 @@ As an employee I want to read my contract details as one document and download i
 - **SC-003**: With the demo data in Arabic, the five pages of an employee show no English word except brand names, codes and e-mail
   addresses.
 - **SC-004**: The dashboard stays within its limit of 80 queries, and the number does not grow with the number of colleagues or records.
-- **SC-005**: No person sees data that they could not see before; every security test of level 1 stays green.
+- **SC-005**: No person sees data that they could not see before; every security test of release 1.0 stays green.
 - **SC-006**: Coverage of each addon stays at 90 % or more.
 - **SC-007**: No sequence of requests gives an employee two open attendances, two check-ins on one working day, or worked hours that nobody recorded.
 
@@ -362,7 +362,7 @@ Confirmed by the maintainer on 2026-12-25.
 - Limits for the kiosk, the systray and HR in the backend: Odoo's own ways stay as they are.
 - Real time off types and numbers of days: HR decides them. The demo holds examples only.
 - Arabic names of companies, contract types and time off types beyond Odoo's own translations.
-- New content on the dashboard, and any page of level 2.
+- New content on the dashboard, and any page of release 1.1.
 - The pictures, the checks by hand and the tag of release 1.0: tasks T019, T031 and T034 to T037 of spec 006, after this spec.
 
 ## Related gaps

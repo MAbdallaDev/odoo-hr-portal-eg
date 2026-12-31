@@ -1,9 +1,7 @@
 # Arabic translation glossary
 
 The words the Arabic translation (`i18n/ar.po`) of every `hr_portal_eg*` addon must use, so that
-every screen, message and PDF says the same thing the same way. Written before the translation
-itself, which waits for a local Odoo: Odoo exports the exact terms (`.pot`), and the `ar.po` files
-are then written from this glossary. Same approach as the author's `odoo-real-estate-eg` glossary.
+every screen, message and PDF says the same thing the same way.
 
 ## Rules
 
@@ -93,7 +91,8 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Allow location access | اسمح بالوصول إلى الموقع | Browser prompt; the page explains why |
 | Outside the allowed area | خارج النطاق المسموح | |
 | The reading of the location is weak | قراءة الموقع ضعيفة | |
-| Location is out of date | الموقع قديم، حاول مرة أخرى | Stale position (over 120 s) |
+| Location is out of date | قراءة قديمة للموقع | Stale position (over 120 s) |
+| Off-site check-out | انصراف من خارج الموقع | |
 | No work location is configured for you | لم يتم تحديد موقع عمل لك | |
 | Home / Remote | المنزل / عن بُعد | `location_type = 'home'` |
 | Office | المكتب | |
@@ -142,6 +141,9 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Requested on | تاريخ الطلب | |
 | Cancel request | إلغاء الطلب | |
 | Withdraw (a pending request) | سحب الطلب | |
+| Withdrawn | مسحوب | The label of the request afterwards |
+| Past days | أيام سابقة | |
+| Closed without an answer | أُغلق بدون رد | |
 | Waiting for approval | في انتظار الموافقة | Under the number of pending requests |
 | Leave length / Which half? | مدة الإجازة / أي نصف؟ | |
 | Morning / Afternoon | صباحًا / مساءً | |
@@ -181,7 +183,7 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Maintenance request | طلب صيانة | |
 | Problem description | وصف المشكلة | |
 | Priority | الأولوية | |
-| Borrow item | استعارة جهاز | Level 3 request type |
+| Borrow item | استعارة جهاز | Release 1.2 request type |
 | Return date | تاريخ الإرجاع | |
 
 ## Requests, approvals and fulfilment
@@ -212,7 +214,7 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Fulfilment | التنفيذ | "In fulfilment": قيد التنفيذ; chosen over الاستيفاء |
 | Fulfilment team | فريق التنفيذ | |
 | Mark as done | تم التنفيذ | |
-| Attendance correction | تصحيح الحضور | Level 3 |
+| Attendance correction | تصحيح الحضور | Release 1.2 |
 | Original / Requested time | الوقت الأصلي / الوقت المطلوب | |
 | Overtime | عمل إضافي | Hours: ساعات العمل الإضافي |
 | Attachment | مرفق | |

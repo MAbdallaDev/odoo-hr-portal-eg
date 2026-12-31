@@ -1,7 +1,7 @@
 # Data model: My Requests center
 
 This spec adds **no model, no field, no table, no ACL and no record rule**. It defines an
-in-memory structure (the request row), module constants and the status mapping of every level 2
+in-memory structure (the request row), module constants and the status mapping of every release 1.1
 source.
 
 ## 1. Constants (in `addons/hr_portal_eg/models/hr_employee.py`, module level)
@@ -26,7 +26,7 @@ In `addons/hr_portal_eg_leave/models/hr_leave.py`, module level:
 
 | Key | Type | Required | Rule |
 |---|---|---|---|
-| `source_key` | `str` | yes | Matches `^[a-z][a-z0-9_]{0,31}$`. Level 2 values: `time_off`, `expense`, `maintenance`. Same key as in `_hpe_chatter_sources()` (008). |
+| `source_key` | `str` | yes | Matches `^[a-z][a-z0-9_]{0,31}$`. Release 1.1 values: `time_off`, `expense`, `maintenance`. Same key as in `_hpe_chatter_sources()` (008). |
 | `source_label` | `str` | yes | Translated label of the source ("Time off", "Expenses", "Maintenance"). |
 | `res_model` | `str` | yes | Technical model name (`hr.leave`, `hr.expense`, `maintenance.request`). Never shown. |
 | `res_id` | `int` | yes | Record id (> 0). |

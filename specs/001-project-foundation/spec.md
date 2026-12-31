@@ -6,9 +6,9 @@
 
 **Status**: Draft
 
-**Input**: User description: "Level 1, spec 001 of the HR Self-Service Portal: create the repository
+**Input**: User description: "Release 1.0, spec 001 of the HR Self-Service Portal: create the repository
 tooling (Makefile, odoo.conf.example, pre-commit, CI, log checker, release script), the three
-level 1 addons as installable skeletons (`hr_portal_eg`, `hr_portal_eg_attendance`,
+release 1.0 addons as installable skeletons (`hr_portal_eg`, `hr_portal_eg_attendance`,
 `hr_portal_eg_leave`), the core security groups, the shared extension points of brief §12 (employee
 resolution, portal controller base, layout templates, validation helpers), the shared test base
 classes and the demo data of the personas of brief §13."
@@ -249,7 +249,7 @@ available), and `make coverage` reports per addon.
 - Granting and revoking portal access, the `/my/ess` tile grid, the `/my` card, the settings app,
   backend menus (spec 002).
 - Profile and contract pages (003), attendance (004), time off (005), translations and release (006).
-- Models of levels 2 and 3, the chatter mixin, the My Requests framework.
+- Models of releases 1.1 and 1.2, the chatter mixin, the My Requests framework.
 
 ## Related gaps
 

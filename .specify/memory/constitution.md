@@ -38,7 +38,7 @@ Follow-up TODOs: none. No placeholder deferred.
 # odoo-hr-portal-eg Constitution
 
 This constitution governs the Employee Self-Service (ESS) HR Portal – Egypt addon suite for Odoo 19 Community,
-levels 1-3 (releases 1.0, 1.1, 1.2). It turns the binding decisions of
+releases 1.0, 1.1 and 1.2. It turns the binding decisions of
 `docs/project-brief.md` into rules that every specification, plan, task, pull request and review
 MUST satisfy. Where this file and the brief disagree, the brief wins and this file is amended.
 
@@ -48,16 +48,16 @@ MUST satisfy. Where this file and the brief disagree, the brief wins and this fi
 
 - Every addon targets Odoo **19.0 Community** (Python 3.12, PostgreSQL 16). Manifest versions
   start with `19.0.`.
-- No addon of levels 1-3 MAY list an Odoo Enterprise module (for example `approvals`,
+- No addon of releases 1.0 to 1.2 MAY list an Odoo Enterprise module (for example `approvals`,
   `hr_payroll`, `documents`, `sign`, `helpdesk`, `web_studio`) in `depends`, import from one,
   reference one of its XML ids, or test for its presence.
-- Optional integration with a later level is done through the extension points of brief §12
+- Optional integration with a later release is done through the extension points of brief §12
   (`super()` hooks returning lists or dicts), never through `if module installed` checks.
-- No addon MAY depend on an addon of a higher level. A missing optional addon MUST NOT break
+- No addon MAY depend on an addon of a later release. A missing optional addon MUST NOT break
   another addon (verified by installing each addon alone in a fresh database).
 
 Rationale: the suite is a free LGPL-3 product that must install on a plain Community database;
-Enterprise features are a separate future track (levels 4-5).
+Enterprise features are a separate future track.
 
 ### II. Security First (NON-NEGOTIABLE)
 
@@ -121,7 +121,7 @@ boundary; one leak of a colleague's leave, wage or location is a product failure
   `hr.version`, work locations in `hr.work.location`, conversations in `mail.message`, to-dos in
   `mail.activity`, files in `ir.attachment`.
 - A new model is allowed only for something Odoo 19 Community does not model (the request
-  catalog of level 3). No parallel location model, no parallel leave or expense engine, no
+  catalog of release 1.2). No parallel location model, no parallel leave or expense engine, no
   copy of native states.
 - Native business methods (duration computation, approval, cancellation, submission) MUST be
   called rather than re-implemented. Where a native method trusts `env.user` in a way that a
@@ -147,7 +147,7 @@ upgrades follow Odoo.
   Interaction API not `publicWidget`) are listed in `docs/odoo19-reference.md` and MUST be
   respected.
 
-Rationale: weaker models confidently produce Odoo 14-17 code; the source clone is the only
+Rationale: AI models confidently produce Odoo 14-17 code; the source clone is the only
 reliable reference.
 
 ### V. Small Tested Tasks, Test-First (NON-NEGOTIABLE)
@@ -203,7 +203,7 @@ Rationale: location and HR data are personal data; collecting less is the strong
 
 ### VIII. Documentation and Gaps Discipline
 
-- Specs, plans and tasks follow Spec Kit and are written so that a weaker model can implement
+- Specs, plans and tasks follow Spec Kit and are written so that anybody can implement
   them without guessing: exact paths, names, signatures, routes, messages and tests.
 - Anything not decided is recorded in `docs/gaps/` with an id (`G-GEN-nnn`, `G-L1-nnn`,
   `G-L2-nnn`, `G-L3-nnn`), its options, the default chosen and whether it blocks. Silent guesses
@@ -219,19 +219,18 @@ implementing agent.
 ## Platform and Technology Constraints
 
 - Runtime: Odoo 19.0 Community, Python 3.12, PostgreSQL 16, wkhtmltopdf 0.12.6.1 with patched
-  Qt, `fonts-noto-core` for Arabic PDFs, `rtlcss` for right-to-left CSS.
-- Development: WSL2 Ubuntu 24.04, repository `~/odoo_projects/odoo-hr-portal-eg`, Odoo source
-  cloned by `make setup` into `odoo-src/` (gitignored), HTTP port 8020, PostgreSQL role
+  Qt, `rtlcss` for right-to-left CSS.
+- Development: Linux (Ubuntu 24.04), Odoo source cloned by `make setup` into `odoo-src/` (gitignored), HTTP port 8020, PostgreSQL role
   `odoo19_hr_portal`, demo database `hrp_demo`.
-- Addons (brief §4): `hr_portal_eg`, `hr_portal_eg_attendance`, `hr_portal_eg_leave` (level 1);
-  `hr_portal_eg_expense`, `hr_portal_eg_equipment` (level 2); `hr_portal_eg_request`,
-  `hr_portal_eg_request_attendance`, `hr_portal_eg_request_equipment` (level 3).
+- Addons (brief §4): `hr_portal_eg`, `hr_portal_eg_attendance`, `hr_portal_eg_leave` (release 1.0);
+  `hr_portal_eg_expense`, `hr_portal_eg_equipment` (release 1.1); `hr_portal_eg_request`,
+  `hr_portal_eg_request_attendance`, `hr_portal_eg_request_equipment` (release 1.2).
 - Shared extension points (brief §12) have fixed signatures; a spec MAY add optional keyword
   arguments or extra dict keys, never change or remove them.
 - License LGPL-3, author "Mostafa Abdallah", website
   `https://github.com/MAbdallaDev/odoo-hr-portal-eg`.
 - Code style: OCA pre-commit hooks (ruff, ruff-format, pylint-odoo, oca-checks-odoo-module,
-  oca-checks-po, prettier for XML/JS/SCSS), as in the author's `odoo-real-estate-eg` repository.
+  oca-checks-po, prettier for XML/JS/SCSS).
 - Views use `<list>`, never `<tree>`. SQL constraints use `models.Constraint`,
   `models.Index` or `models.UniqueIndex`. Translations in Python use `self.env._()` or `_()`
   with named placeholders.
@@ -249,7 +248,7 @@ implementing agent.
 4. **Pull request gate.** CI (pre-commit and the Odoo test run in the official Odoo 19 image)
    MUST be green. The review checklist in `docs/implementation-guide.md` MUST be completed;
    `[STRONG]` tasks need an explicit security review.
-5. **Release gate.** A level is released only when all its specs meet their definition of done,
+5. **Release gate.** A release is made only when all its specs meet their definition of done,
    `make demo` installs cleanly with Arabic loaded, the quickstarts pass by hand with the demo
    personas, `CHANGELOG.md` is updated and the release is tagged `vX.Y.Z`.
 
@@ -269,4 +268,4 @@ implementing agent.
   uses the checklist in `docs/implementation-guide.md`; every release re-runs the security tests
   of all specs. Runtime guidance for agents lives in `AGENTS.md`.
 
-**Version**: 1.0.1 | **Ratified**: 2026-12-08 | **Last Amended**: 2026-12-14
+**Version**: 1.0.2 | **Ratified**: 2026-12-08 | **Last Amended**: 2026-12-31

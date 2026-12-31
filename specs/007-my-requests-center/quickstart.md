@@ -4,7 +4,7 @@ Manual validation with the demo personas of brief §13 (password `demo`, demo da
 
 ## Prerequisites
 
-- Level 1 merged (specs 001-006) and this spec implemented.
+- Release 1.0 merged (specs 001-006) and this spec implemented.
 - From the repository root:
 
 ```bash

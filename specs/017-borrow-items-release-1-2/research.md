@@ -74,8 +74,8 @@ Source checked: Odoo 19.0 Community in `odoo-src/odoo`
 
 ### D9. Release: per-addon versions, scripted upgrade test, approval gate
 
-- **Decision**: all three level 3 addons are new (`19.0.1.2.0`); older addons are bumped only when their
-  files changed since `v1.1.0`; the upgrade test installs the level 3 addons on a database created from the
+- **Decision**: all three release 1.2 addons are new (`19.0.1.2.0`); older addons are bumped only when their
+  files changed since `v1.1.0`; the upgrade test installs the release 1.2 addons on a database created from the
   `v1.1.0` tree and asserts the 1.1 data; publishing needs the author's written approval.
 - **Rationale**: conventions §8 and implementation guide §6.4; brief §1 (public Apps Store listing is a
   goal, but it must never happen by accident).

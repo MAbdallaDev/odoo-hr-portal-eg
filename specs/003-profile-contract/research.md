@@ -126,10 +126,10 @@ Facts about specs 001 and 002 come from their own `research.md` and contracts.
 
 ### D5. Employees change nothing (G-L1-031, answers G-L1-023 together with D6)
 - **Decision**: all three pages are read-only; no POST route. **Rationale**: spec 002 forbids writes of these fields
-  through `res.users.write`; any edit path would need HR validation (a workflow); the catalog of level 3 will host
+  through `res.users.write`; any edit path would need HR validation (a workflow); the catalog of release 1.2 will host
   "change my details" requests. Allowing a phone number edit would also change `work_phone` of the employee through the
-  work contact (F38) without validation. **Alternatives**: employee edits work phone and photo (rejected for level 1);
-  a request that creates an HR activity (level 3).
+  work contact (F38) without validation. **Alternatives**: employee edits work phone and photo (rejected for release 1.0);
+  a request that creates an HR activity (release 1.2).
 
 ### D6. G-L1-023 decision: option B, targeted at the three native paths
 - **Decision**: override, in `HrPortalAccountGuard(HrPortal)`: `account` (redirect, F40), `portal_address_submit`

@@ -211,10 +211,14 @@ their English or Arabic form from the language of the page until T008. Tests are
   Covers: C-62 to C-66, decisions 41, 44 and 45.
   Evidence: 2026-12-31. All 384 attendance tests in six parts and 37 tests on the demo data, 0 failed. Tried on the demo as mona and rolled back: 21 km away with a
   weak reading gives the distance, at the location with a weak reading the new words, with a good one a check-in.
-- [X] T037 Notes of the check by hand of all of level 1 (decisions 46 to 48, C-67 to C-71): a withdrawn request stays as "Withdrawn" and loses its files, the
+- [X] T037 Notes of the check by hand of all of release 1.0 (decisions 46 to 48, C-67 to C-71): a withdrawn request stays as "Withdrawn" and loses its files, the
   words of the authorization form, the work location in My Profile, maternity and Hajj leave in the demo, the Arabic of the window for working hours.
   Evidence: 2026-12-31, time off and attendance tests in six parts and 37 demo tests, 0 failed; the two pages seen in Arabic at 360 px; a withdrawal
   tried on the demo database with a rollback.
+- [X] T038 Documents outside the specs, read line by line: wrong and old statements corrected, "level 1, 2, 3" is now "release 1.0, 1.1, 1.2", a new README
+  with the installation, the setup guide for any Linux computer, an index of all open questions, and the working papers of the first weeks taken out.
+  Evidence: 2026-12-31, all tests of the three addons in six parts and 37 demo tests: 1 failed of 1520 (the changelog wanted a date for 1.0.0; the test now
+  also takes "not released yet"), its class ran again with 0 failed; every link and path in the documents exists; lint clean.
 
 ## Phase 4: After 018
 
@@ -239,7 +243,7 @@ Only after `018-level-1-changes` has been merged into this branch.
   texts and they have their Arabic. `make test ADDON=hr_portal_eg` on `hrp_dark_test` -> 623 tests, 0 failed, clean log. The menu run on
   an upgraded database -> 24 views, 712 values, 0 failures, keyboard and language switch as in T013; the Arabic words on screen come from
   the catalog. `make lint` passed. 2026-12-27
-- [X] T009 `CHANGELOG.md`, `docs/level-1-changes.md` (C-02, and C-34 to C-36 for the notes of 2026-12-27), the READMEs, D-13 of spec 006
+- [X] T009 `CHANGELOG.md`, the maintainer's list of notes (C-02, and C-34 to C-36 for the notes of 2026-12-27), the READMEs, D-13 of spec 006
   and `docs/README.md` where they say "not in 1.0".
   Covers: FR-001.
   Evidence: the changelog has the menu, the footer, dark mode and the welcome line under 1.0.0 (not tagged yet); C-02 is done and C-34 to

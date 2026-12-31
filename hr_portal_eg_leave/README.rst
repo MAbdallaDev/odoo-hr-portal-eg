@@ -8,8 +8,9 @@ Managers and HR approve in Odoo's Time Off app, as before.
 Install
 =======
 
-Install ``hr_portal_eg_leave`` from the Apps menu. It needs
-``hr_portal_eg`` and ``hr_holidays``.
+Normally install ``hr_portal_eg_suite``, which brings all parts. To install
+only this part, remove the filter "Apps" in the Apps menu and install
+``hr_portal_eg_leave``. It needs ``hr_portal_eg`` and ``hr_holidays``.
 
 Groups
 ======
@@ -45,9 +46,11 @@ your company uses.
 The demo data shows such a list for Egypt: annual, casual, sick, unpaid,
 maternity, Hajj and bereavement leave, and the authorization with 8 hours a
 month, also an example: read your own rules. Maternity and Hajj leave need an
-allocation, so only the employees to whom HR gives one see them. Its 14 days of annual and 7 days
-of casual leave are examples, not advice. Egyptian Labour Law 14 of 2025 counts
-casual leave (at most 7 days a year, 2 at a time) as part of the annual leave
+allocation, so only the employees to whom HR gives one see them.
+
+The 14 days of annual and 7 days of casual leave in the demo are examples, not
+advice. According to WageIndicator (not the official text; link below), Egyptian
+Labour Law 14 of 2025 counts casual leave (at most 7 days a year, 2 at a time) as part of the annual leave
 (15 days in the first year, 21 from the second, 30 after ten years or above the
 age of 50). Odoo has no shared balance for two types, so the demo splits 21
 days into 14 and 7. The limit of 2 days at a time is not checked. Read the law,

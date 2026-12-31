@@ -2,7 +2,7 @@
 # Install the addons, uninstall them, install them again: every log must be clean and the
 # uninstall must leave nothing behind. Called by `make reinstall-check`.
 # Usage: scripts/check_reinstall.sh [database]     default: hrp_reinstall
-#        ADDONS="a b" scripts/check_reinstall.sh   default: the addons of level 1
+#        ADDONS="a b" scripts/check_reinstall.sh   default: the addons of release 1.0
 # The database is dropped before and after the run, so only a name that begins with
 # hrp_reinstall is accepted: hrp_dev, hrp_demo and all others are refused.
 set -eu

@@ -20,8 +20,8 @@ sorts and paginates the merged list in Python.
 **Language/Version**: Python 3.12, Odoo 19.0 Community (commit `64caf95d`, see
 `docs/odoo19-reference.md`), QWeb, Bootstrap 5.3 classes shipped with Odoo.
 
-**Primary Dependencies**: `hr_portal_eg` (level 1: `hr`, `portal`, `mail`), `hr_portal_eg_leave`
-(level 1: `hr_holidays`). No new Python or JS dependency. No JavaScript in this spec.
+**Primary Dependencies**: `hr_portal_eg` (release 1.0: `hr`, `portal`, `mail`), `hr_portal_eg_leave`
+(release 1.0: `hr_holidays`). No new Python or JS dependency. No JavaScript in this spec.
 
 **Storage**: PostgreSQL 16. No new table, no new field.
 
@@ -48,7 +48,7 @@ this release (time off here, expenses in 009, maintenance in 010).
 
 | Gate | How this plan satisfies it |
 |---|---|
-| I. Odoo 19 Community only | Depends only on level 1 addons and Community modules; sources plug in through `super()` on `_hpe_collect_requests()`, no "module installed" checks. |
+| I. Odoo 19 Community only | Depends only on release 1.0 addons and Community modules; sources plug in through `super()` on `_hpe_collect_requests()`, no "module installed" checks. |
 | II. Security first | See S-01..S-13 below. |
 | III. Native records are the source of truth | Rows are read from `hr.leave` (and later `hr.expense`, `maintenance.request`); no copy of states, no new model. The shared status is computed on the fly. |
 | IV. Verified facts | Every native name is in `research.md` with `path:line` or in `docs/odoo19-reference.md`. |
@@ -107,7 +107,7 @@ addons/hr_portal_eg/
 │                                                #   portal_hpe_status_badge
 └── tests/
     ├── __init__.py                              # CHANGE: import the new test modules
-    ├── common_l2.py                             # NEW: HpeL2Fixtures (shared by all level 2 tests)
+    ├── common_l2.py                             # NEW: HpeL2Fixtures (shared by all release 1.1 tests)
     ├── test_requests_filter.py                  # NEW: TestHpeRequestsFilter (TransactionCase)
     ├── test_requests_dashboard.py               # NEW: TestHpeRequestsDashboard (TransactionCase)
     └── test_requests_page.py                    # NEW: TestHpeRequestsPage (HttpCase)
@@ -126,7 +126,7 @@ addons/hr_portal_eg_leave/
 ```
 
 **Structure Decision**: framework in the core addon, one source per source addon, as fixed by
-brief §4 and §12. The files `models/hr_employee.py` of both addons already exist from level 1
+brief §4 and §12. The files `models/hr_employee.py` of both addons already exist from release 1.0
 (002 and 005); this spec appends methods to them, keeping "one model per file".
 
 ## Design decisions
@@ -142,7 +142,7 @@ brief §4 and §12. The files `models/hr_employee.py` of both addons already exi
 3. **Merge then filter.** Sources honour only the date bounds and the limit (cheap, index-friendly
    on `create_date`); status, source, search, sort and pagination run in Python on at most
    `500 x sources` rows (gap G-L2-006). This keeps the source contract small and identical for
-   level 3.
+   release 1.2.
 4. **Row validation in the core.** `_hpe_validate_request_row()` drops rows with missing keys, an
    unknown `portal_status`, a non-`datetime` date or a `url` that does not start with `/my/ess/`,
    and logs one warning per dropped row. A broken source can never inject links or crash the page.
@@ -163,7 +163,7 @@ brief §4 and §12. The files `models/hr_employee.py` of both addons already exi
 
 | Risk | Mitigation |
 |---|---|
-| Level 1 helper names differ slightly from brief §12 | Only the §12 names are used; if 002 differs, fix 002 or record a gap, never invent aliases. |
+| Release 1.0 helper names differ slightly from brief §12 | Only the §12 names are used; if 002 differs, fix 002 or record a gap, never invent aliases. |
 | Time-off detail page `/my/ess/time-off/<id>` not yet built when 007 is implemented | Spec 005 defines it (005 spec, user story 1, scenario 5); tests of 007 check the link `href` only, never follow it. |
 | Large histories (over 500 per source) | Documented cap (G-L2-006); the date filter reaches older requests. |
 | Translation of the type name | `hr.leave.type.name` is `translate=True`; reading it in the request environment gives the employee's language. |

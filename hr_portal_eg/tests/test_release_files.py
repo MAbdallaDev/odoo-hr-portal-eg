@@ -129,7 +129,10 @@ class TestReleaseFiles(TransactionCase):
                     self.assertIn(sentence, self._text(self.root / name))
 
     def test_changelog_has_1_0_0(self):
-        """The changelog opens with an empty [Unreleased], then the dated 1.0.0."""
+        """The changelog opens with an empty [Unreleased], then 1.0.0.
+
+        1.0.0 gets its date with the tag; until then it says "not released yet".
+        """
         changelog = self.root / "CHANGELOG.md"
         if not changelog.is_file():
             self.skipTest("CHANGELOG.md is not beside the addons")
@@ -137,6 +140,8 @@ class TestReleaseFiles(TransactionCase):
         titles = re.findall(r"(?m)^## (\[.*)$", text)
         self.assertGreater(len(titles), 1, "there is no released version")
         self.assertEqual(titles[0], "[Unreleased]")
-        self.assertRegex(titles[1], r"^\[1\.0\.0\] - \d{4}-\d{2}-\d{2}$")
+        self.assertRegex(
+            titles[1], r"^\[1\.0\.0\] - (\d{4}-\d{2}-\d{2}|not released yet)$"
+        )
         unreleased = text.split("## [Unreleased]")[1].split("## [1.0.0]")[0]
         self.assertFalse(unreleased.strip(), "1.0.0 is not where the changes are")

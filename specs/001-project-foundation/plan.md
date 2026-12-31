@@ -25,7 +25,7 @@ the core addon has code; `hr_portal_eg_attendance` and `hr_portal_eg_leave` are 
 | Rule | Status |
 |---|---|
 | Employee from the session, never from a request value | design: the method takes no argument |
-| No ACL for `base.group_portal` or `group_hpe_employee` | no `ir.model.access.csv` in L1 core; test T012 |
+| No ACL for `base.group_portal` or `group_hpe_employee` | no `ir.model.access.csv` in the core of 1.0; test T012 |
 | `sudo()` only in model methods with `# sudo:` | inventory below |
 | Fixed translated messages | `contracts/methods.md` §3 |
 | Mobile-first, logical Bootstrap classes only | templates use `ms-`/`me-`/`text-start`/`text-end` |
@@ -64,7 +64,7 @@ hr_portal_eg_attendance/  (__init__, __manifest__, README.rst, controllers/ mode
 hr_portal_eg_leave/       (__init__, __manifest__, README.rst, controllers/ models/ tests/ empty packages)
 ```
 
-**Structure Decision**: one addon per level-1 feature family; the core owns plumbing, groups and the test base.
+**Structure Decision**: one addon per release 1.0 feature family; the core owns plumbing, groups and the test base.
 
 ### Manifests
 

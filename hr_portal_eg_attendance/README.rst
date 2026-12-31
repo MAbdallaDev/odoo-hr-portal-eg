@@ -7,8 +7,9 @@ Geofenced check-in and check-out from the employee portal.
 Install
 =======
 
-Install ``hr_portal_eg_attendance`` from the Apps menu. It needs
-``hr_portal_eg`` and ``hr_attendance``.
+Normally install ``hr_portal_eg_suite``, which brings all parts. To install
+only this part, remove the filter "Apps" in the Apps menu and install
+``hr_portal_eg_attendance``. It needs ``hr_portal_eg`` and ``hr_attendance``.
 
 Groups
 ======

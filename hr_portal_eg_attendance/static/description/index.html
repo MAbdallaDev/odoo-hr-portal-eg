@@ -5,7 +5,7 @@
   </div>
   <div style="display:flex;flex-wrap:wrap;margin:16px -8px">
     <div style="flex:1 1 220px;border:1px solid #ddd;border-radius:12px;padding:16px;margin:8px"><h3 style="font-size:18px;margin:0 0 8px">Geofence per work location</h3><p style="margin:0">HR sets a centre, a radius and a maximum accuracy for each location.</p></div>
-    <div style="flex:1 1 220px;border:1px solid #ddd;border-radius:12px;padding:16px;margin:8px"><h3 style="font-size:18px;margin:0 0 8px">Checked on the server</h3><p style="margin:0">A position that is outside, not accurate enough or older than 120 seconds is refused, with a clear message.</p></div>
+    <div style="flex:1 1 220px;border:1px solid #ddd;border-radius:12px;padding:16px;margin:8px"><h3 style="font-size:18px;margin:0 0 8px">Checked on the server</h3><p style="margin:0">For a check-in, a position that is outside, not accurate enough or older than 120 seconds is refused, with a clear message. A check-out from another place is accepted and marked for HR.</p></div>
     <div style="flex:1 1 220px;border:1px solid #ddd;border-radius:12px;padding:16px;margin:8px"><h3 style="font-size:18px;margin:0 0 8px">Audit trail</h3><p style="margin:0">HR sees the matched work location and the distance on the attendance, and chooses how long positions are kept.</p></div>
     <div style="flex:1 1 220px;border:1px solid #ddd;border-radius:12px;padding:16px;margin:8px"><h3 style="font-size:18px;margin:0 0 8px">Follows the working day</h3><p style="margin:0">Check-in from 60 minutes before work until its end, once a day; not on days off, public holidays or approved time off. HR can change the minutes and allow several a day.</p></div>
     <div style="flex:1 1 220px;border:1px solid #ddd;border-radius:12px;padding:16px;margin:8px"><h3 style="font-size:18px;margin:0 0 8px">Forgotten check-out</h3><p style="margin:0">The new day can start. The old day counts no hours until HR types the real time, and a filter finds it.</p></div>
@@ -15,7 +15,7 @@
     <li>HR gives a work location its coordinates and allows it for the employees.</li>
     <li>The employee opens the attendance page and presses “Check in”.</li>
     <li>The attendance is stored in Odoo’s own Attendances app.</li>
-    <li>The page shows the weeks of the month with their hours, and the month before.</li>
+    <li>The page shows one week at a time, back to last month, with a line for every working day and a total.</li>
   </ol>
   <h2>Honest limits</h2>
   <ul>

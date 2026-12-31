@@ -20,9 +20,9 @@ tiles of the installed addons.
 Install
 =======
 
-Odoo 19 Community. Install ``hr_portal_eg`` from the Apps menu (it needs
-``hr`` and ``portal``). Install ``hr_portal_eg_attendance`` and
-``hr_portal_eg_leave`` the same way when you need them.
+Odoo 19 Community. Normally install ``hr_portal_eg_suite``, which brings all parts. To install
+only this part, remove the filter "Apps" in the Apps menu and install
+``hr_portal_eg``. It needs ``hr`` and ``portal``.
 
 The contract PDF needs ``wkhtmltopdf`` on the server, as every PDF of Odoo does.
 Without it the page works, and the button shows a message.
@@ -42,7 +42,8 @@ the flag *Employee Portal Access* is on for their employee.
 Configuration
 =============
 
-Settings > Employee Portal (for *Portal Manager*), per company:
+Settings > Employee Portal, per company. A *Portal Manager* sees the page, but
+Odoo saves settings only for its own administrator (*Role / Administrator*):
 
 * **Show Wage**: shows the wage on the contract page and in its PDF. Off by
   default. The wage is never shown on the dashboard.
@@ -66,7 +67,8 @@ to the second schedule would count as overtime.
 Change the working hours of many employees
 ==========================================
 
-For example for Ramadan. It needs the right "Administrator" of the Employees app.
+For example for Ramadan. It needs the right "Administrator" of the Employees app, and
+*Portal Officer* to see the menu.
 
 1. In Employees > Configuration > Working Schedules, open the schedule in use and
    choose "Duplicate" in the actions menu. Give the copy a name and change its hours.

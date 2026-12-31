@@ -87,7 +87,7 @@ def curve_points(start, *curves, steps=60):
 
 
 def make_demo_logo(path):
-    """Two waves on a round square: `logo` in docs/design/portal-level-1.html."""
+    """Two waves on a round square: `logo` in the design mockup."""
     zoom = 16 * SCALE  # the drawing is 32 wide, the picture 512
     side = 32 * zoom
     image = Image.new("RGBA", (side, side), (*PURPLE, 0))

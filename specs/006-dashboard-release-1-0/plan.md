@@ -43,7 +43,7 @@ JavaScript outside the Interaction API; logical CSS classes only
 | §6.13 security tests | PASS: anonymous, Sara, Ahmed, call_kw (T003) |
 | §7 frontend (QWeb, Interaction, mobile-first, RTL logical classes) | PASS: SCSS with `ms-*`, `text-start`; no new JS |
 | §10 tests, coverage >= 90 %, CI green | PASS by tasks T001-T008 (dashboard), T012-T016 (translations), T017 (demo), T028, T030, T031, T037 (release) |
-| Brief §4: no dependency on higher level, no module-installed checks | PASS: tests may `skipTest`, production code does not |
+| Brief §4: no dependency on a later release, no module-installed checks | PASS: tests may `skipTest`, production code does not |
 
 ## Sudo inventory (security-model §4.2)
 
@@ -88,7 +88,7 @@ addons/hr_portal_eg_attendance/
 ├── tests/test_status_card.py                (C) file of 004
 ├── tests/test_translations.py               (N)
 ├── tests/test_attendance_demo.py            (N) attendance demo and the dashboards of the personas
-├── tests/test_release_dashboard.py          (N) all level 1 addons together (tag hpe_release)
+├── tests/test_release_dashboard.py          (N) all release 1.0 addons together (tag hpe_release)
 ├── README.rst (C), static/description/{icon.png,cover.png,index.html,screenshot_*.png,checkin.gif}   (N)
 
 addons/hr_portal_eg_leave/

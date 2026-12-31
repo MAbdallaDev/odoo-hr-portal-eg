@@ -336,13 +336,13 @@ Not worked out yet: do it before the plan of this spec is written, or updated.
 - **Overtime request before the work.** The employee asks in advance, with the date, the expected hours and the reason: "I will stay until
   20:00 tomorrow" or "I will work on Friday". The request after the work (User Story 4) stays. This changes scenario 4 of User Story 4, FR-010
   and G-L3-032, which allow only today and past dates.
-- An approved request can open the check-in on a day off, which rule C-25 of `docs/level-1-changes.md` closes.
+- An approved request can open the check-in on a day off, which rule C-25 of the maintainer's list of notes closes.
 - To decide: how the approved hours and the hours really worked are compared, and what happens when the employee works more, less or not at all.
 
 ## Out of Scope
 
 - Compensatory time off from overtime, overtime pay (payroll is
-  level 4).
+  later).
 - Correcting open attendances (forgotten check-out) directly; geofence re-validation of corrected
   times.
 - Undoing an applied correction automatically.

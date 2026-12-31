@@ -77,14 +77,14 @@ or to `odoo-src/odoo/` when they start with `odoo/`. Facts already listed in
 
 - **Decision**: source filter options come from the returned rows.
 - **Alternatives considered**: a new `hr.employee._hpe_request_sources()` method: would be one more
-  cross-level contract not listed in brief §12.
+  contract between releases not listed in brief §12.
 
 ### D9. Shared test fixtures
 
-- **Decision**: level 2 tests use one fixture mixin `HpeL2Fixtures` in
+- **Decision**: release 1.1 tests use one fixture mixin `HpeL2Fixtures` in
   `addons/hr_portal_eg/tests/common_l2.py`, creating their own companies, users and employees with
   test logins prefixed `hpe_` (never demo data, never admin). Gap G-L2-013 records the option to
-  reuse a level 1 fixture class if 002 provides one.
+  reuse a release 1.0 fixture class if 002 provides one.
 
 ## Verified Odoo 19 facts
 
@@ -120,7 +120,7 @@ or to `odoo-src/odoo/` when they start with `odoo/`. Facts already listed in
 | `HttpCase.make_jsonrpc_request()` raises `JsonRpcException` when the response holds an error | `odoo/odoo/tests/common.py:2643-2662`, `2224` |
 | `hr_holidays` ACL gives `hr.leave` to `base.group_user` only (portal users have no access) | `hr_holidays/security/ir.model.access.csv:4` |
 
-## Level 1 names relied upon (brief §4-§6, §12; not yet implemented)
+## Release 1.0 names relied upon (brief §4-§6, §12; not yet implemented)
 
 | Name | Defined by |
 |---|---|

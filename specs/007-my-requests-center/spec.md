@@ -6,9 +6,9 @@
 
 **Status**: Draft
 
-**Input**: User description: "Level 2 (release 1.1) of odoo-hr-portal-eg: one page where an employee
+**Input**: User description: "Release 1.1 of odoo-hr-portal-eg: one page where an employee
 sees every request they made through the portal (time off now; expenses and maintenance requests
-when those addons are installed; catalog requests in level 3), with filters by status, source and
+when those addons are installed; catalog requests in release 1.2), with filters by status, source and
 date range, search by name, sorting, pagination, empty states and a mobile layout; a shared status
 vocabulary mapped from each source; the time-off source; a dashboard card for pending requests;
 bounded performance; tests."
@@ -113,7 +113,7 @@ expenses and maintenance requests appear in the same list, with their own source
 same status vocabulary, without any change to the core. When one of those addons is not
 installed, the page works exactly the same with the remaining sources.
 
-**Why this priority**: It protects the design for levels 2 and 3, but each source is delivered by
+**Why this priority**: It protects the design for releases 1.1 and 1.2, but each source is delivered by
 its own spec.
 
 **Independent Test**: Install only the core and the time-off addon: the page works with one
@@ -147,7 +147,7 @@ source. Install the expenses addon: expense rows appear with source "Expenses".
   type.
 - A request's status changes while the employee is reading the list: the next page load shows the
   new status; nothing is cached.
-- The level 3 status "Returned" exists in the vocabulary but no level 2 source produces it.
+- The release 1.2 status "Returned" exists in the vocabulary but no release 1.1 source produces it.
 
 ## Requirements *(mandatory)*
 
@@ -199,7 +199,7 @@ source. Install the expenses addon: expense rows appear with source "Expenses".
   source: source key and label, model and record reference, name, request date, shared status,
   source status label, link to the request page, optional summary.
 - **Request source**: a service that contributes rows (time off in this spec; expenses in 009;
-  maintenance requests in 010; catalog requests in level 3).
+  maintenance requests in 010; catalog requests in release 1.2).
 - **Shared status**: the seven-value vocabulary used for badges, filters and the dashboard
   count.
 
@@ -222,7 +222,7 @@ source. Install the expenses addon: expense rows appear with source "Expenses".
 
 ## Assumptions
 
-- Levels 1 specs deliver the employee resolution, the portal shell, the service tiles and the
+- The specs of release 1.0 deliver the employee resolution, the portal shell, the service tiles and the
   dashboard card framework of brief §12; this spec only adds to them.
 - The request date shown and filtered on is the moment the request was created in Odoo (not the
   dates of the leave or of the expense); the time-off period is shown in the summary.
@@ -232,7 +232,7 @@ source. Install the expenses addon: expense rows appear with source "Expenses".
   pagination are done after merging the sources (gap G-L2-006).
 - Time-off requests link to the time-off request page `/my/ess/time-off/<id>`,
   defined by spec 005.
-- The status vocabulary is fixed by brief §12; level 2 never produces "Returned".
+- The status vocabulary is fixed by brief §12; release 1.1 never produces "Returned".
 
 ## Out of Scope
 
@@ -240,7 +240,7 @@ source. Install the expenses addon: expense rows appear with source "Expenses".
 - Exporting the list (CSV, PDF).
 - Requests of other employees (manager or HR views): approvers use the backend.
 - Notifications or real-time refresh of the list.
-- A company selector for users linked to employees in several companies (level 1 gap).
+- A company selector for users linked to employees in several companies (release 1.0 gap).
 
 ## Related gaps
 

@@ -15,7 +15,7 @@ Arabic translations, demo data, an upgrade test from 1.1, documentation, screens
 `v1.2.0` tag."
 
 Addon: `hr_portal_eg_request_equipment` (auto-install bridge of `hr_portal_eg_request` and
-`hr_portal_eg_equipment`). The release part touches every addon of level 3 and the repository root.
+`hr_portal_eg_equipment`). The release part touches every addon of release 1.2 and the repository root.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -170,7 +170,7 @@ item field visible, or without a fulfilment team.
 
 ### User Story 6 - Release 1.2 (Priority: P1)
 
-The author publishes release 1.2: all level 3 strings exist in Arabic, the demo database shows the whole
+The author publishes release 1.2: all release 1.2 strings exist in Arabic, the demo database shows the whole
 catalog, an existing 1.1 installation upgrades without data loss, the documentation and screenshots are
 current, the changelog is written, the tag `v1.2.0` exists. Publishing to the Odoo Apps Store happens only
 when the author approves it.
@@ -182,9 +182,9 @@ when the author approves it.
 **Acceptance Scenarios**:
 
 1. **Given** a database with release 1.1 installed and data entered, **When** the 1.2 code is deployed
-   and the database is upgraded and the level 3 addons installed, **Then** no error or warning appears and
+   and the database is upgraded and the release 1.2 addons installed, **Then** no error or warning appears and
    the 1.1 data is unchanged (counts and key values asserted by `make upgrade-test`).
-2. **Given** the Arabic language loaded, **When** every level 3 portal page and backend form is opened,
+2. **Given** the Arabic language loaded, **When** every release 1.2 portal page and backend form is opened,
    **Then** no English string remains except proper names, and the layout is right to left.
 3. **Given** a clean clone, **When** `make demo` runs, **Then** it ends with a clean log and the quickstart
    of specs 012-017 can be followed with the demo personas.
@@ -248,7 +248,7 @@ when the author approves it.
 - **FR-013**: The type configuration MUST be validated: active borrow types need at least one category, a
   required date range, a hidden generic item field and a fulfilment team.
 - **FR-014**: Uninstalling the addon MUST NOT delete requests; borrow types fall back to "Generic".
-- **FR-015**: Release 1.2 MUST deliver: Arabic translations of the three level 3 addons, completed demo
+- **FR-015**: Release 1.2 MUST deliver: Arabic translations of the three release 1.2 addons, completed demo
   data, an automated upgrade test from tag `v1.1.0`, updated documentation, screenshots, changelog, version
   bumps, the tag `v1.2.0`, and a documented Apps Store procedure that is executed only with the author's
   written approval.
@@ -274,9 +274,9 @@ when the author approves it.
 - **SC-004**: With 250 overdue items, the cron finishes with all items reminded and at most 100 records
   per transaction.
 - **SC-005**: The upgrade test from `v1.1.0` shows 0 differences in the asserted 1.1 data.
-- **SC-006**: Coverage of each level 3 addon is at least 90 %, `make lint` is clean, CI is green on the
+- **SC-006**: Coverage of each release 1.2 addon is at least 90 %, `make lint` is clean, CI is green on the
   release commit.
-- **SC-007**: 100 % of the level 3 strings have an Arabic translation (checked by a script that counts
+- **SC-007**: 100 % of the release 1.2 strings have an Arabic translation (checked by a script that counts
   empty `msgstr`).
 
 ## Assumptions
@@ -294,7 +294,7 @@ when the author approves it.
 - The reminder interval (3 days) and batch size (100) are constants (G-L3-046).
 - Templates of spec 013/015 expose the placeholders and variables named in `contracts/routes.md`
   (G-L3-045).
-- Release 1.2 upgrades from 1.1 only; level 3 addons are new, so the upgrade test installs them on a 1.1
+- Release 1.2 upgrades from 1.1 only; release 1.2 addons are new, so the upgrade test installs them on a 1.1
   database (G-L3-049).
 
 ## Out of Scope
@@ -309,4 +309,4 @@ when the author approves it.
 ## Gaps
 
 G-L3-040 to G-L3-049 in `docs/gaps/L3.md`; relied-on
-gaps: G-L3-001, G-L3-019, G-L3-023, G-GEN-007, G-GEN-011.
+gaps: G-L3-001, G-L3-019, G-L3-023, G-GEN-011.

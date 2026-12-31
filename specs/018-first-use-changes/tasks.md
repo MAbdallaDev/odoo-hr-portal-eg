@@ -1,6 +1,6 @@
-# Tasks: Level 1 changes after the first use
+# Tasks: Changes after the first use
 
-**Input**: `specs/018-level-1-changes/` (spec, plan, research, data-model, contracts, quickstart)
+**Input**: `specs/018-first-use-changes/` (spec, plan, research, data-model, contracts, quickstart)
 **Addons**: `hr_portal_eg`, `hr_portal_eg_attendance` (all paths below are relative to the repository root); `hr_portal_eg_leave` only runs its tests
 in the first round and changes in the second (phase 6). The fourth round (phase 8) changes the attendance addon and one model of the core
 **Prerequisites**: specs 001 to 006 are merged into `main` (`9a51caf`).
@@ -312,7 +312,7 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
   Test: `grep -n "Translated data" docs/translation-glossary.md`, and `grep -rn "are not translated" docs` finds no old rule.
   Covers: FR-018.
   Evidence: `grep -n "Translated data" docs/translation-glossary.md` -> one heading; `grep -rn "are not translated" docs` -> nothing (the
-  sentence in `docs/level-1-changes.md` was the last one and is corrected). The five texts of contracts/methods.md §9 are in the glossary, with
+  sentence in the maintainer's list of notes was the last one and is corrected). The five texts of contracts/methods.md §9 are in the glossary, with
   the same Arabic as `hr_portal_eg/i18n/ar.po`. `make lint` passed; no code changed. 2026-12-26
 
 **Checkpoint**: the five pages of Mona are Arabic; an empty Arabic name never leaves an empty place.
@@ -380,7 +380,7 @@ Tests never use demo data, except the classes that say so. "T019 of spec 006" al
 - [X] T027 Documents: `CHANGELOG.md` under `[1.0.0]` (login, header and menu, Arabic names, the three rules, `make demo`; correct the lines on "Tap to check
   in" and on the links); `docs/security-model.md` §3.1 (the new field on both models); `docs/architecture.md` (login, header);
   `docs/design/design-guide.md` §4 (company logo **and** name, initials, menu; still no user name on phones); `docs/odoo19-reference.md` (research §1 to
-  §3: login, `priority`, `name@ar`, `--load-language`); `docs/level-1-changes.md` (C-01, C-03 to C-13: done); `docs/gaps/L1-part2.md` and its index
+  §3: login, `priority`, `name@ar`, `--load-language`); the maintainer's list of notes (C-01, C-03 to C-13: done); `docs/gaps/L1-part2.md` and its index
   (G-L1-128 to G-L1-130 resolved, G-L1-131 to G-L1-139 checked again); `docs/README.md`, `docs/roadmap.md`, `README.md` (row 018); sudo inventory of
   `plan.md` against the code; every other file of this folder against the code.
   Test: `make lint`, and `grep -rn "Tap to check in\|Your logo" docs CHANGELOG.md README.md` shows no wrong sentence.
@@ -529,11 +529,11 @@ Decisions: research D12 to D17. The old tests that change are listed in research
   access is offered exactly the seven types of the list, plus the authorization; Mona has 10 days left, the other three 14. The native types stay
   active and unchanged, only their portal switch is off. The other 367 tests of the leave addon: 0 failed after "الاعتيادية" became "السنوية" in
   its catalog. Corrected: glossary, README of the addon, quickstarts of specs 005 and 006, FR-021 of spec 005, data-model §4 of spec 006.
-- [X] T042 Documents: `CHANGELOG.md`, `docs/level-1-changes.md`, `docs/security-model.md`, gaps (G-L1-110, G-L1-113, G-L1-136, G-L1-137 and new ones), quickstarts of
+- [X] T042 Documents: `CHANGELOG.md`, the maintainer's list of notes, `docs/security-model.md`, gaps (G-L1-110, G-L1-113, G-L1-136, G-L1-137 and new ones), quickstarts of
   specs 002 to 006, and a `grep` for every changed number and name.
   Test: the `grep` commands of "Numbers register"
   Covers: FR-018, FR-023.
-  Evidence: 2026-12-26. Changed: `CHANGELOG.md` (header, menu, week, durations, refusal text, demo), `docs/level-1-changes.md` (C-14, C-15, C-17
+  Evidence: 2026-12-26. Changed: `CHANGELOG.md` (header, menu, week, durations, refusal text, demo), the maintainer's list of notes (C-14, C-15, C-17
   to C-23 done; C-16 open, C-02 later), `docs/security-model.md`, `docs/architecture.md` §3, `docs/translation-glossary.md`, contracts of spec
   005, quickstart of spec 002 (those of 004, 005 and 006 in T040 and T041). Gaps: G-L1-110 resolved; G-L1-107, G-L1-113, G-L1-136 and G-L1-137
   updated; new G-L1-140 (no shared balance) and G-L1-141 (types that appear later). The greps of the register for 19 and 8, 14 and 7 (and 10, 17,
@@ -588,12 +588,12 @@ Decisions: research D12 to D17. The old tests that change are listed in research
   (`test_failure_is_our_own_error` and `test_old_and_future_versions_absent` were added). Guards broken in copies: without the owner check in the
   model 11 failures (`test_model_refuses_other_employees`); with an employee id taken from the address `test_values_of_the_request_ignored`
   failed, because the model refused the other employee (403).
-- [X] T048 [US8] Documents: `CHANGELOG.md`, `docs/level-1-changes.md`, security model, glossary, README of the core addon, contracts and quickstart of spec 003, gaps;
+- [X] T048 [US8] Documents: `CHANGELOG.md`, the maintainer's list of notes, security model, glossary, README of the core addon, contracts and quickstart of spec 003, gaps;
   `make i18n`.
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestTranslations`
   Covers: FR-018, FR-023.
   Evidence: 2026-12-26, `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestTranslations`: 0 failed of 8. `make i18n`: 137 entries, none
-  without Arabic; the catalog is in the commit of T046. Changed: `CHANGELOG.md`, `docs/level-1-changes.md` (C-16 done), `docs/security-model.md`
+  without Arabic; the catalog is in the commit of T046. Changed: `CHANGELOG.md`, the maintainer's list of notes (C-16 done), `docs/security-model.md`
   (T5, T15, `hr.version`), `docs/translation-glossary.md`, `docs/design/design-guide.md`, README of the core addon, contracts and quickstart of
   spec 003. New gaps: G-L1-142 (no limit on downloads) and G-L1-143 (SVG and WebP logos).
 - [X] T049 Final gate of the third round: the checks of T043 again. Fill "Measured numbers".
@@ -726,7 +726,7 @@ UTC; `self._hpe_check` with a position of the frozen moment. Reference day: Wedn
   Evidence: 2026-12-27. Red first: `test_any_time_schedule` (no such record). `TestAttendanceDemo` and `TestPersonaDashboards` on a clone of a
   database with demo data, updated: 0 failed of 8, clean log. The cards of the personas are read at 10:00 of the next working day, so the test passes
   on Fridays and at night. `make demo-test` itself runs in the final gate (T062).
-- [X] T061 [US9] Documents: `make i18n` with the Arabic of contracts §12, `CHANGELOG.md` under `[1.0.0]`, `docs/level-1-changes.md` (done), `docs/security-model.md`, `docs/architecture.md` if
+- [X] T061 [US9] Documents: `make i18n` with the Arabic of contracts §12, `CHANGELOG.md` under `[1.0.0]`, the maintainer's list of notes (done), `docs/security-model.md`, `docs/architecture.md` if
   it lists the methods, `docs/translation-glossary.md`, `docs/design/design-guide.md` (row 004), README of the addon and `static/description/index.html`, G-L1-046, G-L1-114. Attendance is spec
   **004**: spec, contracts, data model, quickstart and numbers register there; spec 003 FR-024, D17 and data model: the second schedule is no longer information only.
   Test: `make test TEST_TAGS=/hr_portal_eg:TestTranslations,/hr_portal_eg_attendance:TestTranslations`
@@ -756,7 +756,7 @@ UTC; `self._hpe_check` with a position of the frozen moment. Reference day: Wedn
 Read first: research D28 to D30. Tests freeze the clock where a month matters. T061 and T062 come after this phase and cover rounds four and five. What the tests of the fourth round
 showed: portal users may read their own `res.company` by RPC, so a new company field needs a group.
 
-- [X] T063 [US12] Write C-29 to C-33 into `docs/level-1-changes.md`, `spec.md` (US12, FR-051 to FR-055), `research.md` (D28 to D30, with the plan tried) and this file; G-L1-146.
+- [X] T063 [US12] Write C-29 to C-33 into the maintainer's list of notes, `spec.md` (US12, FR-051 to FR-055), `research.md` (D28 to D30, with the plan tried) and this file; G-L1-146.
   Test: none (documents)
   Covers: C-31, which needs no code.
   Evidence: 2026-12-27. The five settings of D28 were tried in an Odoo shell on a database with demo data, everything rolled back; the results are the table of D28.
@@ -900,7 +900,7 @@ Names without a class in a row belong to the class before them. "exists" = alrea
 
 ## Design rules checklist
 
-Source: `docs/design/design-guide.md` (sections 1 to 8) and the approved mockup `docs/design/portal-level-1.html`.
+Source: `docs/design/design-guide.md` (sections 1 to 8) and the approved mockup the design mockup.
 
 | # | Rule | Checked by |
 |---|---|---|
@@ -917,7 +917,7 @@ Source: `docs/design/design-guide.md` (sections 1 to 8) and the approved mockup 
 
 ## Numbers register
 
-A number written in more than one place. Change it only after its grep; fix every hit. "Places" means `specs/018-level-1-changes docs CHANGELOG.md
+A number written in more than one place. Change it only after its grep; fix every hit. "Places" means `specs/018-first-use-changes docs CHANGELOG.md
 README.md` and the three addons.
 
 | Number | Meaning | Authoritative place | Copies (grep) |

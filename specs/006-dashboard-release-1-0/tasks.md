@@ -533,13 +533,13 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   Test: the maintainer's note
   Covers: SC-001, SC-002 (time), SC-005, user stories 1 to 3 by hand.
   Evidence: _(maintainer: date, result)_
-- [ ] T035 [US2] [MANUAL] The maintainer looks at every page of level 1 at 360 px and from 992 px, in English and Arabic, with the MANUAL rows of
+- [ ] T035 [US2] [MANUAL] The maintainer looks at every page of release 1.0 at 360 px and from 992 px, in English and Arabic, with the MANUAL rows of
   the design checklist, and reads the Arabic texts as a native speaker (G-L1-085; the days and hours of G-L1-110).
   Test: the maintainer's note
   Covers: FR-016, SC-004, US2 scenarios 1 to 4 by hand.
   Evidence: _(maintainer: date, result)_
-- [ ] T036 [US4] [MANUAL] After the review and the merge into `main`, only on the author's written request: correct the date in `CHANGELOG.md`, create the
-  annotated tag `v1.0.0` on the release commit, and decide on publication (G-L1-088, G-GEN-007). Push, `make release-apps` and "Scan" in the
+- [ ] T036 [US4] [MANUAL] After the review and the merge into `main`, only on the author's written request: write the date in `CHANGELOG.md` in place of "not released yet", create the
+  annotated tag `v1.0.0` on the release commit, and decide on publication. Push, `make release-apps` and "Scan" in the
   Apps dashboard are three separate approvals.
   Test: `git tag -l v1.0.0`
   Covers: FR-021 (tag), FR-023.
@@ -624,7 +624,7 @@ A number written in more than one place. Change it only after its grep; fix ever
 | 80 | query bound of the dashboard | `HPE_DASHBOARD_MAX_QUERIES` (T001) | `grep -rn "MAX_QUERIES\|80 SQL\|bound 80" ` in the places |
 | 20 | query guard of the shell (spec 002) | `HPE_SHELL_MAX_QUERIES` in `test_portal_shell.py` | `grep -rn "HPE_SHELL_MAX_QUERIES"` in the places |
 | 10, 20, 30 | sequences of the cards | `data-model.md` §1.1 | `grep -rn "sequence.*\(10\|20\|30\)"` in the places |
-| 3 and 5 | cards and tiles of level 1 | `data-model.md` §1 | `grep -rniE "three cards\|3 cards\|five tiles\|5 tiles"` in the places |
+| 3 and 5 | cards and tiles of release 1.0 | `data-model.md` §1 | `grep -rniE "three cards\|3 cards\|five tiles\|5 tiles"` in the places |
 | 21, 17 | allocated days in the demo, Mona's balance | `hr_portal_eg_leave_demo.xml`, `TestTimeOffDemo` | `grep -rnwE "21\|17" ` with "days" in the places |
 | 3 | closed demo attendances of Mona and of Youssef | `hr_portal_eg_attendance_demo.xml` | `grep -rn "closed attendances"` in the places |
 | 8 | persona logins | brief §13 | `grep -rniE "eight (logins\|people)"` in the places |

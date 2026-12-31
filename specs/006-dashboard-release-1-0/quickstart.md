@@ -10,9 +10,9 @@ presence.
 
 ```bash
 make lint                                                # pre-commit hooks, must be clean
-make test                                                # all three level 1 addons, all tags, clean log
+make test                                                # all three release 1.0 addons, all tags, clean log
 make test TEST_TAGS=hpe_security                         # security tests of every spec
-make test TEST_TAGS=hpe_release CHECK_ARGS=hr_portal_eg_attendance   # all level 1 addons together (T006, T007)
+make test TEST_TAGS=hpe_release CHECK_ARGS=hr_portal_eg_attendance   # all release 1.0 addons together (T006, T007)
 make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestDashboardCards
 make demo                                                # fresh hrp_demo, demo data, Arabic loaded
 make demo-test                                           # demo tests on a fresh test database (T017)
@@ -88,7 +88,7 @@ DRY_RUN=1 make release-apps                              # prints the Apps Store
 1. Log in as `sara.customer` / `demo`. `/my` has no Employee Self-Service entry. Open `/my/ess` directly: you are redirected to
    `/my` with the "no access" notice. Open `/my/ess/time-off` and `/my/ess/attendance`: same redirect.
 
-### 2.8 Omar Nabil (portal user without portal access, level 3 persona)
+### 2.8 Omar Nabil (portal user without portal access, release 1.2 persona)
 
 1. The demo gives Omar the group but not the flag "Employee Portal Access" (G-L1-020). Log in as `omar` / `demo`: `/my/ess`
    redirects to `/my` with the "no access" notice. Nothing else is tested for this persona in release 1.0.
@@ -116,7 +116,7 @@ Employee ids: open the backend Employees list as Hala, open Youssef and read the
    is closed for employees, spec 003; or set the language on the user in the backend) and open `/my/ess`: titles, card text, tile names and notices are Arabic; the page flows right to left and icons and
    spacing are mirrored.
 2. In DevTools choose a 360 px wide device. Expected: two cards per row, three tiles per row, no horizontal scroll, no overlapping
-   text, in English and in Arabic. Check every level 1 page: dashboard, profile, contract, department, attendance, time off
+   text, in English and in Arabic. Check every release 1.0 page: dashboard, profile, contract, department, attendance, time off
    (list, form, detail).
 3. Block location for the site in Chrome (lock icon > Site settings > Location: Block) and press "Check in": the message is the
    Arabic text, not English. This proves that the browser messages are translated (research D6).
@@ -146,5 +146,5 @@ Tick each item and paste the command output or file name.
 - [ ] After the merge and on the author's request (T036): `git tag -l v1.0.0` lists the local tag; it has not been pushed.
 - [ ] `DRY_RUN=1 make release-apps` lists exactly the three addon folders plus `LICENSE` and `README.md`.
 - [ ] The author approved publishing on the Odoo Apps Store in writing; without that approval `make release-apps` (without
-      `DRY_RUN=1`) and `git push` of the tag are NOT run (FR-023, gap G-L1-088).
+      `DRY_RUN=1`) and `git push` of the tag are NOT run (FR-023).
 - [ ] The gaps G-L1-080 to G-L1-089 and G-L1-101 to G-L1-110 were reviewed and are still accurate.

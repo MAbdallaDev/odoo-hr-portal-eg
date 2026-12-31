@@ -1,4 +1,4 @@
-# Gaps: level 1, part 2 (specs 005 and 006)
+# Gaps: release 1.0, part 2 (specs 005 and 006)
 
 Continuation of `L1.md` (ids `G-L1-001` to `G-L1-099` belong to that file). These gaps were found while completing the
 documents of specs 005 (time off) and 006 (dashboard and release 1.0). Format and rules: [README.md](README.md). Ids start
@@ -27,7 +27,7 @@ at `G-L1-101` so they never collide with `L1.md`.
   (a change of spec 002). C. add an ACL row for `group_hpe_officer` on `hr.leave.type` (opens a native model, against brief §6).
 - Default chosen in the docs: A. User story 4 and the quickstart use the administrator.
 - Blocking: no
-- Resolve when: HR confirms who maintains time off types at the company.
+- Resolve when: HR confirms who maintains time off types at a company.
 
 ## G-L1-103: Types that allow requests on top of existing time off
 - Spec: 005
@@ -115,7 +115,7 @@ at `G-L1-101` so they never collide with `L1.md`.
   has the right plural ("2 أيام"), so a balance and a duration can show two forms on one page.
 - Reviewed 2026-12-25 (spec 006 T033): no change; still open.
 - Resolve when: the Arabic review of release 1.0 (spec 006 T035, MANUAL).
-- Resolved (2026-12-26, spec 018 T037): B, decided by the maintainer (C-19). `amount_form` chooses one of six texts, for cards, balances, the
+- Resolved (2026-12-26, spec 018 T037): B, decided by the maintainer. `amount_form` chooses one of six texts, for cards, balances, the
   list, the detail page and the preview. A native speaker still reads the words in T030.
 
 ## G-L1-111: `_hpe_today` as written in the contract fails for portal users
@@ -258,7 +258,7 @@ at `G-L1-101` so they never collide with `L1.md`.
 ## G-L1-121: `format_duration` writes "08:06", spec 004 writes "8:06" and "0:00"
 - Spec: 004
 - Context: `contracts/methods.md` §3.3 and research D17 say the attendance hours and totals are formatted with
-  `format_duration`, and the same contract, spec US4 and `docs/design/portal-level-1.html` show "8:06", "40:22" and
+  `format_duration`, and the same contract, spec US4 and the design mockup show "8:06", "40:22" and
   "0:00". Odoo's `format_duration` (`odoo/tools/misc.py:1659-1670`) pads the hours to two digits: "08:06", "00:00".
   The `since` example "09 Dec 08:57" also differs from `format_datetime(..., dt_format="short")`, which uses the date
   format of the language (en_US: "12/09/2026 08:57"). Found in the work session of 2026-12-22 (T021).
@@ -310,7 +310,7 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Options: A) native behaviour: a manager has an internal user, or no user; B) skip the approver for a manager with a portal user, so that HR approves.
 - Default chosen in the docs: A (no portal user can become an approver).
 - Blocking: no.
-- Resolve when: a company has team leaders without an internal user, or level 3 defines approvals in the portal.
+- Resolve when: a company has team leaders without an internal user, or release 1.2 defines approvals in the portal.
 
 ## G-L1-126: The country of a shared time off type can hide it without a message
 - Spec: 005
@@ -327,7 +327,7 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Options: A) keep the script and write only `DRY_RUN=1` in the documents; B) accept an empty value, `0` and `1`, and stop with an
   error for anything else, before the first `git` command.
 - Default chosen in the docs: A until the maintainer decided.
-- Blocking: no; every real push needs its own approval (G-L1-088).
+- Blocking: no.
 - Status: resolved (2026-12-25). Decision of the maintainer: B. Another value ends with exit code 2 before the first `git` command
   (`scripts/tests/test_release_apps.sh`, also run by CI).
 
@@ -347,11 +347,11 @@ at `G-L1-101` so they never collide with `L1.md`.
 ## G-L1-129: A dashboard hook that does not return a list breaks the page
 - Spec: 006
 - Context: `_hpe_safe_hook` protects the call of the hook, but the cleaning runs after it. A hook that returns a number, or a generator
-  that fails later, still gives HTTP 500. No addon of level 1 does this. Found on 2026-12-25 by reading (review of spec 006, F5).
+  that fails later, still gives HTTP 500. No addon of release 1.0 does this. Found on 2026-12-25 by reading (review of spec 006, F5).
 - Options: A) keep it; B) treat a result that is not a list as a failed hook: log it and return `[]`, with a test.
 - Default chosen in the docs: A for 1.0; B is recommended.
 - Blocking: no.
-- Resolve when: the next change of `controllers/portal.py` (spec 007), before the addons of level 2 add their cards.
+- Resolve when: the next change of `controllers/portal.py` (spec 007), before the addons of release 1.1 add their cards.
 - Decided 2026-12-25: B.
 - Resolved (2026-12-26, spec 018 T022): B. A result that is not a `list` gives one `ERROR` line (hook, type, employee id) and an empty list.
 
@@ -440,7 +440,7 @@ at `G-L1-101` so they never collide with `L1.md`.
   page: customers and internal users see it, a logged-in portal employee does not. The login page and `/odoo` are right with `website` too (tried
   2026-12-25). `TestLoginLanding` expects a login form at `/`, so its tests for `/` fail when `website` is installed.
 - Options: A) keep it; B) leave `/` to `website` when that addon is installed.
-- Default chosen in the docs: A: level 1 does not depend on `website`, and the other pages of the site stay open.
+- Default chosen in the docs: A: release 1.0 does not depend on `website`, and the other pages of the site stay open.
 - Blocking: no.
 - Resolve when: a company uses the portal and `website` in one database.
 
@@ -461,7 +461,7 @@ at `G-L1-101` so they never collide with `L1.md`.
   know the law either: an employee may ask for 7 casual days at once.
 - Options: A) two balances that add up to the days of the law (demo: 14 and 7), and the manager refuses a casual request that is too long; B) a
   link between two types and a longest length per type in our addon.
-- Default chosen in the docs: A, decided by the maintainer on 2026-12-26 (C-18). The README of the leave addon tells HR.
+- Default chosen in the docs: A, decided by the maintainer on 2026-12-26. The README of the leave addon tells HR.
 - Blocking: no.
 - Resolve when: a company with real data asks for it; a lawyer or HR checks the days first.
 
@@ -494,7 +494,7 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Resolve when: a company has only such a logo.
 
 ## G-L1-144: Odoo may approve extra hours by itself
-- Spec: 018 (C-25)
+- Spec: 018
 - Context: check-out has no limit because of overtime. When a company lets Odoo count extra hours, the default of `attendance_overtime_validation` is "Automatically Approved".
 - Options: A) name the setting in the quickstart; B) change the setting when the addon is installed.
 - Default chosen in the docs: A: it is a setting of Odoo that HR owns. The portal never calls recorded time approved.
@@ -502,7 +502,7 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Resolve when: spec 016 (overtime requests) is planned.
 
 ## G-L1-145: A forgotten check-out counts no hours until HR corrects it
-- Spec: 018 (C-27)
+- Spec: 018
 - Context: Odoo allows one open attendance, so the next check-in ends the old one with 0 hours and a mark (research D24). With "Absence Management" on, that day may show
   negative extra hours until HR types the real time.
 - Options: A) 0 hours and a mark; B) Odoo's automatic check-out, which adds the expected hours plus a tolerance.

@@ -1,18 +1,18 @@
 # Security model
 
-The security design of levels 1-3: groups, access per model, the `sudo()` policy, the threats
+The security design of releases 1.0 to 1.2: groups, access per model, the `sudo()` policy, the threats
 and the test that proves each mitigation, and the handling of location data. It implements
 brief §6 and constitution principle II (rules S-01..S-13). Native facts are verified in
 [odoo19-reference.md](odoo19-reference.md).
 
-> Field names of the level 3 models (`hr.portal.request*`) are the defaults used across these
+> Field names of the release 1.2 models (`hr.portal.request*`) are the defaults used across these
 > documents; specs 012-015 (`data-model.md`) are authoritative. When a spec renames a field, the
 > rule domains below are updated in the same change.
 
 ## 1. Core decisions
 
 1. **The employee user gets no model access by default.** `group_hpe_employee` receives **no
-   `ir.model.access` row** on any native or new model in levels 1-3. Every portal page reads and
+   `ir.model.access` row** on any native or new model in releases 1.0 to 1.2. Every portal page reads and
    writes through a narrow model method that runs after employee resolution and an ownership
    check and uses `sudo()` for the minimum operation (brief §6.3, "prefer no ACL at all").
    Reason: an ACL, even read-only with an owner rule, opens the generic routes to the employee:
@@ -36,27 +36,27 @@ brief §6 and constitution principle II (rules S-01..S-13). Native facts are ver
 | Group (XML id) | Implies | Privilege (user form) | Given to | Purpose |
 |---|---|---|---|---|
 | `hr_portal_eg.group_hpe_employee` | nothing | none (technical; set by the grant action) | Every linked employee user, portal or internal, with portal access granted | Marks "may use `/my/ess`". Carries no model access. |
-| `hr_portal_eg.group_hpe_officer` | `base.group_user`, `hr.group_hr_user` | "Employee Portal" (`hr_portal_eg.res_groups_privilege_hpe`), category `base.module_category_human_resources` | HR officers (Hala) | Grants and revokes portal access, configures work-location geofences and request types, approves where configured, replies to employees, sees all ESS data of the company in the backend |
-| `hr_portal_eg.group_hpe_manager` | `hr_portal_eg.group_hpe_officer`, `hr.group_hr_manager` | "Employee Portal" | HR manager / ESS administrator | Settings (`res.config.settings` Employee Portal block), deletion of configuration, everything an officer can do |
+| `hr_portal_eg.group_hpe_officer` | `base.group_user`, `hr.group_hr_user` | "Employee Self-Service" (`hr_portal_eg.res_groups_privilege_hpe`), category `base.module_category_human_resources` | HR officers (Hala) | Grants and revokes portal access, configures work-location geofences and request types, approves where configured, replies to employees, sees all ESS data of the company in the backend |
+| `hr_portal_eg.group_hpe_manager` | `hr_portal_eg.group_hpe_officer`, `hr.group_hr_manager` | "Employee Self-Service" | HR manager / ESS administrator | Settings (`res.config.settings` Employee Portal block), deletion of configuration, everything an officer can do |
 
 XML skeleton (Odoo 19 syntax; spec 002 holds the exact file):
 
 ```xml
 <!-- addons/hr_portal_eg/security/hr_portal_eg_security.xml -->
 <record id="res_groups_privilege_hpe" model="res.groups.privilege">
-    <field name="name">Employee Portal</field>
+    <field name="name">Employee Self-Service</field>
     <field name="category_id" ref="base.module_category_human_resources"/>
 </record>
 <record id="group_hpe_employee" model="res.groups">
-    <field name="name">Employee Portal: Employee</field>
+    <field name="name">Portal Employee</field>
 </record>
 <record id="group_hpe_officer" model="res.groups">
-    <field name="name">Officer</field>
+    <field name="name">Portal Officer</field>
     <field name="privilege_id" ref="res_groups_privilege_hpe"/>
     <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('hr.group_hr_user'))]"/>
 </record>
 <record id="group_hpe_manager" model="res.groups">
-    <field name="name">Administrator</field>
+    <field name="name">Portal Manager</field>
     <field name="privilege_id" ref="res_groups_privilege_hpe"/>
     <field name="implied_ids" eval="[(4, ref('group_hpe_officer')), (4, ref('hr.group_hr_manager'))]"/>
 </record>
@@ -67,12 +67,12 @@ Native groups the personas rely on (not created by this project):
 | Persona | Native groups (demo) | Why |
 |---|---|---|
 | Mona, Youssef, Ahmed | `base.group_portal` + `group_hpe_employee` | Portal employees |
-| Karim | `base.group_user`; `leave_manager_id` of Mona and Youssef; `hr_expense.group_hr_expense_team_approver`; `parent_id.user_id` of their employees | Approves time off and expenses natively; approver of level 3 "direct manager" steps |
+| Karim | `base.group_user`; `leave_manager_id` of Mona and Youssef; `hr_expense.group_hr_expense_team_approver`; `parent_id.user_id` of their employees | Approves time off and expenses natively; approver of release 1.2 "direct manager" steps |
 | Hala | `group_hpe_officer` (+ implied `hr.group_hr_user`), `hr_holidays.group_hr_holidays_user`, `hr_attendance.group_hr_attendance_user` (demo) | HR officer |
-| Omar | `base.group_user`, member of the IT fulfilment group of level 3 | Executes approved catalog requests |
+| Omar | `base.group_portal` + `group_hpe_employee`, without the access flag | An employee without portal access; IT fulfilment in release 1.2 |
 | Sara Customer | `base.group_portal` only | Negative tests: must get nothing |
 
-Capability matrix (levels 1-3):
+Capability matrix (releases 1.0 to 1.2):
 
 | Capability | Sara (portal, not employee) | Employee (`group_hpe_employee`) | Karim (manager, internal) | Officer | Manager |
 |---|---|---|---|---|---|
@@ -80,12 +80,12 @@ Capability matrix (levels 1-3):
 | Own profile, department, contract pages | no | yes (wage only with `hpe_show_wage`) | as employee | as employee | as employee |
 | Check in/out with geofence | no | yes | as employee | as employee | as employee |
 | Request / withdraw / cancel own time off | no | yes | as employee; approves in backend | approves in backend | approves in backend |
-| Create / submit own expenses (L2) | no | yes | approves (team approver) | native expense rights | native expense rights |
-| Own equipment, acknowledge custody, request maintenance (L2) | no | yes | native | native | native |
-| Submit, resubmit, cancel own catalog requests (L3) | no | yes | approves own steps | approves own steps, reads all | reads all, configures |
+| Create / submit own expenses (1.1) | no | yes | approves (team approver) | native expense rights | native expense rights |
+| Own equipment, acknowledge custody, request maintenance (1.1) | no | yes | native | native | native |
+| Submit, resubmit, cancel own catalog requests (1.2) | no | yes | approves own steps | approves own steps, reads all | reads all, configures |
 | Grant / revoke portal access | no | no | no | yes | yes |
 | Configure geofences, request types | no | no | no | yes | yes |
-| Employee Portal settings (`hpe_show_wage`, retention, upload size) | no | no | no | no | yes |
+| Employee Portal settings (`hpe_show_wage`, retention, upload size) | no | no | no | no | yes; Odoo saves settings only for its own administrator (G-L1-021) |
 
 ## 3. Access per model
 
@@ -93,7 +93,7 @@ Legend: R/W/C/D = read/write/create/delete (`perm_read`, `perm_write`, `perm_cre
 `perm_unlink`). "Native" rows exist in Odoo and are not changed by this project. "New" rows are
 created by the addon named. `group_hpe_employee` has **no row anywhere** (§1.1).
 
-### 3.1 Level 1
+### 3.1 Release 1.0
 
 **`hr.employee`** (native; `hr_portal_eg` adds `hpe_portal_enabled` and `hpe_name_ar`; `hr_portal_eg_attendance`
 adds `hpe_extra_work_location_ids`)
@@ -167,7 +167,7 @@ Since spec 018 the server also decides whether a check-in is possible now (one a
 Opening the page writes nothing: a forgotten attendance is ended only by the next accepted check-in
 (`_hpe_attendance_end_left_open`, inside its savepoint).
 
-**`hr.leave`** (native; `hr_portal_eg_leave` adds `hr.portal.chatter.mixin` at level 2)
+**`hr.leave`** (native; `hr_portal_eg_leave` adds `hr.portal.chatter.mixin` at release 1.1)
 
 | Group | R | W | C | D | Source |
 |---|---|---|---|---|---|
@@ -195,7 +195,7 @@ the settings view, restricted to `group_hpe_manager` (the settings `<app>` has
 (`base/security/ir.model.access.csv:44`), so a new company field needs a group: `hpe_check_in_early_minutes` and `hpe_several_check_ins`
 have `base.group_user` (`TestAttendanceRulesSecurity.test_settings_not_readable_or_writable_by_rpc`).
 
-### 3.2 Level 2
+### 3.2 Release 1.1
 
 **`hr.expense`** (native; `hr_portal_eg_expense` adds the chatter mixin)
 
@@ -242,13 +242,13 @@ Portal create: allow-listed `name`, `description` (plain text converted to HTML 
 `maintenance_type` forced to `corrective`. Owner condition for reading:
 `('employee_id', '=', employee.id)`.
 
-**`mail.message`, `ir.attachment`** (native, all levels): no ACL change. The employee reads
+**`mail.message`, `ir.attachment`** (native, all releases): no ACL change. The employee reads
 messages only through `_hpe_portal_messages()` (filter of S-09) and downloads attachments only
 through the ESS attachment route that checks: attachment in `message.attachment_ids` of a visible
 message of an owned record of an allow-listed source. Attachments uploaded by the employee are
 created under sudo with `res_model`/`res_id` of the owned record.
 
-### 3.3 Level 3 (new models of `hr_portal_eg_request`)
+### 3.3 Release 1.2 (new models of `hr_portal_eg_request`)
 
 **`hr.portal.request.type`**
 
@@ -310,6 +310,8 @@ the original values on the request, and is covered by a `[STRONG]` task.
 
 1. `sudo()` appears only in model methods (never in controllers, templates or JS-facing
    helpers), after the employee is resolved and the owner condition is in the domain or checked.
+   One documented exception: `HrPortalAccountGuard._hpe_partner_is_employee_contact`
+   (`hr_portal_eg/controllers/account_guard.py`), which returns only yes or no.
 2. Every call has a comment on the same or previous line starting with `# sudo:` and saying why
    and what bounds it. Example: `# sudo: no ACL for portal employees; domain pinned to self.id`.
 3. The result is reduced to plain values before leaving the method. Methods named
@@ -331,7 +333,7 @@ the original values on the request, and is covered by a `[STRONG]` task.
 
 | Native code | What it checks | Under `sudo()` | Portal method must |
 |---|---|---|---|
-| `hr.leave._check_approval_update` (`hr_holidays/models/hr_leave.py:1467-1470`) | allowed state transitions per user | returns `True` (superuser) | check owner, current state in (`validate1`, `validate`, `refuse`) and `date_from` not in the past (employee's timezone) before `_action_user_cancel(reason)` |
+| `hr.leave._check_approval_update` (`hr_holidays/models/hr_leave.py:1467-1470`) | allowed state transitions per user | returns `True` (superuser) | check owner, current state in (`validate1`, `validate`) and that it has not started, by the hour, before `_action_user_cancel(reason)` |
 | `hr.leave` record rules (`hr_leave_rule_employee_*`) | owner, editable states | not applied | add the owner condition and allowed states to its own search |
 | `hr.leave._unlink_if_correct_states` (`:1020-1034`) | non-officer may delete only `confirm`/`validate1`/`cancel`, not in the past | still applied (uses `env.user.has_group`, sudo keeps the user) | not used by the portal: a withdrawn request is cancelled, after a check of the owner and `state == 'confirm'` |
 | `hr.expense.action_submit` (`hr_expense/models/hr_expense.py:1132-1146`) | caller is the expense employee | still applied (`env.user.employee_id`), depends on `env.company` | check owner and `state == 'draft'` first |
@@ -373,22 +375,21 @@ personas with `new_test_user` (never demo data), and assertions
 
 | Data | Where | Who can see it | Retention |
 |---|---|---|---|
-| Latitude, longitude of accepted check-in/out | `hr.attendance.in_latitude`, `in_longitude`, `out_latitude`, `out_longitude` (native) | Attendance officers/managers (native), never other employees; the employee sees only the matched location name and the distance | Company setting `hpe_location_retention_days` (default `0` = keep as long as the attendance) |
+| Latitude, longitude of accepted check-in/out | `hr.attendance.in_latitude`, `in_longitude`, `out_latitude`, `out_longitude` (native) | Attendance officers/managers (native), never other employees; the employee sees only the matched location name and the distance | Company setting `hpe_location_retention_days` (default `180`; `0` = keep as long as the attendance) |
 | Matched work location and distance | `hpe_in_work_location_id`, `hpe_in_distance_m`, `hpe_out_*` | Same | Same as the attendance |
 | Location text and IP address | `in_location`, `in_ip_address`, `out_*` (native) | Attendance officers | Same as coordinates |
 | Browser | `in_browser`, `out_browser` (native) | Attendance officers | Same as the attendance (kept by the cleanup, gap G-L1-120) |
 | Accuracy of accepted check-in/out | `hpe_in_accuracy_m`, `hpe_out_accuracy_m` (spec 004, FR-010) | Attendance officers | Same as coordinates (gap G-L1-120) |
 | Position timestamp | Request only, not stored | n/a | n/a |
-| Rejected attempts | Not stored in levels 1-3 (only a server log line without coordinates) | n/a | n/a |
+| Rejected attempts | Not stored in releases 1.0 to 1.2 (only a server log line without coordinates) | n/a | n/a |
 
 Rules:
 
 - Location is read only on a button press (constitution VII); no background reading.
 - When `hpe_location_retention_days > 0`, a daily scheduled action (spec 004) clears the
   coordinates, location text, IP address and accuracy of attendances older than the period, keeping
-  times, mode, browser, the matched location and the distance (gap G-L1-120). The default `0`
-  keeps everything with the attendance, so nothing changes for companies that do not opt in (gap
-  G-GEN-009 for the period the company wants).
+  times, mode, browser, the matched location and the distance (gap G-L1-120). The default is 180
+  days; `0` keeps everything with the attendance (gap G-GEN-009).
 - The quickstart and the Apps Store description state that browser GPS can be faked.
 - The profile page shows the employee's own private data only if spec 003 lists the field; no
   colleague's private data is ever shown.
