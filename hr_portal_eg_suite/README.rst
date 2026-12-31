@@ -18,6 +18,9 @@ Install ``hr_portal_eg_suite`` from the Apps menu. Odoo installs the three
 addons with it, and the apps Employees, Attendances and Time Off if they are
 missing. Their settings are described in the README of each addon.
 
+For Arabic pages, add the language in Settings > Languages > Add Languages. Without
+a second language the portal shows no choice of language.
+
 To use only a part, install that addon instead, for example
 ``hr_portal_eg_leave`` in a company that has its own time clock.
 
