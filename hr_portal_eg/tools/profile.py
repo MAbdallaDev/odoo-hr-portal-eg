@@ -33,3 +33,35 @@ def format_hours(value: float) -> str:
     if not value or value <= 0:
         return ""
     return f"{value:.2f}".rstrip("0").rstrip(".")
+
+
+def day_position(dayofweek: str, week_start: str) -> int:
+    """Return the place of a day in the week.
+
+    `dayofweek` is "0" (Monday) to "6", `week_start` is "1" (Monday) to "7", as in Odoo.
+    """
+    return (int(dayofweek) - int(week_start) + 1) % 7
+
+
+def company_initials(name: str | None) -> str:
+    """Return the first letter or digit of the first two words that have one."""
+    firsts = (
+        next((char for char in word if char.isalnum()), "")
+        for word in (name or "").split()
+    )
+    return "".join([first for first in firsts if first][:2]).upper()
+
+
+def local_name(lang: str | None, name: str | None, name_ar: str | None) -> str:
+    """Return the Arabic name on an Arabic page, when there is one; else the name."""
+    arabic = (name_ar or "").strip()
+    if arabic and (lang or "").startswith("ar"):
+        return arabic
+    return name or ""
+
+
+def job_title_text(job_name: str | None, job_title: str | None, is_custom: bool) -> str:
+    """Return the job, which Odoo translates, unless HR wrote a custom title."""
+    if job_name and not (is_custom and job_title):
+        return job_name
+    return job_title or ""

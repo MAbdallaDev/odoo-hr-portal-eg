@@ -17,15 +17,19 @@ From Windows: `wsl -d Ubuntu-24.04 --cd ~/odoo_projects/odoo-hr-portal-eg -- mak
 
 Demo note: the native hr demo data gives new internal demo users HR manager rights in the demo database only.
 
+Since spec 018 an employee can check in once a day, from 60 minutes before work until its end, on a working day. To do the steps below at
+any time and more than once: as administrator give Mona the working hours "Demo: every day, any time" and switch on Settings > Employee
+Portal > "Several check-ins a day" (then there is no question before the check-out). The rules themselves: quickstart of spec 018, part 7.
+
 ## 1. HR configures (Hala)
 
-1. Log in at `/web/login` as `hala` / `demo`. Open Employee Portal > Work Locations.
+1. Log in at `/web/login` as `hala` / `demo`. Open Employees > Employee Portal > Work Locations.
 2. Open "Cairo HQ": the Geofence group shows enabled, latitude 30.0712, longitude 31.0175, radius 150, maximum accuracy 50.
    Click "Open in map": a new tab opens at that point.
 3. Open "Home": geofence is disabled and the coordinate fields are hidden.
 4. Try latitude 95, radius 5, radius 6000, accuracy 2, accuracy 800: each save is refused with the range message.
 5. Open an employee form (Settings of Mona): the field "Extra allowed work locations" lists only Nile Heights Developments locations.
-6. Settings > Employee Portal: block "Attendance" shows "Location retention" 0 (log in as an HR administrator if Hala has no
+6. Settings > Employee Portal: block "Attendance" shows "Location retention" 0, "Check-in before work" 60 and "Several check-ins a day" off (log in as an HR administrator if Hala has no
    settings access).
 
 ## 2. Check in and out (Mona, Chrome DevTools)
@@ -56,11 +60,12 @@ Demo note: the native hr demo data gives new internal demo users HR manager righ
 
 Youssef: log in as `youssef`; Alexandria coordinates are accepted; Cairo HQ is refused unless Hala adds Cairo HQ to his extra
 locations (then accepted). Ahmed (`ahmed`): only Riyadh Office `24.7136, 46.6753` is accepted.
+Mostafa (`mostafa`): Cairo HQ and Minya Branch `28.1099, 30.7503` are accepted; Minya up to 5000 m away and with an accuracy up to 500 m.
 
 ## 4. History
 
-As Mona: the page shows Today, This week and four week tabs (this week first) with dates and totals; demo attendances of earlier days are listed;
-nothing of Youssef is visible.
+As Mona: the page shows Today, the total of the month and one tab for each week of the month that has started (this week first) with dates and
+totals; "Previous month" shows the month before; demo attendances of earlier days are listed; nothing of Youssef is visible.
 
 ## 5. Negative security checks
 

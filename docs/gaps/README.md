@@ -11,7 +11,7 @@ the **default chosen in the documents**, so implementation can continue unless t
 | File | Id scheme | Scope | Written by |
 |---|---|---|---|
 | `general.md` | `G-GEN-nnn` | Project-wide: ownership, hosting, upgrade, tooling, privacy, future levels | Foundation documents |
-| `L1.md` | `G-L1-nnn` | Specs 001-006 | Level 1 spec writers and implementers |
+| `L1.md` | `G-L1-nnn` | Specs 001-006 and 018 | Level 1 spec writers and implementers |
 | `L2.md` | `G-L2-nnn` | Specs 007-011 | Level 2 |
 | `L3.md` | `G-L3-nnn` | Specs 012-017 | Level 3 |
 
@@ -111,8 +111,8 @@ Add one row per gap here when the level files are written:
 | G-L1-107 | [L1-part2.md](L1-part2.md) | Demo approvers change a native demo record | 005, 006 | no (resolved 2026-12-24) |
 | G-L1-108 | [L1-part2.md](L1-part2.md) | Demo dates age | 005, 006 | no |
 | G-L1-109 | [L1-part2.md](L1-part2.md) | Password of the administrator in the demo database | 006 | no (resolved 2026-12-25) |
-| G-L1-110 | [L1-part2.md](L1-part2.md) | Arabic plural forms of "days" and "hours" on cards and balances | 005, 006 | no |
-| G-L1-114 | [L1-part2.md](L1-part2.md) | The second allowed time is information only | 003, 005 | no |
+| G-L1-110 | [L1-part2.md](L1-part2.md) | Arabic plural forms of "days" and "hours" on cards and balances | 005, 006 | no (resolved 2026-12-26) |
+| G-L1-114 | [L1-part2.md](L1-part2.md) | The second allowed time counts for check-in only | 003, 005, 018 | no |
 | G-L1-115 | [L1-part2.md](L1-part2.md) | Native error text could pass through `_hpe_error_message` | 001-005 | no |
 | G-L1-116 | [L1-part2.md](L1-part2.md) | The PIN marker `MARK-PIN-29` is refused by Odoo's PIN constraint | 003 | no |
 | G-L1-117 | [L1-part2.md](L1-part2.md) | `BaseModel.__getitem__` does not see dot-access field reads | 003 | no (resolved 2026-12-22) |
@@ -126,6 +126,26 @@ Add one row per gap here when the level files are written:
 | G-L1-125 | [L1-part2.md](L1-part2.md) | A portal employee cannot be the manager of another employee | 005 | no |
 | G-L1-126 | [L1-part2.md](L1-part2.md) | The country of a shared time off type can hide it without a message | 005 | no |
 | G-L1-127 | [L1-part2.md](L1-part2.md) | The release script pushes for every value of `DRY_RUN` except `1` | 006 | no (resolved 2026-12-25) |
-| G-L1-128 | [L1-part2.md](L1-part2.md) | The link rule of cards and tiles accepts encoded and final `..` | 006 (002) | no |
-| G-L1-129 | [L1-part2.md](L1-part2.md) | A dashboard hook that does not return a list breaks the page | 006 | no |
-| G-L1-130 | [L1-part2.md](L1-part2.md) | The attendance card says "Tap to check in" without a work location | 006 (004) | no |
+| G-L1-128 | [L1-part2.md](L1-part2.md) | The link rule of cards and tiles accepts encoded and final `..` | 006 (002) | no (resolved 2026-12-26) |
+| G-L1-129 | [L1-part2.md](L1-part2.md) | A dashboard hook that does not return a list breaks the page | 006 | no (resolved 2026-12-26) |
+| G-L1-130 | [L1-part2.md](L1-part2.md) | The attendance card says "Tap to check in" without a work location | 006 (004) | no (resolved 2026-12-26) |
+| G-L1-131 | [L1-part2.md](L1-part2.md) | With the `website` addon the header shows the logo of the website | 018 | no |
+| G-L1-132 | [L1-part2.md](L1-part2.md) | A job title typed in an Arabic session becomes a custom title | 018 | no |
+| G-L1-133 | [L1-part2.md](L1-part2.md) | Some data stays as typed on Arabic pages | 018 | no |
+| G-L1-134 | [L1-part2.md](L1-part2.md) | Without the attendance addon only HR managers edit work locations | 018 | no |
+| G-L1-135 | [L1-part2.md](L1-part2.md) | An archived employee whose login is still active gets no message | 018 | no |
+| G-L1-136 | [L1-part2.md](L1-part2.md) | Internal users keep Odoo's account menu on portal pages | 018 | no |
+| G-L1-137 | [L1-part2.md](L1-part2.md) | The photo of the user is only on the pages of the portal suite | 018 | no |
+| G-L1-138 | [L1-part2.md](L1-part2.md) | With the `website` addon a logged-in employee cannot open the home page at `/` | 018 | no |
+| G-L1-139 | [L1-part2.md](L1-part2.md) | The core addon does not extend `hr.version` | 018 | no |
+| G-L1-140 | [L1-part2.md](L1-part2.md) | Annual and casual leave have no shared balance | 018 | no |
+| G-L1-141 | [L1-part2.md](L1-part2.md) | Time off types that appear later are on the portal at once | 018 (005) | no |
+| G-L1-142 | [L1-part2.md](L1-part2.md) | Nothing limits how often an employee asks for the contract PDF | 018 | no |
+| G-L1-143 | [L1-part2.md](L1-part2.md) | An SVG or WebP logo is not in the contract PDF | 018 | no |
+| G-L1-144 | [L1-part2.md](L1-part2.md) | Odoo may approve extra hours by itself | 018 (016) | no |
+| G-L1-145 | [L1-part2.md](L1-part2.md) | A forgotten check-out counts no hours until HR corrects it | 018 (016) | no |
+| G-L1-146 | [L1-part2.md](L1-part2.md) | The monthly quota of authorizations refills only approved time | 018 (005) | no |
+| G-L1-147 | [L1-part2.md](L1-part2.md) | The employee and the schedule must have the same timezone | 018 | no |
+| G-L1-148 | [L1-part2.md](L1-part2.md) | A day off of one date cuts a shift over midnight | 018 | no |
+| G-L1-149 | [L1-part2.md](L1-part2.md) | A later record of HR blocks the check-out of the same day | 018 (016) | no |
+| G-L1-150 | [L1-part2.md](L1-part2.md) | When hours cannot show that a check-out was forgotten | 018 | no |

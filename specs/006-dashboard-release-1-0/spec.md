@@ -255,7 +255,7 @@ CHANGELOG and the tag.
 ## Assumptions
 
 - The annual leave type is a company setting `hpe_annual_leave_type_id` owned by spec 005; the demo
-  sets it to the native "Paid Time Off" type.
+  sets it to the demo type "Annual leave" (spec 018).
 - The remaining balance is the native "virtual remaining" value of the leave type for the employee
   (allocated minus taken minus requested), as shown by Odoo's own time off dashboard; spec 005
   provides `_hpe_annual_leave_balance()` and `_hpe_annual_leave_remaining_days()` (gap G-L1-081).

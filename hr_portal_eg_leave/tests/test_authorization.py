@@ -4,6 +4,8 @@ from datetime import timedelta
 from werkzeug.datastructures import FileStorage
 
 from odoo.tests import tagged
+from odoo.tools import date_utils
+from odoo.tools.misc import format_date
 
 from odoo.addons.hr_portal_eg.tools.validation import HpeUserError
 
@@ -17,8 +19,11 @@ SCHEDULE = (
     "Please choose a working day and a time inside your working hours. "
     "For another time, please contact HR."
 )
-OVERLAP = "You already have time off on some of these days."
 BALANCE = "You do not have enough balance for this time off type."
+TOO_LONG = (
+    "This authorization is longer than what is left. {left} "
+    "You can request time off instead."
+)
 
 
 @tagged("post_install", "-at_install", "hpe_security")
@@ -44,6 +49,17 @@ class TestAuthorization(HpeLeaveCommon):
             authorization=True,
         )
         return self.env["hr.leave"].browse(leave_id)
+
+    def _next_month(self):
+        """The offset of the first Monday of the next month."""
+        next_month = date_utils.end_of(self.employee._hpe_today(), "month")
+        first = next_month + timedelta(days=1)
+        monday = first + timedelta(days=-first.weekday() % 7)
+        return (monday - self._hpe_day(0)).days
+
+    def _left_in_month(self, offset, amount):
+        month = format_date(self.env, self._hpe_day(offset), date_format="LLLL yyyy")
+        return f"Left in {month}: {amount}."
 
     def _leaves(self):
         return self.env["hr.leave"].search([("employee_id", "=", self.employee_a.id)])
@@ -90,7 +106,9 @@ class TestAuthorization(HpeLeaveCommon):
                 "min_hours": 1.0,
                 "max_hours": 3.0,
                 "length_text": "From 1 to 3 hours.",
+                "has_quota": False,
                 "remaining_text": "",
+                "left_text": "",
                 "today": self.employee_a._hpe_today().isoformat(),
                 "description_max": 1000,
             },
@@ -129,7 +147,7 @@ class TestAuthorization(HpeLeaveCommon):
 
     def test_company_limits_used(self):
         self.company_a.hpe_authorization_max_hours = 2.5
-        self.assertRefused("An authorization must be from 1 to 2.50 hours.", 9, 12)
+        self.assertRefused("An authorization must be from 1 to 2.5 hours.", 9, 12)
         self.assertEqual(self._create(9, 11.5).number_of_hours, 2.5)
 
     def test_bad_hours(self):
@@ -222,13 +240,18 @@ class TestAuthorization(HpeLeaveCommon):
         self.assertFalse(leave.attachment_ids)
         self.assertTrue(self._create(14, 16))
 
+    def _overlap(self, status):
+        day = format_date(self.env, self._hpe_day(0))
+        hours = "from 09:00 to 11:00"
+        return f"You already have an authorization on {day} {hours} ({status})."
+
     def test_overlap_refused(self):
         leave = self._create(9, 11)
-        self.assertRefused(OVERLAP, 10, 12)
+        self.assertRefused(self._overlap("Pending"), 10, 12)
         self.assertTrue(self._create(14, 16))
         # Odoo counts approved hours as free, so the length would not fit either.
         leave.sudo()._action_validate(check_state=False)
-        self.assertRefused(OVERLAP, 9, 11)
+        self.assertRefused(self._overlap("Approved"), 9, 11)
 
     def test_no_allocation_no_limit(self):
         for offset in range(4):
@@ -250,15 +273,18 @@ class TestAuthorization(HpeLeaveCommon):
         self._hpe_accrue(self.employee_a, self.type_hours, 4, days=0.5)
         values = self.employee._hpe_authorization_form_values()
         self.assertEqual(values["remaining_text"], "4 hours")
-        self._create(9, 12)
-        self._create(9, 10, offset=1)
-        self.assertRefused(BALANCE, 9, 10, offset=2)
-        # Odoo counts a request on an accrual plan from its own day on: today's balance
-        # stays, the one of the chosen day is used up.
+        first = self._next_month()
+        self._create(9, 12, offset=first)
+        self._create(9, 10, offset=first + 1)
+        left = self._left_in_month(first, "0 hours")
+        self.assertRefused(TOO_LONG.format(left=left), 9, 10, offset=first + 2)
+        # The month of the chosen day is used up; this month keeps its own hours.
         preview = self.employee._hpe_leave_preview(
-            self._values(9, 10, offset=2), authorization=True
+            self._values(9, 10, offset=first + 2), authorization=True
         )
-        self.assertEqual(preview["balance"], "0 hours")
+        self.assertEqual(preview["balance"], left)
+        values = self.employee._hpe_authorization_form_values()
+        self.assertEqual(values["left_text"], "Left this month: 4 hours.")
 
     def test_accrual_of_a_later_month(self):
         self.type_hours.requires_allocation = True
@@ -268,16 +294,18 @@ class TestAuthorization(HpeLeaveCommon):
         # Six weeks ahead: at least one month has been added.
         request = self._values(9, 12, offset=35)
         preview = self.employee._hpe_leave_preview(request, authorization=True)
-        self.assertEqual(preview["balance"], "4 hours")
+        self.assertEqual(preview["balance"], self._left_in_month(35, "4 hours"))
         self.assertTrue(self._create(9, 12, offset=35))
 
     def test_accrual_leaves_later_requests_out(self):
-        """As Odoo does: more is earned until the later day."""
+        """A request of a later month: more is earned until then."""
         self.type_hours.requires_allocation = True
         self._hpe_accrue(self.employee_a, self.type_hours, 4, days=0.5)
-        self.assertTrue(self._create(9, 12, offset=35))
-        self.assertTrue(self._create(9, 12))
-        self.assertRefused(BALANCE, 9, 12, offset=1)
+        first = self._next_month()
+        self.assertTrue(self._create(9, 12, offset=first + 35))
+        self.assertTrue(self._create(9, 12, offset=first))
+        left = self._left_in_month(first, "1 hour")
+        self.assertRefused(TOO_LONG.format(left=left), 9, 12, offset=first + 1)
 
     def test_too_far_away_refused(self):
         """Odoo works out the accrual plan up to the day: far away blocks the server."""
@@ -297,7 +325,7 @@ class TestAuthorization(HpeLeaveCommon):
             preview,
             {
                 "ok": True,
-                "display": leave.duration_display,
+                "display": "2:30 hours",
                 "days": leave.number_of_days,
                 "hours": 2.5,
             },

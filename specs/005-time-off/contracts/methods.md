@@ -96,7 +96,7 @@ Not in this spec (007, 008).
   for every offered type with `requires_allocation` true. `unit` is `"hours"` when `request_unit == "hour"`.
   `remaining_text` is `formatLang(...)` plus the unit word (translated `"%(amount)s days"` / `"%(amount)s hours"`).
 - Implementation: one call `types.get_allocation_data(employee, today)[employee]` where `types` is the allocation subset
-  of `_hpe_offered_leave_types()`; map tuples by id.
+  of `_hpe_offered_leave_types()`; map tuples by id. The authorization type shows the number of 1.9c for this month instead (spec 018).
 - `# sudo:` same as 1.4.
 
 ### 1.6 `_hpe_time_off_page_values(self, page=1)`
@@ -104,7 +104,7 @@ Not in this spec (007, 008).
 - Input: `page` int (>= 1, the controller already clamped it).
 - Returns `{"can_request_authorization": bool(self._hpe_authorization_type()), "balances": [...1.5...], "rows": [row, ...], "total": int, "page": int, "step": 20}`.
 - `row = {"id", "type_name", "date_from", "date_to", "duration", "portal_status", "status_label", "state_label", "url"}`:
-  `date_from`/`date_to` are `format_date(env, request_date_from/to)` strings, `duration` is the native `duration_display`
+  `date_from`/`date_to` are `format_date(env, request_date_from/to)` strings, `duration` is `_hpe_leave_duration_text(leave)` since spec 018 (before: the native `duration_display`)
   string, `portal_status` from `HPE_LEAVE_STATUS_MAP`, `status_label` translated (`Pending`, `Approved`, `Refused`,
   `Cancelled`), `state_label` the native selection label, `url = "/my/ess/time-off/%d" % id`.
 - Query: `search(domain=[("employee_id", "=", self.id)], order="request_date_from desc, id desc", limit=20, offset=(page-1)*20)`
@@ -135,8 +135,22 @@ Not in this spec (007, 008).
 
 - `_hpe_authorization_limits` returns `(min, max)` hours of the employee's company.
 - Returns `None` when `_hpe_authorization_type()` is empty, else
-  `{"hour_options": [{"value": "8.0", "label": "08:00"}, ...], "work_start": "08:00", "work_end": "16:00", "min_hours": float, "max_hours": float, "length_text": "From 1 to 3 hours.", "remaining_text": str|"", "today": "YYYY-MM-DD", "description_max": 1000}`.
+  `{"hour_options": [{"value": "8.0", "label": "08:00"}, ...], "work_start": "08:00", "work_end": "16:00", "min_hours": float, "max_hours": float, "length_text": "From 1 to 3 hours.", "has_quota": bool, "remaining_text": str|"", "left_text": str|"", "today": "YYYY-MM-DD", "description_max": 1000}`.
+  `has_quota`: the type needs an allocation; `remaining_text` and `left_text`: amount and sentence of 1.9c for today.
   `hour_options` are the half hours from start to end of `_hpe_working_hours()`.
+
+### 1.9c `_hpe_authorization_left(self, leave_type, day)` [STRONG] (internal, spec 018 D29)
+
+- `None` when the type needs no allocation, the month of `day` is past, or no allocation is valid on `day`; else
+  `{"amount": float, "amount_text": str, "text": str, "monthly": bool}`. `monthly`: one of the valid allocations has an accrual plan.
+- `amount`: the sum of Odoo's `virtual_remaining_leaves` over the allocations valid on `day`, from `_get_consumed_leaves(leave_type, last day of the month)`; for a type that
+  allows a negative balance less what the allocations do not cover.
+- `text`: "Left this month: %(amount)s.", "Left in %(month)s: %(amount)s." or, without a plan, "Left: %(amount)s.".
+- `# sudo:` no ACL on allocations and leaves; the employee is `self`, the type is the one of the settings or of an own request.
+
+### 1.9d `_hpe_leave_is_authorization(self, leave_id)` (spec 018)
+
+- `True` when the own request (`_hpe_find_own_leave`) has hours; `False` for any other id. It only chooses the notice code of a change.
 
 ### 1.10 `_hpe_leave_check(self, values, full=True, upload=None, authorization=False)` [STRONG] (internal)
 
@@ -151,7 +165,8 @@ Not in this spec (007, 008).
   4. description length <= 1000 else "The description is too long. The maximum is 1000 characters."
   5. build `new_leave = self.env["hr.leave"].sudo().new(vals_with_employee)`. Time off: if `new_leave.number_of_days <= 0` -> the overlap message when step 7 applies (Odoo counts days with an approved leave as free), else "The selected dates contain no working time." Authorization: if `float_compare(new_leave.number_of_hours, to - from, precision_digits=2) != 0` -> also the overlap message when step 7 applies, else "Please choose a working day and a time inside your working hours. For another time, please contact HR."
   6. if `not full`: return.
-  7. overlap: if the type's `allow_request_on_top` is false and `new_leave.dashboard_warning_message` -> "You already have time off on some of these days."
+  6b. authorization with an accrual plan: longer than what is left in its month (1.9c, spec 018 FR-054) -> "This authorization is longer than what is left. %(left)s You can request time off instead."; it stands after the overlap and before the balance.
+  7. overlap: if the type's `allow_request_on_top` is false and `new_leave.dashboard_warning_message` -> the text of `_hpe_leave_conflict_text` (spec 018, D15), or "You already have time off on some of these days."
   8. balance: for `requires_allocation` types: `_hpe_leave_has_balance(new_leave)` is false (research D4: the same count as native `_check_validity`, each part of the request taken from the allocations valid on its days) -> "You do not have enough balance for this time off type."
   9. `new_leave.has_mandatory_day` -> "These dates include a mandatory working day."
   10. time off only: a `support_document` type with `upload` `None` -> "Please attach a supporting document for this time off type."; any `upload` that is not `None` -> `validate_upload(upload)` (its fixed messages), for every type. Authorization: no document is asked or read.
@@ -162,9 +177,9 @@ Not in this spec (007, 008).
 - Input as 1.10. Returns `{"ok": True, "display": str, "days": float, "hours": float}` or `{"ok": False, "message": str}`
   (the message of the `UserError` raised by `_hpe_leave_check(values, full=False, authorization=authorization)`). Never raises `UserError`. Creates nothing.
   `psycopg2.OperationalError` is raised again, so that Odoo can retry. Any other unexpected exception is logged (`_logger.exception`) and returned as `{"ok": False, "message": "The duration could not be calculated."}`.
-- `display` = native `duration_display` of the transient leave.
+- `display` = `_hpe_leave_duration_text` of the transient leave (spec 018; before: the native `duration_display`).
 - A type that needs an allocation adds `"balance": str`, for example "5 days": its balance on the first day of the request. The
-  form shows today's balance until the dates are known.
+  form shows today's balance until the dates are known. An authorization adds the sentence of 1.9c for the month of its date, `""` for a past month.
 
 ### 1.12 `_hpe_leave_create(self, values, upload=None, authorization=False)` [STRONG]
 
@@ -173,7 +188,7 @@ Not in this spec (007, 008).
 - Steps:
   1. `self.ensure_one()`; lock the employee row with `_hpe_leave_lock()`: `UPDATE hr_employee SET id = id WHERE id = %s` (`FOR UPDATE` is not enough, research D9).
   2. `type_id, vals, _new, document = self._hpe_leave_check(values, full=True, upload=upload, authorization=authorization)`.
-  3. `with self.env.cr.savepoint():` `leave = self.env["hr.leave"].sudo().create({**vals, "employee_id": self.id})`; on `(ValidationError, UserError)` from the native code: `_logger.info("time off create refused: %s", exception)` (no coordinates or personal data beyond the native text) and raise `UserError("Your time off request could not be submitted. Please check the dates and try again.")`.
+  3. `with self.env.cr.savepoint():` `leave = self.env["hr.leave"].sudo().create({**vals, "employee_id": self.id})`; on `(ValidationError, UserError)` from the native code: `_logger.info("time off create refused: %s", exception)` (no coordinates or personal data beyond the native text) and raise `UserError("Your time off request could not be submitted. Please check the dates and try again.")`; an authorization has a text of its own (routes.md §3.1).
   4. in the same savepoint, if there is a `document`: `filename, mimetype, raw = document` and create `ir.attachment` with `sudo()`: `{"name": filename, "raw": raw, "mimetype": mimetype, "res_model": "hr.leave", "res_id": leave.id}`.
   5. return `leave.id`.
 - Side effects: native follower, activity for the approver, notification (native). The employee row stays locked until commit.
@@ -246,7 +261,7 @@ What was tried and what Odoo refuses by itself: `research.md`, "Native routes an
 | `_hpe_annual_leave_balance`, `_hpe_annual_leave_remaining_days`, `_hpe_pending_leave_count` | spec 006 card methods | employee resolved |
 | `_hpe_time_off_page_values`, `_hpe_leave_form_values`, `_hpe_authorization_form_values`, `_hpe_leave_detail_values` | `HrPortalLeave` GET routes | employee resolved |
 | `_hpe_leave_preview`, `_hpe_leave_create`, `_hpe_leave_withdraw`, `_hpe_leave_cancel` | `HrPortalLeave` POST routes (CSRF) | employee resolved, ownership in `_hpe_find_own_leave` |
-| `_hpe_find_own_leave`, `_hpe_offered_leave_types`, `_hpe_authorization_type`, `_hpe_working_hours`, `_hpe_half_day_hours`, `_hpe_leave_check` | the methods above only | private |
+| `_hpe_find_own_leave`, `_hpe_offered_leave_types`, `_hpe_authorization_type`, `_hpe_authorization_left`, `_hpe_working_hours`, `_hpe_half_day_hours`, `_hpe_leave_check` | the methods above only | private |
 
 None of these methods is reachable through JSON-RPC by the employee: `_hpe_*` names starting with an underscore are
 private to `call_kw`, and the employee has no ACL on `hr.employee` anyway (test `test_call_kw_denied`).

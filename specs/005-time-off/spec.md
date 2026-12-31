@@ -120,8 +120,8 @@ day from 08:00 to 10:00 and check in the backend a request of 2 hours in state "
 4. **Given** no authorization type is set, **When** she opens the Time Off page, **Then** there is no
    "Request authorization" button and the form's URL redirects to the Time Off page.
 5. **Given** HR made the authorization type need an allocation with a monthly plan of 4 hours, **When**
-   Mona has used them, **Then** the form shows "0 hours" and a new request is refused with the balance
-   message; **Given** a type without allocation, **Then** no balance is shown and there is no monthly limit.
+   Mona has used them, **Then** the form shows "Left this month: 0 hours." and a new request is refused with
+   the amount that is left (spec 018, FR-054, FR-055); **Given** a type without allocation, **Then** no balance is shown and there is no monthly limit.
 
 ---
 
@@ -232,7 +232,7 @@ disappears from the form and that the balance method returns the chosen type's b
 - **FR-023**: An authorization MUST be one date, in half-hour steps, not shorter than the company's minimum
   and not longer than its maximum (defaults 1 and 3 hours), and fully inside the employee's main working
   schedule: the hours Odoo counts MUST equal the hours requested. A second allowed time (spec 003 FR-024) is
-  not considered (gap G-L1-114).
+  not considered (gap G-L1-114), although check-in is possible in it since spec 018.
 - **FR-024**: The monthly balance of authorizations MUST stay native: HR may make the type need an allocation
   with an accrual plan; the addon adds no monthly limit of its own.
 - **FR-002**: The Time Off page MUST show, for each offered type that requires an allocation, the
@@ -296,11 +296,11 @@ disappears from the form and that the balance method returns the chosen type's b
   `hr.leave.allocation` through JSON-RPC.
 - **FR-020**: All user-facing texts of this addon MUST be translatable; messages MUST be the fixed
   texts of `contracts/routes.md`.
-- **FR-021**: Demo data MUST give Mona, Youssef and Ahmed an approved 21-day "Paid Time Off"
-  allocation for the current year, give Mona one approved and one pending request, give Hala the
-  Time Off officer role and the second approval of "Paid Time Off", and set "Paid Time Off" as annual leave type of both demo companies. It MUST also create an
-  "Authorization" type counted in hours without allocation, set it as authorization type of both companies, and
-  set "Unpaid" to half days.
+- **FR-021** (types and days changed by spec 018, FR-030): Demo data MUST give Mona, Youssef, Mostafa and
+  Ahmed approved allocations of "Annual leave" (14 days) and "Casual leave" (7 days) for the current year,
+  give Mona one approved and one pending request, give Hala the Time Off officer role and the second approval
+  of "Annual leave", and set "Annual leave" as annual leave type of both demo companies. It MUST also create an
+  "Authorization" type counted in hours with 8 hours a month (spec 018, FR-053) and set it as authorization type of both companies.
 
 ### Key Entities
 

@@ -114,6 +114,13 @@ addons/hr_portal_eg_attendance/
 
 - `/my` (native `portal.portal_my_home`) gets one entry card "Employee Self-Service" pointing to
   `/my/ess`, shown only when `hr.employee._hpe_get_portal_employee()` returns an employee.
+- After the login a portal employee opens `/my/ess`, and an employee without access opens `/my` with the "no access" notice. `HpeHome`
+  (`controllers/web.py`) decides this in `_login_redirect`, `/` and `/odoo`, because the login form often holds `redirect=/odoo?`. A
+  target chosen by the person is kept, `/my` never redirects, and Odoo decides for customers and internal users (spec 018).
+- The header of every portal page comes from `portal.frontend_layout` and reads `hr.employee._hpe_account_header_values()` once: the logo
+  (or the initials) and the name of the company for every logged-in user; one menu (My Profile, Password, Log out) for a portal employee
+  with access. Every other portal user finds "Addresses" and "Connection & Security" in Odoo's own account menu; no portal user has these two
+  cards on `/my`. Internal users keep the cards and Odoo's menu (G-L1-136).
 - `/my/ess` is the dashboard: header, welcome line, summary cards, grid of service tiles
   (section 7).
 - Every ESS page is rendered by `HrPortal._hpe_render()`, which calls a page template that
@@ -352,7 +359,8 @@ def _hpe_dashboard_cards(self):
 
 Every addon protects its own cards like this. The controller protects only the whole chain: without the
 `try`, one failing card removes the cards of all addons. An addon with several cards gives each its own `try`
-(`hr_portal_eg_leave/models/hr_employee_dashboard.py`). Contract: spec 006 `contracts/methods.md` §1 and §3.
+(`hr_portal_eg_leave/models/hr_employee_dashboard.py`). Both hooks return a `list`: anything else, a generator
+too, is logged and counts as empty. A link that leaves `/my/ess` as a browser reads it is dropped (spec 018). Contract: spec 006 `contracts/methods.md` §1 and §3.
 
 ### 4.5 My Requests rows (spec 007)
 
@@ -871,7 +879,7 @@ Mobile-first, one column on phones, centred and wider on desktop:
 |---|---|---|---|---|---|
 | Annual leave balance | `leave_balance` | `hr_portal_eg_leave` | 005/006 | 1 | Remaining days of the company's annual leave type |
 | Pending requests | `pending_requests` | `hr_portal_eg_leave` (L1), then `hr_portal_eg` from 007 | 006/007 | 1 | Count of `pending` + `returned` rows |
-| Attendance status | `attendance_status` | `hr_portal_eg_attendance` | 004/006 | 1 | "Checked in since HH:MM" (tone `success`) or "Not checked in" (`neutral`) |
+| Attendance status | `attendance_status` | `hr_portal_eg_attendance` | 004/006 | 1 | One text for every state of the working day (spec 018, contracts/methods.md §12.5): "Checked in since HH:MM" (tone `success`), "Not checked in" with "Tap to check in" only when a check-in is possible now, "Checked out at HH:MM", "Day off" (`neutral`); a forgotten check-out is `warning` |
 | Assets in custody | `assets` | `hr_portal_eg_equipment` | 010 | 2 | Count of equipment assigned to the employee |
 
 The My Department page shows only the department name, its manager's name and the colleagues'
@@ -927,6 +935,8 @@ G-GEN-015).
 - Templates and SCSS use logical properties only: `ms-*`/`me-*`, `ps-*`/`pe-*`, `text-start`,
   `text-end`, `float-start`, `float-end`, `border-start`; icons that imply direction (arrows) use
   a pair of classes chosen by the language direction.
+- Names in Arabic: `_hpe_local_name()` of `hr.employee` and `hr.work.location` gives `hpe_name_ar` on an Arabic page, or the normal name
+  when it is empty; departments and jobs use Odoo's own translation. Texts that Odoo stores keep the normal name (spec 018).
 - Numbers and dates are formatted by Odoo helpers, never concatenated by hand in a sentence.
 - Arabic PDFs (if a spec adds one) need `fonts-noto-core` (Noto Naskh Arabic) on the server.
 

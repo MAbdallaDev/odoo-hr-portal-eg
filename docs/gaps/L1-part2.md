@@ -79,6 +79,7 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A; the record is the annual leave type of both demo companies.
 - Blocking: no
 - Status: resolved (2026-12-24, spec 005 T028). Decision: A, the demo file does it.
+- Update (2026-12-26, spec 018 T041): the demo uses its own type "Annual leave" with the same two steps (Karim, then Hala).
 
 ## G-L1-108: Demo dates age
 - Spec: 005, 006
@@ -114,6 +115,8 @@ at `G-L1-101` so they never collide with `L1.md`.
   has the right plural ("2 أيام"), so a balance and a duration can show two forms on one page.
 - Reviewed 2026-12-25 (spec 006 T033): no change; still open.
 - Resolve when: the Arabic review of release 1.0 (spec 006 T035, MANUAL).
+- Resolved (2026-12-26, spec 018 T037): B, decided by the maintainer (C-19). `amount_form` chooses one of six texts, for cards, balances, the
+  list, the detail page and the preview. A native speaker still reads the words in T030.
 
 ## G-L1-111: `_hpe_today` as written in the contract fails for portal users
 - Spec: 001
@@ -155,14 +158,16 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Status: resolved (2026-12-17).
 - Decision: option A, by the maintainer. On the portal, leave is taken in days or half days only; any absence in
   hours is an authorization, with its own type, and never reduces the balance of a leave type.
+- Update (2026-12-26, spec 018 T041): the demo has its own type "Unpaid leave" in half days; Odoo's "Unpaid" is unchanged and off the portal.
 
-## G-L1-114: The second allowed time is information only
-- Spec: 003, 005
+## G-L1-114: The second allowed time counts for check-in only
+- Spec: 003, 005, 018
 - Context: some days allow 08:00 - 16:00 or 10:00 - 18:00. Odoo counts attendance, time off and overtime from one
   schedule per employee, so on a 10:00 - 18:00 day an authorization from 16:00 to 18:00 counts 0 hours.
 - Options: A) show the second time, count everything from the main schedule, contact HR for a later time; B) the
   employee chooses the time in advance and the native hour computation is changed.
-- Default chosen in the docs: A (decided by the maintainer on 2026-12-17).
+- Default chosen in the docs: A (decided by the maintainer on 2026-12-17). Changed on 2026-12-26 (spec 018, C-25): check-in is possible in
+  both times. Time off, authorizations and overtime still use the main schedule, so the example above is unchanged.
 - Blocking: no.
 - Note: the overtime rule "Outside of a specific schedule" would count 16:00 - 18:00 as overtime on such a day;
   the README warns HR (spec 006).
@@ -336,6 +341,8 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A for 1.0; B is recommended.
 - Blocking: no.
 - Resolve when: the next change of `controllers/portal.py` (spec 007), at the latest before a link holds a value that a user typed.
+- Decided 2026-12-25: B.
+- Resolved (2026-12-26, spec 018 T021): B. `_hpe_is_own_url` refuses a backslash, control characters, a space at an end, `%2e` in any case and a part `..` in the path.
 
 ## G-L1-129: A dashboard hook that does not return a list breaks the page
 - Spec: 006
@@ -345,6 +352,8 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A for 1.0; B is recommended.
 - Blocking: no.
 - Resolve when: the next change of `controllers/portal.py` (spec 007), before the addons of level 2 add their cards.
+- Decided 2026-12-25: B.
+- Resolved (2026-12-26, spec 018 T022): B. A result that is not a `list` gives one `ERROR` line (hook, type, employee id) and an empty list.
 
 ## G-L1-130: The attendance card says "Tap to check in" without a work location
 - Spec: 006 (card of spec 004)
@@ -354,3 +363,195 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A for 1.0; B is recommended. B and C read the allowed locations on the dashboard: measure the queries again.
 - Blocking: no.
 - Resolve when: the maintainer chooses.
+- Decided 2026-12-25: B.
+- Resolved (2026-12-26, spec 018 T023): B. The second line is empty; the dashboard needs 31 or 32 queries of the allowed 80 (T026).
+
+## G-L1-131: With the `website` addon the header shows the logo of the website
+- Spec: 018
+- Context: `website` replaces the brand link of the portal header, so an employee sees the logo of the website, not ours. The login, the account
+  menu and the names still work. `website` is not a dependency of the addons. Tried on 2026-12-25 on a throw-away database.
+- Options: A) leave it: a site with `website` manages its own header; B) a small extra addon for `website`.
+- Default chosen in the docs: A. Our template has priority 5, so that `website` can be installed.
+- Blocking: no.
+- Resolve when: a user of `website` asks for it.
+
+## G-L1-132: A job title typed in an Arabic session becomes a custom title
+- Spec: 018
+- Context: Odoo compares the typed title with the name of the job in the language of the session (`hr/models/hr_version.py:214-228`). HR who works
+  in Arabic and types the English title of the same job makes it a custom title, and it is then shown as typed in both languages.
+- Options: A) follow Odoo's mark; B) compare with the name of the job in every language.
+- Default chosen in the docs: A, because B would guess what HR meant. To go back: empty the title, or choose the job again.
+- Blocking: no.
+- Resolve when: HR reports it.
+
+## G-L1-133: Some data stays as typed on Arabic pages
+- Spec: 018
+- Context: the name of a working schedule (`resource.calendar.name`) and of a company cannot be translated in Odoo. The name of the schedule is shown
+  only when the schedule has no rows. The language list in the footer shows each language in its own name ("English (US)").
+- Options: A) leave them; B) an Arabic name for schedules too.
+- Default chosen in the docs: A. The test of SC-003 leaves out the company name and the language list.
+- Blocking: no.
+- Resolve when: an employee sees an English schedule name in real use.
+
+## G-L1-134: Without the attendance addon only HR managers edit work locations
+- Spec: 018
+- Context: the Arabic name of a work location is in `hr_portal_eg`. Odoo lets only `hr.group_hr_manager` change a work location
+  (`hr/security/ir.model.access.csv:16-17`); the attendance addon gives this right to Portal Officers. With the core addon alone, an officer cannot
+  type the Arabic name of a location.
+- Options: A) keep Odoo's rights; B) give the right in the core addon.
+- Default chosen in the docs: A: spec 018 adds no access row.
+- Blocking: no.
+- Resolve when: the core addon is used alone by an officer without the HR manager right.
+
+## G-L1-135: An archived employee whose login is still active gets no message
+- Spec: 018
+- Context: after the login only a user linked to an **active** employee sees the "no access" message. A person whose employee record is archived is
+  treated as a customer: Odoo's normal `/my`, Odoo's header, no message. Archiving already revokes the portal access (spec 002).
+- Options: A) like a customer; B) the message for them too.
+- Default chosen in the docs: A: a person who left is not an employee, and may still be a customer.
+- Blocking: no.
+- Resolve when: the maintainer wants the message.
+
+## G-L1-136: Internal users keep Odoo's account menu on portal pages
+- Spec: 018
+- Context: an internal user who is an employee sees the logo and the name of the company, but Odoo's own menu and the two cards of `/my`, also with
+  the flag "Employee Portal Access". The native menu holds the way back to the backend.
+- Options: A) as described; B) our menu with a fourth item for the backend.
+- Default chosen in the docs: A: the spec speaks of portal employees, and nothing is taken away from internal users.
+- Blocking: no.
+- Resolve when: internal users use the portal pages every day.
+- Update (2026-12-26, spec 018 T032 and T033): the logo and the company name are for every logged-in user now; internal users keep Odoo's menu and
+  the two cards of `/my`.
+
+## G-L1-137: The photo of the user is only on the pages of the portal suite
+- Spec: 018
+- Context: phones hide the user name, so something else has to open the account menu. On the pages below `/my/ess` it is the photo, as before. Odoo
+  reads the photo with 5 queries, and T010 allows the header at most 3 queries more than Odoo's own (measured: 2 without the photo, 7 with it).
+- Options: A) an icon on the other pages of an employee (`/my`, `/my/security`, "not found"); B) the photo everywhere and a higher bound; C) the photo as
+  a picture with its own address, which costs one more request per page.
+- Default chosen in the docs: A.
+- Blocking: no.
+- Resolve when: the maintainer looks at the header by hand (T030).
+- Update (2026-12-26, spec 018 T032): the icon is for customers and employees without access too, because they see the same header.
+
+## G-L1-138: With the `website` addon a logged-in employee cannot open the home page at `/`
+- Spec: 018
+- Context: `HpeHome.index` sends a portal employee from `/` to `/my/ess` (contracts/routes.md §1). With `website` installed, `/` is the public home
+  page: customers and internal users see it, a logged-in portal employee does not. The login page and `/odoo` are right with `website` too (tried
+  2026-12-25). `TestLoginLanding` expects a login form at `/`, so its tests for `/` fail when `website` is installed.
+- Options: A) keep it; B) leave `/` to `website` when that addon is installed.
+- Default chosen in the docs: A: level 1 does not depend on `website`, and the other pages of the site stay open.
+- Blocking: no.
+- Resolve when: a company uses the portal and `website` in one database.
+
+## G-L1-139: The core addon does not extend `hr.version`
+- Spec: 018
+- Context: Odoo exports the name of every model that an addon extends. `hr.version` is called "Version" (`hr/models/hr_version.py:36`), but "Employee
+  Contract" when Time Off is installed (`hr_holidays/models/hr_version.py:20`). With a method of ours on that model, the catalog of the core addon
+  is wrong in one of the two setups and `TestTranslations.test_template_is_current` fails there (seen 2026-12-26).
+- Options: A) `_hpe_job_title_text` on `hr.employee`, which reads `current_version_id`; B) extend `hr.version` and make the test weaker.
+- Default chosen in the docs: A: every caller shows the current version of an employee, and no test changes.
+- Blocking: no.
+- Resolve when: a later spec needs its own field or method on `hr.version`.
+
+## G-L1-140: Annual and casual leave have no shared balance
+- Spec: 018
+- Context: Egyptian Labour Law 14 of 2025 counts casual leave (at most 7 days a year, 2 at a time) as part of the annual leave. This was read in
+  secondary sources, not in the official text. In Odoo every type has its own balance, and nothing limits one request to 2 days. The portal does not
+  know the law either: an employee may ask for 7 casual days at once.
+- Options: A) two balances that add up to the days of the law (demo: 14 and 7), and the manager refuses a casual request that is too long; B) a
+  link between two types and a longest length per type in our addon.
+- Default chosen in the docs: A, decided by the maintainer on 2026-12-26 (C-18). The README of the leave addon tells HR.
+- Blocking: no.
+- Resolve when: a company with real data asks for it; a lawyer or HR checks the days first.
+
+## G-L1-141: Time off types that appear later are on the portal at once
+- Spec: 018 (switch of spec 005)
+- Context: the demo data switches off every type that exists at its installation. `hpe_portal_available` is on by default, so a type that HR creates
+  or that another addon brings later is offered to employees. A company without demo data starts with all types of Odoo that have no country, and those
+  of its own country.
+- Options: A) keep the default and tell HR in the README; B) off by default: then a new installation offers nothing until HR ticks a type.
+- Default chosen in the docs: A, the default of spec 005.
+- Blocking: no.
+- Resolve when: the maintainer looks at the list of a database without demo data.
+
+## G-L1-142: Nothing limits how often an employee asks for the contract PDF
+- Spec: 018
+- Context: each download starts wkhtmltopdf and keeps one server process busy for about 1.2 s (measured 2026-12-26). An employee with access who
+  asks again and again can slow a small server down. The PDFs of Odoo itself have the same property.
+- Options: A) no limit in the addon, the web server limits requests; B) keep the PDF for some minutes; C) count the downloads per employee.
+- Default chosen in the docs: A: the route needs a login with portal access, and a stored copy would be one more place with personal data.
+- Blocking: no.
+- Resolve when: the server is set up for real use, or the log shows many downloads.
+
+## G-L1-143: An SVG or WebP logo is not in the contract PDF
+- Spec: 018
+- Context: wkhtmltopdf cannot draw WebP, and an SVG may load other files while it is drawn. The page shows such a logo, the PDF shows the
+  initials of the company instead.
+- Options: A) initials in the PDF; B) convert the logo to PNG on the server.
+- Default chosen in the docs: A: PNG and JPEG are the usual formats, and nothing is converted.
+- Blocking: no.
+- Resolve when: a company has only such a logo.
+
+## G-L1-144: Odoo may approve extra hours by itself
+- Spec: 018 (C-25)
+- Context: check-out has no limit because of overtime. When a company lets Odoo count extra hours, the default of `attendance_overtime_validation` is "Automatically Approved".
+- Options: A) name the setting in the quickstart; B) change the setting when the addon is installed.
+- Default chosen in the docs: A: it is a setting of Odoo that HR owns. The portal never calls recorded time approved.
+- Blocking: no.
+- Resolve when: spec 016 (overtime requests) is planned.
+
+## G-L1-145: A forgotten check-out counts no hours until HR corrects it
+- Spec: 018 (C-27)
+- Context: Odoo allows one open attendance, so the next check-in ends the old one with 0 hours and a mark (research D24). With "Absence Management" on, that day may show
+  negative extra hours until HR types the real time.
+- Options: A) 0 hours and a mark; B) Odoo's automatic check-out, which adds the expected hours plus a tolerance.
+- Default chosen in the docs: A: too little and visible is safer than hours that nobody worked.
+- Blocking: no.
+- Resolve when: the maintainer has tried it, or spec 016 brings the correction request.
+
+## G-L1-146: The monthly quota of authorizations refills only approved time
+- Spec: 018 (005)
+- Context: An accrual plan of Odoo fills the quota up to its cap on the 1st, and counts only approved requests as used. A request that is still pending then reduces the new month too, and a request for
+  the 1st itself, approved before, is refilled at once (measured, research D28 of spec 018). When HR refuses an approved request of a past month, its hours come back on
+  top of the full quota of the new month, above the cap (11 instead of 8 hours, measured). Only a monthly plan is supported: every accrual plan is called "this month".
+- Options: A) keep Odoo's plan and tell HR to answer requests before the month ends; B) one allocation per month and employee; C) a limit engine of our own (against FR-024 of spec 005).
+- Default chosen in the docs: A.
+- Blocking: no.
+- Resolve when: HR reports a wrong balance, or Odoo changes the accrual of hours.
+
+## G-L1-147: The employee and the schedule must have the same timezone
+- Spec: 018
+- Context: Odoo stores time off in the timezone of the employee, the hours of work are in the one of the schedule. When they differ, a full day off does not cover the day, and the
+  portal offers a check-in (F-04 of the review). Odoo fills the timezone of a new employee from the user who creates it.
+- Options: A) one line in the README for HR; B) a warning on the form of the employee; C) convert the time off again on the portal.
+- Default chosen in the docs: A. C would disagree with Odoo's own calendar.
+- Blocking: no.
+- Resolve when: a company works in more than one timezone, or HR reports a wrong day.
+
+## G-L1-148: A day off of one date cuts a shift over midnight
+- Spec: 018
+- Context: Odoo takes away the hours of the date. Off on Sunday: the part of the Sunday night shift after midnight stays open. Off on Monday: that shift ends at midnight, and whoever
+  comes at 00:30 is refused (F-05 of the review; research D23).
+- Options: A) HR enters time off for both dates; B) a day off takes the whole shift that starts on it.
+- Default chosen in the docs: A: the portal does not count time off in another way than Odoo.
+- Blocking: no.
+- Resolve when: a company with night shifts uses the portal.
+
+## G-L1-149: A later record of HR blocks the check-out of the same day
+- Spec: 018
+- Context: HR adds a record that starts after an open check-in, for example 09:00 to 10:00 while the employee is at work since 08:00. Odoo allows no attendances that overlap, so no check-out
+  after it can be stored, neither by its own method nor directly. The portal answers "Something went wrong" and changes nothing (F-08 of the review).
+- Options: A) leave it to HR, who has to correct the wrong record; B) a message of its own.
+- Default chosen in the docs: A.
+- Blocking: no.
+- Resolve when: it happens in real use, or spec 016 brings the correction request.
+
+## G-L1-150: When hours cannot show that a check-out was forgotten
+- Spec: 018
+- Context: Without an end between two days (a flexible schedule, none, or around the clock) nobody can tell a forgotten check-out from work on the same working day, so the hours until a late
+  check-out count. The same is true for up to 4 hours after a shift when the next one begins less than an hour after its end (research D24).
+- Options: A) keep it: a person at work is never told that they forgot; B) a limit of hours per attendance, as a setting.
+- Default chosen in the docs: A. HR sees such days in Odoo's filter "Errors" (more than 16 hours).
+- Blocking: no.
+- Resolve when: a company with such schedules uses the portal.

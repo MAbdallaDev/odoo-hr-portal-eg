@@ -16,6 +16,7 @@ included; they are planning numbers, not commitments.
 | 004 | Work locations and geofenced attendance | `hr_portal_eg_attendance` | 1.5 days | 002 |
 | 005 | Time off | `hr_portal_eg_leave` | 1.5 days | 002 |
 | 006 | Dashboard, translations, demo data, release 1.0 | all L1 addons | 1 day | 003, 004, 005 |
+| 018 | Level 1 changes after the first use, before the tag of 1.0 | all L1 addons | 4 work sessions | 006 |
 
 Outcome: a portal employee checks in and out inside a geofence, requests and follows time off,
 sees profile and contract summary, on a mobile-first dashboard in English and Arabic.
@@ -41,7 +42,7 @@ item, expenses with receipts, custody and repairs.
 | 013 | Request submission from the portal catalog | `hr_portal_eg_request` | 2 days | 012, 007 |
 | 014 | Multi-level approval engine | `hr_portal_eg_request` | 3 days | 013 |
 | 015 | Fulfilment, tracking, conversation for catalog requests | `hr_portal_eg_request` | 2 days | 014, 008 |
-| 016 | Attendance correction and overtime request types | `hr_portal_eg_request_attendance` | 2.5 days | 015, 004 |
+| 016 | Attendance correction and overtime request types (overtime also before the work: note of 2026-12-26 in the spec) | `hr_portal_eg_request_attendance` | 2.5 days | 015, 004 |
 | 017 | Borrow item request type, release 1.2 | `hr_portal_eg_request_equipment` | 2 days | 015, 010, 016 |
 
 Outcome: HR configures request types with a fixed field set, ordered approval steps and an

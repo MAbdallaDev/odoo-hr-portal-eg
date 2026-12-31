@@ -46,8 +46,11 @@ Odoo portal it is a light orange.
 
 ## 4. Buttons and navigation
 
-- Odoo's header on our pages: white with a bottom border, as wide as the page; company logo and user photo
-  (Odoo's `_avatar` option), both 32 px; no user name on phones.
+- Odoo's header on every portal page of an employee: white with a bottom border; on our pages as wide as the page. Company logo **and**
+  name; without a logo, a 32 px box with the initials of the company (first two words). A long name is cut, never wrapped.
+- User photo (Odoo's `_avatar` option) on our pages, a user icon on the others (G-L1-137); logo, photo and icon are 32 px. No user name on
+  phones.
+- One menu under the user: My Profile, Password, Log out, each at least 44 px high.
 - One `btn-primary` per screen; a second action, such as Request authorization, is `btn-outline-primary`.
   `btn-outline-danger` opens a confirmation, `btn-danger` confirms it, `btn-link` is for Back.
 - `o_hpe_choice`: two radio buttons in boxes, for full or half day and for morning or afternoon.
@@ -74,7 +77,7 @@ attendance, `fa-calendar` time off, `fa-map-marker` check in/out. Decorative ico
 |---|---|
 | 002 | Band, cards, tiles, navigation, notice, empty state; creates the shared SCSS of sections 1 to 4 |
 | 003 | Blocks in white `.card`s; label above value on phones, beside it from 576 px. Profile: photo beside name and job title, their labels only for screen readers. Contract from 992 px: Job beside Contract; working schedule below as five day boxes (`o_hpe_week`), rows on phones. Department beside colleagues. |
-| 004 | Order: status, button, result, information lines, totals, today, last 4 weeks; the weeks are four tabs (`o_hpe_weeks`, Bootstrap tabs) with dates and total, in a second column from 992 px |
+| 004 | Order: forgotten day (a warning), status, button or the reason why a check-in is not possible, result, information lines, totals (today, month), today, the month; a question (`<dialog>`, focus on "Cancel") before the check-out; the weeks of the month are tabs (`o_hpe_weeks`, Bootstrap tabs) with dates and total, in a second column from 992 px |
 | 005 | List as cards below 768 px, table above; balances fill the row. Form: type with read-only balance, full or half day, dates (or date and half), duration, reason, document |
 | 006 | Card order of section 8 (decision 2); Arabic and 360 px check of every page. Dark mode is only a preview, not in 1.0 |
 
@@ -95,9 +98,9 @@ rows 1 to 9. The decisions on hours, balance and names are in the [brief](spec-c
 | 8 | Demo names differed between the brief and the demo data | The names of brief §13 |
 | 9 | Spec 006 T008 described cards with a coloured side border | The white cards of section 2 |
 | 10 | Spec 003: avatar above one `<dl>` | Two `<dl>`, name and job title beside the avatar |
-| 11 | Spec 003: the wage row's `<div>` breaks the label column | Keep the id, with `display: contents` from 576 px |
+| 11 | Spec 003: the wage row's `<div>` breaks the label column | Keep the id, with `display: contents` from 576 px. Since spec 018 (C-16) the wage is a part of its own in the contract sheet |
 | 12 | Spec 003: schedule name; one schedule only | No name; a day may show a second time after "or" (new field) |
 | 13 | Spec 005 FR-006: no full or half day choice | Choice for half-day types; half day = one date, morning or afternoon |
 | 14 | Spec 005: balance in the type's label; document only when required | Read-only balance field; document field always shown |
 | 15 | Spec 005: hour types in the time off form | Separate "Authorization" (إذن) form, from 1 to 3 hours |
-| 16 | Spec 004: one list of the last 30 days | Four calendar weeks in tabs, this week first |
+| 16 | Spec 004: one list of the last 30 days | Four calendar weeks in tabs, this week first. Since spec 018 (C-26) the weeks of the month, and the month before |

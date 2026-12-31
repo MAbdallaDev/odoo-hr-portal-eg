@@ -7,11 +7,7 @@ from .portal import HrPortal
 
 class HrPortalAccountGuard(HrPortal):
     def _hpe_user_has_employee(self):
-        # sudo: a bool only; active employees (default active_test)
-        employee_model = request.env["hr.employee"].sudo()
-        return bool(
-            employee_model.search_count([("user_id", "=", request.env.user.id)])
-        )
+        return request.env["hr.employee"]._hpe_user_is_employee()
 
     def _hpe_partner_is_employee_contact(self, partner):
         # sudo: a bool only

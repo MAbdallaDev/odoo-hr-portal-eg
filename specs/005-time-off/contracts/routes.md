@@ -142,12 +142,14 @@ The preview never runs the overlap, balance, mandatory-day or document checks (`
 | hours | "Please choose a start and end time. The end must be after the start." |
 | description length | "The description is too long. The maximum is 1000 characters." |
 | no working time | "The selected dates contain no working time." |
-| overlap | "You already have time off on some of these days." |
+| overlap | the own request in the way, by name (spec 018, `contracts/methods.md` §9); if none is found: "You already have time off on some of these days." |
 | balance | "You do not have enough balance for this time off type." |
 | mandatory day | "These dates include a mandatory working day." |
 | document missing | "Please attach a supporting document for this time off type." |
 | document invalid | the messages of `validate_upload`: "The file is too large. The maximum size is 10 MB.", "This file type is not allowed. Allowed types: PDF, JPEG, PNG, WEBP.", "The file is empty." |
 | native refusal at create | "Your time off request could not be submitted. Please check the dates and try again." |
+| native refusal of an authorization | "Your authorization request could not be submitted. Please check the date and the times and try again." |
+| more than what is left in the month (authorization) | "This authorization is longer than what is left. %(left)s You can request time off instead."; `%(left)s` is the sentence of `contracts/methods.md` 1.9c |
 | preview failure | "The duration could not be calculated." |
 
 ### 3.2 Action messages
@@ -166,12 +168,18 @@ The preview never runs the overlap, balance, mandatory-day or document checks (`
 | `time_off_submitted` | "Your time off request was submitted." | `success` |
 | `time_off_withdrawn` | "Your time off request was withdrawn." | `success` |
 | `time_off_cancelled` | "Your time off request was cancelled." | `success` |
+| `authorization_submitted` | "Your authorization request was submitted." | `success` |
+| `authorization_withdrawn` | "Your authorization request was withdrawn." | `success` |
+| `authorization_cancelled` | "Your authorization request was cancelled." | `success` |
 | `time_off_locked` | "This request can no longer be changed from the portal. Please contact HR." | `warning` |
 | `time_off_reason_too_long` | "The reason is too long. The maximum is 500 characters." | `warning` |
 
 Only these codes are accepted from `?hpe_notice=`; anything else is ignored. No free text ever travels in a URL.
 
-The three `success` codes are added to `_hpe_notice_tones()` (spec 001, override with `super()`); a code without a tone is a `warning`.
+An authorization has its own three codes (spec 018, FR-052). The page of the request adds the sentence of `contracts/methods.md` 1.9c to them, counted when the page is drawn; every
+other page gives the sentence without a number.
+
+The six `success` codes are added to `_hpe_notice_tones()` (spec 001, override with `super()`); a code without a tone is a `warning`.
 
 ### 3.4 Labels
 

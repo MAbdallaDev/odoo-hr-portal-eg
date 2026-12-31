@@ -238,9 +238,14 @@ class TestSudoInventory(HpeAttendanceCommon):
             "_hpe_attendance_check",
             "_hpe_allowed_work_locations",
             "_hpe_attendance_page_values",
-            "_hpe_attendance_status_card",
         },
         "models/hr_attendance.py": {"_cron_hpe_clear_old_locations"},
+        # Spec 018, fourth round
+        "models/hr_employee_shifts.py": {
+            "_hpe_attendance_shifts",
+            "_hpe_attendance_status",
+            "_hpe_attendance_end_left_open",
+        },
     }
 
     def _sources(self, folder):

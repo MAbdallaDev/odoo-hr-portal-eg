@@ -23,10 +23,10 @@ is at `http://localhost:8020/odoo`, the portal at `http://localhost:8020/my/ess`
 
 1. Log in at `/web/login` as the Odoo administrator of the demo database (`admin` / `admin`,
    gap G-L1-109). Open Time Off > Configuration > Time Off Types (this menu needs the Time Off "Administrator" role).
-2. Open "Paid Time Off". The form has a group "Employee Portal" with the checkbox "Available on Employee Portal", ticked.
+2. Open "Annual leave". The form has a group "Employee Portal" with the checkbox "Available on Employee Portal", ticked.
 3. Create a type "Compensatory Days" (Requires allocation off), untick "Available on Employee Portal", save. It stays hidden on
    the portal in step 3.2.
-4. Open Settings > Employee Portal: the block "Time Off" shows "Annual Leave Type" = "Paid Time Off" and
+4. Open Settings > Employee Portal: the block "Time Off" shows "Annual Leave Type" = "Annual leave" and
    "Authorization Type" = "Authorization", from 1 to 3 hours.
 5. Try to choose a type that belongs to Nile Heights KSA in the settings of Nile Heights Developments: Odoo refuses with "The annual leave type must
    be shared or belong to this company." (create such a type first, with company "Nile Heights KSA", if none exists).
@@ -36,32 +36,35 @@ is at `http://localhost:8020/odoo`, the portal at `http://localhost:8020/my/ess`
 
 1. In the second browser log in as `mona` / `demo`; open `/my/ess` and tap the tile "Time Off" (calendar icon). The page
    `/my/ess/time-off` opens.
-2. Expected: a card "Paid Time Off" showing "17 days" (21 allocated, minus 2 approved days, minus 2 pending days; the pending
-   days count against the balance as in Odoo's own Time Off dashboard, compare with step 4.6). "Compensatory Days" is not shown.
+2. Expected: a card "Annual leave" showing "10 days" (14 allocated, minus 2 approved days, minus 2 pending days; the pending
+   days count against the balance as in Odoo's own Time Off dashboard, compare with step 4.6), a card "Casual leave" with "7 days" and a card "Authorization" with "8 hours".
+   "Compensatory Days" is not shown.
 3. Expected: two requests, newest start date first: one "Pending", one "Approved". On a 360 px wide window the table becomes cards.
 4. Open the approved request: type, dates, duration, "Approved", native state label "Approved", no buttons (it started in the
    past). Open the pending one: "Pending", native label "To Approve", a "Withdraw" button and no "Cancel request" button.
 
 ## 3. Request time off (Mona)
 
-1. Press "Request time off". The type list contains "Paid Time Off" and no "Compensatory Days" or "Authorization". Choose
-   "Paid Time Off": "Available balance" shows "17 days" and there is no full or half day choice. Choose "Unpaid": the balance
+1. Press "Request time off". The type list contains exactly the seven demo types of `specs/018-level-1-changes/data-model.md` §5 ("Annual leave"
+   first), and no "Compensatory Days" or "Authorization". Choose
+   "Annual leave": "Available balance" shows "10 days" and there is no full or half day choice. Choose "Unpaid leave": the balance
    shows "Not needed" and the choice appears; "Half day" asks for one date and shows Morning 08:00 - 12:00 and Afternoon
    12:00 - 16:00; the duration is half a day.
-2. Choose "Paid Time Off", start next Monday, end next Tuesday. Without pressing anything else the area under the dates shows
+2. Choose "Annual leave", start next Monday, end next Tuesday. Without pressing anything else the area under the dates shows
    "2 days" within a second (server-side preview). Change the end date to the Monday after: the preview shows the number of
    working days of Mona's calendar (read it on her employee form, Work Information), not 8.
 3. Choose start and end on the days of a weekend of Mona's calendar only: the preview shows "The selected dates contain no
    working time."
 4. Set the end before the start and press "Send request": the form stays, shows "The end date must be on or after the start
    date." and keeps your inputs.
-5. Request 30 days of "Paid Time Off" (more than the balance): "You do not have enough balance for this time off type."
-6. Request the same two days as an existing pending request: "You already have time off on some of these days."
+5. Request 30 days of "Annual leave" (more than the balance): "You do not have enough balance for this time off type."
+6. Request the same two days as an existing pending request: the message names it: "You already have time off
+   from (date) to (date): Annual leave (Pending)."
 7. Now request next Monday to next Tuesday, description "Family visit", press "Send request". Expected: you land on the detail
    page with "Your time off request was submitted." and status "Pending".
 8. Double tap test: on the form press "Send request" twice quickly for a new range (the following week). Expected: one request
    only; the second tap shows the overlap message or nothing (the first redirect wins).
-9. The document field is always there and optional. Ask an administrator to tick "Support document" on "Paid Time Off" later if you
+9. The document field is always there and optional. Ask an administrator to tick "Support document" on "Annual leave" later if you
    want to test a required one: submit without a file
    ("Please attach a supporting document for this time off type."), with a `.txt` file ("This file type is not allowed. Allowed
    types: PDF, JPEG, PNG, WEBP."), then with a small PDF (accepted; the detail page lists the file name). Untick it afterwards.
@@ -72,18 +75,17 @@ is at `http://localhost:8020/odoo`, the portal at `http://localhost:8020/my/ess`
    11:00. Choose 10:00 and send. Expected: the detail page shows the date, "08:00 to 10:00" and "Pending".
 2. Choose a Friday, or 08:00 to 10:00 on the same day again: the form stays and shows a fixed message.
 3. On a Sunday (second allowed time 10:00 - 18:00) the latest end is still 16:00, and the form says to contact HR for another time.
-4. Monthly balance (administrator): on the type "Authorization" tick "Requires allocation", create an accrual plan that adds 4 hours
-   each month with a maximum of 4, and give Mona an allocation with that plan. Reload the form: it shows the available hours.
+4. Monthly balance: the demo gives 8 hours a month, and the form shows what is left (spec 018, quickstart §8, also the setup for HR).
 
 ## 4. Approve in the backend (Karim, then Hala)
 
 1. In the first browser log in as `karim` / `demo`, open `/odoo`, Time Off > Management > Time Off. Mona's new request is in
    "To Approve". Karim got an approval activity on it (clock icon in the record's chatter).
-2. Open it and press "Approve". The state becomes "Second Approval" ("Paid Time Off" needs the employee's approver and then a Time
+2. Open it and press "Approve". The state becomes "Second Approval" ("Annual leave" needs the employee's approver and then a Time
    Off officer).
 3. Log out, log in as `hala` / `demo`, open the same request and press "Validate" (state "Approved").
 4. In Mona's browser reload `/my/ess/time-off`: the request shows "Pending" while it is "Second Approval" and "Approved" after
-   Hala's step. The card "Paid Time Off" is reduced by the requested days (pending requests count against the balance too).
+   Hala's step. The card "Annual leave" is reduced by the requested days (pending requests count against the balance too).
 5. Hala presses "Refuse" on another pending request (create one first if needed): Mona sees "Refused" and no button.
 6. Compare the balance: Time Off > Overview (backend, as Karim or Hala, filter on Mona) shows the same number as the card.
 
@@ -102,7 +104,7 @@ is at `http://localhost:8020/odoo`, the portal at `http://localhost:8020/my/ess`
 
 1. As Mona open `/my/ess/time-off/new` in two tabs and fill both with the same type and dates (a free week).
 2. Press "Send request" in tab 1 and, within a second, in tab 2.
-3. Expected: exactly one new request in the list. Tab 2 shows "You already have time off on some of these days." (or lands on
+3. Expected: exactly one new request in the list. Tab 2 names the request of tab 1 as in step 3.6 (or lands on
    the same detail page if it ran after the first commit). A second pending request for the same days never appears.
 
 ## 7. Negative security checks

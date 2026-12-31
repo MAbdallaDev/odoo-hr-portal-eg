@@ -11,7 +11,9 @@ const source = fs.readFileSync(process.argv[2], "utf8");
 const scenario = JSON.parse(fs.readFileSync(0, "utf8"));
 const seen = {
   before_click: 0,
+  dialogs: 0,
   dynamic_content: {},
+  focused: 0,
   geolocation: [],
   locked: [],
   registered: [],
@@ -49,8 +51,28 @@ const result = {
   },
 };
 
+// The browser closes a dialog by itself: a button of its form sets returnValue,
+// Escape leaves it as it was. scenario.answer: "check_out", "cancel" or "escape".
+const dialog = {
+  returnValue: "check_out",
+  addEventListener(name, listener) {
+    this.listener = name === "close" ? listener : undefined;
+  },
+  showModal() {
+    seen.dialogs += 1;
+    seen.position_before_answer = seen.geolocation.length;
+    if (scenario.answer !== "escape") {
+      this.returnValue = scenario.answer;
+    }
+    this.listener();
+  },
+};
+
 const section = {
   querySelector(selector) {
+    if (selector === ".o_hpe_confirm") {
+      return scenario.answer ? dialog : null;
+    }
     const message = selector.match(/^\.o_hpe_msg\[data-key="(\w+)"\]$/);
     if (message) {
       return {textContent: ` <${message[1]}> `};
@@ -123,7 +145,12 @@ async function main() {
   }
   seen.before_click = seen.geolocation.length;
   await punch.dynamicContent[".o_hpe_punch"]["t-on-click"]({
-    currentTarget: {dataset: {action: scenario.action}},
+    currentTarget: {
+      dataset: {action: scenario.action},
+      focus: () => {
+        seen.focused += 1;
+      },
+    },
   });
   process.stdout.write(JSON.stringify(seen));
 }

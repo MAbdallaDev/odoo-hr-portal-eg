@@ -1,7 +1,11 @@
+import base64
 from unittest import SkipTest
+
+from lxml import etree
 
 from odoo.tests import TransactionCase, tagged
 from odoo.tests.common import loaded_demo_data
+from odoo.tools import file_open
 
 XML_IDS = [
     "hpe_company_nile_heights",
@@ -19,6 +23,7 @@ XML_IDS = [
     "hpe_work_location_alexandria",
     "hpe_work_location_riyadh",
     "hpe_work_location_home",
+    "hpe_work_location_minya",
     "hpe_user_mona",
     "hpe_user_youssef",
     "hpe_user_mostafa",
@@ -55,6 +60,15 @@ class TestDemoData(TransactionCase):
         self.assertEqual(
             self._ref("hpe_company_nile_heights_ksa").name, "Nile Heights KSA"
         )
+
+    def test_companies_have_the_demo_logo(self):
+        with file_open("hr_portal_eg/static/img/hpe_demo_logo.png", "rb") as image:
+            logo = image.read()
+        for name in ("hpe_company_nile_heights", "hpe_company_nile_heights_ksa"):
+            with self.subTest(company=name):
+                company = self._ref(name)
+                self.assertFalse(company.uses_default_logo)
+                self.assertEqual(base64.b64decode(company.logo), logo)
 
     def test_companies_and_currencies(self):
         self.assertEqual(self._ref("hpe_company_nile_heights").currency_id.name, "EGP")
@@ -136,3 +150,18 @@ class TestDemoData(TransactionCase):
     def test_xml_ids_stable(self):
         for name in XML_IDS:
             self.assertTrue(self._ref(name).exists(), name)
+
+    def test_every_person_and_location_has_an_arabic_name(self):
+        found = {"hr.employee": 0, "hr.work.location": 0}
+        for name in ("hpe_demo_companies.xml", "hpe_demo_employees.xml"):
+            with file_open(f"hr_portal_eg/data/{name}", "rb") as data:
+                records = etree.parse(data).findall("record")
+            for node in records:
+                if node.get("model") in found:
+                    found[node.get("model")] += 1
+                    with self.subTest(record=node.get("id")):
+                        record = self._ref(node.get("id"))
+                        self.assertRegex(
+                            record.hpe_name_ar or "", "^[\u0621-\u064a ]+$"
+                        )
+        self.assertEqual(found, {"hr.employee": 7, "hr.work.location": 5})

@@ -121,6 +121,18 @@ class TestTimeOffPages(HpeTimeOffPageMixin, HpeLeaveHttpCommon):
             "time_off_submitted": ("success", "Your time off request was submitted."),
             "time_off_withdrawn": ("success", "Your time off request was withdrawn."),
             "time_off_cancelled": ("success", "Your time off request was cancelled."),
+            "authorization_submitted": (
+                "success",
+                "Your authorization request was submitted.",
+            ),
+            "authorization_withdrawn": (
+                "success",
+                "Your authorization request was withdrawn.",
+            ),
+            "authorization_cancelled": (
+                "success",
+                "Your authorization request was cancelled.",
+            ),
             "time_off_locked": (
                 "warning",
                 "This request can no longer be changed from the portal. "
@@ -330,8 +342,6 @@ class TestTimeOffTemplates(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
 
 @tagged("post_install", "-at_install")
 class TestTimeOffRoutes(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
-    OVERLAP = "You already have time off on some of these days."
-
     def setUp(self):
         super().setUp()
         self._hpe_login("hpe_emp_a")
@@ -380,7 +390,9 @@ class TestTimeOffRoutes(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
     def test_post_overlap_shows_fixed_message_and_refills_form(self):
         self._own_leave()
         values = self._days(name='A "quoted" <b>reason</b>')
-        tree = self._assert_refused(self.OVERLAP, values)
+        tree = self._assert_refused(
+            self._hpe_overlap_text(0, 0, self.type_free), values
+        )
         for name in ("request_date_from", "request_date_to"):
             self.assertEqual(
                 tree.xpath(f"//input[@name='{name}']/@value"), [values[name]]
@@ -394,7 +406,7 @@ class TestTimeOffRoutes(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
     def test_refused_half_day_refills_form(self):
         self._own_leave()
         tree = self._assert_refused(
-            self.OVERLAP,
+            self._hpe_overlap_text(0, 0, self.type_free),
             {
                 "holiday_status_id": str(self.type_half.id),
                 "leave_length": "half",
@@ -640,14 +652,14 @@ class TestAuthorizationRoutes(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
         self.assertIn(
             "Working hours: 08:00 to 17:00. For another time, please contact HR.", text
         )
-        self.assertIn("From 1 to 2.50 hours.", text)
+        self.assertIn("From 1 to 2.5 hours.", text)
         self.assertNotIn("Available balance", text)
 
     def test_form_shows_the_balance_of_an_allocation(self):
         self.type_hours.requires_allocation = True
         self._hpe_allocate(self.employee_a, self.type_hours, 1)
         [balance] = self._tree(self.URL).xpath("//form//output")
-        self.assertEqual(balance.text_content().strip(), "8 hours")
+        self.assertEqual(balance.text_content().strip(), "Left: 8 hours.")
 
     def test_form_without_type_redirects(self):
         self.company_a.hpe_authorization_type_id = False
@@ -661,14 +673,14 @@ class TestAuthorizationRoutes(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
             (self.type_hours, "confirm", "Bank"),
         )
         self.assertEqual(response.status_code, 303)
-        path = f"{PAGE}/{leave.id}?hpe_notice=time_off_submitted"
+        path = f"{PAGE}/{leave.id}?hpe_notice=authorization_submitted"
         self.assertTrue(response.headers["Location"].endswith(path))
         text = " ".join(self._tree(path).text_content().split())
         for expected in (
-            "request was submitted.",
+            "Your authorization request was submitted.",
             "Date",
             "09:00 to 11:00",
-            "2:00 hours",
+            "2 hours",
         ):
             self.assertIn(expected, text)
 
@@ -732,7 +744,7 @@ class TestAuthorizationRoutes(HpeTimeOffFormMixin, HpeLeaveHttpCommon):
     def test_preview_authorization(self):
         self.assertEqual(
             self._preview(self._hours(form="authorization")),
-            {"ok": True, "display": "2:00 hours", "days": 0.25, "hours": 2.0},
+            {"ok": True, "display": "2 hours", "days": 0.25, "hours": 2.0},
         )
         self.assertEqual(
             self._preview(self._hours("9.0", "9.5", form="authorization")),

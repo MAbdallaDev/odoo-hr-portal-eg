@@ -36,12 +36,12 @@ def _hpe_dashboard_cards(self):
 
 ## 2. `hr.employee._hpe_attendance_status_card()` in `hr_portal_eg_attendance`
 
-Defined by spec 004 (`contracts/methods.md` §3.4), with its `sudo()` in the inventory of that spec. This spec
+Defined by spec 004 (`contracts/methods.md` §3.4), and since spec 018 in every state of the working day (its contracts/methods.md §12.5). This spec
 changes one value: not checked in, the `subtitle` is `self.env._("Tap to check in")` instead of `""` (approved
-mockup, G-L1-083). Checked in, it stays the name of `hpe_in_work_location_id` or `""`.
+mockup, G-L1-083). Since spec 018 it is `""` for an employee without an allowed work location (G-L1-130). Checked in, it stays the name of `hpe_in_work_location_id` or `""`.
 
-An open attendance of an earlier day is still "Checked in since <date time>" (edge case of the
-spec). No coordinates, IP or distance ever appear in the card.
+An open attendance of an earlier day is "Checked in since <date time>" while the check-out is still possible, afterwards a forgotten day (spec 018,
+FR-045, FR-046). No coordinates, IP or distance ever appear in the card.
 
 ## 3. `hr.employee._hpe_dashboard_cards()` in `hr_portal_eg_leave`
 
@@ -92,9 +92,9 @@ Exists since spec 002; this spec adds the first three helpers and the constant. 
 | Name | Contract |
 |---|---|
 | `HPE_CARD_TONES` | `("neutral", "success", "warning", "danger")` |
-| `_hpe_safe_hook(employee, name)` | calls the hook `name` on the employee; `psycopg2.Error` is raised again; any other exception is logged with the hook name and the employee id only, and gives `[]`. Used for the cards, the tiles **and** the navigation in `_hpe_render` |
+| `_hpe_safe_hook(employee, name)` | calls the hook `name` on the employee; `psycopg2.Error` is raised again; any other exception is logged with the hook name and the employee id only, and gives `[]`. Since spec 018 a result that is not a `list` is logged with its type and gives `[]` too (G-L1-129). Used for the cards, the tiles **and** the navigation in `_hpe_render` |
 | `_hpe_clean_cards(cards)` | copies; drops what is not a dict and a card whose `url` is missing or is not an own URL; `title`, `value`, `subtitle` become text (`None` -> `""`); an unknown `tone` becomes `neutral` |
-| `_hpe_is_own_url(url)` | the rule of `_hpe_clean_tiles` (text, `/my/ess` or below, no `/../`), now shared by both cleaners |
+| `_hpe_is_own_url(url)` | the rule of `_hpe_clean_tiles` (text, `/my/ess` or below, no `/../`), now shared by both cleaners. Since spec 018 also no backslash, control character, space at an end, `%2e` or part `..` in the path (G-L1-128) |
 
 ## 7. Release helpers
 

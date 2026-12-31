@@ -20,9 +20,47 @@ Geofenced attendance
 
 Employees check in and check out on the portal page ``/my/ess/attendance``.
 HR gives each work location a centre, a radius and a maximum accuracy
-(Employee Portal > Work Locations). The server accepts a check-in or
+(Employees > Employee Portal > Work Locations). The server accepts a check-in or
 check-out only when the position is inside the radius of an allowed work
 location, accurate enough and fresh (at most 120 seconds old).
+
+When a check-in is possible:
+
+- One check-in and one check-out a day, in the timezone of the employee. The
+  page asks before the check-out, because there is no second check-in on that
+  day. Settings > Employee Portal > Attendance > "Several check-ins a day"
+  allows more.
+- From 60 minutes before work until the end of work, on a working day. The 60
+  minutes are the setting "Check-in before work" (0 to 720, per company). When
+  the working schedule names a second schedule, both count. An employee who is
+  late can still check in until the end of work.
+- Not on a day off, a public holiday or approved time off; the page says why.
+  Approved time off for a part of the day moves the start or the end. HR records
+  work on such a day in the Attendances app.
+- With a flexible schedule or without one there is no fixed time; a public
+  holiday and a full day of approved time off still count.
+- The timezone of the employee and of the working schedule must be the same.
+  Otherwise a day off does not cover the day, and check-in stays open.
+- For a night shift enter time off for both dates: Odoo takes away only the hours
+  of the date.
+- Check-out has no limit at the end of the day, because of overtime: it is possible
+  until the shift has ended, and then until the next check-in opens (at most 16
+  hours after the check-in or 4 hours after a long shift). Recorded time is not
+  approved overtime: when Odoo counts extra hours, set "Extra Hours Validation" to
+  "Approved by Manager".
+
+Forgotten check-out:
+
+- The employee sees "You did not check out on (date). Please contact HR." and
+  can check in on the next working day.
+- With that check-in the old attendance ends without hours and with a note.
+  Attendances > filter "Missing check-out" finds these days. Type the real
+  check-out time, and the hours count again and the message is gone.
+- Odoo's own "Automatic Check-Out" (Settings > Attendances) also works. It comes
+  first when it is on, and then nothing is marked.
+
+The page shows today, the weeks of the current month with a total for the month,
+and the previous month.
 
 Browser rules:
 
@@ -36,9 +74,6 @@ Limits:
 
 - Browser location can be faked (developer tools, fake GPS apps): the geofence
   is a deterrent with an audit trail, not proof of presence.
-- An employee who forgets to check out stays checked in. Odoo can close such an
-  attendance: Settings > Attendances > "Automatic Check-Out". This addon adds
-  nothing to it.
 - The kiosk of Odoo's Attendances app does not check the location, and anyone
   who has its address can use it. Where a kiosk is used, turn on its employee
   PIN in the Attendances settings, and create a new address if the old one

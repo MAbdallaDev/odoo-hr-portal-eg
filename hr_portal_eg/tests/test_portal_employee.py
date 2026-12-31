@@ -122,6 +122,42 @@ class TestPortalEmployee(TransactionCase):
         with patch.object(type(employee), "_get_tz", return_value=False):
             self.assertEqual(employee._hpe_today(), date(2026, 3, 10))
 
+    def _is_employee(self, user):
+        self.env.invalidate_all()
+        return self.env(user=user)["hr.employee"]._hpe_user_is_employee()
+
+    def test_user_is_employee(self):
+        no_flag = self._portal_user("hpe_res_noflag")
+        self._employee("HPE No Flag", no_flag, hpe_portal_enabled=False)
+        no_group = self._portal_user("hpe_res_nogroup2", with_group=False)
+        self._employee("HPE No Group 2", no_group)
+
+        for user in (self.user_a, no_flag, no_group):
+            with self.subTest(user=user.login):
+                self.assertIs(self._is_employee(user), True)
+
+    def test_user_is_not_employee(self):
+        customer = self._portal_user("hpe_res_customer2", with_group=False)
+        self.employee_a.active = False
+        public = self.env.ref("base.public_user")
+        # Even an employee record on the public user makes no visitor an employee.
+        self._employee("HPE Public", public)
+
+        for user in (customer, public, self.user_a):
+            with self.subTest(user=user.login):
+                self.assertIs(self._is_employee(user), False)
+        Employee = self.env(user=public)["hr.employee"]
+        # The first call fills the cache of the user: only our own query counts.
+        Employee._hpe_user_is_employee()
+        with self.assertQueryCount(0):
+            Employee._hpe_user_is_employee()
+
+    def test_user_is_employee_of_another_company(self):
+        self.employee_a.company_id = self.company_b
+
+        self.assertFalse(self._resolve(self.user_a))
+        self.assertIs(self._is_employee(self.user_a), True)
+
     def test_header_values_plain(self):
         department = self.env["hr.department"].create({"name": "HPE Sales"})
         self.employee_a.write(

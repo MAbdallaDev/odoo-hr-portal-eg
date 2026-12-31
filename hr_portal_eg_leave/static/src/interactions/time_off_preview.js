@@ -114,8 +114,9 @@ export class HpeTimeOffPreview extends Interaction {
     const {text, balance} = await this.waitFor(this.readPreview(body));
     if (turn === this.turn) {
       this.showDuration(text);
-      if (balance) {
-        // The balance on the first day of the request, not today's.
+      if (balance !== undefined) {
+        // The balance on the first day of the request, not today's; "" for an
+        // authorization of a past month.
         this.el.querySelector("output").textContent = balance;
       }
     }

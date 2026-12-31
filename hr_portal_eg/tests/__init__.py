@@ -28,6 +28,7 @@ from . import test_profile_fixtures
 from . import test_profile_helpers
 from . import test_profile_values
 from . import test_profile_pages
+from . import test_contract_sheet
 from . import test_contract_values
 from . import test_department_values
 from . import test_profile_tiles
@@ -35,3 +36,7 @@ from . import test_profile_security
 from . import test_account_guard
 from . import test_profile_demo
 from . import test_second_schedule
+from . import test_login_landing
+from . import test_header
+from . import test_arabic_names
+from . import test_arabic_demo

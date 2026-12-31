@@ -15,7 +15,6 @@ from odoo.addons.hr_portal_eg.tools.validation import HpeUserError
 from .common import HpeLeaveCommon
 
 LOGGER = "odoo.addons.hr_portal_eg_leave.models.hr_employee"
-OVERLAP = "You already have time off on some of these days."
 REFUSED = (
     "Your time off request could not be submitted. "
     "Please check the dates and try again."
@@ -154,7 +153,9 @@ class TestLeaveCreateRobustness(HpeLeaveCreateMixin, HpeLeaveCommon):
         self._create(self._values())
         with self.assertRaises(HpeUserError) as caught:
             self._create(self._values())
-        self.assertEqual(str(caught.exception), OVERLAP)
+        self.assertEqual(
+            str(caught.exception), self._hpe_overlap_text(0, 1, self.type_free)
+        )
         self.assertEqual(len(self._leaves()), 1)
 
     def test_row_lock_statement_executed(self):

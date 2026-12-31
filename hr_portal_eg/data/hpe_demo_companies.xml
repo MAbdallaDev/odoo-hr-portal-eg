@@ -12,11 +12,21 @@
         <field name="name">Nile Heights Developments</field>
         <field name="currency_id" ref="base.EGP" />
         <field name="country_id" ref="base.eg" />
+        <field
+      name="logo"
+      type="base64"
+      file="hr_portal_eg/static/img/hpe_demo_logo.png"
+    />
     </record>
     <record id="hpe_company_nile_heights_ksa" model="res.company">
         <field name="name">Nile Heights KSA</field>
         <field name="currency_id" ref="base.SAR" />
         <field name="country_id" ref="base.sa" />
+        <field
+      name="logo"
+      type="base64"
+      file="hr_portal_eg/static/img/hpe_demo_logo.png"
+    />
     </record>
 
     <!-- Sunday to Thursday, 08:00-16:00 (dayofweek: 0 = Monday, 6 = Sunday) -->
@@ -49,55 +59,73 @@
 
     <record id="hpe_department_sales" model="hr.department">
         <field name="name">Sales</field>
+        <field name="name@ar">المبيعات</field>
         <field name="company_id" ref="hpe_company_nile_heights" />
     </record>
     <record id="hpe_department_hr" model="hr.department">
         <field name="name">Human Resources</field>
+        <field name="name@ar">الموارد البشرية</field>
         <field name="company_id" ref="hpe_company_nile_heights" />
     </record>
     <record id="hpe_department_it" model="hr.department">
         <field name="name">IT</field>
+        <field name="name@ar">تقنية المعلومات</field>
         <field name="company_id" ref="hpe_company_nile_heights" />
     </record>
 
     <record id="hpe_job_sales_rep" model="hr.job">
         <field name="name">Sales Representative</field>
+        <field name="name@ar">مندوب مبيعات</field>
         <field name="company_id" ref="hpe_company_nile_heights" />
     </record>
     <record id="hpe_job_sales_manager" model="hr.job">
         <field name="name">Sales Manager</field>
+        <field name="name@ar">مدير المبيعات</field>
         <field name="company_id" ref="hpe_company_nile_heights" />
     </record>
     <record id="hpe_job_hr_officer" model="hr.job">
         <field name="name">HR Officer</field>
+        <field name="name@ar">مسؤول موارد بشرية</field>
         <field name="company_id" ref="hpe_company_nile_heights" />
     </record>
     <record id="hpe_job_it_support" model="hr.job">
         <field name="name">IT Support</field>
+        <field name="name@ar">دعم تقني</field>
         <field name="company_id" ref="hpe_company_nile_heights" />
     </record>
 
     <!-- A work location needs an address: the main demo partner is used. -->
     <record id="hpe_work_location_cairo_hq" model="hr.work.location">
         <field name="name">Cairo HQ</field>
+        <field name="hpe_name_ar">المقر الرئيسي بالقاهرة</field>
         <field name="location_type">office</field>
         <field name="company_id" ref="hpe_company_nile_heights" />
         <field name="address_id" ref="base.main_partner" />
     </record>
     <record id="hpe_work_location_alexandria" model="hr.work.location">
         <field name="name">Alexandria Branch</field>
+        <field name="hpe_name_ar">فرع الإسكندرية</field>
         <field name="location_type">office</field>
         <field name="company_id" ref="hpe_company_nile_heights" />
         <field name="address_id" ref="base.main_partner" />
     </record>
     <record id="hpe_work_location_riyadh" model="hr.work.location">
         <field name="name">Riyadh Office</field>
+        <field name="hpe_name_ar">مكتب الرياض</field>
         <field name="location_type">office</field>
         <field name="company_id" ref="hpe_company_nile_heights_ksa" />
         <field name="address_id" ref="base.main_partner" />
     </record>
+    <record id="hpe_work_location_minya" model="hr.work.location">
+        <field name="name">Minya Branch</field>
+        <field name="hpe_name_ar">فرع المنيا</field>
+        <field name="location_type">office</field>
+        <field name="company_id" ref="hpe_company_nile_heights" />
+        <field name="address_id" ref="base.main_partner" />
+    </record>
     <record id="hpe_work_location_home" model="hr.work.location">
         <field name="name">Home</field>
+        <field name="hpe_name_ar">المنزل</field>
         <field name="location_type">home</field>
         <field name="company_id" ref="hpe_company_nile_heights" />
         <field name="address_id" ref="base.main_partner" />

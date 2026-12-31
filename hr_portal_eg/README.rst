@@ -10,7 +10,7 @@ employees and these pages:
 
 * the dashboard ``/my/ess``: cards with today's values and one tile per service;
 * the profile, read-only: changes go through HR;
-* the contract, without the wage unless HR turns it on;
+* the contract as one sheet, also as a PDF, without the wage unless HR turns it on;
 * the department: its manager and the colleagues.
 
 ``hr_portal_eg_attendance`` adds check-in and check-out with a geofence, and
@@ -23,6 +23,9 @@ Install
 Odoo 19 Community. Install ``hr_portal_eg`` from the Apps menu (it needs
 ``hr`` and ``portal``). Install ``hr_portal_eg_attendance`` and
 ``hr_portal_eg_leave`` the same way when you need them.
+
+The contract PDF needs ``wkhtmltopdf`` on the server, as every PDF of Odoo does.
+Without it the page works, and the button shows a message.
 
 Groups
 ======
@@ -41,24 +44,30 @@ Configuration
 
 Settings > Employee Portal (for *Portal Manager*), per company:
 
-* **Show Wage**: shows the wage on the contract page. Off by default. The wage
-  is never shown on the dashboard.
+* **Show Wage**: shows the wage on the contract page and in its PDF. Off by
+  default. The wage is never shown on the dashboard.
 * **Maximum Upload Size**: the largest file an employee may send, 1 to 25 MB
   (10 by default).
 
 Access: press *Grant Portal Access* on the employee form, and *Revoke Portal
 Access* to end it. A revoked employee loses the pages at the next click.
-Employee Portal > Portal Access lists who has access and who needs attention.
+Employees > Employee Portal > Portal Access lists who has access and who needs attention.
 
-A second working schedule on an employee is information only: the portal shows
-it, and Odoo counts attendance, time off and overtime from the main schedule.
+Arabic: fill in *Arabic Name* on the employee and on the work location. Arabic
+pages show it; when it is empty, they show the normal name. Departments and jobs
+use the translation button of Odoo.
+
+A working schedule can name a second schedule: the portal shows both times of a
+day, and check-in on the portal is possible in both. Odoo counts time off and
+overtime from the main schedule only.
 With the overtime rule "Outside of a specific schedule", hours that belong only
 to the second schedule would count as overtime.
 
 Usage
 =====
 
-The employee signs in and opens ``/my/ess``. With two active languages, the list
+The employee signs in and lands on ``/my/ess``. The menu under the user name
+holds the profile, the password and the log out. With two active languages, the list
 in the page footer changes the language; Arabic pages run from right to left.
 
 Known limits

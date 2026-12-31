@@ -5,7 +5,7 @@ import psycopg2
 from odoo import models
 from odoo.http import request, route
 
-from odoo.addons.hr_portal_eg.controllers.portal import HrPortal
+from odoo.addons.hr_portal_eg.controllers.portal import HPE_NOTICE_PARAM, HrPortal
 from odoo.addons.hr_portal_eg.tools.validation import (
     HpeUserError,
     clean_text,
@@ -33,6 +33,12 @@ HPE_AUTHORIZATION_PREVIEW_KEYS = (
     "request_hour_to",
 )
 HPE_AUTHORIZATION_KEYS = (*HPE_AUTHORIZATION_PREVIEW_KEYS, "name")
+# The page of the request adds to these what is left in the month.
+HPE_AUTHORIZATION_NOTICES = (
+    "authorization_submitted",
+    "authorization_withdrawn",
+    "authorization_cancelled",
+)
 
 
 class HrPortalLeave(HrPortal):
@@ -42,6 +48,15 @@ class HrPortalLeave(HrPortal):
             "time_off_submitted": request.env._("Your time off request was submitted."),
             "time_off_withdrawn": request.env._("Your time off request was withdrawn."),
             "time_off_cancelled": request.env._("Your time off request was cancelled."),
+            "authorization_submitted": request.env._(
+                "Your authorization request was submitted."
+            ),
+            "authorization_withdrawn": request.env._(
+                "Your authorization request was withdrawn."
+            ),
+            "authorization_cancelled": request.env._(
+                "Your authorization request was cancelled."
+            ),
             "time_off_locked": request.env._(
                 "This request can no longer be changed from the portal. "
                 "Please contact HR."
@@ -57,6 +72,9 @@ class HrPortalLeave(HrPortal):
             "time_off_submitted": "success",
             "time_off_withdrawn": "success",
             "time_off_cancelled": "success",
+            "authorization_submitted": "success",
+            "authorization_withdrawn": "success",
+            "authorization_cancelled": "success",
         }
 
     @route(
@@ -147,6 +165,10 @@ class HrPortalLeave(HrPortal):
             employee, form=values, error=message
         )
 
+    def _hpe_notice_code(self, done, authorization):
+        """Return the notice code of a change: an authorization has its own words."""
+        return f"{'authorization' if authorization else 'time_off'}_{done}"
+
     def _hpe_create_request(self, employee, values, **options):
         """Create the request. Return (redirect to it, None) or (None, fixed text)."""
         try:
@@ -160,7 +182,8 @@ class HrPortalLeave(HrPortal):
             _logger.exception("time off submit failed")
             return None, self._hpe_generic_error()
         url = f"{HPE_TIME_OFF_URL}/{leave_id}"
-        return self._hpe_redirect(url, notice="time_off_submitted"), None
+        notice = self._hpe_notice_code("submitted", options.get("authorization"))
+        return self._hpe_redirect(url, notice=notice), None
 
     def _hpe_render_authorization_form(self, employee, form=None, error=False):
         values = employee._hpe_authorization_form_values()
@@ -254,7 +277,7 @@ class HrPortalLeave(HrPortal):
             if leave["is_authorization"]
             else request.env._("Time off request")
         )
-        return self._hpe_render(
+        response = self._hpe_render(
             "hr_portal_eg_leave.portal_hpe_time_off_detail",
             {
                 "employee": employee,
@@ -264,12 +287,21 @@ class HrPortalLeave(HrPortal):
             },
             "time_off",
         )
+        # The code in the address only chooses the sentence; the number is counted now.
+        code = request.httprequest.args.get(HPE_NOTICE_PARAM)
+        if leave["left_text"] and code in HPE_AUTHORIZATION_NOTICES:
+            notice = response.qcontext["hpe_notice"]
+            response.qcontext["hpe_notice"] = f"{notice} {leave['left_text']}"
+        return response
 
-    def _hpe_change_request(self, leave_id, method, *args, notice, back):
+    def _hpe_change_request(self, leave_id, method, *args, done, back):
         """Run a change of an own request and return the redirect that follows it."""
         employee = self._hpe_employee_or_redirect()
         if not isinstance(employee, models.BaseModel):
             return employee
+        # Asked first: a withdrawn request is gone.
+        authorization = employee._hpe_leave_is_authorization(leave_id)
+        notice = self._hpe_notice_code(done, authorization)
         try:
             found = getattr(employee, method)(leave_id, *args)
         except HpeUserError:
@@ -293,7 +325,7 @@ class HrPortalLeave(HrPortal):
     )
     def hpe_time_off_withdraw(self, leave_id, **kwargs):
         return self._hpe_change_request(
-            leave_id, "_hpe_leave_withdraw", notice="time_off_withdrawn", back=""
+            leave_id, "_hpe_leave_withdraw", done="withdrawn", back=""
         )
 
     @route(
@@ -316,6 +348,6 @@ class HrPortalLeave(HrPortal):
             leave_id,
             "_hpe_leave_cancel",
             reason,
-            notice="time_off_cancelled",
+            done="cancelled",
             back=detail,
         )

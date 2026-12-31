@@ -38,7 +38,7 @@ Common behaviour (processing steps, in this order):
 | `page_key` (`hpe_page_key`, highlights the tile in the navigation) | `profile` | `contract` | `department` |
 | Breadcrumbs | Home > Employee Self-Service > My Profile | ... > My Contract | ... > My Department |
 | Query parameters used | none (`hpe_notice` is read by `_hpe_render` only) | none | none |
-| Template value | `profile` dict (data-model 2.1) | `contract` dict (2.2) | `department` dict (2.3) |
+| Template value | `profile` dict (data-model 2.1) | `sheet` dict, with the `contract` dict (2.2) inside (spec 018) | `department` dict (2.3) |
 | Success | 200 | 200 | 200 |
 | No portal employee (Sara, Omar with flag off, plain internal user, revoked or archived employee, user without the group) | 303 `Location: /my?hpe_notice=no_access` | same | same |
 | Anonymous | 303 to `/web/login?redirect=<path>` (Odoo, `auth="user"`) | same | same |
@@ -66,15 +66,19 @@ Beside the photo: Name, Job title (labels only for screen readers). Rows below, 
 
 ```html
 <section class="o_hpe_page o_hpe_contract" id="hpe_contract">
-  <h2 class="h4 mb-3">My Contract</h2>
-  <div class="card mb-3" id="hpe_contract_job">       <!-- Job: Job title, Department, Manager, Work location -->
-  <div class="card mb-3" id="hpe_contract_schedule">  <!-- Working schedule: hours per week, rows "Monday  08:00 - 16:00 or 10:00 - 18:00"; the name only without rows -->
-  <div class="card mb-3" id="hpe_contract_contract">  <!-- Contract: Type, Status badge, Start, End, Trial period end, [Monthly gross wage] -->
+  <h2>My Contract</h2>  <a href="/my/ess/contract/pdf">Download PDF</a>
+  <div class="card o_hpe_sheet">                    <!-- portal_hpe_contract_sheet, also used by the PDF -->
+    <section id="hpe_contract_parties">             <!-- 1. Parties: Employer, Employee -->
+    <section id="hpe_contract_job">                 <!-- 2. Job: Job title, Department, Manager, Work location -->
+    <section id="hpe_contract_contract">            <!-- 3. Contract period: Type, Status badge, Start, End, Trial period end -->
+    <section id="hpe_contract_schedule">            <!-- 4. Working hours: hours per week, table.o_hpe_week; the name only without rows -->
+    <section id="hpe_contract_wage">                <!-- 5. Wage: Monthly gross wage -->
+  </div>
 </section>
 ```
 
-The wage row's `<div>` uses `display: contents` from 576 px, so it keeps the label column. The wage row exists only when `contract` has the key `wage` and has the attribute `id="hpe_contract_wage"`; the
-test uses that id. With the switch off the id is absent and so is the label.
+Since spec 018 (C-16) the page is one sheet; the route of the PDF is in `specs/018-level-1-changes/contracts/routes.md` §5. The wage part exists only
+when the contract values have the key `wage`; the test uses its id. With the switch off the id is absent and so is the label.
 
 ```html
 <section class="o_hpe_page o_hpe_department" id="hpe_department">

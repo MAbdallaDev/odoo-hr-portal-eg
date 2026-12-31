@@ -29,7 +29,12 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 |---|---|---|
 | Employee Portal / ESS | بوابة الموظف | Menu and page title. "Self-service" alone: الخدمة الذاتية |
 | Employee | الموظف | Screens stay gender-neutral |
-| My Profile | ملفي الشخصي | |
+| My Profile | ملفي الشخصي | Page, tile and item of the account menu |
+| Password | كلمة المرور | Account menu |
+| Log out | تسجيل الخروج | Account menu |
+| Addresses / Connection & Security | العناوين / الاتصال والأمن | Account menu of a customer and of an employee without access, never cards for portal users (spec 018); the words of Odoo |
+| Arabic Name | الاسم بالعربية | Field of an employee and of a work location, filled in by HR |
+| Shown on Arabic portal pages. Empty: the normal name is shown. | يظهر في صفحات البوابة العربية. إذا كان فارغًا، يظهر الاسم العادي. | Help text of that field |
 | Department | القسم | |
 | Job position | الوظيفة | Job title shown to colleagues: المسمى الوظيفي |
 | Manager / Direct manager | المدير / المدير المباشر | |
@@ -54,7 +59,12 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Active / Ended / Not started yet / Open-ended | ساري / منتهي / لم يبدأ بعد / غير محدد المدة | Status of the contract |
 | Not set | غير محدد | |
 | Not granted | غير ممنوح | State of the portal access |
-| Monthly gross wage | الأجر الشهري الإجمالي | Only on the contract page |
+| Monthly gross wage | الأجر الشهري الإجمالي | Only on the contract page and in its PDF |
+| Employment contract details | بيانات عقد العمل | Title of the contract sheet |
+| Parties / Employer | طرفا العقد / جهة العمل | Contract sheet |
+| Contract period / Wage | مدة العقد / الأجر | Contract sheet |
+| Date of issue | تاريخ الإصدار | Contract sheet |
+| Download PDF | تحميل PDF | |
 | Hours per week | ساعة في الأسبوع | After the number |
 
 ## Attendance and location
@@ -87,10 +97,15 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Open attendance | حضور مفتوح | No check-out yet |
 | Checked in since | حضور منذ | Card and page |
 | Not checked in / Tap to check in | لم يتم تسجيل الحضور / اضغط لتسجيل الحضور | Card |
+| Checked out at %(time)s | تم تسجيل الانصراف الساعة %(time)s | Card |
+| Day off / Public holiday | يوم راحة / عطلة رسمية | Card; "Time off" there: إجازة |
+| Check-in opens at / closed at | يبدأ / انتهى وقت تسجيل الحضور الساعة | |
+| Missing check-out | انصراف غير مسجّل | Page and filter of HR |
+| Several check-ins a day | تسجيل الحضور أكثر من مرة في اليوم | Setting |
 | Attendance records | سجلات الحضور | |
 | Today | اليوم | |
 | Allowed locations | المواقع المسموحة | |
-| Last week / 2 weeks ago / 3 weeks ago | الأسبوع الماضي / قبل أسبوعين / قبل 3 أسابيع | |
+| Week %(number)s / Previous month | الأسبوع %(number)s / الشهر السابق | "This week" and "This month" as above |
 
 ## Time off
 
@@ -99,10 +114,13 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Time Off | الإجازات | Native Arabic term |
 | Time off type | نوع الإجازة | |
 | Time off request | طلب إجازة | |
-| Annual leave | إجازة اعتيادية | Egyptian labour usage |
+| Annual leave | إجازة سنوية | Chosen over اعتيادية by the maintainer (spec 018, C-18) |
 | Casual leave | إجازة عارضة | |
 | Sick leave | إجازة مرضية | |
 | Unpaid leave | إجازة بدون أجر | |
+| Maternity leave | إجازة وضع | |
+| Hajj leave | إجازة حج | |
+| Bereavement leave | إجازة وفاة | |
 | Allocation | رصيد الإجازات | Chosen over التخصيص: what employees say. "Allocation request": طلب رصيد |
 | Balance / Remaining | الرصيد / المتبقي | |
 | Taken | المستخدم | |
@@ -110,6 +128,7 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Duration (days / hours) | المدة (أيام / ساعات) | |
 | Half day / Full day | نصف يوم / يوم كامل | |
 | Authorization | إذن | Short absence in hours. "Request authorization": طلب إذن |
+| Left this month | المتبقي لك هذا الشهر | Hours of authorizations; another month: المتبقي لك في %(month)s |
 | Available balance | الرصيد المتاح | "Not needed": غير مطلوب |
 | Reason | السبب | |
 | Supporting document | مستند داعم | |
@@ -121,7 +140,10 @@ are then written from this glossary. Same approach as the author's `odoo-real-es
 | Leave length / Which half? | مدة الإجازة / أي نصف؟ | |
 | Morning / Afternoon | صباحًا / مساءً | |
 | Period | الفترة | |
-| `%(amount)s days` / `%(amount)s hours` | `%(amount)s يوم` / `%(amount)s ساعة` | One form for every number (G-L1-110) |
+| Half a day / 1 day / 2 days | نصف يوم / يوم واحد / يومان | Durations and balances |
+| `%(few)s days` / `%(many)s days` / `%(amount)s days` | `%(few)s أيام` / `%(many)s يومًا` / `%(amount)s يوم` | 3 to 10 / 11 to 99 / every other number (G-L1-110) |
+| Half an hour / 1 hour / 2 hours | نصف ساعة / ساعة واحدة / ساعتان | |
+| `%(few)s hours` / `%(many)s hours` / `%(amount)s hours` | `%(few)s ساعات` / `%(many)s ساعة` / `%(amount)s ساعة` | The same rule; part of an hour is written 1:30 |
 | Accrual plan | خطة استحقاق | |
 | Mandatory working day | يوم عمل إلزامي | |
 
@@ -222,9 +244,21 @@ Error messages are full sentences that say what is wrong and what to do. Example
 A missing or foreign record always gives the same "not found" page (HTTP 404), never a message that
 reveals the record exists.
 
+## Translated data
+
+Some data has an Arabic text too. No machine translates it: a person writes it, and an empty one shows the normal text.
+
+| Data | Who writes the Arabic | Where |
+|---|---|---|
+| Name of a person | HR | Field "Arabic Name" of the employee |
+| Name of a work location | HR | Field "Arabic Name" of the work location |
+| Name of a job position | HR | Odoo's translation button on the name of the job |
+| Name of a department | HR | Odoo's translation button on the name of the department |
+| Custom job title | Nobody: it is shown as HR wrote it, in both languages | Field "Job Title" of the employee |
+
 ## Not translated
 
 - Codes and references (request numbers, serial numbers).
-- Names of people, departments, work locations and companies (they are data).
+- Names of companies: they stay as they are on Arabic pages.
 - Technical names: model and field names, route paths (`/my/ess/...`), error codes.
 - Brand names: Odoo.

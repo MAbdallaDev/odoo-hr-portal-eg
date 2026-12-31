@@ -422,7 +422,8 @@
                     t-out="work_end"
                   />. For another time, please contact HR.</div>
                             </div>
-                            <div t-if="remaining_text" class="mb-3">
+                            <!-- Hidden while empty: the script changes it with the date. -->
+                            <div t-if="has_quota" class="o_hpe_left mb-3">
                                 <label
                   class="form-label"
                   for="hpe_authorization_balance"
@@ -430,7 +431,7 @@
                                 <output
                   class="form-control"
                   id="hpe_authorization_balance"
-                  t-out="remaining_text"
+                  t-out="left_text"
                 />
                             </div>
                             <t
@@ -509,6 +510,13 @@
                             <t t-call="hr_portal_eg.portal_hpe_info_row">
                                 <t t-set="label">Duration</t>
                                 <t t-set="value" t-value="leave['duration']" />
+                            </t>
+                            <t
+                t-if="leave['left_text']"
+                t-call="hr_portal_eg.portal_hpe_info_row"
+              >
+                                <t t-set="label">Available balance</t>
+                                <t t-set="value" t-value="leave['left_text']" />
                             </t>
                             <dt class="col-sm-4 text-muted">Status</dt>
                             <dd class="col-sm-8">

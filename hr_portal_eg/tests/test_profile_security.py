@@ -801,18 +801,29 @@ class TestRpcSelfRead(HpeProfileHttpCommon):
 @tagged("post_install", "-at_install", "hpe_security")
 class TestSudoInventory(HpeProfileHttpCommon):
     SOURCE_FILES = (
+        "models/hr_employee.py",
         "models/hr_employee_profile.py",
+        "models/hr_work_location.py",
         "models/resource_calendar.py",
+        "controllers/portal.py",
         "controllers/profile.py",
         "controllers/account_guard.py",
+        "controllers/web.py",
         "tools/profile.py",
     )
     EXPECTED = {
+        ("models/hr_employee.py", "_hpe_get_portal_employee"),
+        ("models/hr_employee.py", "_hpe_today"),
+        ("models/hr_employee.py", "_hpe_portal_header_values"),
+        ("models/hr_employee.py", "_hpe_user_is_employee"),
+        ("models/hr_employee.py", "_hpe_account_header_values"),
         ("models/hr_employee_profile.py", "_hpe_profile_values"),
         ("models/hr_employee_profile.py", "_hpe_contract_values"),
+        ("models/hr_employee_profile.py", "_hpe_contract_sheet_values"),
+        ("models/hr_employee_profile.py", "_hpe_contract_logo"),
+        ("models/hr_employee_profile.py", "_hpe_contract_pdf"),
         ("models/hr_employee_profile.py", "_hpe_department_values"),
         ("controllers/account_guard.py", "_hpe_partner_is_employee_contact"),
-        ("controllers/account_guard.py", "_hpe_user_has_employee"),
     }
 
     @classmethod

@@ -126,11 +126,39 @@ class TestContractValues(HpeProfileCommon):
         rows = self.employee_a._hpe_contract_values()["schedule_rows"]
         self.assertEqual(
             [row["day"] for row in rows],
-            ["Monday", "Tuesday", "Wednesday", "Thursday", "Sunday"],
+            ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
         )
         for row in rows:
             self.assertEqual(row["hours"], "08:00 - 12:00, 13:00 - 17:00")
             self.assertEqual(row["second_hours"], "")
+
+    def _days(self, lang):
+        """The numbers of the shown days, 0 is Monday."""
+        employee = self.employee_a.with_context(lang=lang)
+        labels = self.env["resource.calendar.attendance"]._fields["dayofweek"]
+        days = {
+            label: day for day, label in labels._description_selection(employee.env)
+        }
+        rows = employee._hpe_contract_values()["schedule_rows"]
+        return "".join(days[row["day"]] for row in rows)
+
+    def test_first_day_of_the_week(self):
+        english = self.env.ref("base.lang_en")
+        self.env["res.lang"]._activate_lang("ar_001")
+        # Friday and Saturday are off: Sunday comes first in both languages.
+        for lang in ("en_US", "ar_001", None):
+            with self.subTest(lang=lang):
+                self.assertEqual(self._days(lang), "60123")
+
+        self.current_version.resource_calendar_id.sudo().attendance_ids = [
+            Command.create(
+                {"name": "Saturday", "dayofweek": "5", "hour_from": 8, "hour_to": 12}
+            )
+        ]
+        self.assertEqual(self._days("ar_001"), "560123")
+        self.assertEqual(self._days("en_US"), "601235")
+        english.week_start = "1"
+        self.assertEqual(self._days("en_US"), "012356")
 
     def test_touching_periods_are_merged(self):
         calendar = self.env["resource.calendar"].create(

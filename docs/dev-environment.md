@@ -133,7 +133,7 @@ Copied from `odoo-real-estate-eg` and adapted. `make help` lists them.
 | `make setup` | Creates `venv`, installs Odoo's Python requirements into it, clones Odoo 19.0 into `odoo-src/odoo` (shallow), copies `odoo.conf.example` to `odoo.conf` if missing, installs the pre-commit hooks |
 | `make rtlcss` | Installs `rtlcss` locally with `npm` if it is missing |
 | `make run` | Starts Odoo on `http://localhost:8020` with `hrp_dev` and `--dev=xml` (no auto-reload, G-L1-003) |
-| `make demo` | Recreates `hrp_demo` with demo data, installs all addons of the current level, loads Arabic (`--load-language=ar_001`) |
+| `make demo` | Recreates `hrp_demo` with demo data, installs all addons of the current level, loads Arabic (`odoo-bin i18n loadlang -l ar`, which also loads the names of departments, jobs and contract types; `--load-language` does not) |
 | `make test` | Recreates `hrp_test`, installs `ADDON` (default: all addons), runs tests filtered by `TEST_TAGS`, then runs `scripts/check_odoo_log.sh` which fails on `WARNING`, `ERROR`, `CRITICAL` or a traceback |
 | `make coverage` | Same as `make test` under `coverage run`, prints the coverage report and fails below 90 % in total; `ADDON=<addon>` reports and checks that addon only |
 | `make test-ci` / `make demo-ci` | The same steps inside the CI Docker image (Postgres 16 + official Odoo 19 image) |
@@ -176,6 +176,7 @@ Presets that match the demo work locations of brief §13:
 | Cairo HQ, about 300 m away | 30.0739 | 31.0175 | Rejected, outside (radius 150 m) |
 | Alexandria Branch | 31.2001 | 29.9187 | Rejected for `mona` unless the branch is in her extra locations; accepted for `youssef` |
 | Riyadh Office | 24.7136 | 46.6753 | Accepted only for `ahmed` (second company) |
+| Minya Branch | 28.1099 | 30.7503 | Rejected for `mona`; accepted for `mostafa` (extra location, radius 5000 m, accuracy 500 m) |
 
 DevTools reports an accuracy of 150 m by default for an overridden position on some Chrome
 versions. If the check is rejected for "low accuracy" (maximum 50 m by default), lower the

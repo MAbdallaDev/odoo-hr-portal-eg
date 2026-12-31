@@ -95,7 +95,7 @@ created by the addon named. `group_hpe_employee` has **no row anywhere** (§1.1)
 
 ### 3.1 Level 1
 
-**`hr.employee`** (native; `hr_portal_eg` adds `hpe_portal_enabled`; `hr_portal_eg_attendance`
+**`hr.employee`** (native; `hr_portal_eg` adds `hpe_portal_enabled` and `hpe_name_ar`; `hr_portal_eg_attendance`
 adds `hpe_extra_work_location_ids`)
 
 | Group | R | W | C | D | Source |
@@ -107,7 +107,10 @@ adds `hpe_extra_work_location_ids`)
 Rules: native global multi-company rule `hr.hr_employee_comp_rule`. New fields carry
 `groups="hr.group_hr_user"`. Portal read path: `_hpe_get_portal_employee()` (internal sudo search bound
 to `env.user`, returns a non-sudo record) then `_hpe_*` methods that use `sudo()` internally and
-return dicts.
+return dicts. Two methods without an argument answer about the user of the session only: `_hpe_user_is_employee()` (a bool: linked to an
+active employee of any company) and `_hpe_account_header_values()` (for the header, on every portal page of every logged-in user: own name, menu, and the name and initials
+of the company of the session; a user without an employee record gets the own user name). `hpe_name_ar` is
+not on `hr.employee.public` or `res.users`, so an internal user without HR rights cannot read it (spec 018).
 
 **`hr.version`** (native, read only by this project for the contract page)
 
@@ -119,16 +122,17 @@ return dicts.
 Contract fields (`contract_date_start`, `contract_date_end`, `wage`, `contract_type_id`, ...) are
 `groups="hr.group_hr_manager"`. The portal reads them in `hr.employee._hpe_contract_values()`
 under sudo; `wage` is included only when `employee.company_id.hpe_show_wage` is true and never in
-cards, tiles or logs (S-11).
+cards, tiles or logs (S-11). The contract PDF is made by `hr.employee._hpe_contract_pdf()`, which refuses every employee
+except the one of the session. It has no `ir.actions.report` record, so the generic routes of T5 have nothing to print (spec 018, D18).
 
-**`hr.work.location`** (native; `hr_portal_eg_attendance` adds `hpe_geofence_enabled`,
+**`hr.work.location`** (native; `hr_portal_eg` adds `hpe_name_ar`, readable like `name`; `hr_portal_eg_attendance` adds `hpe_geofence_enabled`,
 `hpe_latitude`, `hpe_longitude`, `hpe_radius_m`, `hpe_max_accuracy_m`)
 
 | Group | R | W | C | D | Source |
 |---|---|---|---|---|---|
 | `base.group_user` | 1 | 0 | 0 | 0 | native `hr/security/ir.model.access.csv:16` |
 | `hr.group_hr_manager` (so `group_hpe_manager`) | 1 | 1 | 1 | 1 | native `:17` |
-| `group_hpe_officer` | 1 | 1 | 1 | 0 | **new** `hr_portal_eg_attendance`: officers configure geofences |
+| `group_hpe_officer` | 1 | 1 | 1 | 0 | **new** `hr_portal_eg_attendance`: officers configure geofences and type the Arabic name (with the core addon alone only HR managers do: G-L1-134) |
 | `group_hpe_employee` | 0 | 0 | 0 | 0 | no row |
 
 Constraints (spec 004): latitude in [-90, 90], longitude in [-180, 180], radius and maximum
@@ -156,6 +160,11 @@ whoever has the kiosk address (G-L1-040). New fields are
 readonly in the UI and visible to attendance officers. Internal employees who also use the portal
 keep the native own-reader access (that is native behaviour, not a grant of this project).
 
+Since spec 018 the server also decides whether a check-in is possible now (one a day, working time, day off). `_hpe_attendance_status()` and
+`_hpe_attendance_shifts()` read the schedule, the absences, the attendances and the company of `self` only; no value of the request enters.
+Opening the page writes nothing: a forgotten attendance is ended only by the next accepted check-in
+(`_hpe_attendance_end_left_open`, inside its savepoint).
+
 **`hr.leave`** (native; `hr_portal_eg_leave` adds `hr.portal.chatter.mixin` at level 2)
 
 | Group | R | W | C | D | Source |
@@ -175,11 +184,14 @@ portal users (`hr_portal_eg_leave/models/native_guard.py`; tested list in `specs
 
 **`hr.leave.type`, `hr.leave.allocation`**: native rules and ACLs unchanged; no row for
 `group_hpe_employee`. Types and balances are read under sudo with the employee in context
-(`with_context(employee_id=employee.id)`), filtered on the employee's company.
+(`with_context(employee_id=employee.id)`), filtered on the employee's company. `_hpe_authorization_left()` (spec 018) reads
+the allocation and the requests of `self` for one type, that of the settings or of an own request; one number and its texts leave the method.
 
 **`res.company`, `res.config.settings`**: new `hpe_*` company fields are written only through
 the settings view, restricted to `group_hpe_manager` (the settings `<app>` has
-`groups="hr_portal_eg.group_hpe_manager"`).
+`groups="hr_portal_eg.group_hpe_manager"`). Odoo lets every portal user read the own company by RPC
+(`base/security/ir.model.access.csv:44`), so a new company field needs a group: `hpe_check_in_early_minutes` and `hpe_several_check_ins`
+have `base.group_user` (`TestAttendanceRulesSecurity.test_settings_not_readable_or_writable_by_rpc`).
 
 ### 3.2 Level 2
 
@@ -337,7 +349,7 @@ Test names are the defaults each spec uses (class in `tests/test_<area>_security
 | T2 | **RPC bypass** via `/web/dataset/call_kw` (`search_read`, `read`, `write`, `create`, `unlink`, `message_post`) as the portal employee | No ACL for `group_hpe_employee`; native ACLs do not cover portal users | `test_call_kw_<model>_denied`: `make_jsonrpc_request('/web/dataset/call_kw', ...)` as Mona on every model the spec touches returns an access error; same for Sara |
 | T3 | **Mass assignment**: extra POST fields (`employee_id`, `state`, `payment_mode`, `wage`, `company_id`) | Allow-listed parameters only; server forces owner, state and company; no `**kw` into `create`/`write` (S-06) | `test_post_extra_fields_ignored`: POST with `employee_id=<Youssef>`, `state=validate` creates a record for Mona in the initial state |
 | T4 | **Upload abuse**: huge files, executable or HTML disguised as PDF, SVG with script, path tricks in names | `validate_upload`: size limit (company setting, default 10 MB), MIME sniffed with `guess_mimetype` and checked against the allow-list (PDF, JPEG, PNG, WEBP), file name reduced to a safe base name without hidden characters that ends with the extension of the detected type, stored as `ir.attachment` linked server-side | `test_upload_too_large_rejected`, `test_upload_html_as_pdf_rejected`, `test_upload_svg_rejected`, `test_upload_filename_ends_with_its_type`, `test_upload_valid_pdf_linked_to_owned_record` |
-| T5 | **Report printing via generic routes** `/report/pdf/<report>/<ids>` and `/report/download` | No ACL for the employee, so native reports raise `AccessError`; any project report checks owner and state in its `_get_report_values` (S-10); portal downloads use ESS routes | `test_generic_report_route_denied` (native `hr_expense.report_expense` on Mona's own expense returns an error for Mona); for each project report `test_report_values_check_owner_and_state` calling `_get_report_values` as another employee and in a wrong state |
+| T5 | **Report printing via generic routes** `/report/pdf/<report>/<ids>` and `/report/download` | No ACL for the employee, so native reports raise `AccessError`; any project report checks owner and state in its `_get_report_values` (S-10); portal downloads use ESS routes | `test_generic_report_route_denied` (native `hr_expense.report_expense` on Mona's own expense returns an error for Mona); for each project report `test_report_values_check_owner_and_state` calling `_get_report_values` as another employee and in a wrong state; the contract PDF: `TestContractPdfSecurity.test_generic_report_routes`, `test_no_report_record`, `test_model_refuses_other_employees` |
 | T6 | **Chatter leakage**: internal notes, tracking values, log notes, attachments of the record, other records' messages | `_hpe_portal_messages()` filter (comment + `mail.mt_comment` + not internal); attachments only from those messages; source allow-list; owner check (S-09) | `test_internal_note_not_visible`, `test_tracking_not_visible`, `test_record_attachment_not_downloadable`, `test_message_attachment_downloadable_by_owner_only`, `test_unknown_source_key_404` |
 | T7 | **Generic chatter and content routes**: `/mail/chatter_fetch`, `/portal/chatter_init`, `/web/content/<id>` | No read access on the records, no `access_token` issued for them | `test_chatter_fetch_denied`, `test_web_content_attachment_denied` (Mona cannot fetch an attachment of her own leave through `/web/content`) |
 | T8 | **GPS spoofing** (DevTools override, fake-GPS apps) | Cannot be prevented in a browser. Server checks ranges, accuracy, freshness and radius; stores coordinates, distance, IP and browser for audit; documentation and UI never claim proof of presence (constitution VII) | `test_out_of_range_coordinates_rejected`, `test_low_accuracy_rejected`, `test_stale_position_rejected`, `test_outside_radius_rejected`; quickstart documents spoofing explicitly |
@@ -347,7 +359,7 @@ Test names are the defaults each spec uses (class in `tests/test_<area>_security
 | T12 | **Non-employee portal user** (Sara) and **anonymous** visitors | `group_hpe_employee` + `hpe_portal_enabled` required; `auth='user'` | `test_portal_user_without_group_gets_nothing` (redirect to `/my`, no card on `/my`), `test_anonymous_redirected_to_login` |
 | T13 | **XSS** through message bodies, reasons, descriptions | Plain text from the employee converted with `plaintext2html`; templates use `t-out` (escaped); HTML fields sanitized by the ORM | `test_script_in_message_is_escaped` |
 | T14 | **Error leakage** (`str(e)`, tracebacks, SQL errors in responses or URLs) | Fixed messages; `?hpe_notice=<code>` only; details only in the server log (S-12) | `test_error_message_is_fixed_text` (force a `ValidationError` and assert the response contains only the fixed message) |
-| T15 | **Wage exposure** | Hidden unless `hpe_show_wage`; only on the contract page (S-11) | `test_wage_hidden_by_default`, `test_wage_never_on_dashboard` |
+| T15 | **Wage exposure** | Hidden unless `hpe_show_wage`; only on the contract page and in its PDF (S-11) | `test_wage_hidden_by_default`, `test_wage_never_on_dashboard`, `TestContractPdf.test_wage_follows_the_setting` |
 | T16 | **Privilege escalation through grant**: officer grants an internal user or grants himself manager rights | Grant only adds `group_hpe_employee` (and `base.group_portal` for a new user); never touches other groups; only officers may call it | `test_grant_adds_only_employee_group`, `test_employee_cannot_call_grant` |
 
 Shared test helpers (spec 002, `addons/hr_portal_eg/tests/common.py`): a base class creating the

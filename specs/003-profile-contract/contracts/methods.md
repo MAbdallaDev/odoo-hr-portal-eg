@@ -39,8 +39,8 @@ Rules: call `super()` first and append (never replace); no `ensure_one`, no quer
   1. `employee = self.sudo()`  # sudo: portal users have no access row on hr.employee; self is the session employee.
   2. `version = employee.current_version_id` (never `version_id`).
   3. Return the dict of `data-model.md` 2.1:
-     `name = employee.name or ""`; `company = employee.company_id.name or ""`; `work_email`, `work_phone`,
-     `mobile_phone` from the employee, `or ""`; `job_title = version.job_title or version.job_id.name or ""`;
+     `name = employee._hpe_local_name()` (since spec 018, as `job_title`); `company = employee.company_id.name or ""`; `work_email`, `work_phone`,
+     `mobile_phone` from the employee, `or ""`; `job_title = employee._hpe_job_title_text()`;
      `department = version.department_id.name or ""`;
      `avatar`: `raw = employee.avatar_128`; `""` when falsy; else `image_data_uri(raw if isinstance(raw, bytes) else raw.encode())`.
 - Raises: nothing for missing data. Returns only strings.
@@ -53,8 +53,8 @@ Rules: call `super()` first and append (never replace); no `ensure_one`, no quer
   2. `version = employee.current_version_id`. If it is empty **or** `version.employee_id != employee`: return
      `self._hpe_empty_contract_values()` (all strings `""`, `has_version` False, `contract_status` `"none"` and its label,
      `schedule_rows` `[]`, no `wage` key).
-  3. Job values: `job_title`, `department`, `manager = employee.parent_id.name or ""`,
-     `work_location = version.work_location_id.name or ""`.
+  3. Job values: `job_title`, `department`, `manager = employee.parent_id._hpe_local_name()`,
+     `work_location = version.work_location_id._hpe_local_name()` (since spec 018).
   4. Schedule: `calendar = version.resource_calendar_id`; `schedule_name = calendar.name or ""`;
      `schedule_hours_per_week = hpe_profile.format_hours(calendar.hours_per_week)` (`""` when falsy);
      `schedule_flexible = bool(calendar.flexible_hours or calendar.schedule_type == "flexible")`;
@@ -93,8 +93,8 @@ Rules: call `super()` first and append (never replace); no `ensure_one`, no quer
   4. `total = Employee.search_count(domain)`;
      `members = Employee.search(domain, order="name, id", limit=hpe_profile.HPE_DEPARTMENT_MEMBERS_LIMIT)` where
      `Employee = self.env["hr.employee"].sudo()`  # sudo: same reason.
-  5. Rows: `{"name": m.name or "", "job_title": m.current_version_id.job_title or m.current_version_id.job_id.name or "", "is_me": m == employee}`.
-  6. `manager = department.manager_id.name or ""`; `truncated = total > len(members)`.
+  5. Rows: `{"name": m._hpe_local_name(), "job_title": m._hpe_job_title_text(), "is_me": m == employee}` (since spec 018).
+  6. `manager = department.manager_id._hpe_local_name()` (since spec 018); `truncated = total > len(members)`.
 - Nothing else about colleagues is read (no email, phone, photo, id).
 
 ### 1.6 `_hpe_empty_contract_values(self)` (helper)
@@ -130,7 +130,7 @@ Imports: `import json`, `from odoo.http import request, route`, `from .portal im
 
 | Method | Signature | Behaviour |
 |---|---|---|
-| `_hpe_user_has_employee` | `(self) -> bool` | `bool(request.env["hr.employee"].sudo().search_count([("user_id", "=", request.env.user.id)]))`  # sudo: a bool only; active employees (default `active_test`) |
+| `_hpe_user_has_employee` | `(self) -> bool` | since spec 018: `request.env["hr.employee"]._hpe_user_is_employee()` (a bool only; active employees of any company); no `sudo()` of its own |
 | `_hpe_partner_is_employee_contact` | `(self, partner) -> bool` | `bool(partner) and bool(partner.sudo().employee_ids)`  # sudo: a bool only |
 | `_hpe_contact_managed_message` | `(self) -> str` | `request.env._("Your contact details are managed by HR. Please contact HR to change them.")` |
 | `_hpe_changes_contact_vat` | `(self, vat) -> bool` | true when `str(vat).strip()` is not empty (`None` counts as empty; a file part counts as a value, because Odoo stores `str(value)`), differs from the stripped `request.env.user.partner_id.commercial_partner_id.vat` and `_hpe_user_has_employee()`; no new `sudo()` |

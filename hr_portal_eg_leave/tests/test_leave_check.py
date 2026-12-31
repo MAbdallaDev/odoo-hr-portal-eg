@@ -188,7 +188,6 @@ class TestLeaveCheckInput(HpeLeaveCheckMixin, HpeLeaveCommon):
 
 @tagged("post_install", "-at_install", "hpe_security")
 class TestLeaveCheckRules(HpeLeaveCheckMixin, HpeLeaveCommon):
-    OVERLAP = "You already have time off on some of these days."
     BALANCE = "You do not have enough balance for this time off type."
     MANDATORY = "These dates include a mandatory working day."
     MISSING = "Please attach a supporting document for this time off type."
@@ -225,12 +224,17 @@ class TestLeaveCheckRules(HpeLeaveCheckMixin, HpeLeaveCommon):
 
     def test_overlap_with_pending(self):
         self._leave(0, 1)
-        self.assertRefused(self.OVERLAP, self._values(start=1, end=2))
+        self.assertRefused(
+            self._hpe_overlap_text(0, 1, self.type_free), self._values(start=1, end=2)
+        )
         self._check(self._values(start=2, end=3))
 
     def test_overlap_with_approved(self):
         self._leave(0, 1, state="validate")
-        self.assertRefused(self.OVERLAP, self._values(start=0))
+        self.assertRefused(
+            self._hpe_overlap_text(0, 1, self.type_free, "Approved"),
+            self._values(start=0),
+        )
 
     def test_no_overlap_with_refused_or_cancelled(self):
         self._leave(0, 0, state="refuse")
@@ -409,7 +413,10 @@ class TestLeaveCheckRules(HpeLeaveCheckMixin, HpeLeaveCommon):
 
     def test_order_of_checks(self):
         self._leave(0, 0)
-        self.assertRefused(self.OVERLAP, self._values(self.type_paid, 0, 14))
+        self.assertRefused(
+            self._hpe_overlap_text(0, 0, self.type_free),
+            self._values(self.type_paid, 0, 14),
+        )
 
     def test_returns_transient_record(self):
         before = self.env["hr.leave"].sudo().search_count([])

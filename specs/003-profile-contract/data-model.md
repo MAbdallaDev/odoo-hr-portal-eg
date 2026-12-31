@@ -18,22 +18,22 @@ caller resolved the employee through `_hpe_get_portal_employee()`. `employee` be
 
 | Page | Value | Source (model.field) | Native protection | Why sudo is needed |
 |---|---|---|---|---|
-| profile | `name` | `hr.employee.name` | none on the field | portal user has no access row on `hr.employee` (research F30) |
+| profile | `name` | `hr.employee.name`, or `hpe_name_ar` on an Arabic page (since spec 018, `_hpe_local_name()`) | none on the field | portal user has no access row on `hr.employee` (research F30) |
 | profile | `avatar` | `hr.employee.avatar_128` (data URI) | none | same |
-| profile | `job_title` | `version.job_title`, else `version.job_id.name` | field: none; model: HR | same |
+| profile | `job_title` | since spec 018 `_hpe_job_title_text()`: `version.job_id.name`, or `version.job_title` when it is custom or there is no job | field: none; model: HR | same |
 | profile | `company` | `hr.employee.company_id.name` | none | same |
 | profile | `department` | `version.department_id.name` | `hr.department` read: `base.group_user` | portal is not `base.group_user` |
 | profile | `work_email`, `work_phone`, `mobile_phone` | `hr.employee.work_email`, `work_phone`, `mobile_phone` | none | same as name |
 | contract | `job_title`, `department` | as above | | |
-| contract | `manager` | `employee.parent_id.name` | none | same |
-| contract | `work_location` | `version.work_location_id.name` | `hr.work.location` read: `base.group_user` | same |
+| contract | `manager` | `employee.parent_id._hpe_local_name()` (since spec 018) | none | same |
+| contract | `work_location` | `version.work_location_id._hpe_local_name()` (since spec 018) | `hr.work.location` read: `base.group_user` | same |
 | contract | `schedule_*` | `version.resource_calendar_id` (`name`, `hours_per_week`, `schedule_type`, `flexible_hours`, `two_weeks_calendar`, `hpe_second_calendar_id`, `attendance_ids.dayofweek/hour_from/hour_to/day_period/display_type`) | calendar: HR users | same |
 | contract | `contract_type` | `version.contract_type_id.name` | field `groups="hr.group_hr_manager"` | needs manager group |
 | contract | `contract_start`, `contract_end`, `trial_end` | `version.contract_date_start`, `contract_date_end`, `trial_date_end` | field `groups="hr.group_hr_manager"` | same |
 | contract | `wage` | `version.wage` formatted with `version.currency_id` | field `groups="hr.group_hr_manager"` **and** company switch `hpe_show_wage` | only when the switch is on |
 | department | `department` | `version.department_id.name` | | |
-| department | `manager` | `department.manager_id.name` | | |
-| department | `members` | `hr.employee` search `[('current_version_id.department_id', '=', department.id), ('company_id', '=', employee.company_id.id)]`, fields `name`, `current_version_id.job_title` | model: HR | same |
+| department | `manager` | `department.manager_id._hpe_local_name()` (since spec 018) | | |
+| department | `members` | `hr.employee` search `[('current_version_id.department_id', '=', department.id), ('company_id', '=', employee.company_id.id)]`, values `_hpe_local_name()` and `_hpe_job_title_text()` (since spec 018); order by `name` | model: HR | same |
 
 The only field read **only when allowed** is `wage`. Fields not listed here are never read by this spec.
 
@@ -140,7 +140,7 @@ Five functions make six `.sudo()` calls in four files; `controllers/profile.py` 
 | `models/hr_employee_profile.py` `_hpe_contract_values` | one `self.sudo()` read of the current version and `employee.company_id.hpe_show_wage`; wage only when on | fields need the HR manager group; reduced to strings |
 | `models/hr_employee_profile.py` `_hpe_department_values` | two calls: `self.sudo()` for the department name and manager, then `self.env["hr.employee"].sudo()` for the member count and search in the employee's department and company | names and job titles only |
 | `controllers/account_guard.py` `_hpe_partner_is_employee_contact` | one `partner.sudo()` call for `employee_ids` truthiness (`portal_address_submit` checks existence with `browse(pid).exists()`, no sudo) | returns a bool only; the portal user cannot read `employee_ids` |
-| `controllers/account_guard.py` `_hpe_user_has_employee` | one `request.env["hr.employee"].sudo()` call for `search_count([("user_id", "=", uid)])` | returns a bool only |
+| `models/hr_employee.py` `_hpe_user_is_employee` (since spec 018; before it, the `sudo()` was in `controllers/account_guard.py` `_hpe_user_has_employee`, which now calls this method) | one `self.sudo()` call for `search_count([("user_id", "=", uid)], limit=1)` | returns a bool only |
 
 No `sudo()` in templates and none returns a recordset.
 
@@ -237,7 +237,7 @@ not shown because the methods read an explicit list; the test list is the docume
 
 | Field | Type | Attributes |
 |---|---|---|
-| `hpe_second_calendar_id` | Many2one `resource.calendar` | `string="Second Schedule"`, `ondelete="set null"`, `copy=False`, `help="Optional schedule that holds only the days with a second allowed time. Shown on the Employee Portal; attendance and time off keep using the main schedule."` |
+| `hpe_second_calendar_id` | Many2one `resource.calendar` | `string="Second Schedule"`, `ondelete="set null"`, `copy=False`, `help="Optional schedule that holds only the days with a second allowed time. Shown on the Employee Portal, and check-in there is possible in both. Time off and overtime keep using the main schedule."` |
 
 Constraint `_check_hpe_second_calendar` (`@api.constrains("hpe_second_calendar_id", "company_id")`): the second schedule is
 not the schedule itself ("A schedule cannot be its own second schedule.") and is shared or belongs to the same company

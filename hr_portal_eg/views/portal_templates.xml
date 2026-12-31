@@ -63,7 +63,10 @@
                     <p class="o_hpe_welcome_name mb-1">
                         Welcome, <bdi t-out="header['name']" />
                     </p>
-                    <p class="o_hpe_welcome_job mb-0">
+                    <p
+            t-if="header['job_title'] or header['department']"
+            class="o_hpe_welcome_job mb-0"
+          >
                         <t t-if="header['job_title']">
                             <bdi t-out="header['job_title']" />
                         </t>
@@ -71,12 +74,11 @@
                             <t t-if="header['job_title']"> · </t>
                             <bdi t-out="header['department']" />
                         </t>
-                        <t t-if="header['company']">
-                            <t
-                t-if="header['job_title'] or header['department']"
-              > · </t>
-                            <bdi t-out="header['company']" />
-                        </t>
+                    </p>
+                    <!-- On its own: company names are not translated, and two directions in one
+                         line read in the wrong order. -->
+                    <p t-if="header['company']" class="o_hpe_welcome_company mb-0">
+                        <bdi t-out="header['company']" />
                     </p>
                 </div>
                 <div class="o_hpe_cards row g-2 mb-3" t-if="hpe_cards">
@@ -152,13 +154,134 @@
         </xpath>
     </template>
 
+    <!-- Logo and name of the company, for everyone logged in and on every page. Priority 5: the
+         website addon replaces the native logo, so this template has to come before it. -->
+    <template
+    id="portal_hpe_header_brand"
+    name="ESS Header Brand"
+    inherit_id="portal.frontend_layout"
+    priority="5"
+  >
+        <xpath expr="//div[@id='wrapwrap']/header" position="before">
+            <t
+        t-set="hpe_header"
+        t-value="request.env['hr.employee']._hpe_account_header_values()"
+      />
+        </xpath>
+        <xpath expr="//a[hasclass('navbar-brand')]/img" position="before">
+            <t t-if="hpe_header['has_brand']">
+                <img
+          t-if="not res_company.uses_default_logo"
+          class="o_hpe_brand_logo"
+          t-attf-src="/logo.png?company={{res_company.id}}"
+          alt=""
+        />
+                <span
+          t-else=""
+          class="o_hpe_brand_mark"
+          aria-hidden="true"
+          t-out="hpe_header['initials']"
+        />
+                <bdi class="o_hpe_brand_name" t-out="res_company.name" />
+            </t>
+        </xpath>
+        <xpath
+      expr="//a[hasclass('navbar-brand')]/img[not(@class)]"
+      position="attributes"
+    >
+            <attribute name="t-if">not hpe_header['has_brand']</attribute>
+        </xpath>
+    </template>
+
     <template
     id="portal_hpe_header_avatar"
     name="ESS Header Avatar"
     inherit_id="portal.frontend_layout"
   >
         <xpath expr="//t[@t-call='portal.user_dropdown']" position="inside">
+            <!-- Phones hide the name. The photo costs 5 queries: our pages only; an icon elsewhere. -->
             <t t-set="_avatar" t-value="bool(hpe_page_key)" />
+            <t
+        t-set="_icon"
+        t-value="bool(not hpe_page_key and hpe_header and hpe_header['has_brand'])"
+      />
+            <t t-set="_icon_wrap_class" t-value="'o_hpe_user_icon'" />
+        </xpath>
+    </template>
+
+    <!-- One menu with three items for a portal employee with access. Everyone else keeps the native
+         menu, which other addons extend; portal users find there the two pages that are no longer
+         cards on /my. This template can be drawn without hpe_header. -->
+    <template
+    id="portal_hpe_user_menu"
+    name="ESS User Menu"
+    inherit_id="portal.user_dropdown"
+    priority="40"
+  >
+        <xpath expr="//span[@t-if='_user_name']" position="before">
+            <span
+        t-if="_user_name and hpe_header and hpe_header['name']"
+        t-attf-class="#{_user_name_class}"
+      >
+                <bdi t-out="hpe_header['name']" />
+            </span>
+        </xpath>
+        <xpath expr="//span[@t-if='_user_name']" position="attributes">
+            <attribute
+        name="t-if"
+      >_user_name and not (hpe_header and hpe_header['name'])</attribute>
+        </xpath>
+        <xpath expr="//div[@id='o_logout_divider']" position="before">
+            <a
+        groups="!base.group_user"
+        href="/my/addresses"
+        role="menuitem"
+        class="dropdown-item ps-3"
+      >
+                <i
+          class="fa fa-fw fa-map-marker me-1 small text-primary-emphasis"
+          aria-hidden="true"
+        />
+                Addresses
+            </a>
+            <a
+        groups="!base.group_user"
+        href="/my/security"
+        role="menuitem"
+        class="dropdown-item ps-3"
+      >
+                <i
+          class="fa fa-fw fa-lock me-1 small text-primary-emphasis"
+          aria-hidden="true"
+        />
+                Connection &amp; Security
+            </a>
+        </xpath>
+        <xpath expr="//div[@role='menu']" position="after">
+            <div
+        t-if="hpe_header and hpe_header['has_menu']"
+        t-attf-class="dropdown-menu js_usermenu o_hpe_user_menu #{_dropdown_menu_class}"
+        role="menu"
+      >
+                <a class="dropdown-item" role="menuitem" href="/my/ess/profile">
+                    My Profile
+                </a>
+                <a class="dropdown-item" role="menuitem" href="/my/security">
+                    Password
+                </a>
+                <a
+          class="dropdown-item"
+          role="menuitem"
+          href="/web/session/logout?redirect=/"
+        >
+                    Log out
+                </a>
+            </div>
+        </xpath>
+        <xpath expr="//div[@role='menu'][1]" position="attributes">
+            <attribute
+        name="t-if"
+      >not (hpe_header and hpe_header['has_menu'])</attribute>
         </xpath>
     </template>
 
@@ -182,6 +305,46 @@
                     <t t-set="url" t-value="'/my/ess'" />
                 </t>
             </div>
+        </xpath>
+    </template>
+
+    <!-- Portal users find both pages in the menu under their name (FR-010). -->
+    <template
+    id="portal_hpe_my_home_cards"
+    name="ESS Account Cards on /my"
+    inherit_id="portal.portal_my_home"
+    priority="40"
+  >
+        <xpath
+      expr="//t[@t-call='portal.portal_docs_entry'][t[@t-set='url'][contains(@t-value, '/my/addresses')]]"
+      position="attributes"
+    >
+            <attribute name="groups">base.group_user</attribute>
+        </xpath>
+        <xpath
+      expr="//t[@t-call='portal.portal_docs_entry'][t[@t-set='url'][contains(@t-value, '/my/security')]]"
+      position="attributes"
+    >
+            <attribute name="groups">base.group_user</attribute>
+        </xpath>
+    </template>
+
+    <!-- The block of the user on /my, in the side column and in the menu of the phone. The
+         data of a portal user is changed by HR or on "Addresses", not on /my/account. The
+         content is drawn before the layout: HrPortal.home gives hpe_header. -->
+    <template
+    id="portal_hpe_side_content"
+    name="ESS Account Block on /my"
+    inherit_id="portal.side_content"
+    priority="40"
+  >
+        <xpath expr="//h5[@t-out='user_id.name']" position="attributes">
+            <attribute
+        name="t-out"
+      >(hpe_header and hpe_header['name']) or user_id.name</attribute>
+        </xpath>
+        <xpath expr="//a[@href='/my/account']" position="attributes">
+            <attribute name="groups">base.group_user</attribute>
         </xpath>
     </template>
 

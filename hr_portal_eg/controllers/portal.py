@@ -119,9 +119,9 @@ class HrPortal(CustomerPortal):
         return self._hpe_sort_items(cards), self._hpe_sort_items(tiles)
 
     def _hpe_safe_hook(self, employee, name):
-        """Return what the hook `name` of the employee gives, or [] when it fails."""
+        """Return the list that the hook `name` of the employee gives, or []."""
         try:
-            return getattr(employee, name)()
+            result = getattr(employee, name)()
         except psycopg2.Error:
             # The transaction is aborted: Odoo has to retry or fail the request.
             raise
@@ -131,13 +131,26 @@ class HrPortal(CustomerPortal):
                 "Dashboard hook %s failed for employee %s", name, employee.id
             )
             return []
+        # Only a list: a generator would run, and could fail, after this method.
+        if not isinstance(result, list):
+            _logger.error(
+                "Dashboard hook %s returned %s, not a list, for employee %s",
+                name,
+                type(result).__name__,
+                employee.id,
+            )
+            return []
+        return result
 
     def _hpe_is_own_url(self, url):
-        """Tell whether the link stays under /my/ess."""
+        """Tell whether the link stays under /my/ess, as a browser reads it."""
         return (
             isinstance(url, str)
             and (url == HPE_URL_PREFIX or url.startswith(HPE_URL_PREFIX + "/"))
-            and "/../" not in url
+            and bool(_LOCAL_PATH_RE.fullmatch(url))
+            and url == url.strip()
+            and "%2e" not in url.lower()
+            and ".." not in re.split(r"[?#]", url, maxsplit=1)[0].split("/")
         )
 
     def _hpe_clean_cards(self, cards):
@@ -199,6 +212,10 @@ class HrPortal(CustomerPortal):
     @route()
     def home(self, **kw):
         response = super().home(**kw)
+        # The block of the user is drawn before the layout, which sets it again.
+        response.qcontext["hpe_header"] = request.env[
+            "hr.employee"
+        ]._hpe_account_header_values()
         code = kw.get(HPE_NOTICE_PARAM)
         notice = self._hpe_notice_text(code)
         # A stale "no access" link must not contradict the entry card shown below it.

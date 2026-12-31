@@ -83,6 +83,11 @@ class TestWorkLocationFields(HpeAttendanceCommon):
             self.env.flush_all()
             self.assertTrue(location.exists())
 
+    def test_officer_writes_arabic_name(self):
+        location = self.loc_cairo.with_user(self.user_officer)
+        location.write({"hpe_name_ar": "المقر الرئيسي بالقاهرة"})
+        self.assertEqual(self.loc_cairo.hpe_name_ar, "المقر الرئيسي بالقاهرة")
+
 
 @tagged("post_install", "-at_install")
 class TestWorkLocationMethods(HpeAttendanceCommon):

@@ -343,6 +343,30 @@ class TestPreviewScript(HpeLeaveHttpCommon):
         )
         self.assertEqual(self._shown(seen), ["", "", "", ""])
 
+    def test_authorization_balance_follows_the_month(self):
+        """A past month has no number: the one of the day before must not stay."""
+        self.type_hours.requires_allocation = True
+        self._hpe_quota(self.employee_a, self.type_hours)
+        left = "Left this month: 8 hours."
+        answers = ("Left in May: 5 hours.", "")
+        first = {
+            "request_date_from": self._hpe_day(0).isoformat(),
+            "request_hour_from": "9.0",
+            "request_hour_to": "11.0",
+        }
+        seen = self._run(
+            {"set": first},
+            {"set": {"request_date_from": self._hpe_day(1).isoformat()}},
+            form=self._form("authorization"),
+            responses=[
+                {"body": json.dumps({"ok": True, "display": "", "balance": balance})}
+                for balance in answers
+            ],
+        )
+        self.assertEqual(
+            [state["text"]["output"] for state in seen["states"]], [left, *answers]
+        )
+
     def test_authorization_end_times(self):
         token = self._hpe_csrf()
         seen = self._run(
@@ -377,4 +401,4 @@ class TestPreviewScript(HpeLeaveHttpCommon):
             },
         )
         answer = self.url_open(sent["url"], data=sent["fields"], allow_redirects=False)
-        self.assertEqual(answer.json()["display"], "3:00 hours")
+        self.assertEqual(answer.json()["display"], "3 hours")

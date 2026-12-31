@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 22:18+0000\n"
-"PO-Revision-Date: 2026-12-24 22:18+0000\n"
+"POT-Creation-Date: 2026-12-26 23:52+0000\n"
+"PO-Revision-Date: 2026-12-26 23:52+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -19,23 +19,6 @@ msgstr ""
 #: model:ir.model.fields,help:hr_portal_eg_attendance.field_res_company__hpe_location_retention_days
 #: model:ir.model.fields,help:hr_portal_eg_attendance.field_res_config_settings__hpe_location_retention_days
 msgid "0 keeps the stored positions as long as the attendance."
-msgstr ""
-
-#. module: hr_portal_eg_attendance
-#. odoo-python
-#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
-msgid "2 weeks ago"
-msgstr ""
-
-#. module: hr_portal_eg_attendance
-#. odoo-python
-#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
-msgid "3 weeks ago"
-msgstr ""
-
-#. module: hr_portal_eg_attendance
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
-msgid "<span class=\"o_hpe_card_title\">This week</span>"
 msgstr ""
 
 #. module: hr_portal_eg_attendance
@@ -84,6 +67,11 @@ msgstr ""
 
 #. module: hr_portal_eg_attendance
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
+msgid "Cancel"
+msgstr ""
+
+#. module: hr_portal_eg_attendance
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
 msgid "Check in"
 msgstr ""
 
@@ -93,8 +81,30 @@ msgid "Check out"
 msgstr ""
 
 #. module: hr_portal_eg_attendance
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
+msgid "Check out now?"
+msgstr ""
+
+#. module: hr_portal_eg_attendance
 #: model:ir.model.fields,field_description:hr_portal_eg_attendance.field_hr_attendance__hpe_in_accuracy_m
 msgid "Check-in accuracy (m)"
+msgstr ""
+
+#. module: hr_portal_eg_attendance
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.res_config_settings_view_form_hpe
+msgid "Check-in before work"
+msgstr ""
+
+#. module: hr_portal_eg_attendance
+#: model:ir.model.fields,field_description:hr_portal_eg_attendance.field_res_company__hpe_check_in_early_minutes
+#: model:ir.model.fields,field_description:hr_portal_eg_attendance.field_res_config_settings__hpe_check_in_early_minutes
+msgid "Check-in before work (minutes)"
+msgstr ""
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid "Check-in closed at %(time)s. Please contact HR."
 msgstr ""
 
 #. module: hr_portal_eg_attendance
@@ -103,8 +113,20 @@ msgid "Check-in distance (m)"
 msgstr ""
 
 #. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid "Check-in is closed for today"
+msgstr ""
+
+#. module: hr_portal_eg_attendance
 #: model:ir.model.fields,field_description:hr_portal_eg_attendance.field_hr_attendance__hpe_in_work_location_id
 msgid "Check-in location"
+msgstr ""
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid "Check-in opens at %(time)s."
 msgstr ""
 
 #. module: hr_portal_eg_attendance
@@ -134,6 +156,12 @@ msgid "Checked in since %(time)s"
 msgstr ""
 
 #. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid "Checked out at %(time)s"
+msgstr ""
+
+#. module: hr_portal_eg_attendance
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.res_config_settings_view_form_hpe
 msgid ""
 "Clear the stored coordinates and IP address of attendances older than this "
@@ -148,6 +176,12 @@ msgstr ""
 #. module: hr_portal_eg_attendance
 #: model:ir.model,name:hr_portal_eg_attendance.model_res_config_settings
 msgid "Config Settings"
+msgstr ""
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid "Day off"
 msgstr ""
 
 #. module: hr_portal_eg_attendance
@@ -174,6 +208,34 @@ msgstr ""
 #. module: hr_portal_eg_attendance
 #: model:ir.actions.server,name:hr_portal_eg_attendance.ir_cron_hpe_clear_old_locations_ir_actions_server
 msgid "Employee Portal: Clear old attendance locations"
+msgstr ""
+
+#. module: hr_portal_eg_attendance
+#: model:ir.model.fields,help:hr_portal_eg_attendance.field_res_company__hpe_several_check_ins
+#: model:ir.model.fields,help:hr_portal_eg_attendance.field_res_config_settings__hpe_several_check_ins
+msgid "Employees can check in again after a check-out on the same day."
+msgstr ""
+
+#. module: hr_portal_eg_attendance
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.res_config_settings_view_form_hpe
+msgid ""
+"Employees can check in again after a check-out on the same day. Switched "
+"off, they can check in and out once a day."
+msgstr ""
+
+#. module: hr_portal_eg_attendance
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.res_config_settings_view_form_hpe
+msgid ""
+"Employees can check in from this number of minutes before their work starts "
+"until it ends (0 to 720)."
+msgstr ""
+
+#. module: hr_portal_eg_attendance
+#: model:ir.model.fields,help:hr_portal_eg_attendance.field_res_company__hpe_check_in_early_minutes
+#: model:ir.model.fields,help:hr_portal_eg_attendance.field_res_config_settings__hpe_check_in_early_minutes
+msgid ""
+"Employees can check in from this number of minutes before their work starts "
+"until it ends."
 msgstr ""
 
 #. module: hr_portal_eg_attendance
@@ -208,17 +270,6 @@ msgid "ID"
 msgstr ""
 
 #. module: hr_portal_eg_attendance
-#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
-msgid "Last 4 weeks"
-msgstr ""
-
-#. module: hr_portal_eg_attendance
-#. odoo-python
-#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
-msgid "Last week"
-msgstr ""
-
-#. module: hr_portal_eg_attendance
 #: model:ir.model.fields,field_description:hr_portal_eg_attendance.field_hr_work_location__hpe_latitude
 msgid "Latitude"
 msgstr ""
@@ -247,6 +298,12 @@ msgstr ""
 #. module: hr_portal_eg_attendance
 #: model:ir.model.fields,field_description:hr_portal_eg_attendance.field_hr_work_location__hpe_max_accuracy_m
 msgid "Maximum accuracy (m)"
+msgstr ""
+
+#. module: hr_portal_eg_attendance
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.hr_attendance_view_filter_hpe
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
+msgid "Missing check-out"
 msgstr ""
 
 #. module: hr_portal_eg_attendance
@@ -299,9 +356,26 @@ msgid "Portal check-out"
 msgstr ""
 
 #. module: hr_portal_eg_attendance
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
+msgid "Previous month"
+msgstr ""
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid "Public holiday"
+msgstr ""
+
+#. module: hr_portal_eg_attendance
 #. odoo-python
 #: code:addons/hr_portal_eg_attendance/models/hr_work_location.py:0
 msgid "Set the latitude and longitude first."
+msgstr ""
+
+#. module: hr_portal_eg_attendance
+#: model:ir.model.fields,field_description:hr_portal_eg_attendance.field_res_company__hpe_several_check_ins
+#: model:ir.model.fields,field_description:hr_portal_eg_attendance.field_res_config_settings__hpe_several_check_ins
+msgid "Several check-ins a day"
 msgstr ""
 
 #. module: hr_portal_eg_attendance
@@ -325,6 +399,21 @@ msgstr ""
 #. module: hr_portal_eg_attendance
 #: model:ir.model.constraint,message:hr_portal_eg_attendance.constraint_hr_work_location_hpe_radius_range
 msgid "The allowed radius must be between 10 and 5000 metres."
+msgstr ""
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee_shifts.py:0
+msgid ""
+"The employee did not check out and checked in again on %(date)s. This "
+"attendance counts no hours until HR enters the real check-out time."
+msgstr ""
+
+#. module: hr_portal_eg_attendance
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.hr_attendance_view_form_hpe
+msgid ""
+"The employee did not check out. This day counts no hours. Please enter the "
+"real check-out time."
 msgstr ""
 
 #. module: hr_portal_eg_attendance
@@ -354,6 +443,11 @@ msgid "The maximum accuracy must be between 5 and 500 metres."
 msgstr ""
 
 #. module: hr_portal_eg_attendance
+#: model:ir.model.constraint,message:hr_portal_eg_attendance.constraint_res_company_hpe_check_in_early_range
+msgid "The minutes before work must be between 0 and 720."
+msgstr ""
+
+#. module: hr_portal_eg_attendance
 #: model:ir.model.fields,help:hr_portal_eg_attendance.field_hr_work_location__hpe_max_accuracy_m
 msgid ""
 "The position accuracy reported by the phone must be at most this value."
@@ -374,9 +468,20 @@ msgid "This action is not valid."
 msgstr ""
 
 #. module: hr_portal_eg_attendance
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
+msgid "This month"
+msgstr ""
+
+#. module: hr_portal_eg_attendance
 #. odoo-python
 #: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
 msgid "This week"
+msgstr ""
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid "Time off"
 msgstr ""
 
 #. module: hr_portal_eg_attendance
@@ -385,8 +490,29 @@ msgid "Today"
 msgstr ""
 
 #. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid ""
+"Today is a public holiday. If you are working today, please contact HR."
+msgstr ""
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid ""
+"Today is not a working day for you. If you are working today, please contact"
+" HR."
+msgstr ""
+
+#. module: hr_portal_eg_attendance
 #: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
 msgid "Total"
+msgstr ""
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid "Week %(number)s"
 msgstr ""
 
 #. module: hr_portal_eg_attendance
@@ -397,6 +523,14 @@ msgstr ""
 #. module: hr_portal_eg_attendance
 #: model:ir.ui.menu,name:hr_portal_eg_attendance.menu_hpe_work_locations
 msgid "Work Locations"
+msgstr ""
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid ""
+"You already checked in and out today. If this is a mistake, please contact "
+"HR."
 msgstr ""
 
 #. module: hr_portal_eg_attendance
@@ -429,6 +563,25 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
 msgid "You are not checked in."
+msgstr ""
+
+#. module: hr_portal_eg_attendance
+#: model_terms:ir.ui.view,arch_db:hr_portal_eg_attendance.portal_hpe_attendance
+msgid "You cannot check in again today."
+msgstr ""
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid "You did not check out on %(date)s. Please contact HR."
+msgstr ""
+
+#. module: hr_portal_eg_attendance
+#. odoo-python
+#: code:addons/hr_portal_eg_attendance/models/hr_employee.py:0
+msgid ""
+"You have approved time off today. If you are working today, please contact "
+"HR."
 msgstr ""
 
 #. module: hr_portal_eg_attendance

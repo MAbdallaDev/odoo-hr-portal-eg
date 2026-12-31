@@ -15,6 +15,21 @@
           >
                         <field name="hpe_location_retention_days" />
                     </setting>
+                    <setting
+            id="hpe_check_in_early_setting"
+            string="Check-in before work"
+            company_dependent="1"
+            help="Employees can check in from this number of minutes before their work starts until it ends (0 to 720)."
+          >
+                        <field name="hpe_check_in_early_minutes" />
+                    </setting>
+                    <setting
+            id="hpe_several_check_ins_setting"
+            company_dependent="1"
+            help="Employees can check in again after a check-out on the same day. Switched off, they can check in and out once a day."
+          >
+                        <field name="hpe_several_check_ins" />
+                    </setting>
                 </block>
             </xpath>
         </field>

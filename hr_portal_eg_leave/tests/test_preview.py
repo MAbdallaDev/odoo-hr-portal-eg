@@ -45,7 +45,7 @@ class TestLeavePreview(HpeLeaveCommon):
 
     def test_half_day(self):
         result = self._preview(self._half())
-        self.assertEqual((result["display"], result["days"]), ("0.5 days", 0.5))
+        self.assertEqual((result["display"], result["days"]), ("Half a day", 0.5))
 
     def test_no_working_time_message(self):
         self.assertEqual(
@@ -95,7 +95,7 @@ class TestLeavePreview(HpeLeaveCommon):
                     (
                         leave.number_of_days,
                         leave.number_of_hours,
-                        leave.duration_display,
+                        self._portal()._hpe_leave_detail_values(leave.id)["duration"],
                     ),
                 )
 

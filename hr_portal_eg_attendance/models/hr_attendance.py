@@ -72,6 +72,20 @@ class HrAttendance(models.Model):
         groups=ATTENDANCE_OFFICER,
     )
 
+    def write(self, vals):
+        result = super().write(vals)
+        # HR entered the real time. Newer builds of Odoo 19 do this themselves, builds
+        # before December 2026 keep the mode and the day would stay "missed".
+        if vals.get("check_out") and "out_mode" not in vals:
+            self.filtered(lambda a: a._hpe_is_missed()).out_mode = "manual"
+        return result
+
+    def _hpe_is_missed(self):
+        """True for a forgotten check-out that the portal ended without hours; Odoo's
+        own absence records have the mode in both fields (spec 018, D24)."""
+        self.ensure_one()
+        return self.out_mode == "technical" and self.in_mode != "technical"
+
     @api.model
     def _cron_hpe_clear_old_locations(self):
         # sudo: scheduled cleanup, no user context; bounded by company and cutoff date

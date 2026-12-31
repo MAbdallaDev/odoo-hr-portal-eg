@@ -119,6 +119,17 @@ class TestDashboardItems(HpeAccessCommon):
             "javascript:x",
             "/my/essfoo",
             "/my/ess/../web",
+            "/my/ess/..",
+            "/my/ess/..?x=1",
+            "/my/ess/..#x",
+            "/my/ess/.. ",
+            "/my/ess/%2e%2e/web",
+            "/my/ess/%2E%2E",
+            "/my/ess/.%2e",
+            "/my/ess\\..",
+            "/my/ess/x\\..\\web",
+            "/my/ess/a\tb",
+            "/my/ess/x\n",
             None,
         ]
         tiles = [
@@ -429,6 +440,33 @@ class TestPortalShell(HpeAccessHttpCommon):
         self.assertIn("HPE Welcome Job", text)
         self.assertIn("HPE Welcome Dept", text)
         self.assertIn(self.company_a.name, text)
+
+    def test_company_in_its_own_line(self):
+        """An English company name between Arabic words would look reversed."""
+        department = self.env["hr.department"].create({"name": "HPE Welcome Dept"})
+        cases = (
+            ("HPE Welcome Job", department, "HPE Welcome Job · HPE Welcome Dept"),
+            (False, department, "HPE Welcome Dept"),
+            ("HPE Welcome Job", self.env["hr.department"], "HPE Welcome Job"),
+            (False, self.env["hr.department"], None),
+        )
+        self._hpe_login("hpe_emp_a")
+        for job, own_department, expected in cases:
+            with self.subTest(expected=expected):
+                self.employee_a.write(
+                    {"job_title": job, "department_id": own_department.id}
+                )
+
+                page, _response = self._render()
+
+                lines = page.xpath(_has_class("p", "o_hpe_welcome_job"))
+                self.assertEqual(
+                    [" ".join(line.text_content().split()) for line in lines],
+                    [expected] if expected else [],
+                )
+                [company] = page.xpath(_has_class("p", "o_hpe_welcome_company"))
+                self.assertEqual(company.text_content().strip(), self.company_a.name)
+                self.assertEqual(len(company.xpath("./bdi")), 1)
 
     def test_tiles_order_and_links(self):
         self._hpe_login("hpe_emp_a")
@@ -882,3 +920,53 @@ class TestMyHomeEntry(HpeAccessHttpCommon):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn(self.NO_ACCESS, response.text)
+
+    def _account_cards(self):
+        """Return the addresses of the two native cards that are on /my."""
+        response = self._get("/my")
+        self.assertEqual(response.status_code, 200)
+        links = html.fromstring(response.text).xpath(
+            _has_class("div", "o_portal_index_card") + "//a/@href"
+        )
+        return [url for url in links if url in ("/my/addresses", "/my/security")]
+
+    ACCOUNT_CARDS = ["/my/addresses", "/my/security"]
+
+    def test_account_cards_hidden_with_access(self):
+        self._hpe_login("hpe_emp_a")
+
+        self.assertEqual(self._account_cards(), [])
+        # Only the cards are gone.
+        page = html.fromstring(self._get("/my").text)
+        self.assertEqual(len(self._card(page)), 1)
+        self.assertTrue(page.xpath("//*[@id='portal_common_category']"))
+
+    def test_account_cards_for_customer(self):
+        self._hpe_login("hpe_customer")
+
+        self.assertEqual(self._account_cards(), [])
+
+    def test_account_cards_without_access(self):
+        self.employee_a.hpe_portal_enabled = False
+        self._hpe_login("hpe_emp_a")
+
+        self.assertEqual(self._account_cards(), [])
+
+    def test_account_cards_for_internal_user(self):
+        user = self._hpe_new_user(
+            "hpe_home_int", "base.group_user,hr_portal_eg.group_hpe_employee"
+        )
+        self._hpe_new_employee("HPE Home Internal", user)
+        self._hpe_login("hpe_home_int")
+
+        self.assertEqual(self._account_cards(), self.ACCOUNT_CARDS)
+        # With access too: the two links are not in the menu of an internal user.
+        self.assertTrue(self._card(html.fromstring(self._get("/my").text)))
+
+    def test_account_cards_gone_after_revoke(self):
+        self._hpe_login("hpe_emp_a")
+        self.assertEqual(self._account_cards(), [])
+
+        self.employee_a.with_user(self.user_officer)._hpe_revoke_portal_access()
+
+        self.assertEqual(self._account_cards(), [])

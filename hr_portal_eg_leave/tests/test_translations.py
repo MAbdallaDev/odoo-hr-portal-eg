@@ -62,9 +62,7 @@ class TestBrowserMessages(HpeArabicMixin, HpeLeaveHttpCommon):
         [free] = types.xpath(f"./option[@value='{self.type_free.id}']")
         self.assertIn(self.arabic["Not needed"], free.attrib.values())
         [paid] = types.xpath(f"./option[@value='{self.type_paid.id}']")
-        self.assertIn(
-            self.arabic["%(amount)s days"] % {"amount": "10"}, paid.attrib.values()
-        )
+        self.assertIn(self.arabic["%(few)s days"] % {"few": "10"}, paid.attrib.values())
 
     def test_script_holds_no_text(self):
         self.assertEqual(self._hpe_script_texts(ADDON), [])
@@ -76,8 +74,7 @@ class TestBrowserMessages(HpeArabicMixin, HpeLeaveHttpCommon):
         answer = self._hpe_post(f"{PAGE}/preview", two_days).json()
 
         self.assertTrue(answer["ok"], answer)
-        # Odoo formats the duration of a request, with its own Arabic plural.
-        self.assertIn("2 أيام", answer.values())
+        self.assertIn(self.arabic["2 days"], answer.values())
         wrong = self._hpe_values(self.type_free, self._hpe_day(1), self._hpe_day(0))
         answer = self._hpe_post(f"{PAGE}/preview", wrong).json()
         self.assertFalse(answer["ok"])

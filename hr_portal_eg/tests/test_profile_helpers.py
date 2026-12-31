@@ -67,3 +67,72 @@ class TestProfileHelpers(BaseCase):
 
     def test_limit_constant(self):
         self.assertEqual(profile.HPE_DEPARTMENT_MEMBERS_LIMIT, 100)
+
+    def test_company_initials(self):
+        cases = {
+            "Nile Heights Developments": "NH",
+            "(acme) - 7 sons": "A7",
+            "شركة النيل": "شا",
+            "Acme": "A",
+            "  nile   heights  ": "NH",
+            None: "",
+            False: "",
+            "": "",
+            "---": "",
+        }
+        for name, initials in cases.items():
+            with self.subTest(name=name):
+                self.assertEqual(profile.company_initials(name), initials)
+
+    def test_local_name(self):
+        cases = [
+            (("ar_001", "Mona Adel", " منى عادل "), "منى عادل"),
+            (("ar_001", "Mona Adel", "   "), "Mona Adel"),
+            (("ar_001", "Mona Adel", ""), "Mona Adel"),
+            (("ar_SY", "Mona Adel", "منى عادل"), "منى عادل"),
+            (("en_US", "Mona Adel", "منى عادل"), "Mona Adel"),
+            (("ar_001", "", "منى عادل"), "منى عادل"),
+        ]
+        for empty in (None, False):
+            cases += [
+                ((empty, "Mona Adel", "منى عادل"), "Mona Adel"),
+                (("ar_001", "Mona Adel", empty), "Mona Adel"),
+                (("ar_001", empty, "منى عادل"), "منى عادل"),
+                (("en_US", empty, "منى عادل"), ""),
+                (("ar_001", empty, empty), ""),
+            ]
+        for args, expected in cases:
+            with self.subTest(args=args):
+                self.assertEqual(profile.local_name(*args), expected)
+
+    def test_job_title_text(self):
+        job = "Sales Representative"
+        cases = [
+            ((job, job, False), job),
+            ((job, "Key Account Lead", True), "Key Account Lead"),
+            ((job, "Key Account Lead", False), job),
+            ((job, "", True), job),
+            (("", "Consultant", False), "Consultant"),
+        ]
+        for empty in (None, False):
+            cases += [
+                ((job, empty, True), job),
+                ((job, empty, False), job),
+                ((empty, "Consultant", False), "Consultant"),
+                ((empty, "Consultant", True), "Consultant"),
+                ((job, "Key Account Lead", empty), job),
+                ((empty, empty, empty), ""),
+            ]
+        for args, expected in cases:
+            with self.subTest(args=args):
+                self.assertEqual(profile.job_title_text(*args), expected)
+
+    def test_day_position(self):
+        # 0 is Monday in both; a week starts on 1 (Monday) to 7 (Sunday).
+        for week_start, first in (("1", "0"), ("6", "5"), ("7", "6")):
+            with self.subTest(week_start=week_start):
+                days = sorted(
+                    "0123456", key=lambda day: profile.day_position(day, week_start)
+                )
+                self.assertEqual(days[0], first)
+                self.assertIn("0123456", "".join(days * 2))
