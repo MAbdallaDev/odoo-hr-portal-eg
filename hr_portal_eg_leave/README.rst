@@ -115,6 +115,12 @@ What happens to the time off of these days:
 
 The employee needs a contract start date: without one, Odoo does not move half days.
 
+Whoever changes the hours also needs the right "Officer" of the Time Off app when
+employees have an approved allocation in hours, for example the monthly balance of
+authorizations. Without it Odoo refuses these employees, as soon as Time Off and
+Attendances are both installed. The window then names them, and they keep their old
+schedule.
+
 On the portal
 =============
 

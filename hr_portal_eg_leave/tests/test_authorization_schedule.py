@@ -32,6 +32,12 @@ class TestAuthorizationSchedule(HpeLeaveCommon):
     def setUpClass(cls):
         super().setUpClass()
         cls.type_hours.requires_allocation = True
+        # With Attendances installed, an employee with an approved allocation in hours
+        # gets a new schedule only from an Officer of Time Off (G-L1-152)
+        cls.hr_user = cls._hpe_new_user(
+            "hpe_hr",
+            "hr_portal_eg.group_hpe_manager,hr_holidays.group_hr_holidays_user",
+        )
         cls.day_8 = cls._calendar("HPE 8 hours", 9, 17)
         cls.day_6 = cls._calendar("HPE Ramadan", 9, 15)
         cls.day_12 = cls._calendar("HPE Shift", 8, 20)
@@ -91,7 +97,7 @@ class TestAuthorizationSchedule(HpeLeaveCommon):
         """The window of HR, for everybody in the company."""
         wizard = (
             self.env["hr.schedule.change.wizard"]
-            .with_user(self.user_manager)
+            .with_user(self.hr_user)
             .create({"calendar_id": calendar.id, "date_from": first, "date_to": last})
         )
         wizard.action_apply()
@@ -304,13 +310,10 @@ class TestAuthorizationSchedule(HpeLeaveCommon):
         allocation.number_of_days = 20 / 24
         with self._undone(correction=False):
             self.assertMonths({4: 2.67, 5: 8})
-        hr_user = self._hpe_new_user(
-            "hpe_hr", "base.group_user,hr_holidays.group_hr_holidays_manager"
-        )
         view = "hr_holidays.hr_leave_allocation_view_form_manager"
         with freeze_time(date(2027, 3, 2)):
             self.assertEqual(self._left(), 0)
-            with Form(allocation.with_user(hr_user), view=view) as form:
+            with Form(allocation.with_user(self.hr_user), view=view) as form:
                 form.number_of_hours_display = 12 + 8
             self.assertEqual(self._left(), 8)
         self.assertMonths({4: 8, 5: 8})

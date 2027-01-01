@@ -578,3 +578,8 @@ at `G-L1-101` so they never collide with `L1.md`.
   schedule can be edited. Tests: `TestAuthorizationSchedule`. Balances in days and allocations without a plan stay as in Odoo.
 - Limits: a balance that was wrong before is right on the next 1st, except when more hours were used than its wrong total: HR then sets the hours of the allocation to the used hours plus one
   month (`test_wrong_balance_after_many_used_hours`). An allocation that starts inside a month gets only a part of the hours for that month, as in Odoo.
+- Limit of the window "Change Working Hours", also in 1.0.0: with another schedule on a version Odoo writes the days of every approved allocation in hours again (`hr_holidays/models/hr_version.py:127-134`),
+  and `hr_holidays_attendance`, which Odoo installs by itself beside Time Off and Attendances, refuses this write for a user who is no Officer of Time Off, also under `sudo()`
+  (`hr_holidays_attendance/models/hr_leave_allocation.py:47-51`). So an HR manager without that right cannot give such an employee the hours of Ramadan: the window names the employee and changes
+  nothing for them. Measured on 2027-01-01: refused with a last day in the Odoo builds of 2026-11-12 and 2026-12-02, and without a last day too in the newest one; with the right everybody is
+  changed. Default: both README files ask for the right. Resolve when: HR managers without it have to use the window; that needs a decision, because the change then goes past Odoo's check.
