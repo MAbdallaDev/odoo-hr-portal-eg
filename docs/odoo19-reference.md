@@ -49,7 +49,7 @@ and add it here.
 | `fields.Date.context_today(record, timestamp=None)`, `fields.Datetime.context_timestamp(record, timestamp)`, `fields.Datetime.to_datetime(value)` | `odoo/odoo/orm/fields_temporal.py:120`, `211`, `232` |
 | `odoo.tools.misc.format_date`, `format_datetime`, `format_amount(env, amount, currency, lang_code=None)`, `format_duration` | `odoo/odoo/tools/misc.py:1417`, `1480`, `1640`, `1659` |
 | `odoo.tools.mail.html_sanitize`, `html2plaintext`, `plaintext2html(text, container_tag=None)` | `odoo/odoo/tools/mail.py:423`, `546`, `629` |
-| `html_sanitize(..., sanitize_style=True)` keeps only the CSS of `_style_whitelist`: `background-color` and `display` stay; `background`, `flex`, `flex-wrap`, `gap` and `box-shadow` go. The Odoo Apps Store cleans `index.html` the same way (seen on 2027-01-01) | `odoo/odoo/tools/mail.py:102-121` |
+| `html_sanitize(..., sanitize_style=True)` keeps only the CSS of `_style_whitelist`: `background-color` and `display` stay; `background`, `flex`, `flex-wrap`, `gap` and `box-shadow` go. The Odoo Apps Store cleans `index.html` the same way (seen on 2027-01-01), and turns a link to another site into text; its [vendor guidelines](https://apps.odoo.com/apps/vendor-guidelines) allow only YouTube, `mailto:` and `skype:` | `odoo/odoo/tools/mail.py:102-121` |
 | `odoo.tools.mimetypes.guess_mimetype(bin_data, default=None)` (content sniffing) | `odoo/odoo/tools/mimetypes.py:192` |
 | `odoo.tools.image.IMAGE_MAX_RESOLUTION = 50e6`, `image_process(...)` | `odoo/odoo/tools/image.py:57`, `295` |
 | `image_data_uri(base64_source: bytes)` returns a data URI; `avatar_128` is a base64 field whose empty image is generated | `odoo/odoo/tools/image.py:563-570`; `odoo/odoo/addons/base/models/avatar_mixin.py:33`, `62-70` |

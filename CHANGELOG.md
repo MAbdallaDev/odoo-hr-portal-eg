@@ -6,6 +6,19 @@ numbering: `19.0.x.y.z` in the manifest, tagged `vx.y.z` in git.
 
 ## [Unreleased]
 
+## [1.0.2] - 2027-01-02
+
+The store pages and the icon of the app only; the code is the same. The four addons have the manifest version `19.0.1.0.2`.
+
+### Changed
+
+- `hr_portal_eg_suite`: a new icon, the card of an employee. The old one, a phone with a map pin, spoke only of attendance.
+
+### Fixed
+
+- The links under "Support and author" on the store pages: the store turns a link to another site into plain text, so "LinkedIn" and
+  "portfolio" led nowhere. The pages now show the addresses themselves, and the README has the same links.
+
 ## [1.0.1] - 2027-01-01
 
 New names and pages on the Odoo Apps Store, and one correction in the code: the monthly balance of authorizations. The four addons have
