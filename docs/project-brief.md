@@ -1,4 +1,4 @@
-# Project brief: Employee Self-Service (ESS) HR Portal – Egypt, for Odoo 19
+# Project brief: Employee Self-Service (ESS) HR Portal, for Odoo 19
 
 > The binding decisions of the project. The other documents (constitution, architecture, specs, plans,
 > tasks) follow this brief; a decision that changes is changed here first.
@@ -113,9 +113,10 @@ never break another one (use extension hooks, not `if module installed` checks).
 
 ## 5. Naming conventions
 
-- Product display name: **Employee Self-Service (ESS) HR Portal – Egypt**. It is the
+- Product display name: **Employee Self-Service (ESS) HR Portal**. It is the
   manifest `name` of `hr_portal_eg_suite`, the Apps Store title and the README title. Other addons use
-  "ESS HR Portal – Egypt: <Feature>" (docs/conventions.md §3).
+  "ESS HR Portal: <Feature>" (docs/conventions.md §3). Until 1.0.0 the names had "– Egypt"; it left on 2027-01-01, because
+  the app is for companies in any country.
 - Technical names stay `hr_portal_eg*` (decided 2026-12-14). Reasons: the `hr_` start follows
   Odoo's naming of HR addons; the `_eg` suffix keeps the names unique in a crowded Apps Store
   (`ess_portal`, `hr_ess_portal`, `om_hr_portal` and others already exist); "ESS" and

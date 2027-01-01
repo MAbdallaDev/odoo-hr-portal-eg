@@ -64,7 +64,7 @@ JS rules: ES modules, Interaction API only, `_t()` for strings, no `console.log`
 
 ```python
 {
-    "name": "ESS HR Portal – Egypt: Attendance",
+    "name": "ESS HR Portal: Attendance",
     "summary": "Geofenced check-in and check-out from the employee portal",
     "version": "19.0.1.0.0",
     "category": "Human Resources",
@@ -91,14 +91,15 @@ JS rules: ES modules, Interaction API only, `_t()` for strings, no `console.log`
 }
 ```
 
-- `name` (brief §5): the app `hr_portal_eg_suite` is "Employee Self-Service (ESS) HR Portal –
-  Egypt" and the only addon with `application: True`; every other addon is "ESS HR Portal – Egypt: <Feature>", for example "ESS HR Portal –
-  Egypt: Time Off". The dash is an en dash (U+2013).
+- `name` (brief §5): the app `hr_portal_eg_suite` is "Employee Self-Service (ESS) HR Portal"
+  and the only addon with `application: True`; every other addon is "ESS HR Portal: <Feature>", for example "ESS HR Portal: Time Off".
 - `data` order: security groups XML, `ir.model.access.csv`, record rules, data, views, menus,
   templates.
 - `auto_install: True` only for `hr_portal_eg_request_attendance` and
   `hr_portal_eg_request_equipment` (brief §4).
 - `external_dependencies` must stay empty (no extra Python or JS libraries).
+- `images`: `cover.png`, drawn by `scripts/make_addon_images.py`. Only the app `hr_portal_eg_suite` has `cover.gif`, which moves; its
+  `cover.png` is the first picture of it. Both, and the icon of the app, were made by hand.
 
 ## 4. File layout of an addon
 

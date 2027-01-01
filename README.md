@@ -1,10 +1,10 @@
-# Employee Self-Service (ESS) HR Portal – Egypt, for Odoo 19
+# Employee Self-Service (ESS) HR Portal, for Odoo 19
 
 An employee portal for Odoo 19 Community. Employees sign in with a **portal user**, which needs no
 internal Odoo user, and find their HR services on one page, `/my/ess`: on a phone or a computer, in
 English or Arabic, in light or dark mode. Managers and HR keep working in the normal Odoo apps.
 
-> **Status:** version 1.0 is built and tested. It is not published on the Odoo Apps Store yet.
+> **Status:** version 1.0 is released, and free on the [Odoo Apps Store](https://apps.odoo.com/apps/modules/19.0/hr_portal_eg_suite).
 
 ## What it does today (version 1.0)
 
@@ -72,7 +72,7 @@ You need Odoo **19.0** Community with Python 3.12 and PostgreSQL 16.
 
 2. Add the folder to `addons_path` in `odoo.conf` and restart Odoo.
 3. Activate the developer mode, open **Apps**, press **Update Apps List**, and install
-   **Employee Self-Service (ESS) HR Portal – Egypt** (`hr_portal_eg_suite`). Odoo installs
+   **Employee Self-Service (ESS) HR Portal** (`hr_portal_eg_suite`). Odoo installs
    Employees, Attendances and Time Off with it.
 4. Open an employee and press **Grant Portal Access**. The employee gets an invitation by email.
 5. Give the work locations a place and a radius: **Employees > Employee Portal > Work Locations**.
@@ -100,7 +100,6 @@ The setup of a development computer is in [docs/dev-environment.md](docs/dev-env
 |---|---|---|
 | 2.0 | My Requests (one list of everything), a conversation with HR on each request, expenses, equipment in custody and maintenance | partly specified |
 | 3.0 | A catalog of request types that HR configures, with approval in several steps; attendance correction, overtime, borrowing equipment | partly specified |
-| Apps Store | A free listing | planned |
 
 More in [docs/roadmap.md](docs/roadmap.md).
 

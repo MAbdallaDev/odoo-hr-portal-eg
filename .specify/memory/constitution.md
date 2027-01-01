@@ -3,6 +3,7 @@ Sync Impact Report
 ==================
 Version change: 1.0.0 -> 1.0.1 (PATCH, 2026-12-14): product display name changed to
 "Employee Self-Service (ESS) HR Portal – Egypt" (brief §5). Wording only; no principle or rule changed.
+Later: 1.0.3 (PATCH, 2027-01-01): "– Egypt" left the product display name. Wording only.
 Earlier: template (unversioned placeholders) -> 1.0.0 (initial ratification)
 
 Principles (template placeholder -> adopted title):
@@ -37,7 +38,7 @@ Follow-up TODOs: none. No placeholder deferred.
 
 # odoo-hr-portal-eg Constitution
 
-This constitution governs the Employee Self-Service (ESS) HR Portal – Egypt addon suite for Odoo 19 Community,
+This constitution governs the Employee Self-Service (ESS) HR Portal addon suite for Odoo 19 Community,
 releases 1.0, 2.0 and 3.0. It turns the binding decisions of
 `docs/project-brief.md` into rules that every specification, plan, task, pull request and review
 MUST satisfy. Where this file and the brief disagree, the brief wins and this file is amended.
@@ -267,4 +268,4 @@ implementing agent.
   uses the checklist in `docs/implementation-guide.md`; every release re-runs the security tests
   of all specs. Runtime guidance for agents lives in `AGENTS.md`.
 
-**Version**: 1.0.2 | **Ratified**: 2026-12-08 | **Last Amended**: 2026-12-31
+**Version**: 1.0.3 | **Ratified**: 2026-12-08 | **Last Amended**: 2027-01-01

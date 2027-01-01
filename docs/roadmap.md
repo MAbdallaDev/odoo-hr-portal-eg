@@ -99,7 +99,7 @@ done.
 | M2: release 1.0 | Specs 002-006, 018, 019 | Implementation-guide §6.4; tag `v1.0.0` |
 | M3: release 2.0 | Specs 007-011 | Same; tag `v2.0.0` |
 | M4: release 3.0 | Specs 012-017 | Same; tag `v3.0.0` |
-| Apps Store | A free listing | Planned |
+| Apps Store | A free listing | Published on 2027-01-01: [the app](https://apps.odoo.com/apps/modules/19.0/hr_portal_eg_suite) |
 
 ## 4. The later ideas (future, not specified)
 

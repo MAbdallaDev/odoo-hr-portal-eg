@@ -5,6 +5,7 @@ from pathlib import Path
 from PIL import Image
 
 from odoo.tests import TransactionCase, tagged
+from odoo.tools.mail import html_sanitize
 
 # The app: no code, it only installs the others
 SUITE = "hr_portal_eg_suite"
@@ -12,6 +13,7 @@ ADDONS = ("hr_portal_eg", "hr_portal_eg_attendance", "hr_portal_eg_leave", SUITE
 # The addons whose store page shows the check-in in motion
 WITH_GIF = ("hr_portal_eg_attendance", SUITE)
 PAGE = "static/description/index.html"
+VERSION = "19.0.1.0.1"
 # The Enterprise modules that AGENTS.md §3 names
 ENTERPRISE = {"approvals", "hr_payroll", "documents", "sign", "helpdesk", "web_studio"}
 # FR-020: word for word in the README and on the store page
@@ -49,7 +51,7 @@ class TestReleaseFiles(TransactionCase):
         for folder in self.folders:
             with self.subTest(addon=folder.name):
                 manifest = self._manifest(folder)
-                self.assertEqual(manifest["version"], "19.0.1.0.0")
+                self.assertEqual(manifest["version"], VERSION)
                 self.assertEqual(manifest["license"], "LGPL-3")
                 self.assertEqual(manifest["author"], "Mostafa Abdallah")
                 self.assertEqual(
@@ -59,8 +61,9 @@ class TestReleaseFiles(TransactionCase):
                 self.assertIs(manifest["installable"], True)
                 self.assertFalse(manifest.get("auto_install"))
                 self.assertNotIn("external_dependencies", manifest)
+                cover = "cover.gif" if folder.name == SUITE else "cover.png"
                 self.assertEqual(
-                    manifest.get("images"), ["static/description/cover.png"]
+                    manifest.get("images"), [f"static/description/{cover}"]
                 )
                 for image in manifest["images"]:
                     self.assertTrue((folder / image).is_file(), image)
@@ -105,6 +108,24 @@ class TestReleaseFiles(TransactionCase):
                 # The page names no charset: another letter could be shown wrongly
                 self.assertTrue(page.isascii(), "write &ndash; and the like")
 
+    def test_page_survives_the_store(self):
+        """The store removes some CSS of the page, such as `background` and `flex`.
+
+        White words on a removed colour were invisible there in 1.0.0.
+        """
+
+        def properties(page):
+            styles = " ".join(re.findall(r'style="([^"]*)"', page))
+            return set(re.findall(r"([a-z-]+)\s*:", styles))
+
+        for folder in self.folders:
+            with self.subTest(addon=folder.name):
+                page = (folder / PAGE).read_text(encoding="utf-8")
+                cleaned = str(html_sanitize(page, sanitize_style=True))
+                self.assertTrue(properties(page))
+                self.assertEqual(properties(page) - properties(cleaned), set())
+                self.assertNotRegex(page, r"[\" ;]color:\s*(#fff|white)")
+
     def test_icon_and_cover(self):
         for folder in self.folders:
             with self.subTest(addon=folder.name):
@@ -116,6 +137,17 @@ class TestReleaseFiles(TransactionCase):
                     self.assertTrue(path.is_file(), f"{name} is missing")
                     with Image.open(path) as image:
                         self.assertEqual((image.format, image.size), ("PNG", size))
+
+    def test_moving_cover(self):
+        """The cover of the app moves; the store shows it at the size of the others."""
+        path = self.root / SUITE / "static/description/cover.gif"
+        if not (self.root / SUITE).is_dir():
+            self.skipTest("the app is not beside the core addon")
+        self.assertLess(path.stat().st_size, 4 * 1024 * 1024)
+        with Image.open(path) as image:
+            self.assertEqual((image.format, image.size), ("GIF", (1200, 630)))
+            self.assertGreater(image.n_frames, 1)
+            self.assertEqual(image.info.get("loop"), 0, "it must not stop")
 
     def _pictures(self, folder):
         """The files that the README and the store page of an addon show."""
@@ -198,11 +230,11 @@ class TestReleaseFiles(TransactionCase):
                 with self.subTest(file=name, sentence=sentence):
                     self.assertIn(sentence, self._text(self.root / name))
 
-    def test_changelog_has_1_0_0(self):
-        """The changelog opens with an empty [Unreleased], then 1.0.0.
+    def test_changelog_has_the_version(self):
+        """The changelog opens with an empty [Unreleased], then our version.
 
-        1.0.0 gets its date with the last change before the tag; until then it says
-        "not released yet".
+        The version gets its date with the last change before the tag; until then it
+        says "not released yet".
         """
         changelog = self.root / "CHANGELOG.md"
         if not changelog.is_file():
@@ -211,8 +243,10 @@ class TestReleaseFiles(TransactionCase):
         titles = re.findall(r"(?m)^## (\[.*)$", text)
         self.assertGreater(len(titles), 1, "there is no released version")
         self.assertEqual(titles[0], "[Unreleased]")
+        number = VERSION.removeprefix("19.0.")
         self.assertRegex(
-            titles[1], r"^\[1\.0\.0\] - (\d{4}-\d{2}-\d{2}|not released yet)$"
+            titles[1],
+            rf"^\[{re.escape(number)}\] - (\d{{4}}-\d{{2}}-\d{{2}}|not released yet)$",
         )
-        unreleased = text.split("## [Unreleased]")[1].split("## [1.0.0]")[0]
-        self.assertFalse(unreleased.strip(), "1.0.0 is not where the changes are")
+        unreleased = text.split("## [Unreleased]")[1].split(f"## [{number}]")[0]
+        self.assertFalse(unreleased.strip(), f"{number} is not where the changes are")

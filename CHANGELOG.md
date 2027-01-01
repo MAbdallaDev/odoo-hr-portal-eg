@@ -6,6 +6,29 @@ numbering: `19.0.x.y.z` in the manifest, tagged `vx.y.z` in git.
 
 ## [Unreleased]
 
+## [1.0.1] - 2027-01-01
+
+Only the names, the pages of the Odoo Apps Store and the documents changed. The four addons have the manifest version `19.0.1.0.1`.
+
+### Changed
+
+- The app is now named "Employee Self-Service (ESS) HR Portal", and the others "ESS HR Portal: Core", "Attendance" and "Time Off":
+  "Egypt" left the names, because the app is for companies in any country. The technical names stay the same.
+
+### Fixed
+
+- The title of the store pages was invisible and their pictures had different sizes: the store removes `background` and `flex` from a
+  page. The pages now use dark text and columns of Bootstrap, and a test refuses CSS that the store removes.
+- Pictures of the store pages: a login that is an email address, the address of the demo company, a whole column title "Off-site
+  check-out", and a request that does not cover a public holiday.
+
+### Added
+
+- The store page of `hr_portal_eg_suite`: the app is for any company, with full Arabic; how it was tested, Odoo.sh included; answers to
+  six questions; and pictures of My Department and of an authorization.
+- The store pages of the four addons: links for support and to the author.
+- `hr_portal_eg_suite`: a cover that moves, with an employee and real pages of the demo data, and an icon of its own.
+
 ## [1.0.0] - 2027-01-01
 
 The first release: the addons `hr_portal_eg`, `hr_portal_eg_attendance`, `hr_portal_eg_leave` and `hr_portal_eg_suite`
