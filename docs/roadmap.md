@@ -59,7 +59,7 @@ flowchart LR
     s003 --> s006[006 dashboard, release 1.0]
     s004 --> s006
     s005 --> s006
-    s006 -. release 1.0 .-> s007
+    s006 -.->|"release 1.0"| s007
     s002 --> s007[007 My Requests]
     s005 --> s007
     s007 --> s008[008 conversation]
@@ -69,7 +69,7 @@ flowchart LR
     s008 --> s010
     s009 --> s011[011 release 2.0]
     s010 --> s011
-    s011 -. release 2.0 .-> s012
+    s011 -.->|"release 2.0"| s012
     s002 --> s012[012 request types]
     s012 --> s013[013 submission]
     s007 --> s013
