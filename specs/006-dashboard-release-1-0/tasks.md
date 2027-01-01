@@ -514,26 +514,27 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   four pages were looked at in Chrome at 1000 and 390 px, and the page of the suite in the Apps menu of Odoo: nothing scrolls sideways, no
   picture is missing. Found there: a dash and a curly quote are shown wrongly where nobody says that the page is UTF-8, so the pages write
   `&ndash;` and `&rsquo;`, and `test_readme_and_index` wants ASCII (4 failed before, 0 after). Largest page: 7.3 KB.
-- [ ] T031 [US4] Automated final gate, after T033 and T037; every number goes into "Measured numbers": `make lint`; `make test`;
+- [X] T031 [US4] Automated final gate, after T033 and T037; every number goes into "Measured numbers": `make lint`; `make test`;
   `make test TEST_TAGS=hpe_security`; `make test TEST_TAGS=hpe_release CHECK_ARGS=hr_portal_eg_attendance`; each addon alone
   (`make test ADDON=<addon>`); `make coverage`; `make demo`; `make demo-test`; `make reinstall-check`; `make test-ci` and `make demo-ci` when
   Docker is running, otherwise `NOT RUN` here and the CI result of the pull request. Nothing was published:
   `git ls-remote origin refs/heads/19.0 'refs/tags/v*'` prints nothing. No new code.
   Test: the commands above
   Covers: FR-022, FR-023, SC-006, SC-007, the automated lines of the Definition of done.
-  Evidence: NOT COMPLETE, waits for T037 (pictures of T019). First run on 2026-12-25, addon code of b1370ec, every log clean, 0 failed:
-  `make lint` 16 hooks passed; `make test` 1016 tests; `TEST_TAGS=hpe_security` 451; `TEST_TAGS=hpe_release` 8, none skipped; alone: core
-  429, attendance 227, leave 352; `make coverage` 99 % (T030); `make demo` clean (`DEMO_DB=hrp_demo006`); `make demo-test` 24;
-  `make reinstall-check` OK; `make test-ci` 1016; `make demo-ci` 24; `git ls-remote origin refs/heads/19.0 'refs/tags/v*'` prints nothing.
-  **Run again after T037**, on its commit: `make lint`, `make test` (1020 expected: T037 adds 4 tests), `make test ADDON=hr_portal_eg`
-  (433), `make coverage`, `make test-ci`, the `git ls-remote` line and `DRY_RUN=1 make release-apps` (T032). The other commands only
-  if T037 changes more than pictures, `README.rst`, `index.html`, `README.md` and `test_release_files.py`. CI of the pull request: NOT RUN.
+  Evidence: 2027-01-01, on ae78845 (the pictures of T037 with `main` at af0d3b5), 0 failed and a clean log everywhere:
+  `make lint` 16 hooks passed; `make test` 1503 tests; `TEST_TAGS=hpe_security` 603; `TEST_TAGS=hpe_release` 14; alone: core 643,
+  attendance 378, leave 458, `hr_portal_eg_suite` installs cleanly (it has no tests); `make coverage` 1503 tests, 99 % (2697 lines, 14 not
+  covered); `make demo DEMO_DB=hrp_final_demo` clean; `make demo-test` 37; `make reinstall-check` OK; `DRY_RUN=1 make release-apps` lists
+  `LICENSE`, `README.md` and the four addon folders, "nothing pushed"; `git ls-remote origin refs/heads/19.0 'refs/tags/v*'` prints nothing.
+  `make test-ci` and `make demo-ci`: NOT RUN here, Docker was off. CI of the pull request ran both on ae78845: `test` 1503 tests, 0 failed;
+  `demo` passed; `coverage` 99 %; `pre-commit` passed. The commit after it changes only this file.
+  First run, before specs 018 and 019: 2026-12-25, addon code of b1370ec, 1016 tests (451 security, 8 release), 0 failed.
 - [X] T032 [US4] [STRONG] Dry run of the store branch: read `scripts/release_apps.sh` line by line; `DRY_RUN=1 make release-apps` lists exactly the
   three addon folders, `LICENSE` and `README.md`, and prints "nothing pushed"; `git ls-remote origin` is the same before and after. Never run
   `make release-apps` without `DRY_RUN=1`, never push, create no tag: the script writes to the remote, and the tag belongs to T036.
   Test: `DRY_RUN=1 make release-apps`
   Covers: FR-023, US4 scenario 3.
-  Evidence: 2026-12-25, on d17f0d3, before T031, because the dry run needs no picture; run it again after T037. `DRY_RUN=1 make release-apps` lists
+  Evidence: 2026-12-25, on d17f0d3, before T031, because the dry run needs no picture; run again on 2027-01-01 with the four addons (T031). `DRY_RUN=1 make release-apps` lists
   `LICENSE`, `README.md` and the three addon folders, nothing else, and prints "nothing pushed"; the four trees are identical to HEAD.
   `git ls-remote origin` (14 refs) and the local refs are the same before and after; no `19.0`, no tag. The script was read line by
   line. Guard broken once: in a clone without a remote, on a copy whose `git push` only prints, the `exit 0` of the `DRY_RUN` block was
@@ -651,25 +652,26 @@ A number written in more than one place. Change it only after its grep; fix ever
 | Number | Value | Command | Date |
 |---|---|---|---|
 | Before this spec: tests of all addons / `hpe_security` | 929 / 445 | `specs/005-time-off/tasks.md` | 2026-12-24 |
-| Tests of all addons / `hpe_security` / `hpe_release` | 1016 / 451 / 8 (before T037) | T031 | 2026-12-25 |
+| Tests of all addons / `hpe_security` / `hpe_release` | 1503 / 603 / 14 (2026-12-25: 1016 / 451 / 8) | T031 | 2027-01-01 |
+| Tests alone: core / attendance / leave; `make demo-test` | 643 / 378 / 458; 37 | T031 | 2027-01-01 |
 | Queries of `GET /my/ess`, 1 and 25 attendances and requests | 27 / 27 (warm request) | T007 | 2026-12-24 |
 | Entries of `ar.po`: core / attendance / leave | 118 / 78 / 106 | T013, T014, T015 (`make i18n`) | 2026-12-25 |
-| Coverage: core / attendance / leave / total | 99 % / 100 % / 100 % / 99 % | T030 | 2026-12-25 |
+| Coverage: core / attendance / leave / total | 99 % / 99 % / 99 % / 99 % | T031 | 2027-01-01 |
 | Time to open the dashboard, demo database | | T034 (MANUAL) | |
 
 ## Definition of done (spec 006 / release 1.0)
 
-- [ ] Every task above that is not `[MANUAL]` is ticked with evidence and its `Test:` command passed.
-- [ ] `/my/ess` shows 0 to 3 cards and the tiles of the installed addons; no empty section; no card with money; the hooks refuse RPC.
-- [ ] A failing contributor breaks no page (T001, T004, T005); a database error still reaches Odoo.
-- [ ] The Arabic catalogs of the three addons are complete, browser messages included; `TestTranslations` is green.
-- [ ] `make demo` is clean and `make demo-test` is green.
-- [ ] README, `index.html`, icon and cover exist for each addon; the attendance addon says that location can be faked and needs HTTPS or localhost.
-- [ ] `CHANGELOG.md` has `[1.0.0]`; the manifests are `19.0.1.0.0`; `README.md` no longer says that there is no code.
-- [ ] Coverage is at least 90 % per addon; `make lint`, `make test` and `make reinstall-check` are clean; CI is green on the pull request.
-- [ ] The sudo inventories match the code: spec 006 adds no `sudo()`, no access row and no record rule.
+- [X] Every task above that is not `[MANUAL]` is ticked with evidence and its `Test:` command passed.
+- [X] `/my/ess` shows 0 to 3 cards and the tiles of the installed addons; no empty section; no card with money; the hooks refuse RPC.
+- [X] A failing contributor breaks no page (T001, T004, T005); a database error still reaches Odoo.
+- [X] The Arabic catalogs of the three addons are complete, browser messages included; `TestTranslations` is green.
+- [X] `make demo` is clean and `make demo-test` is green.
+- [X] README, `index.html`, icon and cover exist for each addon; the attendance addon says that location can be faked and needs HTTPS or localhost.
+- [X] `CHANGELOG.md` has `[1.0.0]`; the manifests are `19.0.1.0.0`; `README.md` no longer says that there is no code.
+- [X] Coverage is at least 90 % per addon; `make lint`, `make test` and `make reinstall-check` are clean; CI is green on the pull request.
+- [X] The sudo inventories match the code: spec 006 adds no `sudo()`, no access row and no record rule.
 - [ ] The gaps G-L1-080 to G-L1-089, G-L1-101, G-L1-107 to G-L1-110 and G-L1-127 were reviewed; the measured numbers are filled.
-- [ ] Nothing was pushed to `19.0`, no tag was created and nothing was published without the author's written approval.
+- [X] Nothing was pushed to `19.0`, no tag was created and nothing was published without the author's written approval.
 - [ ] [MANUAL] The quickstart passed on a fresh `make demo` database in English and Arabic (T034).
 - [ ] [MANUAL] Every page was checked at 360 px and from 992 px in both languages, and a native speaker read the Arabic (T035).
 - [X] The screenshots and the GIF exist (T019, T037; 2027-01-01).
