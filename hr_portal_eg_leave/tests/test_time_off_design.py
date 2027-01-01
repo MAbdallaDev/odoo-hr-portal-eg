@@ -147,3 +147,12 @@ class TestTimeOffDesign(HpeTimeOffPageMixin, HpeLeaveHttpCommon):
         ):
             with self.subTest(rule=rule):
                 self.assertNotRegex(source, rule)
+
+    def test_narrow_select_has_room_for_its_text(self):
+        """Two time fields in a row at 360 px: "Choose a time" needs 102 px, had 97."""
+        with file_open("hr_portal_eg_leave/static/src/scss/hpe_time_off.scss") as file:
+            phone = file.read().split("@media (max-width: 767.98px)")[1]
+        self.assertRegex(
+            phone.split("@media")[0],
+            r"\.col-6 > \.form-select \{\s*padding-inline-end: 1\.75rem;",
+        )

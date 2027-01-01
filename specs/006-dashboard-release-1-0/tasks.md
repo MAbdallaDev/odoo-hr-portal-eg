@@ -528,8 +528,8 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   covered); `make demo DEMO_DB=hrp_final_demo` clean; `make demo-test` 37; `make reinstall-check` OK; `DRY_RUN=1 make release-apps` lists
   `LICENSE`, `README.md` and the four addon folders, "nothing pushed"; `git ls-remote origin refs/heads/19.0 'refs/tags/v*'` prints nothing.
   `make test-ci` and `make demo-ci`: NOT RUN here, Docker was off. CI of the pull request ran both on ae78845: `test` 1503 tests, 0 failed;
-  `demo` passed; `coverage` 99 %; `pre-commit` passed. The commits after it change only this file and
-  the READMEs: more of the same pictures, of the computer and of the HR screens, which the maintainer missed there.
+  `demo` passed; `coverage` 99 %; `pre-commit` passed. The commits after it change documents, the
+  READMEs (pictures of the computer and of the HR screens) and two style rules, each with its test (T035).
   First run, before specs 018 and 019: 2026-12-25, addon code of b1370ec, 1016 tests (451 security, 8 release), 0 failed.
 - [X] T032 [US4] [STRONG] Dry run of the store branch: read `scripts/release_apps.sh` line by line; `DRY_RUN=1 make release-apps` lists exactly the
   three addon folders, `LICENSE` and `README.md`, and prints "nothing pushed"; `git ls-remote origin` is the same before and after. Never run
@@ -561,7 +561,10 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   English and Arabic, 60 in all. Measured: no sideways scroll, nothing outside the page, no broken picture, right to left in Arabic, two cards per row on
   the phone and three from 992 px, three tiles per row, buttons, fields and links at least 44 px high on our pages (the avatar on `/my` is Odoo's, 26 px), no
   English word of ours in Arabic. The pictures at 360 px and six pages at 1280 px were looked at, and the Arabic was read: the forms of days and hours are right.
-  Seen and left, both only looks: "Choose a time" loses its last letter at 360 px in English, and the last day of the week touches the line above "Total".
+  Seen and fixed the same day, on the maintainer's word: "Choose a time" lost its last letter at 360 px in English (101 px of text in 97, now 105), and the
+  last day of the week touched the line above "Total" (now 8 px, like the other days). Tests first, both failed without the rule:
+  `TestTimeOffDesign.test_narrow_select_has_room_for_its_text`, `TestAttendanceAssets.test_last_day_keeps_its_space`. Measured and seen in English and
+  Arabic at 360 and 1280 px, and dark in English at 360 px. The whole run after it: see the pull request.
   NOT DONE: a reading of every Arabic text by a native speaker for this task.
 - [ ] T036 [US4] [MANUAL] After the review and the merge into `main`, only on the author's written request: create the annotated tag `v1.0.0`
   on the release commit, and decide on publication. `CHANGELOG.md` has the date since the pull request of T037 (2027-01-01): when that pull request is
@@ -664,8 +667,8 @@ A number written in more than one place. Change it only after its grep; fix ever
 | Number | Value | Command | Date |
 |---|---|---|---|
 | Before this spec: tests of all addons / `hpe_security` | 929 / 445 | `specs/005-time-off/tasks.md` | 2026-12-24 |
-| Tests of all addons / `hpe_security` / `hpe_release` | 1503 / 603 / 14 (2026-12-25: 1016 / 451 / 8) | T031 | 2027-01-01 |
-| Tests alone: core / attendance / leave; `make demo-test` | 643 / 378 / 458; 37 | T031 | 2027-01-01 |
+| Tests of all addons / `hpe_security` / `hpe_release` | 1503 / 603 / 14 (2026-12-25: 1016 / 451 / 8); T035 adds two tests | T031 | 2027-01-01 |
+| Tests alone: core / attendance / leave; `make demo-test` | 643 / 378 / 458; 37; T035 adds one to attendance and one to leave | T031 | 2027-01-01 |
 | Queries of `GET /my/ess`, 1 and 25 attendances and requests | 27 / 27 (warm request) | T007 | 2026-12-24 |
 | Entries of `ar.po`: core / attendance / leave | 118 / 78 / 106 | T013, T014, T015 (`make i18n`) | 2026-12-25 |
 | Coverage: core / attendance / leave / total | 99 % / 99 % / 99 % / 99 % | T031 | 2027-01-01 |

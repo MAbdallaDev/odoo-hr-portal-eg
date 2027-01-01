@@ -126,6 +126,11 @@
       font-size: 1rem;
     }
 
+    // Two fields in a row: the text runs up to the arrow, or its last letter is cut at 360 px.
+    .col-6 > .form-select {
+      padding-inline-end: 1.75rem;
+    }
+
     .o_hpe_actions .btn,
     .o_hpe_confirm .btn {
       inline-size: 100%;
