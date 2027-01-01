@@ -127,6 +127,12 @@ On the portal
             :width: 230
             :alt: The form of an authorization with the hours left this month
 
+The request of the employee, as the manager or HR sees it in Time Off:
+
+.. image:: static/description/screenshot_approval.png
+   :width: 700
+   :alt: A time off request with the buttons Approve and Refuse
+
 - The dashboard shows two cards: the balance of the annual leave type (no card
   when no type is chosen) and the number of requests that wait for approval.
 

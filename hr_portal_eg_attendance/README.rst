@@ -43,6 +43,12 @@ marked "Off-site check-out", because a day can end at a customer: Attendances > 
             :width: 230
             :alt: The attendance page in Arabic after a check-in
 
+The attendance in Odoo, with the location and the distance of the check-in and the check-out:
+
+.. image:: static/description/screenshot_attendance_hr.png
+   :width: 700
+   :alt: An attendance with the location, the distance and the accuracy
+
 When a check-in is possible:
 
 - One check-in and one check-out a day, in the timezone of the employee. The

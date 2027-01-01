@@ -527,7 +527,8 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   covered); `make demo DEMO_DB=hrp_final_demo` clean; `make demo-test` 37; `make reinstall-check` OK; `DRY_RUN=1 make release-apps` lists
   `LICENSE`, `README.md` and the four addon folders, "nothing pushed"; `git ls-remote origin refs/heads/19.0 'refs/tags/v*'` prints nothing.
   `make test-ci` and `make demo-ci`: NOT RUN here, Docker was off. CI of the pull request ran both on ae78845: `test` 1503 tests, 0 failed;
-  `demo` passed; `coverage` 99 %; `pre-commit` passed. The commit after it changes only this file.
+  `demo` passed; `coverage` 99 %; `pre-commit` passed. The commits after it change only this file and
+  the READMEs: more of the same pictures, of the computer and of the HR screens, which the maintainer missed there.
   First run, before specs 018 and 019: 2026-12-25, addon code of b1370ec, 1016 tests (451 security, 8 release), 0 failed.
 - [X] T032 [US4] [STRONG] Dry run of the store branch: read `scripts/release_apps.sh` line by line; `DRY_RUN=1 make release-apps` lists exactly the
   three addon folders, `LICENSE` and `README.md`, and prints "nothing pushed"; `git ls-remote origin` is the same before and after. Never run
