@@ -502,6 +502,7 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   because check-in is closed on a Friday. Two requests, two check-ins and one check-out were made as Mona and Youssef for the pictures.
   32 PNG files, 20 of them different (720 or 1200 wide, 41 to 113 KB), and one GIF (540 x 1200, 14.2 s, 410 KB) in two addons. Every picture was looked at:
   only demo names, the demo points of the work locations, no photo.
+  The pictures were made on e802301; `main` after it (af0d3b5) changed only tests and documents.
 - [X] T037 [US4] After T019: put the pictures in the four `README.rst` (`.. image::` with a path under `static/description/`) and `index.html`
   files and in `README.md`, and add to `TestReleaseFiles`: `test_at_least_two_screenshots`, `test_screenshot_width` (at most 1200),
   `test_checkin_gif` (exists, under 3 MB, 10 to 15 s), `test_page_images_exist` (every `src` and `.. image::` points to a file; only png,
