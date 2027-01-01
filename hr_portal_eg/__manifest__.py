@@ -1,7 +1,7 @@
 {
     "name": "ESS HR Portal: Core",
     "summary": "Employee self-service portal for Odoo Community",
-    "version": "19.0.1.0.1",
+    "version": "19.0.1.0.2",
     "category": "Human Resources",
     "license": "LGPL-3",
     "author": "Mostafa Abdallah",
