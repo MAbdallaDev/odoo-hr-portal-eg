@@ -127,6 +127,13 @@ The project was written with [Spec Kit](https://github.com/github/spec-kit): fir
 specification, then small tasks, each with its test. Rules for AI coding agents are in
 [AGENTS.md](AGENTS.md).
 
+## Support and author
+
+Questions and problems: [GitHub Issues](https://github.com/MAbdallaDev/odoo-hr-portal-eg/issues).
+
+Made by **Mostafa Abdallah**, Odoo developer: [LinkedIn](https://www.linkedin.com/in/mostafa-abdallah0) ·
+[portfolio](https://mostafa-abdallah.vercel.app/) · [GitHub](https://github.com/MAbdallaDev).
+
 ## License
 
 [LGPL-3](LICENSE). Author: Mostafa Abdallah.

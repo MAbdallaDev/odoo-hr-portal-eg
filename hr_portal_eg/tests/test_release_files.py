@@ -13,7 +13,7 @@ ADDONS = ("hr_portal_eg", "hr_portal_eg_attendance", "hr_portal_eg_leave", SUITE
 # The addons whose store page shows the check-in in motion
 WITH_GIF = ("hr_portal_eg_attendance", SUITE)
 PAGE = "static/description/index.html"
-VERSION = "19.0.1.0.1"
+VERSION = "19.0.1.0.2"
 # The Enterprise modules that AGENTS.md §3 names
 ENTERPRISE = {"approvals", "hr_payroll", "documents", "sign", "helpdesk", "web_studio"}
 # FR-020: word for word in the README and on the store page
@@ -125,6 +125,20 @@ class TestReleaseFiles(TransactionCase):
                 self.assertTrue(properties(page))
                 self.assertEqual(properties(page) - properties(cleaned), set())
                 self.assertNotRegex(page, r"[\" ;]color:\s*(#fff|white)")
+
+    def test_links_are_readable_as_text(self):
+        """The store turns a link to another site into text: it must say the address."""
+        for folder in self.folders:
+            page = (folder / PAGE).read_text(encoding="utf-8")
+            links = re.findall(
+                r'<a\b[^>]*?\bhref="(https?://[^"]+)"[^>]*>(.*?)</a>', page
+            )
+            self.assertTrue(links, f"{folder.name} shows no address")
+            self.assertEqual(len(links), page.count("<a "), "a link was not read")
+            for address, text in links:
+                with self.subTest(addon=folder.name, address=address):
+                    short = re.sub(r"^https?://(www\.)?", "", address).rstrip("/")
+                    self.assertEqual(text, short)
 
     def test_icon_and_cover(self):
         for folder in self.folders:

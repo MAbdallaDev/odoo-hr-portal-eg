@@ -1,7 +1,7 @@
 {
     "name": "Employee Self-Service (ESS) HR Portal",
     "summary": "Attendance, time off, contract and profile for employees on the portal",
-    "version": "19.0.1.0.1",
+    "version": "19.0.1.0.2",
     "category": "Human Resources",
     "license": "LGPL-3",
     "author": "Mostafa Abdallah",
