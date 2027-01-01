@@ -359,6 +359,7 @@ Odoo allows one open attendance per employee (`_check_validity`, `hr_attendance.
   | 5 hours of January still pending on 1 February | 3 | 3 | 3 |
   | 3 hours on 1 February, approved in January | 8 | 8 (3 too many) | 8 |
 
+- **A change of the hours per day** (Ramadan, a longer shift) made the quota wrong in Odoo; since 1.0.1 every step of the accrual uses the first day of the allocation (G-L1-152).
 - **Two limits of Odoo**, recorded as G-L1-146: only approved time is refilled, so HR answers requests before the month ends; and a leave on the 1st, approved before, is refilled at once.
 
 ### D29: What is left in a month (C-33)

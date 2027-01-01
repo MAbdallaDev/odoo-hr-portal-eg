@@ -553,3 +553,33 @@ at `G-L1-101` so they never collide with `L1.md`.
 - Default chosen in the docs: A.
 - Blocking: no.
 - Resolve when: HR reports approvals that nobody wanted.
+
+## G-L1-152: The monthly quota was wrong after a change of the hours per day
+- Spec: 018 (005)
+- Context: Odoo stores a balance in hours as days. In `hr.leave.allocation._process_accrual_plans` it adds hours, and shows them, with the hours per day of the first day of the
+  allocation, but divides the cap and the used hours by those of the day of the accrual. With another schedule on that day the quota of 8 hours was wrong (measured with our window
+  "Change Working Hours" on 2027-01-01; the same code in the Odoo builds of 2026-11-12, 2026-12-02 and 2027-01-01):
+
+  | Hours per day | Left in the next months before | Now |
+  |---|---|---|
+  | always 8 | 8 | 8 |
+  | 8, then 24 (the demo schedule "every day, any time") | 2.67 | 8 |
+  | 8, then 6 in Ramadan, then 8 | 10.67 in the month that begins in Ramadan, then 8 | 8 |
+  | 6 on the first day of the allocation, then 8 | 6 | 8 |
+  | 8, then 12 | 5.33 | 8 |
+  | 24 hours used in four months, then 24 / then 6 in Ramadan | 0 / 16 | 8 / 8 |
+
+- Options: A) every step of the accrual uses the hours per day of the first day, for balances in hours with an accrual plan only; B) tell HR to start a new allocation at each change of the
+  schedule; C) a limit engine of our own (against FR-024 of spec 005).
+- Default chosen in the docs: A.
+- Blocking: no.
+- Status: resolved (2027-01-01)
+- Decision: A, in `hr_portal_eg_leave/models/hr_leave_allocation.py`, without a new `sudo()`. Before each accrual the hours that are stored also win over the days, because the lines of a
+  schedule can be edited. Tests: `TestAuthorizationSchedule`. Balances in days and allocations without a plan stay as in Odoo.
+- Limits: a balance that was wrong before is right on the next 1st, except when more hours were used than its wrong total: HR then sets the hours of the allocation to the used hours plus one
+  month (`test_wrong_balance_after_many_used_hours`). An allocation that starts inside a month gets only a part of the hours for that month, as in Odoo.
+- Limit of the window "Change Working Hours", also in 1.0.0: with another schedule on a version Odoo writes the days of every approved allocation in hours again (`hr_holidays/models/hr_version.py:127-134`),
+  and `hr_holidays_attendance`, which Odoo installs by itself beside Time Off and Attendances, refuses this write for a user who is no Officer of Time Off, also under `sudo()`
+  (`hr_holidays_attendance/models/hr_leave_allocation.py:47-51`). So an HR manager without that right cannot give such an employee the hours of Ramadan: the window names the employee and changes
+  nothing for them. Measured on 2027-01-01: refused with a last day in the Odoo builds of 2026-11-12 and 2026-12-02, and without a last day too in the newest one; with the right everybody is
+  changed. Default: both README files ask for the right. Resolve when: HR managers without it have to use the window; that needs a decision, because the change then goes past Odoo's check.

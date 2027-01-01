@@ -179,3 +179,4 @@ and its row below.
 | G-L1-149 | A later record of HR blocks the check-out of the same day | 018 | default in use |
 | G-L1-150 | When hours cannot show that a check-out was forgotten | 018 | default in use |
 | G-L1-151 | Where HR sees that a request covers worked time | 019 (005) | default in use |
+| G-L1-152 | The monthly quota was wrong after a change of the hours per day | 018 (005) | resolved 2027-01-01 |

@@ -566,13 +566,15 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   `TestTimeOffDesign.test_narrow_select_has_room_for_its_text`, `TestAttendanceAssets.test_last_day_keeps_its_space`. Measured and seen in English and
   Arabic at 360 and 1280 px, and dark in English at 360 px. The whole run after it: see the pull request.
   NOT DONE: a reading of every Arabic text by a native speaker for this task.
-- [ ] T036 [US4] [MANUAL] After the review and the merge into `main`, only on the author's written request: create the annotated tag `v1.0.0`
+- [X] T036 [US4] [MANUAL] After the review and the merge into `main`, only on the author's written request: create the annotated tag `v1.0.0`
   on the release commit, and decide on publication. `CHANGELOG.md` has the date since the pull request of T037 (2027-01-01): when that pull request is
   merged on another day, correct the date in it before the merge. Push, `make release-apps` and "Scan" in the
   Apps dashboard are three separate approvals.
   Test: `git tag -l v1.0.0`
   Covers: FR-021 (tag), FR-023.
-  Evidence: _(maintainer: date, result)_
+  Evidence: 2027-01-01, on the maintainer's request. `git tag -l v1.0.0` -> `v1.0.0`; it is an annotated tag ("Release 1.0.0") and
+  `git rev-parse v1.0.0^{commit}` -> `f9aed33`, the merge of pull request 12 into `main`. `git ls-remote origin` shows the same tag and the store branch
+  `19.0` (`02be15b`). The date in `CHANGELOG.md` is the day of the merge.
 
 ## Dependencies and order
 
@@ -691,4 +693,4 @@ A number written in more than one place. Change it only after its grep; fix ever
 - [X] [MANUAL] Every page was checked at 360 px and from 992 px in both languages (T035; run by the agent). The reading by a native speaker was closed by
   decision of the maintainer.
 - [X] The screenshots and the GIF exist (T019, T037; 2027-01-01).
-- [ ] [MANUAL] The tag `v1.0.0` exists on `main` (T036).
+- [X] [MANUAL] The tag `v1.0.0` exists on `main` (T036; 2027-01-01, `f9aed33`).

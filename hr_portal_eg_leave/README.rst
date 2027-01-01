@@ -84,6 +84,9 @@ accrual period": Odoo then carries unused hours over (11 hours, then 19, in a te
 with 5 hours taken). Use only a monthly plan: the portal calls the number "this
 month".
 
+The hours of a month stay the same when the working hours per day change, for
+example in Ramadan or with a longer shift.
+
 Answer the requests before the month ends. Odoo gives back only time that was
 approved: a request that is still pending on the first day of a month also takes
 its hours from the new month.
@@ -111,6 +114,12 @@ What happens to the time off of these days:
   and says why. (Odoo alone stops with an error here.)
 
 The employee needs a contract start date: without one, Odoo does not move half days.
+
+Whoever changes the hours also needs the right "Officer" of the Time Off app when
+employees have an approved allocation in hours, for example the monthly balance of
+authorizations. Without it Odoo refuses these employees, as soon as Time Off and
+Attendances are both installed. The window then names them, and they keep their old
+schedule.
 
 On the portal
 =============

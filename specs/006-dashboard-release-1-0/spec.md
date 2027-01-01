@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-09
 
-**Status**: Built; tag left
+**Status**: Built; released on 2027-01-01 (tag `v1.0.0`)
 
 **Input**: User description: "Release 1.0 of odoo-hr-portal-eg, last spec: summary cards on
 the Employee Self-Service dashboard (attendance today, annual leave balance, pending time off),
