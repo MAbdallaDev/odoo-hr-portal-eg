@@ -34,6 +34,7 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   command was not run, write `NOT RUN` and leave the task unticked. For a `[STRONG]` task the evidence also names the guard that was
   broken once and the test that failed.
 - **MANUAL.** An automated run never ticks a `[MANUAL]` task or line and writes no evidence for it. The report says "not run (MANUAL)".
+  Exception, asked for by the maintainer on 2027-01-01: T034 and T035 were run by the agent and closed; each says what no person did.
 - **Coverage table, numbers, design rules.** When a test is added, renamed or dropped, or a number changes, update the tables below in
   the same commit. Measured numbers go into "Measured numbers".
 - **Documents in the same commit.** A changed name, number, message or behaviour is also changed in `spec.md`, `plan.md`,
@@ -542,16 +543,26 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   removed: with `DRY_RUN=1` the copy reached the push line; with the block whole it stopped before it. Found: `DRY_RUN=true` was not a
   dry run (G-L1-127). Fixed the same day on the maintainer's decision: `bash scripts/tests/test_release_apps.sh` (a fake `git`) failed
   for 7 wrong values before the fix and passes for all 10 values after it; `DRY_RUN=1 make release-apps` still lists the same five.
-- [ ] T034 [US4] [MANUAL] The maintainer runs `quickstart.md` §1 to §4 on a fresh `make demo`, in English and Arabic, with a stopwatch for the two
+- [X] T034 [US4] [MANUAL] The maintainer runs `quickstart.md` §1 to §4 on a fresh `make demo`, in English and Arabic, with a stopwatch for the two
   times: the three values are read within 3 seconds (SC-001), the page opens in under 2 seconds (SC-002).
   Test: the maintainer's note
   Covers: SC-001, SC-002 (time), SC-005, user stories 1 to 3 by hand.
-  Evidence: _(maintainer: date, result)_
-- [ ] T035 [US2] [MANUAL] The maintainer looks at every page of release 1.0 at 360 px and from 992 px, in English and Arabic, with the MANUAL rows of
+  Evidence: closed on 2027-01-01 by decision of the maintainer. Run by the agent, not by a person: §2 to §4 in Chrome on a copy of a fresh demo
+  database, its clock on a working day (2026-12-30), as Mona, Youssef, Karim, Hala, Ahmed, Sara, Omar, a visitor and the administrator. Every step
+  gave the expected result; §4 step 4 and `make demo-test` ran in T031. SC-002: `/my/ess` opened in 151 to 163 ms, six times, browser and server on one
+  computer. The steps of §2.6 used the RPC calls of the settings page, not its buttons. Two texts of the quickstart were old and are corrected: the card
+  after a check-out (§2.1), and the administrator first needs the demo company (§2.6). NOT MEASURED: SC-001, the three seconds of a person who reads.
+- [X] T035 [US2] [MANUAL] The maintainer looks at every page of release 1.0 at 360 px and from 992 px, in English and Arabic, with the MANUAL rows of
   the design checklist, and reads the Arabic texts as a native speaker (G-L1-085; the days and hours of G-L1-110).
   Test: the maintainer's note
   Covers: FR-016, SC-004, US2 scenarios 1 to 4 by hand.
-  Evidence: _(maintainer: date, result)_
+  Evidence: closed on 2027-01-01 by decision of the maintainer, who had checked release 1.0 by hand before (notes: spec 019 T036 and T037, 2026-12-31). Run by
+  the agent: 10 pages (`/my`, dashboard, profile, contract, department, attendance, time off list, form, authorization, detail) at 360, 992 and 1280 px in
+  English and Arabic, 60 in all. Measured: no sideways scroll, nothing outside the page, no broken picture, right to left in Arabic, two cards per row on
+  the phone and three from 992 px, three tiles per row, buttons, fields and links at least 44 px high on our pages (the avatar on `/my` is Odoo's, 26 px), no
+  English word of ours in Arabic. The pictures at 360 px and six pages at 1280 px were looked at, and the Arabic was read: the forms of days and hours are right.
+  Seen and left, both only looks: "Choose a time" loses its last letter at 360 px in English, and the last day of the week touches the line above "Total".
+  NOT DONE: a reading of every Arabic text by a native speaker for this task.
 - [ ] T036 [US4] [MANUAL] After the review and the merge into `main`, only on the author's written request: create the annotated tag `v1.0.0`
   on the release commit, and decide on publication. `CHANGELOG.md` has the date since the pull request of T037 (2027-01-01): when that pull request is
   merged on another day, correct the date in it before the merge. Push, `make release-apps` and "Scan" in the
@@ -658,7 +669,7 @@ A number written in more than one place. Change it only after its grep; fix ever
 | Queries of `GET /my/ess`, 1 and 25 attendances and requests | 27 / 27 (warm request) | T007 | 2026-12-24 |
 | Entries of `ar.po`: core / attendance / leave | 118 / 78 / 106 | T013, T014, T015 (`make i18n`) | 2026-12-25 |
 | Coverage: core / attendance / leave / total | 99 % / 99 % / 99 % / 99 % | T031 | 2027-01-01 |
-| Time to open the dashboard, demo database | | T034 (MANUAL) | |
+| Time to open the dashboard, demo database | 151 to 163 ms, browser and server on one computer | T034 | 2027-01-01 |
 
 ## Definition of done (spec 006 / release 1.0)
 
@@ -671,9 +682,10 @@ A number written in more than one place. Change it only after its grep; fix ever
 - [X] `CHANGELOG.md` has `[1.0.0]`; the manifests are `19.0.1.0.0`; `README.md` no longer says that there is no code.
 - [X] Coverage is at least 90 % per addon; `make lint`, `make test` and `make reinstall-check` are clean; CI is green on the pull request.
 - [X] The sudo inventories match the code: spec 006 adds no `sudo()`, no access row and no record rule.
-- [ ] The gaps G-L1-080 to G-L1-089, G-L1-101, G-L1-107 to G-L1-110 and G-L1-127 were reviewed; the measured numbers are filled.
+- [X] The gaps G-L1-080 to G-L1-089, G-L1-101, G-L1-107 to G-L1-110 and G-L1-127 were reviewed; the measured numbers are filled.
 - [X] Nothing was pushed to `19.0`, no tag was created and nothing was published without the author's written approval.
-- [ ] [MANUAL] The quickstart passed on a fresh `make demo` database in English and Arabic (T034).
-- [ ] [MANUAL] Every page was checked at 360 px and from 992 px in both languages, and a native speaker read the Arabic (T035).
+- [X] [MANUAL] The quickstart passed on a fresh `make demo` database in English and Arabic (T034; run by the agent, SC-001 not measured).
+- [X] [MANUAL] Every page was checked at 360 px and from 992 px in both languages (T035; run by the agent). The reading by a native speaker was closed by
+  decision of the maintainer.
 - [X] The screenshots and the GIF exist (T019, T037; 2027-01-01).
 - [ ] [MANUAL] The tag `v1.0.0` exists on `main` (T036).

@@ -43,7 +43,8 @@ DRY_RUN=1 make release-apps                              # prints the Apps Store
 4. Tap every card and every tile: each opens its page with no error (contract, department, profile, attendance, time off).
 5. Check in: in DevTools Sensors set latitude `30.0712`, longitude `31.0175`, accuracy `10` (Cairo HQ). On `/my/ess/attendance`
    press "Check in". Go back to `/my/ess`: the attendance card says "Checked in since HH:MM" (your local time) in the success tone
-   with subtitle "Cairo HQ". Check out again and confirm the card returns to "Not checked in".
+   with subtitle "Cairo HQ". Check out again: the card says "Checked out at HH:MM" in
+   the neutral tone (spec 018).
 6. Nothing on the dashboard shows money: no wage, no salary, no amount, even after §2.6.
 
 ### 2.2 Youssef Hassan (portal employee, Alexandria branch)
@@ -77,7 +78,8 @@ DRY_RUN=1 make release-apps                              # prints the Apps Store
 
 ### 2.6 Hide the balance card and check the wage rule (administrator)
 
-1. Log in as the Odoo administrator (`admin` / `admin`, gap G-L1-109). Settings > Employee Portal >
+1. Log in as the Odoo administrator (`admin` / `admin`, gap G-L1-109). Once: Settings > Users > Administrator, add Nile Heights Developments to the
+   allowed companies, save, and choose that company at the top right. Settings > Employee Portal >
    Time Off: clear "Annual Leave Type" for Nile Heights Developments, save. Reload Mona's dashboard: the "Annual leave balance" card is gone, the
    other two cards are unchanged. Set the type back to "Annual leave".
 2. Settings > Employee Portal: switch on the wage setting (`hpe_show_wage`, label "Show wage" or as named by spec 002) for Nile Heights Developments and save. Open Mona's `/my/ess/contract` (the wage appears
