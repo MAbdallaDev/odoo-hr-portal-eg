@@ -4,11 +4,11 @@
 Usage, from the repository root after `make setup`:
     venv/bin/python scripts/make_addon_images.py
 
-The icon of the core addon was made by hand and is never written here; the covers show
-the icon of their addon. Run it again after a changed title and commit the images.
+The icon of the core addon was made by hand, and so were the icon and the cover of the
+app (`hr_portal_eg_suite`): they are never written here. The covers show the icon of
+their addon. Run it again after a changed title and commit the images.
 """
 
-import shutil
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -21,20 +21,16 @@ SCALE = 8  # draw large, then shrink: smooth edges
 FONTS = Path("odoo-src/odoo/addons/web/static/fonts/lato")
 
 COVERS = {
-    "hr_portal_eg_suite": (
-        ["Employee Self-Service", "(ESS) HR Portal – Egypt"],
-        "Attendance, time off, contract and profile",
-    ),
     "hr_portal_eg": (
-        ["ESS HR Portal – Egypt:", "Core"],
+        ["ESS HR Portal:", "Core"],
         "Profile, contract and dashboard for employees",
     ),
     "hr_portal_eg_attendance": (
-        ["ESS HR Portal – Egypt:", "Attendance"],
+        ["ESS HR Portal:", "Attendance"],
         "Check-in and check-out near the work location",
     ),
     "hr_portal_eg_leave": (
-        ["ESS HR Portal – Egypt:", "Time Off"],
+        ["ESS HR Portal:", "Time Off"],
         "Balances and time off requests from the phone",
     ),
 }
@@ -124,11 +120,6 @@ def make_cover(path, icon, titles, subtitle):
 def main():
     make_demo_logo(DEMO_LOGO)
     folder = "{}/static/description/{}"
-    # The app has the icon of its core.
-    shutil.copyfile(
-        folder.format("hr_portal_eg", "icon.png"),
-        folder.format("hr_portal_eg_suite", "icon.png"),
-    )
     make_icon(folder.format("hr_portal_eg_attendance", "icon.png"), draw_pin)
     make_icon(folder.format("hr_portal_eg_leave", "icon.png"), draw_calendar)
     for addon, (titles, subtitle) in COVERS.items():

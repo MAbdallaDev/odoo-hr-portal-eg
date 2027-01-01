@@ -610,7 +610,7 @@ Names without a class in a row belong to the class before them. "exists" = alrea
 | FR-018 stable ids | T018 | `TestDemoData.test_xml_ids_stable` (exists) |
 | FR-019 README, page, icon, pictures | T021 to T028, T019, T037 | `TestReleaseFiles.*` |
 | FR-020 honest about location | T023, T026, T028 | `TestReleaseFiles.test_attendance_docs_are_honest` |
-| FR-021 changelog, version, tag | T028, T029, T036 | `TestReleaseFiles.test_manifest`, `test_changelog_has_1_0_0`; the tag is MANUAL T036 |
+| FR-021 changelog, version, tag | T028, T029, T036 | `TestReleaseFiles.test_manifest`, `test_changelog_has_the_version`; the tag is MANUAL T036 |
 | FR-022 coverage, CI, reinstall | T020, T030, T031 | `make coverage ADDON=<addon>`, `make reinstall-check`, CI (commands, not test methods) |
 | FR-023 no publication without approval | T031, T032, T036 | `git ls-remote` and `DRY_RUN=1 make release-apps` (a rule for people: no test method can prove it) |
 | FR-024 hooks and page closed | T003 | `TestDashboardSecurity.*`, `TestPortalShellSecurity.test_anonymous_redirected_to_login`, `test_customer_redirected_with_notice`, `test_mid_session_revoke`, `test_dashboard_isolation` (exist) |

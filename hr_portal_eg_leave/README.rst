@@ -1,6 +1,6 @@
-===============================
-ESS HR Portal – Egypt: Time Off
-===============================
+=======================
+ESS HR Portal: Time Off
+=======================
 
 Employees see their balances and request time off from the employee portal.
 Managers and HR approve in Odoo's Time Off app, as before.

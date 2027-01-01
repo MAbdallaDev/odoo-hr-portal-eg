@@ -1,7 +1,7 @@
 {
-    "name": "ESS HR Portal – Egypt: Time Off",
+    "name": "ESS HR Portal: Time Off",
     "summary": "Time off requests from the employee portal",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "category": "Human Resources",
     "license": "LGPL-3",
     "author": "Mostafa Abdallah",

@@ -856,7 +856,7 @@ Names without a class in a row belong to the class before them. "exists" = alrea
 | FR-020 hook rule | T022 | `TestDashboardFailures.test_result_that_is_not_a_list`, `test_not_a_list_is_logged_without_content`, `test_database_error_is_not_swallowed` (exists) |
 | FR-021 card without a location | T023 | `TestStatusCardAndTile.test_card_without_allowed_location`, `test_card_with_extra_location_only`, `test_checked_in_does_not_read_allowed_locations` |
 | FR-022 quickstarts | T024 | a document: `grep` in T024 |
-| FR-023 catalogs, changelog | T025, T027 | `TestTranslations.*` in the three addons, `TestReleaseFiles.test_changelog_has_1_0_0` (exist) |
+| FR-023 catalogs, changelog | T025, T027 | `TestTranslations.*` in the three addons, `TestReleaseFiles.test_changelog_has_the_version` (exist) |
 | FR-024 entries of other addons | T033 | `TestHeaderMenu.test_entry_of_another_addon_stays` |
 | FR-025 name without access | T032 | `TestHeaderValues.test_name_without_access_in_arabic`, `test_name_of_the_session_company_only` |
 | FR-026 company line | T035 | `TestPortalShell.test_company_in_its_own_line` |

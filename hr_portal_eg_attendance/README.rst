@@ -1,6 +1,6 @@
-=================================
-ESS HR Portal – Egypt: Attendance
-=================================
+=========================
+ESS HR Portal: Attendance
+=========================
 
 Geofenced check-in and check-out from the employee portal.
 
