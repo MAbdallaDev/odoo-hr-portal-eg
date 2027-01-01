@@ -1,6 +1,6 @@
-===========================
-ESS HR Portal – Egypt: Core
-===========================
+===================
+ESS HR Portal: Core
+===================
 
 Employees with a portal user (no internal user needed) open ``/my/ess`` and
 see their own HR data, on a phone or a computer, in English or Arabic.
@@ -86,7 +86,8 @@ Change the working hours of many employees
 ==========================================
 
 For example for Ramadan. It needs the right "Administrator" of the Employees app, and
-*Portal Officer* to see the menu.
+*Portal Officer* to see the menu. With balances in hours also "Officer" of the Time Off
+app: see the README of ``hr_portal_eg_leave``.
 
 1. In Employees > Configuration > Working Schedules, open the schedule in use and
    choose "Duplicate" in the actions menu. Give the copy a name and change its hours.

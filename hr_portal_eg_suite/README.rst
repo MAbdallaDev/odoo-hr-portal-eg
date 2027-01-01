@@ -1,6 +1,6 @@
-=============================================
-Employee Self-Service (ESS) HR Portal – Egypt
-=============================================
+=====================================
+Employee Self-Service (ESS) HR Portal
+=====================================
 
 The whole employee portal as one app: the dashboard, profile and contract
 pages, geofenced attendance, and time off, in English and Arabic.
