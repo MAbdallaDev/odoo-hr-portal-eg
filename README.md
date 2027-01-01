@@ -20,6 +20,14 @@ English or Arabic, in light or dark mode. Managers and HR keep working in the no
 - **For HR**: grant and revoke the portal access, set the place and radius of the work locations, and change the
   working hours of many employees at once, for example for Ramadan.
 
+<p align="center">
+  <img src="hr_portal_eg_suite/static/description/checkin.gif" width="190" alt="A check-in on the phone">
+  <img src="hr_portal_eg_suite/static/description/screenshot_checkin_rejected.png" width="190" alt="A refused check-in with its reason">
+  <img src="hr_portal_eg_suite/static/description/screenshot_time_off.png" width="190" alt="Balances and requests">
+  <img src="hr_portal_eg_suite/static/description/screenshot_dashboard_ar.png" width="190" alt="The dashboard in Arabic">
+  <img src="hr_portal_eg_suite/static/description/screenshot_dashboard_dark.png" width="190" alt="The dashboard in dark mode">
+</p>
+
 | Addon | What it does |
 |---|---|
 | [`hr_portal_eg_suite`](hr_portal_eg_suite/README.rst) | **The app.** Install this one: it brings the three addons below. |

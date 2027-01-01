@@ -37,7 +37,7 @@ missing: do not build from it yet.
 | 003 | [003-profile-contract](../specs/003-profile-contract/) | 1.0 | `hr_portal_eg` | built |
 | 004 | [004-geofenced-attendance](../specs/004-geofenced-attendance/) | 1.0 | `hr_portal_eg_attendance` | built |
 | 005 | [005-time-off](../specs/005-time-off/) | 1.0 | `hr_portal_eg_leave` | built |
-| 006 | [006-dashboard-release-1-0](../specs/006-dashboard-release-1-0/) | 1.0 | all | built; pictures and tag left |
+| 006 | [006-dashboard-release-1-0](../specs/006-dashboard-release-1-0/) | 1.0 | all | built; tag left |
 | 018 | [018-first-use-changes](../specs/018-first-use-changes/) | 1.0 | all | built |
 | 019 | [019-dark-mode](../specs/019-dark-mode/) | 1.0 | all | built |
 | 007 | [007-my-requests-center](../specs/007-my-requests-center/) | 2.0 | `hr_portal_eg` + source addons | complete |

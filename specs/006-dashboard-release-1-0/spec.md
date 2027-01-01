@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-09
 
-**Status**: Built; pictures and tag left
+**Status**: Built; tag left
 
 **Input**: User description: "Release 1.0 of odoo-hr-portal-eg, last spec: summary cards on
 the Employee Self-Service dashboard (attendance today, annual leave balance, pending time off),
@@ -205,7 +205,7 @@ CHANGELOG and the tag.
 **Release**
 
 - **FR-019**: Each addon MUST have a README, an Apps Store description page, an icon and at least
-  two screenshots; the attendance addon page MUST include a check-in GIF.
+  two screenshots; the page of the attendance addon and of the app `hr_portal_eg_suite` MUST include a check-in GIF.
 - **FR-020**: Documentation MUST state that browser location can be faked and that check-in needs
   HTTPS or localhost.
 - **FR-021**: The release MUST have a CHANGELOG entry for 1.0.0 and a git tag `v1.0.0` on the
@@ -268,8 +268,8 @@ CHANGELOG and the tag.
   ids (gap G-L1-087).
 - Arabic means `ar_001` (Odoo's "Arabic"), whose catalog file is `ar.po`; Modern Standard Arabic on
   screens.
-- Screenshots and the GIF are taken from the demo database in English and Arabic; the author
-  records the GIF (a tool choice is not part of the code).
+- Screenshots and the GIF are taken from the demo database in English and Arabic; the agent makes
+  them with a headless browser (G-L1-086; the tool is not part of the code).
 - The Odoo Apps Store publication is a decision of the author; this spec prepares the files only.
 
 ## Out of Scope

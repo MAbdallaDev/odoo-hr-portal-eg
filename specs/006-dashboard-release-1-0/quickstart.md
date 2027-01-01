@@ -137,14 +137,14 @@ Tick each item and paste the command output or file name.
 - [ ] `make demo` clean; `make demo-test` green; this quickstart §2-§4 done on a fresh demo database.
 - [ ] `make reinstall-check` prints `check_reinstall: OK` (install, uninstall and install again, three clean logs).
 - [ ] `make test-ci` green.
-- [ ] Each of the three addons has `README.rst`, `static/description/index.html`, `icon.png` (128 x 128), `cover.png` and at least two
-      screenshots; the attendance addon also has `checkin.gif`; its README and page say that location can be faked and that check-in
+- [ ] Each of the four addons has `README.rst`, `static/description/index.html`, `icon.png` (128 x 128), `cover.png` and at least two
+      screenshots; the attendance addon and the app also have `checkin.gif`; the README and page of attendance say that location can be faked and that check-in
       needs HTTPS or localhost.
 - [ ] `ar.po` and the `.pot` exist for each addon and contain no empty translation; the glossary check test is green.
 - [ ] Manifests are `19.0.1.0.0`, license `LGPL-3`, author "Mostafa Abdallah", no Enterprise dependency.
-- [ ] `CHANGELOG.md` contains the heading `## [1.0.0]` and an empty `## [Unreleased]` above it.
+- [ ] `CHANGELOG.md` contains the heading `## [1.0.0]` with the day of the merge and an empty `## [Unreleased]` above it.
 - [ ] After the merge and on the author's request (T036): `git tag -l v1.0.0` lists the local tag; it has not been pushed.
-- [ ] `DRY_RUN=1 make release-apps` lists exactly the three addon folders plus `LICENSE` and `README.md`.
+- [ ] `DRY_RUN=1 make release-apps` lists exactly the four addon folders plus `LICENSE` and `README.md`.
 - [ ] The author approved publishing on the Odoo Apps Store in writing; without that approval `make release-apps` (without
       `DRY_RUN=1`) and `git push` of the tag are NOT run (FR-023).
 - [ ] The gaps G-L1-080 to G-L1-089 and G-L1-101 to G-L1-110 were reviewed and are still accurate.

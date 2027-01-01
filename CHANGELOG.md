@@ -6,7 +6,7 @@ numbering: `19.0.x.y.z` in the manifest, tagged `vx.y.z` in git.
 
 ## [Unreleased]
 
-## [1.0.0] - not released yet
+## [1.0.0] - 2027-01-01
 
 The first release: the addons `hr_portal_eg`, `hr_portal_eg_attendance`, `hr_portal_eg_leave` and `hr_portal_eg_suite`
 (manifest version `19.0.1.0.0`).
@@ -111,7 +111,7 @@ The first release: the addons `hr_portal_eg`, `hr_portal_eg_attendance`, `hr_por
  ; a portal employee cannot be the manager of another employee; a shared type with the country
   of another company is not offered.
 - Arabic translation of the three addons, the browser messages included; pages run from right to left in Arabic.
-- Release files of each addon: `README.rst`, store page, icon and cover.
+- Release files of each addon: `README.rst`, store page, icon, cover and pictures of the demo data; a moving picture of a check-in.
 - `make demo` loads Arabic after the installation, so that the translated names of departments, jobs and contract types are loaded too.
 - `make coverage ADDON=<addon>` reports and checks only that addon; `make demo-test` tests the demo data, `make i18n`
   exports the translation catalogs, `make reinstall-check` installs, uninstalls and installs the addons again.

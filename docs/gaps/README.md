@@ -119,7 +119,7 @@ and its row below.
 | G-L1-083 | Attendance card subtitle | 006 | decided 2026-12-24 |
 | G-L1-084 | Pending requests card ownership after 007 | 006 | default in use |
 | G-L1-085 | Arabic review and `i18n export` file names | 006 | default in use |
-| G-L1-086 | Screenshot and GIF tooling | 006 | default in use |
+| G-L1-086 | Screenshot and GIF tooling | 006 | decided 2027-01-01 |
 | G-L1-087 | Version of the first release and upgrade safety | 006 | default in use |
 | G-L1-089 | Performance budget of the dashboard | 006 | decided 2026-12-24 |
 | G-L1-090 | `hr_homeworking` adds seven self-writable weekday location fields | 002 | decided 2026-12-19 |

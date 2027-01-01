@@ -98,8 +98,8 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   20. For T029 onwards (found in T020 to T028): `AGENTS.md` §5 already has `make reinstall-check`; `README.md` still needs it, with
       `make demo-test` and `make i18n`. The profile page is read-only: do not write that employees change their data. Read a text about
       a page against its controller before you publish it.
-  21. T037: the store pages have no picture yet; put each one after "How it works". `test_readme_and_index` limits the page to 15 KB
-      (now about 2.5 KB) and forbids any `src` with `http` or `//`.
+  21. T037: the store pages had no picture until 2027-01-01. `test_readme_and_index` limits the page to 15 KB
+      (the largest has 7.3 KB) and forbids any `src` with `http` or `//`.
   22. T031: the three addons in parallel take 4.5 minutes for all tests: `make test TEST_TAGS=/<addon> CHECK_ARGS=<addon>
       TEST_DB=hrp_test006_<n> TEST_LOG=odoo-test006_<n>.log ARGS=--http-port=803<n>`. Use an own `DEMO_DB`, such as `hrp_demo006`, for
       `make demo`: `hrp_demo` is for trying by hand. `make coverage` writes one `.coverage` file in the repository root: two
@@ -450,8 +450,8 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   and the Docker run of CI hold only the addons, so CI does not prove it). Then `CHANGELOG.md`: rename `[Unreleased]` to `## [1.0.0] - <date>` with an empty `## [Unreleased]` above it; add the three cards,
   the failure isolation, the Arabic texts and the release files; read every line once against the code. `README.md`: it still says
   "documentation and specifications only, no code yet", in English and in the Arabic summary: replace the status, link the three READMEs,
-  correct "Planned commands" and the `addons/` row. `docs/README.md`: "Where work stands". The author corrects the date in T036 if the tag is
-  made on another day.
+  correct "Planned commands" and the `addons/` row. `docs/README.md`: "Where work stands". The date is corrected (T036) if the merge
+  is on another day.
   Test: `TestReleaseFiles.test_changelog_has_1_0_0`
   Covers: FR-021.
   Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestReleaseFiles` -> before the change 1 error of 7 tests
@@ -486,22 +486,33 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   row of the geofence defaults and the cover size in `data-model.md` were corrected. (5) A script compared every test name of the
   coverage and design tables with the classes: none is missing. (6) Status set. (7) 7 terms added to the glossary; `docs/conventions.md` §9 names
   `-l ar`. (8) `make i18n` in a separate clone: only the two date headers of the 6 files change. `git diff --stat`: 12 documents. No code.
-- [ ] T019 [US4] [MANUAL] Screenshots and the check-in GIF, by the maintainer (G-L1-086), on a fresh `make demo`, 360 x 800, in the folder
-  `static/description/` of each addon. Core: `screenshot_dashboard.png`, `screenshot_profile.png`, `screenshot_contract.png`,
-  `screenshot_grant_access.png`, `screenshot_dashboard_ar.png`, `screenshot_profile_ar.png`. Attendance: `screenshot_checkin.png`,
-  `screenshot_checkin_rejected.png`, `screenshot_geofence_form.png`, `screenshot_checkin_ar.png`, `checkin.gif` (under 3 MB, 10 to 15 s). Leave:
-  `screenshot_time_off.png`, `screenshot_time_off_form.png`, `screenshot_time_off_ar.png`. PNG width at most 1200. Demo personas only, no
+- [X] T019 [US4] Screenshots and the check-in GIF, made by the agent (G-L1-086, decided by the maintainer), on a fresh `make demo`, in
+  `static/description/` of each of the four addons. Phone pictures: 360 x 800 points, 720 x 1600 pixels. The list was written before the new
+  design and the addon `hr_portal_eg_suite`; this one is current. Core: `screenshot_dashboard.png`, `screenshot_profile.png`,
+  `screenshot_contract.png`, `screenshot_dashboard_dark.png`, `screenshot_dashboard_ar.png`, `screenshot_profile_ar.png`,
+  `screenshot_grant_access.png`. Attendance: `checkin.gif` (under 3 MB, 10 to 15 s), `screenshot_checkin.png`,
+  `screenshot_checkin_rejected.png`, `screenshot_checkout.png`, `screenshot_checkin_ar.png`, `screenshot_geofence_form.png`,
+  `screenshot_attendance_hr.png`. Leave: `screenshot_time_off.png`, `screenshot_time_off_form.png`, `screenshot_authorization.png`,
+  `screenshot_time_off_ar.png`, `screenshot_approval.png`. Suite, the only addon that the store lists as an app: `checkin.gif`, the best of
+  the pictures above, `screenshot_dashboard_desktop.png` and `screenshot_attendances.png`. PNG width at most 1200. Demo personas only, no
   real data.
   Test: T037
   Covers: FR-019 (part).
-  Evidence: _(maintainer: date, result)_
-- [ ] T037 [US4] After T019: put the pictures in the three `README.rst` (`.. image::` with a path under `static/description/`) and `index.html`
+  Evidence: 2027-01-01, headless Chrome on a fresh `make demo DEMO_DB=hrp_pics` (clean log) whose clock stood on Wednesday 2026-12-30,
+  because check-in is closed on a Friday. Two requests, two check-ins and one check-out were made as Mona and Youssef for the pictures.
+  32 PNG files, 20 of them different (720 or 1200 wide, 41 to 113 KB), and one GIF (540 x 1200, 14.2 s, 410 KB) in two addons. Every picture was looked at:
+  only demo names, the demo points of the work locations, no photo.
+- [X] T037 [US4] After T019: put the pictures in the four `README.rst` (`.. image::` with a path under `static/description/`) and `index.html`
   files and in `README.md`, and add to `TestReleaseFiles`: `test_at_least_two_screenshots`, `test_screenshot_width` (at most 1200),
-  `test_checkin_gif` (exists, under 3 MB), `test_page_images_exist` (every `src` and `.. image::` points to a file). Until T019 is done this
-  task waits and the report says so.
+  `test_checkin_gif` (exists, under 3 MB, 10 to 15 s), `test_page_images_exist` (every `src` and `.. image::` points to a file; only png,
+  gif or jpeg).
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestReleaseFiles`
   Covers: FR-019.
-  Evidence: _(command, result, date)_
+  Evidence: 2027-01-01. Before the pictures: 7 failed of 12 tests (`test_at_least_two_screenshots`, `test_checkin_gif`,
+  `test_page_images_exist`; `test_screenshot_width` had only the covers to measure). With them: 0 failed, 0 error(s) of 12, clean log. The
+  four pages were looked at in Chrome at 1000 and 390 px, and the page of the suite in the Apps menu of Odoo: nothing scrolls sideways, no
+  picture is missing. Found there: a dash and a curly quote are shown wrongly where nobody says that the page is UTF-8, so the pages write
+  `&ndash;` and `&rsquo;`, and `test_readme_and_index` wants ASCII (4 failed before, 0 after). Largest page: 7.3 KB.
 - [ ] T031 [US4] Automated final gate, after T033 and T037; every number goes into "Measured numbers": `make lint`; `make test`;
   `make test TEST_TAGS=hpe_security`; `make test TEST_TAGS=hpe_release CHECK_ARGS=hr_portal_eg_attendance`; each addon alone
   (`make test ADDON=<addon>`); `make coverage`; `make demo`; `make demo-test`; `make reinstall-check`; `make test-ci` and `make demo-ci` when
@@ -538,8 +549,9 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   Test: the maintainer's note
   Covers: FR-016, SC-004, US2 scenarios 1 to 4 by hand.
   Evidence: _(maintainer: date, result)_
-- [ ] T036 [US4] [MANUAL] After the review and the merge into `main`, only on the author's written request: write the date in `CHANGELOG.md` in place of "not released yet", create the
-  annotated tag `v1.0.0` on the release commit, and decide on publication. Push, `make release-apps` and "Scan" in the
+- [ ] T036 [US4] [MANUAL] After the review and the merge into `main`, only on the author's written request: create the annotated tag `v1.0.0`
+  on the release commit, and decide on publication. `CHANGELOG.md` has the date since the pull request of T037 (2027-01-01): when that pull request is
+  merged on another day, correct the date in it before the merge. Push, `make release-apps` and "Scan" in the
   Apps dashboard are three separate approvals.
   Test: `git tag -l v1.0.0`
   Covers: FR-021 (tag), FR-023.
@@ -551,9 +563,9 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
 - T017 after T006 -> T018.
 - T009 -> T012 -> T013 -> T014, T015 (in parallel). All of them after T018: every text is final. T016 any time after T008.
 - T020 after the code. T021 to T027 in parallel, T028 committed after them, T029 after T028, T030 after T029, T033 after T030.
-- T019 (MANUAL) after T018, best after T015 for the Arabic pictures -> T037. T031 after T033 and T037. T032 after T031.
+- T019 after T018, best after T015 for the Arabic pictures -> T037. T031 after T033 and T037. T032 after T031.
 - T034 and T035 (MANUAL) after T015. T036 (MANUAL) is the last: after the review, the fixes and the merge.
-- If the maintainer has not done T019 yet, the pull request can be opened without T037: the report lists T019 and T037 as open.
+- T019 and T037 came after specs 018 and 019, because those changed the pages.
 
 ## Requirement coverage (keep in step with the tests)
 
@@ -659,5 +671,5 @@ A number written in more than one place. Change it only after its grep; fix ever
 - [ ] Nothing was pushed to `19.0`, no tag was created and nothing was published without the author's written approval.
 - [ ] [MANUAL] The quickstart passed on a fresh `make demo` database in English and Arabic (T034).
 - [ ] [MANUAL] Every page was checked at 360 px and from 992 px in both languages, and a native speaker read the Arabic (T035).
-- [ ] [MANUAL] The screenshots and the GIF exist (T019).
+- [X] The screenshots and the GIF exist (T019, T037; 2027-01-01).
 - [ ] [MANUAL] The tag `v1.0.0` exists on `main` (T036).

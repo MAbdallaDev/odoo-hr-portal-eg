@@ -115,6 +115,18 @@ The employee needs a contract start date: without one, Odoo does not move half d
 On the portal
 =============
 
+.. list-table::
+
+   * - .. image:: static/description/screenshot_time_off.png
+            :width: 230
+            :alt: Balances and requests
+     - .. image:: static/description/screenshot_time_off_form.png
+            :width: 230
+            :alt: The request form with the number of days
+     - .. image:: static/description/screenshot_authorization.png
+            :width: 230
+            :alt: The form of an authorization with the hours left this month
+
 - The dashboard shows two cards: the balance of the annual leave type (no card
   when no type is chosen) and the number of requests that wait for approval.
 
