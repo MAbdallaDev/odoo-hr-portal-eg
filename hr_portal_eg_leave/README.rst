@@ -84,6 +84,9 @@ accrual period": Odoo then carries unused hours over (11 hours, then 19, in a te
 with 5 hours taken). Use only a monthly plan: the portal calls the number "this
 month".
 
+The hours of a month stay the same when the working hours per day change, for
+example in Ramadan or with a longer shift.
+
 Answer the requests before the month ends. Odoo gives back only time that was
 approved: a request that is still pending on the first day of a month also takes
 its hours from the new month.

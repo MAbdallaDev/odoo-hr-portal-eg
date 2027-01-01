@@ -19,6 +19,7 @@ from . import test_authorization_messages
 from . import test_authorization_days
 from . import test_new_schedule
 from . import test_authorization_quota
+from . import test_authorization_schedule
 from . import test_attended_days
 from . import test_open_days
 from . import test_past_label

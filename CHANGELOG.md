@@ -8,7 +8,8 @@ numbering: `19.0.x.y.z` in the manifest, tagged `vx.y.z` in git.
 
 ## [1.0.1] - 2027-01-01
 
-Only the names, the pages of the Odoo Apps Store and the documents changed. The four addons have the manifest version `19.0.1.0.1`.
+New names and pages on the Odoo Apps Store, and one correction in the code: the monthly balance of authorizations. The four addons have
+the manifest version `19.0.1.0.1`.
 
 ### Changed
 
@@ -17,6 +18,13 @@ Only the names, the pages of the Odoo Apps Store and the documents changed. The 
 
 ### Fixed
 
+- `hr_portal_eg_leave`: the monthly balance of authorizations stays the same when the working hours per day change. Odoo worked out the cap
+  and the used hours with the schedule of the new month, so 8 hours a month became 10:40 in Ramadan (6 hours a day), 5:20 with a shift of 12
+  hours and 2:40 with a schedule of 24 hours, and the portal accepted or refused requests by that number. The screens of Odoo have the same
+  right number. Only balances in hours with an accrual plan change (G-L1-152).
+- A balance that was wrong before this update is right from the first day of the next month. One case takes longer: the balance was too small,
+  and the employee had already used more hours since the start of the allocation than its total. Then HR opens the allocation and sets its
+  hours to the used hours plus the hours of one month.
 - The title of the store pages was invisible and their pictures had different sizes: the store removes `background` and `flex` from a
   page. The pages now use dark text and columns of Bootstrap, and a test refuses CSS that the store removes.
 - Pictures of the store pages: a login that is an email address, the address of the demo company, a whole column title "Off-site

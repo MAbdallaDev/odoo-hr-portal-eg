@@ -39,6 +39,17 @@ HPE_LAST_HALF_HOUR = 23.5
 class HrEmployee(models.Model):
     _inherit = "hr.employee"
 
+    def _get_hours_per_day(self, date_from):
+        """Use the first day of the allocation during its accrual in hours.
+
+        See hr.leave.allocation._process_accrual_plans.
+        """
+        start = self.env.context.get("hpe_accrual_start")
+        # A client can send a context, but no date object: only our method sets one
+        if isinstance(start, date):
+            date_from = start
+        return super()._get_hours_per_day(date_from)
+
     def _hpe_service_tiles(self):
         tiles = super()._hpe_service_tiles()
         tiles.append(
