@@ -27,6 +27,28 @@ and fresh (at most 120 seconds old). A check-out from another place is accepted 
 marked "Off-site check-out", because a day can end at a customer: Attendances > filter
 "Off-site check-out" finds these days, with the distance to the nearest location.
 
+.. image:: static/description/screenshot_geofence_form.png
+   :width: 700
+   :alt: A work location with its geofence
+
+.. list-table::
+
+   * - .. image:: static/description/checkin.gif
+            :width: 230
+            :alt: A check-in on the phone, from the dashboard and back
+     - .. image:: static/description/screenshot_checkin_rejected.png
+            :width: 230
+            :alt: A refused check-in with its reason
+     - .. image:: static/description/screenshot_checkin_ar.png
+            :width: 230
+            :alt: The attendance page in Arabic after a check-in
+
+The attendance in Odoo, with the location and the distance of the check-in and the check-out:
+
+.. image:: static/description/screenshot_attendance_hr.png
+   :width: 700
+   :alt: An attendance with the location, the distance and the accuracy
+
 When a check-in is possible:
 
 - One check-in and one check-out a day, in the timezone of the employee. The

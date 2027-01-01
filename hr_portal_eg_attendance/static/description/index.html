@@ -1,6 +1,6 @@
 <section style="max-width:960px;margin:0 auto;padding:16px;font-family:Lato,Arial,sans-serif;color:#333;line-height:1.5">
   <div style="background:#714b67;color:#fff;border-radius:12px;padding:32px 24px">
-    <h1 style="font-size:30px;margin:0 0 8px;color:#fff">ESS HR Portal – Egypt: Attendance</h1>
+    <h1 style="font-size:30px;margin:0 0 8px;color:#fff">ESS HR Portal &ndash; Egypt: Attendance</h1>
     <p style="font-size:18px;margin:0">Check in and check out from the phone, near an allowed work location.</p>
   </div>
   <div style="display:flex;flex-wrap:wrap;margin:16px -8px">
@@ -13,10 +13,24 @@
   <h2>How it works</h2>
   <ol>
     <li>HR gives a work location its coordinates and allows it for the employees.</li>
-    <li>The employee opens the attendance page and presses “Check in”.</li>
-    <li>The attendance is stored in Odoo’s own Attendances app.</li>
+    <li>The employee opens the attendance page and presses &ldquo;Check in&rdquo;.</li>
+    <li>The attendance is stored in Odoo&rsquo;s own Attendances app.</li>
     <li>The page shows one week at a time, back to last month, with a line for every working day and a total.</li>
   </ol>
+  <h2>What it looks like</h2>
+  <div style="display:flex;flex-wrap:wrap;margin:16px -8px">
+    <div style="flex:1 1 200px;margin:8px;text-align:center"><img src="checkin.gif" alt="A check-in on the phone, from the dashboard and back" style="width:100%;max-width:250px;height:auto;border:1px solid #ddd;border-radius:16px"><p style="margin:8px 0 0">One press, and the day has started.</p></div>
+    <div style="flex:1 1 200px;margin:8px;text-align:center"><img src="screenshot_checkin_rejected.png" alt="A refused check-in with its reason" style="width:100%;max-width:250px;height:auto;border:1px solid #ddd;border-radius:16px"><p style="margin:8px 0 0">Too far from the office: refused, with the distance.</p></div>
+    <div style="flex:1 1 200px;margin:8px;text-align:center"><img src="screenshot_checkin.png" alt="The attendance page with one line for each day of the week" style="width:100%;max-width:250px;height:auto;border:1px solid #ddd;border-radius:16px"><p style="margin:8px 0 0">The week, day by day.</p></div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;margin:16px -8px">
+    <div style="flex:1 1 200px;margin:8px;text-align:center"><img src="screenshot_checkout.png" alt="The question before the check-out" style="width:100%;max-width:250px;height:auto;border:1px solid #ddd;border-radius:16px"><p style="margin:8px 0 0">The page asks before the check-out.</p></div>
+    <div style="flex:1 1 200px;margin:8px;text-align:center"><img src="screenshot_checkin_ar.png" alt="The attendance page in Arabic after a check-in" style="width:100%;max-width:250px;height:auto;border:1px solid #ddd;border-radius:16px"><p style="margin:8px 0 0">The same page in Arabic.</p></div>
+  </div>
+  <p style="margin:16px 0 8px">Each work location has a centre, a radius and a maximum accuracy.</p>
+  <img src="screenshot_geofence_form.png" alt="A work location with its geofence" style="width:100%;height:auto;border:1px solid #ddd;border-radius:12px">
+  <p style="margin:16px 0 8px">HR sees the work location and the distance. This check-out was made 3.6 km away, so it is marked.</p>
+  <img src="screenshot_attendance_hr.png" alt="An attendance with the location, the distance and the accuracy" style="width:100%;height:auto;border:1px solid #ddd;border-radius:12px">
   <h2>Honest limits</h2>
   <ul>
     <li>Browser location can be faked (developer tools, fake GPS apps): the geofence is a deterrent with an audit trail, not proof of presence.</li>

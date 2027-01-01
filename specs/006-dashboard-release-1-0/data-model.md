@@ -100,11 +100,11 @@ ids. The demo files of the core are `hr_portal_eg/data/hpe_demo_*.xml` (G-L1-020
 | File | Content |
 |---|---|
 | `README.rst` | OCA-style: summary, Installation, Configuration, Usage, Known issues (GPS can be faked, HTTPS), Credits, License; screenshots referenced from `static/description/` |
-| `static/description/index.html` | Apps Store page (self-contained HTML + inline CSS, images from the same folder) |
+| `static/description/index.html` | Apps Store page (self-contained HTML + inline CSS, images from the same folder, ASCII only: `&ndash;`, `&rsquo;`) |
 | `static/description/icon.png` | 128 x 128 PNG |
 | `static/description/cover.png` | 1200 x 630 PNG, listing cover (manifest `images`) |
 | `static/description/screenshot_*.png` | at least two per addon, English; Arabic variants named `*_ar.png` |
-| `static/description/checkin.gif` | attendance addon only (author records it, G-L1-086) |
+| `static/description/checkin.gif` | attendance addon and the app `hr_portal_eg_suite`, 10 to 15 s, under 3 MB (G-L1-086) |
 
 Repository root: `CHANGELOG.md` (Keep a Changelog; section `[1.0.0] - <release date>`), tag `v1.0.0`.
 

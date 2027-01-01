@@ -43,7 +43,8 @@ DRY_RUN=1 make release-apps                              # prints the Apps Store
 4. Tap every card and every tile: each opens its page with no error (contract, department, profile, attendance, time off).
 5. Check in: in DevTools Sensors set latitude `30.0712`, longitude `31.0175`, accuracy `10` (Cairo HQ). On `/my/ess/attendance`
    press "Check in". Go back to `/my/ess`: the attendance card says "Checked in since HH:MM" (your local time) in the success tone
-   with subtitle "Cairo HQ". Check out again and confirm the card returns to "Not checked in".
+   with subtitle "Cairo HQ". Check out again: the card says "Checked out at HH:MM" in
+   the neutral tone (spec 018).
 6. Nothing on the dashboard shows money: no wage, no salary, no amount, even after §2.6.
 
 ### 2.2 Youssef Hassan (portal employee, Alexandria branch)
@@ -77,7 +78,8 @@ DRY_RUN=1 make release-apps                              # prints the Apps Store
 
 ### 2.6 Hide the balance card and check the wage rule (administrator)
 
-1. Log in as the Odoo administrator (`admin` / `admin`, gap G-L1-109). Settings > Employee Portal >
+1. Log in as the Odoo administrator (`admin` / `admin`, gap G-L1-109). Once: Settings > Users > Administrator, add Nile Heights Developments to the
+   allowed companies, save, and choose that company at the top right. Settings > Employee Portal >
    Time Off: clear "Annual Leave Type" for Nile Heights Developments, save. Reload Mona's dashboard: the "Annual leave balance" card is gone, the
    other two cards are unchanged. Set the type back to "Annual leave".
 2. Settings > Employee Portal: switch on the wage setting (`hpe_show_wage`, label "Show wage" or as named by spec 002) for Nile Heights Developments and save. Open Mona's `/my/ess/contract` (the wage appears
@@ -137,14 +139,14 @@ Tick each item and paste the command output or file name.
 - [ ] `make demo` clean; `make demo-test` green; this quickstart §2-§4 done on a fresh demo database.
 - [ ] `make reinstall-check` prints `check_reinstall: OK` (install, uninstall and install again, three clean logs).
 - [ ] `make test-ci` green.
-- [ ] Each of the three addons has `README.rst`, `static/description/index.html`, `icon.png` (128 x 128), `cover.png` and at least two
-      screenshots; the attendance addon also has `checkin.gif`; its README and page say that location can be faked and that check-in
+- [ ] Each of the four addons has `README.rst`, `static/description/index.html`, `icon.png` (128 x 128), `cover.png` and at least two
+      screenshots; the attendance addon and the app also have `checkin.gif`; the README and page of attendance say that location can be faked and that check-in
       needs HTTPS or localhost.
 - [ ] `ar.po` and the `.pot` exist for each addon and contain no empty translation; the glossary check test is green.
 - [ ] Manifests are `19.0.1.0.0`, license `LGPL-3`, author "Mostafa Abdallah", no Enterprise dependency.
-- [ ] `CHANGELOG.md` contains the heading `## [1.0.0]` and an empty `## [Unreleased]` above it.
+- [ ] `CHANGELOG.md` contains the heading `## [1.0.0]` with the day of the merge and an empty `## [Unreleased]` above it.
 - [ ] After the merge and on the author's request (T036): `git tag -l v1.0.0` lists the local tag; it has not been pushed.
-- [ ] `DRY_RUN=1 make release-apps` lists exactly the three addon folders plus `LICENSE` and `README.md`.
+- [ ] `DRY_RUN=1 make release-apps` lists exactly the four addon folders plus `LICENSE` and `README.md`.
 - [ ] The author approved publishing on the Odoo Apps Store in writing; without that approval `make release-apps` (without
       `DRY_RUN=1`) and `git push` of the tag are NOT run (FR-023).
 - [ ] The gaps G-L1-080 to G-L1-089 and G-L1-101 to G-L1-110 were reviewed and are still accurate.

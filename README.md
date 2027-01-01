@@ -20,6 +20,37 @@ English or Arabic, in light or dark mode. Managers and HR keep working in the no
 - **For HR**: grant and revoke the portal access, set the place and radius of the work locations, and change the
   working hours of many employees at once, for example for Ramadan.
 
+### On the phone
+
+<p align="center">
+  <img src="hr_portal_eg_suite/static/description/checkin.gif" width="155" alt="A check-in on the phone">
+  <img src="hr_portal_eg_suite/static/description/screenshot_checkin_rejected.png" width="155" alt="A refused check-in with its reason">
+  <img src="hr_portal_eg_suite/static/description/screenshot_time_off.png" width="155" alt="Balances and requests">
+  <img src="hr_portal_eg_suite/static/description/screenshot_dashboard_ar.png" width="155" alt="The dashboard in Arabic">
+  <img src="hr_portal_eg_suite/static/description/screenshot_dashboard_dark.png" width="155" alt="The dashboard in dark mode">
+</p>
+
+### On a computer
+
+<p align="center">
+  <img src="hr_portal_eg_suite/static/description/screenshot_dashboard_desktop.png" width="720" alt="The dashboard on a computer">
+</p>
+
+### For HR, in the Odoo apps
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><b>Employees</b>: grant the portal access on the employee form.<br><img src="hr_portal_eg_suite/static/description/screenshot_grant_access.png" alt="The window Grant Portal Access on the employee form"></td>
+    <td width="50%" valign="top"><b>Work Locations</b>: the place, the radius and the accuracy.<br><img src="hr_portal_eg_suite/static/description/screenshot_geofence_form.png" alt="A work location with its geofence"></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><b>Attendances</b>: every check-in; a check-out from another place is marked.<br><img src="hr_portal_eg_suite/static/description/screenshot_attendances.png" alt="The list of attendances with the column Off-site check-out"></td>
+    <td width="50%" valign="top"><b>Time Off</b>: approve or refuse the request of an employee.<br><img src="hr_portal_eg_suite/static/description/screenshot_approval.png" alt="A time off request with the buttons Approve and Refuse"></td>
+  </tr>
+</table>
+
+### The addons
+
 | Addon | What it does |
 |---|---|
 | [`hr_portal_eg_suite`](hr_portal_eg_suite/README.rst) | **The app.** Install this one: it brings the three addons below. |

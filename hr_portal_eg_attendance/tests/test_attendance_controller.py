@@ -537,3 +537,11 @@ class TestAttendanceAssets(HpeAttendanceHttpCommon):
         self.assertTrue(css)
         with file_open(self.SCSS) as source:
             self.assertIn("o_hpe_week_total", source.read())
+
+    def test_last_day_keeps_its_space(self):
+        """The line of the total follows the last day, so that row keeps its space."""
+        css = "".join(part.raw.decode() for part in self._bundle().css())
+        self.assertRegex(
+            css,
+            r"\.o_hpe_week \.o_hpe_day:last-child\s*\{\s*padding-block-end:\s*0?\.5rem",
+        )

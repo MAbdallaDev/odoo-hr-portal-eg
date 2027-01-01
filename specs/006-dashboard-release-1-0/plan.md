@@ -130,8 +130,8 @@ docs/translation-glossary.md                 (exists; terms added only through t
 |---|---|
 | `rtlcss` missing on a machine (G-GEN-012 is resolved here: installed): Arabic pages lack their style sheet | `make rtlcss`; the catalog tests read the files only; the look is checked by hand (T035) |
 | Another addon's contributor breaks the chain | D4 isolation; test patches a contributor to raise |
-| The screenshots come late: a test for them would keep the branch red | the tests of the pictures come with T037, after T019 (MANUAL) |
-| Screenshots/GIF need a browser tool | G-L1-086; T019 has the list, the author records |
+| The screenshots come late: a test for them would keep the branch red | the tests of the pictures come with T037, after T019 |
+| Screenshots/GIF need a browser tool | G-L1-086; T019 has the list, the agent makes them with headless Chrome |
 | Apps Store text promises GPS proof | README/index lines are fixed in T023 and T026; a test checks that the attendance README and index.html contain the words "can be faked" and "HTTPS" |
 
 ## Dependencies on other specs

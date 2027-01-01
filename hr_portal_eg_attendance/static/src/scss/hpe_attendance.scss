@@ -111,6 +111,11 @@
     padding-block-start: 0.75rem;
   }
 
+  // A list drops the space under its last row, but here the line of the total follows.
+  .o_hpe_week .o_hpe_day:last-child {
+    padding-block-end: 0.5rem;
+  }
+
   .o_hpe_week .o_hpe_week_total {
     border-block-start: 1px solid var(--border-color-translucent);
   }

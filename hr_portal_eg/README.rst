@@ -17,6 +17,18 @@ employees and these pages:
 ``hr_portal_eg_leave`` adds time off. The dashboard shows only the cards and
 tiles of the installed addons.
 
+.. list-table::
+
+   * - .. image:: static/description/screenshot_dashboard.png
+            :width: 230
+            :alt: The dashboard with cards and tiles
+     - .. image:: static/description/screenshot_contract.png
+            :width: 230
+            :alt: The contract page with the button Download PDF
+     - .. image:: static/description/screenshot_dashboard_ar.png
+            :width: 230
+            :alt: The dashboard in Arabic
+
 Install
 =======
 
@@ -53,6 +65,10 @@ Odoo saves settings only for its own administrator (*Role / Administrator*):
 Access: press *Grant Portal Access* on the employee form, and *Revoke Portal
 Access* to end it. A revoked employee loses the pages at the next click.
 Employees > Employee Portal > Portal Access lists who has access and who needs attention.
+
+.. image:: static/description/screenshot_grant_access.png
+   :width: 700
+   :alt: The window Grant Portal Access on the employee form
 
 Arabic: add it to the database first, in Settings > Languages > Add Languages. The
 portal offers the choice of language only when two languages are active.

@@ -34,6 +34,7 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   command was not run, write `NOT RUN` and leave the task unticked. For a `[STRONG]` task the evidence also names the guard that was
   broken once and the test that failed.
 - **MANUAL.** An automated run never ticks a `[MANUAL]` task or line and writes no evidence for it. The report says "not run (MANUAL)".
+  Exception, asked for by the maintainer on 2027-01-01: T034 and T035 were run by the agent and closed; each says what no person did.
 - **Coverage table, numbers, design rules.** When a test is added, renamed or dropped, or a number changes, update the tables below in
   the same commit. Measured numbers go into "Measured numbers".
 - **Documents in the same commit.** A changed name, number, message or behaviour is also changed in `spec.md`, `plan.md`,
@@ -98,8 +99,8 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   20. For T029 onwards (found in T020 to T028): `AGENTS.md` §5 already has `make reinstall-check`; `README.md` still needs it, with
       `make demo-test` and `make i18n`. The profile page is read-only: do not write that employees change their data. Read a text about
       a page against its controller before you publish it.
-  21. T037: the store pages have no picture yet; put each one after "How it works". `test_readme_and_index` limits the page to 15 KB
-      (now about 2.5 KB) and forbids any `src` with `http` or `//`.
+  21. T037: the store pages had no picture until 2027-01-01. `test_readme_and_index` limits the page to 15 KB
+      (the largest has 7.3 KB) and forbids any `src` with `http` or `//`.
   22. T031: the three addons in parallel take 4.5 minutes for all tests: `make test TEST_TAGS=/<addon> CHECK_ARGS=<addon>
       TEST_DB=hrp_test006_<n> TEST_LOG=odoo-test006_<n>.log ARGS=--http-port=803<n>`. Use an own `DEMO_DB`, such as `hrp_demo006`, for
       `make demo`: `hrp_demo` is for trying by hand. `make coverage` writes one `.coverage` file in the repository root: two
@@ -450,8 +451,8 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   and the Docker run of CI hold only the addons, so CI does not prove it). Then `CHANGELOG.md`: rename `[Unreleased]` to `## [1.0.0] - <date>` with an empty `## [Unreleased]` above it; add the three cards,
   the failure isolation, the Arabic texts and the release files; read every line once against the code. `README.md`: it still says
   "documentation and specifications only, no code yet", in English and in the Arabic summary: replace the status, link the three READMEs,
-  correct "Planned commands" and the `addons/` row. `docs/README.md`: "Where work stands". The author corrects the date in T036 if the tag is
-  made on another day.
+  correct "Planned commands" and the `addons/` row. `docs/README.md`: "Where work stands". The date is corrected (T036) if the merge
+  is on another day.
   Test: `TestReleaseFiles.test_changelog_has_1_0_0`
   Covers: FR-021.
   Evidence: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestReleaseFiles` -> before the change 1 error of 7 tests
@@ -486,60 +487,88 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
   row of the geofence defaults and the cover size in `data-model.md` were corrected. (5) A script compared every test name of the
   coverage and design tables with the classes: none is missing. (6) Status set. (7) 7 terms added to the glossary; `docs/conventions.md` §9 names
   `-l ar`. (8) `make i18n` in a separate clone: only the two date headers of the 6 files change. `git diff --stat`: 12 documents. No code.
-- [ ] T019 [US4] [MANUAL] Screenshots and the check-in GIF, by the maintainer (G-L1-086), on a fresh `make demo`, 360 x 800, in the folder
-  `static/description/` of each addon. Core: `screenshot_dashboard.png`, `screenshot_profile.png`, `screenshot_contract.png`,
-  `screenshot_grant_access.png`, `screenshot_dashboard_ar.png`, `screenshot_profile_ar.png`. Attendance: `screenshot_checkin.png`,
-  `screenshot_checkin_rejected.png`, `screenshot_geofence_form.png`, `screenshot_checkin_ar.png`, `checkin.gif` (under 3 MB, 10 to 15 s). Leave:
-  `screenshot_time_off.png`, `screenshot_time_off_form.png`, `screenshot_time_off_ar.png`. PNG width at most 1200. Demo personas only, no
+- [X] T019 [US4] Screenshots and the check-in GIF, made by the agent (G-L1-086, decided by the maintainer), on a fresh `make demo`, in
+  `static/description/` of each of the four addons. Phone pictures: 360 x 800 points, 720 x 1600 pixels. The list was written before the new
+  design and the addon `hr_portal_eg_suite`; this one is current. Core: `screenshot_dashboard.png`, `screenshot_profile.png`,
+  `screenshot_contract.png`, `screenshot_dashboard_dark.png`, `screenshot_dashboard_ar.png`, `screenshot_profile_ar.png`,
+  `screenshot_grant_access.png`. Attendance: `checkin.gif` (under 3 MB, 10 to 15 s), `screenshot_checkin.png`,
+  `screenshot_checkin_rejected.png`, `screenshot_checkout.png`, `screenshot_checkin_ar.png`, `screenshot_geofence_form.png`,
+  `screenshot_attendance_hr.png`. Leave: `screenshot_time_off.png`, `screenshot_time_off_form.png`, `screenshot_authorization.png`,
+  `screenshot_time_off_ar.png`, `screenshot_approval.png`. Suite, the only addon that the store lists as an app: `checkin.gif`, the best of
+  the pictures above, `screenshot_dashboard_desktop.png` and `screenshot_attendances.png`. PNG width at most 1200. Demo personas only, no
   real data.
   Test: T037
   Covers: FR-019 (part).
-  Evidence: _(maintainer: date, result)_
-- [ ] T037 [US4] After T019: put the pictures in the three `README.rst` (`.. image::` with a path under `static/description/`) and `index.html`
+  Evidence: 2027-01-01, headless Chrome on a fresh `make demo DEMO_DB=hrp_pics` (clean log) whose clock stood on Wednesday 2026-12-30,
+  because check-in is closed on a Friday. Two requests, two check-ins and one check-out were made as Mona and Youssef for the pictures.
+  32 PNG files, 20 of them different (720 or 1200 wide, 41 to 113 KB), and one GIF (540 x 1200, 14.2 s, 410 KB) in two addons. Every picture was looked at:
+  only demo names, the demo points of the work locations, no photo.
+  The pictures were made on e802301; `main` after it (af0d3b5) changed only tests and documents.
+- [X] T037 [US4] After T019: put the pictures in the four `README.rst` (`.. image::` with a path under `static/description/`) and `index.html`
   files and in `README.md`, and add to `TestReleaseFiles`: `test_at_least_two_screenshots`, `test_screenshot_width` (at most 1200),
-  `test_checkin_gif` (exists, under 3 MB), `test_page_images_exist` (every `src` and `.. image::` points to a file). Until T019 is done this
-  task waits and the report says so.
+  `test_checkin_gif` (exists, under 3 MB, 10 to 15 s), `test_page_images_exist` (every `src` and `.. image::` points to a file; only png,
+  gif or jpeg).
   Test: `make test ADDON=hr_portal_eg TEST_TAGS=/hr_portal_eg:TestReleaseFiles`
   Covers: FR-019.
-  Evidence: _(command, result, date)_
-- [ ] T031 [US4] Automated final gate, after T033 and T037; every number goes into "Measured numbers": `make lint`; `make test`;
+  Evidence: 2027-01-01. Before the pictures: 7 failed of 12 tests (`test_at_least_two_screenshots`, `test_checkin_gif`,
+  `test_page_images_exist`; `test_screenshot_width` had only the covers to measure). With them: 0 failed, 0 error(s) of 12, clean log. The
+  four pages were looked at in Chrome at 1000 and 390 px, and the page of the suite in the Apps menu of Odoo: nothing scrolls sideways, no
+  picture is missing. Found there: a dash and a curly quote are shown wrongly where nobody says that the page is UTF-8, so the pages write
+  `&ndash;` and `&rsquo;`, and `test_readme_and_index` wants ASCII (4 failed before, 0 after). Largest page: 7.3 KB.
+- [X] T031 [US4] Automated final gate, after T033 and T037; every number goes into "Measured numbers": `make lint`; `make test`;
   `make test TEST_TAGS=hpe_security`; `make test TEST_TAGS=hpe_release CHECK_ARGS=hr_portal_eg_attendance`; each addon alone
   (`make test ADDON=<addon>`); `make coverage`; `make demo`; `make demo-test`; `make reinstall-check`; `make test-ci` and `make demo-ci` when
   Docker is running, otherwise `NOT RUN` here and the CI result of the pull request. Nothing was published:
   `git ls-remote origin refs/heads/19.0 'refs/tags/v*'` prints nothing. No new code.
   Test: the commands above
   Covers: FR-022, FR-023, SC-006, SC-007, the automated lines of the Definition of done.
-  Evidence: NOT COMPLETE, waits for T037 (pictures of T019). First run on 2026-12-25, addon code of b1370ec, every log clean, 0 failed:
-  `make lint` 16 hooks passed; `make test` 1016 tests; `TEST_TAGS=hpe_security` 451; `TEST_TAGS=hpe_release` 8, none skipped; alone: core
-  429, attendance 227, leave 352; `make coverage` 99 % (T030); `make demo` clean (`DEMO_DB=hrp_demo006`); `make demo-test` 24;
-  `make reinstall-check` OK; `make test-ci` 1016; `make demo-ci` 24; `git ls-remote origin refs/heads/19.0 'refs/tags/v*'` prints nothing.
-  **Run again after T037**, on its commit: `make lint`, `make test` (1020 expected: T037 adds 4 tests), `make test ADDON=hr_portal_eg`
-  (433), `make coverage`, `make test-ci`, the `git ls-remote` line and `DRY_RUN=1 make release-apps` (T032). The other commands only
-  if T037 changes more than pictures, `README.rst`, `index.html`, `README.md` and `test_release_files.py`. CI of the pull request: NOT RUN.
+  Evidence: 2027-01-01, on ae78845 (the pictures of T037 with `main` at af0d3b5), 0 failed and a clean log everywhere:
+  `make lint` 16 hooks passed; `make test` 1503 tests; `TEST_TAGS=hpe_security` 603; `TEST_TAGS=hpe_release` 14; alone: core 643,
+  attendance 378, leave 458, `hr_portal_eg_suite` installs cleanly (it has no tests); `make coverage` 1503 tests, 99 % (2697 lines, 14 not
+  covered); `make demo DEMO_DB=hrp_final_demo` clean; `make demo-test` 37; `make reinstall-check` OK; `DRY_RUN=1 make release-apps` lists
+  `LICENSE`, `README.md` and the four addon folders, "nothing pushed"; `git ls-remote origin refs/heads/19.0 'refs/tags/v*'` prints nothing.
+  `make test-ci` and `make demo-ci`: NOT RUN here, Docker was off. CI of the pull request ran both on ae78845: `test` 1503 tests, 0 failed;
+  `demo` passed; `coverage` 99 %; `pre-commit` passed. The commits after it change documents, the
+  READMEs (pictures of the computer and of the HR screens) and two style rules, each with its test (T035).
+  First run, before specs 018 and 019: 2026-12-25, addon code of b1370ec, 1016 tests (451 security, 8 release), 0 failed.
 - [X] T032 [US4] [STRONG] Dry run of the store branch: read `scripts/release_apps.sh` line by line; `DRY_RUN=1 make release-apps` lists exactly the
   three addon folders, `LICENSE` and `README.md`, and prints "nothing pushed"; `git ls-remote origin` is the same before and after. Never run
   `make release-apps` without `DRY_RUN=1`, never push, create no tag: the script writes to the remote, and the tag belongs to T036.
   Test: `DRY_RUN=1 make release-apps`
   Covers: FR-023, US4 scenario 3.
-  Evidence: 2026-12-25, on d17f0d3, before T031, because the dry run needs no picture; run it again after T037. `DRY_RUN=1 make release-apps` lists
+  Evidence: 2026-12-25, on d17f0d3, before T031, because the dry run needs no picture; run again on 2027-01-01 with the four addons (T031). `DRY_RUN=1 make release-apps` lists
   `LICENSE`, `README.md` and the three addon folders, nothing else, and prints "nothing pushed"; the four trees are identical to HEAD.
   `git ls-remote origin` (14 refs) and the local refs are the same before and after; no `19.0`, no tag. The script was read line by
   line. Guard broken once: in a clone without a remote, on a copy whose `git push` only prints, the `exit 0` of the `DRY_RUN` block was
   removed: with `DRY_RUN=1` the copy reached the push line; with the block whole it stopped before it. Found: `DRY_RUN=true` was not a
   dry run (G-L1-127). Fixed the same day on the maintainer's decision: `bash scripts/tests/test_release_apps.sh` (a fake `git`) failed
   for 7 wrong values before the fix and passes for all 10 values after it; `DRY_RUN=1 make release-apps` still lists the same five.
-- [ ] T034 [US4] [MANUAL] The maintainer runs `quickstart.md` §1 to §4 on a fresh `make demo`, in English and Arabic, with a stopwatch for the two
+- [X] T034 [US4] [MANUAL] The maintainer runs `quickstart.md` §1 to §4 on a fresh `make demo`, in English and Arabic, with a stopwatch for the two
   times: the three values are read within 3 seconds (SC-001), the page opens in under 2 seconds (SC-002).
   Test: the maintainer's note
   Covers: SC-001, SC-002 (time), SC-005, user stories 1 to 3 by hand.
-  Evidence: _(maintainer: date, result)_
-- [ ] T035 [US2] [MANUAL] The maintainer looks at every page of release 1.0 at 360 px and from 992 px, in English and Arabic, with the MANUAL rows of
+  Evidence: closed on 2027-01-01 by decision of the maintainer. Run by the agent, not by a person: §2 to §4 in Chrome on a copy of a fresh demo
+  database, its clock on a working day (2026-12-30), as Mona, Youssef, Karim, Hala, Ahmed, Sara, Omar, a visitor and the administrator. Every step
+  gave the expected result; §4 step 4 and `make demo-test` ran in T031. SC-002: `/my/ess` opened in 151 to 163 ms, six times, browser and server on one
+  computer. The steps of §2.6 used the RPC calls of the settings page, not its buttons. Two texts of the quickstart were old and are corrected: the card
+  after a check-out (§2.1), and the administrator first needs the demo company (§2.6). NOT MEASURED: SC-001, the three seconds of a person who reads.
+- [X] T035 [US2] [MANUAL] The maintainer looks at every page of release 1.0 at 360 px and from 992 px, in English and Arabic, with the MANUAL rows of
   the design checklist, and reads the Arabic texts as a native speaker (G-L1-085; the days and hours of G-L1-110).
   Test: the maintainer's note
   Covers: FR-016, SC-004, US2 scenarios 1 to 4 by hand.
-  Evidence: _(maintainer: date, result)_
-- [ ] T036 [US4] [MANUAL] After the review and the merge into `main`, only on the author's written request: write the date in `CHANGELOG.md` in place of "not released yet", create the
-  annotated tag `v1.0.0` on the release commit, and decide on publication. Push, `make release-apps` and "Scan" in the
+  Evidence: closed on 2027-01-01 by decision of the maintainer, who had checked release 1.0 by hand before (notes: spec 019 T036 and T037, 2026-12-31). Run by
+  the agent: 10 pages (`/my`, dashboard, profile, contract, department, attendance, time off list, form, authorization, detail) at 360, 992 and 1280 px in
+  English and Arabic, 60 in all. Measured: no sideways scroll, nothing outside the page, no broken picture, right to left in Arabic, two cards per row on
+  the phone and three from 992 px, three tiles per row, buttons, fields and links at least 44 px high on our pages (the avatar on `/my` is Odoo's, 26 px), no
+  English word of ours in Arabic. The pictures at 360 px and six pages at 1280 px were looked at, and the Arabic was read: the forms of days and hours are right.
+  Seen and fixed the same day, on the maintainer's word: "Choose a time" lost its last letter at 360 px in English (101 px of text in 97, now 105), and the
+  last day of the week touched the line above "Total" (now 8 px, like the other days). Tests first, both failed without the rule:
+  `TestTimeOffDesign.test_narrow_select_has_room_for_its_text`, `TestAttendanceAssets.test_last_day_keeps_its_space`. Measured and seen in English and
+  Arabic at 360 and 1280 px, and dark in English at 360 px. The whole run after it: see the pull request.
+  NOT DONE: a reading of every Arabic text by a native speaker for this task.
+- [ ] T036 [US4] [MANUAL] After the review and the merge into `main`, only on the author's written request: create the annotated tag `v1.0.0`
+  on the release commit, and decide on publication. `CHANGELOG.md` has the date since the pull request of T037 (2027-01-01): when that pull request is
+  merged on another day, correct the date in it before the merge. Push, `make release-apps` and "Scan" in the
   Apps dashboard are three separate approvals.
   Test: `git tag -l v1.0.0`
   Covers: FR-021 (tag), FR-023.
@@ -551,9 +580,9 @@ from `tests/common.py` of the two addons. Tests never use demo data, except the 
 - T017 after T006 -> T018.
 - T009 -> T012 -> T013 -> T014, T015 (in parallel). All of them after T018: every text is final. T016 any time after T008.
 - T020 after the code. T021 to T027 in parallel, T028 committed after them, T029 after T028, T030 after T029, T033 after T030.
-- T019 (MANUAL) after T018, best after T015 for the Arabic pictures -> T037. T031 after T033 and T037. T032 after T031.
+- T019 after T018, best after T015 for the Arabic pictures -> T037. T031 after T033 and T037. T032 after T031.
 - T034 and T035 (MANUAL) after T015. T036 (MANUAL) is the last: after the review, the fixes and the merge.
-- If the maintainer has not done T019 yet, the pull request can be opened without T037: the report lists T019 and T037 as open.
+- T019 and T037 came after specs 018 and 019, because those changed the pages.
 
 ## Requirement coverage (keep in step with the tests)
 
@@ -638,26 +667,28 @@ A number written in more than one place. Change it only after its grep; fix ever
 | Number | Value | Command | Date |
 |---|---|---|---|
 | Before this spec: tests of all addons / `hpe_security` | 929 / 445 | `specs/005-time-off/tasks.md` | 2026-12-24 |
-| Tests of all addons / `hpe_security` / `hpe_release` | 1016 / 451 / 8 (before T037) | T031 | 2026-12-25 |
+| Tests of all addons / `hpe_security` / `hpe_release` | 1503 / 603 / 14 (2026-12-25: 1016 / 451 / 8); T035 adds two tests | T031 | 2027-01-01 |
+| Tests alone: core / attendance / leave; `make demo-test` | 643 / 378 / 458; 37; T035 adds one to attendance and one to leave | T031 | 2027-01-01 |
 | Queries of `GET /my/ess`, 1 and 25 attendances and requests | 27 / 27 (warm request) | T007 | 2026-12-24 |
 | Entries of `ar.po`: core / attendance / leave | 118 / 78 / 106 | T013, T014, T015 (`make i18n`) | 2026-12-25 |
-| Coverage: core / attendance / leave / total | 99 % / 100 % / 100 % / 99 % | T030 | 2026-12-25 |
-| Time to open the dashboard, demo database | | T034 (MANUAL) | |
+| Coverage: core / attendance / leave / total | 99 % / 99 % / 99 % / 99 % | T031 | 2027-01-01 |
+| Time to open the dashboard, demo database | 151 to 163 ms, browser and server on one computer | T034 | 2027-01-01 |
 
 ## Definition of done (spec 006 / release 1.0)
 
-- [ ] Every task above that is not `[MANUAL]` is ticked with evidence and its `Test:` command passed.
-- [ ] `/my/ess` shows 0 to 3 cards and the tiles of the installed addons; no empty section; no card with money; the hooks refuse RPC.
-- [ ] A failing contributor breaks no page (T001, T004, T005); a database error still reaches Odoo.
-- [ ] The Arabic catalogs of the three addons are complete, browser messages included; `TestTranslations` is green.
-- [ ] `make demo` is clean and `make demo-test` is green.
-- [ ] README, `index.html`, icon and cover exist for each addon; the attendance addon says that location can be faked and needs HTTPS or localhost.
-- [ ] `CHANGELOG.md` has `[1.0.0]`; the manifests are `19.0.1.0.0`; `README.md` no longer says that there is no code.
-- [ ] Coverage is at least 90 % per addon; `make lint`, `make test` and `make reinstall-check` are clean; CI is green on the pull request.
-- [ ] The sudo inventories match the code: spec 006 adds no `sudo()`, no access row and no record rule.
-- [ ] The gaps G-L1-080 to G-L1-089, G-L1-101, G-L1-107 to G-L1-110 and G-L1-127 were reviewed; the measured numbers are filled.
-- [ ] Nothing was pushed to `19.0`, no tag was created and nothing was published without the author's written approval.
-- [ ] [MANUAL] The quickstart passed on a fresh `make demo` database in English and Arabic (T034).
-- [ ] [MANUAL] Every page was checked at 360 px and from 992 px in both languages, and a native speaker read the Arabic (T035).
-- [ ] [MANUAL] The screenshots and the GIF exist (T019).
+- [X] Every task above that is not `[MANUAL]` is ticked with evidence and its `Test:` command passed.
+- [X] `/my/ess` shows 0 to 3 cards and the tiles of the installed addons; no empty section; no card with money; the hooks refuse RPC.
+- [X] A failing contributor breaks no page (T001, T004, T005); a database error still reaches Odoo.
+- [X] The Arabic catalogs of the three addons are complete, browser messages included; `TestTranslations` is green.
+- [X] `make demo` is clean and `make demo-test` is green.
+- [X] README, `index.html`, icon and cover exist for each addon; the attendance addon says that location can be faked and needs HTTPS or localhost.
+- [X] `CHANGELOG.md` has `[1.0.0]`; the manifests are `19.0.1.0.0`; `README.md` no longer says that there is no code.
+- [X] Coverage is at least 90 % per addon; `make lint`, `make test` and `make reinstall-check` are clean; CI is green on the pull request.
+- [X] The sudo inventories match the code: spec 006 adds no `sudo()`, no access row and no record rule.
+- [X] The gaps G-L1-080 to G-L1-089, G-L1-101, G-L1-107 to G-L1-110 and G-L1-127 were reviewed; the measured numbers are filled.
+- [X] Nothing was pushed to `19.0`, no tag was created and nothing was published without the author's written approval.
+- [X] [MANUAL] The quickstart passed on a fresh `make demo` database in English and Arabic (T034; run by the agent, SC-001 not measured).
+- [X] [MANUAL] Every page was checked at 360 px and from 992 px in both languages (T035; run by the agent). The reading by a native speaker was closed by
+  decision of the maintainer.
+- [X] The screenshots and the GIF exist (T019, T037; 2027-01-01).
 - [ ] [MANUAL] The tag `v1.0.0` exists on `main` (T036).
