@@ -1,0 +1,489 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Layout of every Employee Self-Service page: breadcrumbs, notice, then the page. -->
+    <template id="portal_hpe_layout" name="ESS Portal Layout">
+        <t t-call="portal.portal_layout">
+            <t t-set="no_breadcrumbs" t-value="True" />
+            <t
+        t-set="html_data"
+        t-value="{'lang': (request.env.lang or 'en_US').replace('_', '-')}"
+      />
+            <div class="o_hpe_page">
+                <t t-call="hr_portal_eg.portal_hpe_breadcrumbs" />
+                <t t-call="hr_portal_eg.portal_hpe_notice" />
+                <t t-out="0" />
+            </div>
+        </t>
+    </template>
+
+    <!-- The way back above a form or a record; "back_url" says where to. -->
+    <template id="portal_hpe_back" name="ESS Back Button">
+        <a
+      t-att-href="back_url"
+      class="o_hpe_round o_hpe_round_back"
+      aria-label="Back"
+    />
+    </template>
+
+    <!-- Our own breadcrumbs: portal.portal_breadcrumbs only knows the page names of the portal itself. -->
+    <template id="portal_hpe_breadcrumbs" name="ESS Portal Breadcrumbs">
+        <ol t-if="hpe_breadcrumbs" class="breadcrumb o_hpe_breadcrumbs px-0 mb-2">
+            <t t-foreach="hpe_breadcrumbs" t-as="crumb">
+                <li
+          t-if="crumb_last or not crumb['url']"
+          class="breadcrumb-item active"
+          aria-current="page"
+        >
+                    <span t-out="crumb['name']" />
+                </li>
+                <li t-else="" class="breadcrumb-item">
+                    <a t-att-href="crumb['url']" t-out="crumb['name']" />
+                </li>
+            </t>
+        </ol>
+    </template>
+
+    <template id="portal_hpe_notice" name="ESS Portal Notice">
+        <div
+      t-if="hpe_notice"
+      t-attf-class="alert alert-{{hpe_notice_tone}} o_hpe_notice"
+      role="alert"
+      t-out="hpe_notice"
+    />
+    </template>
+
+    <template id="portal_hpe_empty_state" name="ESS Portal Empty State">
+        <div class="o_hpe_empty text-center py-5">
+            <i class="fa fa-info-circle fa-2x text-muted mb-3" aria-hidden="true" />
+            <p class="fw-bold mb-1">
+                <t t-if="empty_title" t-out="empty_title" />
+                <t t-else="">Nothing to show yet</t>
+            </p>
+            <p class="text-muted mb-0">
+                <t t-if="empty_message" t-out="empty_message" />
+                <t
+          t-else=""
+        >No services are available for you yet. Please contact HR.</t>
+            </p>
+        </div>
+    </template>
+
+    <template id="portal_hpe_dashboard" name="ESS Portal Dashboard">
+        <t t-call="hr_portal_eg.portal_hpe_layout">
+            <div id="hpe_dashboard">
+                <div class="o_hpe_welcome text-bg-primary mb-3">
+                    <h1 class="o_hpe_welcome_title mb-1">Employee Self-Service</h1>
+                    <p class="o_hpe_welcome_name mb-1">
+                        Welcome, <bdi t-out="header['name']" />
+                    </p>
+                    <p t-if="header['job_title']" class="o_hpe_welcome_job mb-0">
+                        <bdi t-out="header['job_title']" />
+                    </p>
+                </div>
+                <div class="o_hpe_cards row g-2 mb-3" t-if="hpe_cards">
+                    <div class="col-6" t-foreach="hpe_cards" t-as="card">
+                        <a
+              t-att-href="card.get('url') or None"
+              t-attf-class="o_hpe_card o_hpe_card_#{card.get('tone') or 'neutral'}"
+            >
+                            <span
+                class="o_hpe_card_title"
+                t-out="card.get('title') or ''"
+              />
+                            <span class="o_hpe_card_value">
+                                <bdi t-out="card.get('value') or ''" />
+                            </span>
+                            <span
+                t-if="card.get('subtitle')"
+                class="o_hpe_card_subtitle"
+              >
+                                <bdi t-out="card.get('subtitle')" />
+                            </span>
+                        </a>
+                    </div>
+                </div>
+                <div class="o_hpe_tiles row g-2" t-if="hpe_tiles">
+                    <div class="col-4" t-foreach="hpe_tiles" t-as="tile">
+                        <a class="o_hpe_tile" t-att-href="tile['url']">
+                            <i t-attf-class="fa #{tile['icon']}" aria-hidden="true" />
+                            <span t-out="tile['title']" />
+                            <span
+                t-if="tile.get('badge')"
+                class="badge"
+                t-out="tile['badge']"
+              />
+                        </a>
+                    </div>
+                </div>
+                <t t-else="">
+                    <t t-call="hr_portal_eg.portal_hpe_empty_state" />
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_hpe_nav" name="ESS Portal Navigation">
+        <nav
+      t-if="hpe_nav_items"
+      class="o_hpe_nav mb-3"
+      aria-label="Employee Self-Service"
+    >
+            <a
+        t-foreach="hpe_nav_items"
+        t-as="nav_item"
+        t-att-href="nav_item['url']"
+        t-attf-class="o_hpe_nav_link #{'active' if nav_item.get('key') == hpe_page_key else ''}"
+        t-att-aria-current="'page' if nav_item.get('key') == hpe_page_key else None"
+      >
+                <i t-attf-class="fa #{nav_item['icon']}" aria-hidden="true" />
+                <span class="o_hpe_nav_label" t-out="nav_item['title']" />
+            </a>
+        </nav>
+    </template>
+
+    <template
+    id="portal_hpe_layout_nav"
+    name="ESS Portal Navigation in Layout"
+    inherit_id="hr_portal_eg.portal_hpe_layout"
+  >
+        <xpath expr="//t[@t-out='0']" position="before">
+            <t t-if="hpe_page_key != 'dashboard' and hpe_nav_items">
+                <t t-call="hr_portal_eg.portal_hpe_nav" />
+            </t>
+        </xpath>
+    </template>
+
+    <!-- Logo and name of the company, for everyone logged in and on every page. Priority 5: the
+         website addon replaces the native logo, so this template has to come before it. -->
+    <template
+    id="portal_hpe_header_brand"
+    name="ESS Header Brand"
+    inherit_id="portal.frontend_layout"
+    priority="5"
+  >
+        <xpath expr="//div[@id='wrapwrap']/header" position="before">
+            <t
+        t-set="hpe_header"
+        t-value="request.env['hr.employee']._hpe_account_header_values()"
+      />
+            <!-- One button, its menu and the one-line footer (spec 019): portal users, on the
+                 pages Odoo draws. -->
+            <t
+        t-set="hpe_account"
+        t-value="bool(not website and hpe_header['has_brand'] and request.env.user._is_portal())"
+      />
+        </xpath>
+        <xpath expr="//a[hasclass('navbar-brand')]/img" position="before">
+            <t t-if="hpe_header['has_brand']">
+                <img
+          t-if="not res_company.uses_default_logo"
+          class="o_hpe_brand_logo"
+          t-attf-src="/logo.png?company={{res_company.id}}"
+          alt=""
+        />
+                <span
+          t-else=""
+          class="o_hpe_brand_mark"
+          aria-hidden="true"
+          t-out="hpe_header['initials']"
+        />
+                <bdi class="o_hpe_brand_name" t-out="res_company.name" />
+            </t>
+        </xpath>
+        <xpath
+      expr="//a[hasclass('navbar-brand')]/img[not(@class)]"
+      position="attributes"
+    >
+            <attribute name="t-if">not hpe_header['has_brand']</attribute>
+        </xpath>
+    </template>
+
+    <template
+    id="portal_hpe_header_avatar"
+    name="ESS Header Avatar"
+    inherit_id="portal.frontend_layout"
+  >
+        <xpath expr="//t[@t-call='portal.user_dropdown']" position="inside">
+            <!-- Phones hide the name. The photo costs 5 queries: our pages only; an icon elsewhere. -->
+            <t t-set="_avatar" t-value="bool(hpe_page_key)" />
+            <t
+        t-set="_icon"
+        t-value="bool(not hpe_page_key and hpe_header and hpe_header['has_brand'])"
+      />
+            <t t-set="_icon_wrap_class" t-value="'o_hpe_user_icon'" />
+            <t t-set="_user_name" t-value="not hpe_account" />
+            <t t-set="_no_caret" t-value="hpe_account" />
+        </xpath>
+    </template>
+
+    <!-- One menu with three items for a portal employee with access. Everyone else keeps the native
+         menu, which other addons extend; portal users find there the two pages that are no longer
+         cards on /my. This template can be drawn without hpe_header. -->
+    <template
+    id="portal_hpe_user_menu"
+    name="ESS User Menu"
+    inherit_id="portal.user_dropdown"
+    priority="40"
+  >
+        <xpath expr="//a[@data-bs-toggle='dropdown']" position="before">
+            <t t-set="hpe_account_name">My account</t>
+            <t
+        t-set="hpe_languages"
+        t-value="bool(hpe_account and len(frontend_languages) &gt; 1)"
+      />
+        </xpath>
+        <xpath expr="//a[@data-bs-toggle='dropdown']" position="attributes">
+            <attribute
+        name="t-attf-class"
+        add="#{'o_hpe_account' if hpe_account else ''}"
+        separator=" "
+      />
+            <attribute
+        name="t-att-aria-label"
+      >hpe_account_name if hpe_account else None</attribute>
+            <attribute
+        name="t-att-title"
+      >hpe_account_name if hpe_account else None</attribute>
+            <attribute
+        name="t-att-aria-expanded"
+      >'false' if hpe_account else None</attribute>
+            <attribute
+        name="t-att-data-bs-auto-close"
+      >'outside' if hpe_account else None</attribute>
+        </xpath>
+        <xpath expr="//span[@t-if='_user_name']" position="before">
+            <span
+        t-if="_user_name and hpe_header and hpe_header['name']"
+        t-attf-class="#{_user_name_class}"
+      >
+                <bdi t-out="hpe_header['name']" />
+            </span>
+        </xpath>
+        <xpath expr="//span[@t-if='_user_name']" position="attributes">
+            <attribute
+        name="t-if"
+      >_user_name and not (hpe_header and hpe_header['name'])</attribute>
+        </xpath>
+        <xpath expr="//div[@id='o_logout_divider']" position="before">
+            <a
+        groups="!base.group_user"
+        href="/my/addresses"
+        role="menuitem"
+        class="dropdown-item ps-3"
+      >
+                <i
+          class="fa fa-fw fa-map-marker me-1 small text-primary-emphasis"
+          aria-hidden="true"
+        />
+                Addresses
+            </a>
+            <a
+        groups="!base.group_user"
+        href="/my/security"
+        role="menuitem"
+        class="dropdown-item ps-3"
+      >
+                <i
+          class="fa fa-fw fa-lock me-1 small text-primary-emphasis"
+          aria-hidden="true"
+        />
+                Connection &amp; Security
+            </a>
+            <t t-if="hpe_languages">
+                <div class="dropdown-divider" />
+                <t t-call="hr_portal_eg.portal_hpe_menu_language" />
+            </t>
+        </xpath>
+        <xpath expr="//div[@role='menu']" position="after">
+            <div
+        t-if="hpe_header and hpe_header['has_menu']"
+        t-attf-class="dropdown-menu js_usermenu o_hpe_user_menu #{'o_hpe_menu' if hpe_account else ''} #{_dropdown_menu_class}"
+        role="menu"
+      >
+                <!-- So that the person sees which account is open. -->
+                <div
+          t-if="hpe_account and hpe_header['name']"
+          class="o_hpe_menu_identity"
+          role="presentation"
+        >
+                    <bdi class="o_hpe_menu_name" t-out="hpe_header['name']" />
+                    <bdi
+            t-if="hpe_header['job_title']"
+            class="o_hpe_menu_job"
+            t-out="hpe_header['job_title']"
+          />
+                </div>
+                <a class="dropdown-item" role="menuitem" href="/my/ess/profile">
+                    <i t-if="hpe_account" class="fa fa-fw fa-user" aria-hidden="true" />
+                    My Profile
+                </a>
+                <a class="dropdown-item" role="menuitem" href="/my/security">
+                    <i t-if="hpe_account" class="fa fa-fw fa-lock" aria-hidden="true" />
+                    Password
+                </a>
+                <div
+          t-if="hpe_languages or (hpe_account and hpe_theme)"
+          class="dropdown-divider"
+        />
+                <t t-if="hpe_languages">
+                    <t t-call="hr_portal_eg.portal_hpe_menu_language" />
+                </t>
+                <t t-if="hpe_account and hpe_theme">
+                    <t t-call="hr_portal_eg.portal_hpe_menu_appearance" />
+                </t>
+                <div t-if="hpe_account" class="dropdown-divider" />
+                <a
+          class="dropdown-item"
+          role="menuitem"
+          href="/web/session/logout?redirect=/"
+        >
+                    <i
+            t-if="hpe_account"
+            class="fa fa-fw fa-sign-out"
+            aria-hidden="true"
+          />
+                    Log out
+                </a>
+            </div>
+        </xpath>
+        <xpath expr="//div[@role='menu'][1]" position="attributes">
+            <attribute
+        name="t-if"
+      >not (hpe_header and hpe_header['has_menu'])</attribute>
+            <attribute
+        name="t-attf-class"
+        add="#{'o_hpe_menu' if hpe_account else ''}"
+        separator=" "
+      />
+        </xpath>
+    </template>
+
+    <!-- Odoo's own list of languages and its own links: the same page in the other language. -->
+    <template id="portal_hpe_menu_language" name="ESS Menu Language">
+        <t t-set="hpe_language_title">Language</t>
+        <div class="o_hpe_menu_choice o_hpe_language d-print-none" role="none">
+            <div
+        class="o_hpe_menu_label"
+        aria-hidden="true"
+        t-out="hpe_language_title"
+      />
+            <div
+        role="group"
+        t-att-aria-label="hpe_language_title"
+        t-attf-class="#{'o_hpe_segments' if len(frontend_languages) &lt; 4 else 'o_hpe_option_list'}"
+      >
+                <a
+          t-foreach="frontend_languages.values()"
+          t-as="lg"
+          role="menuitemradio"
+          t-att-aria-checked="'true' if lg.code == lang else 'false'"
+          class="dropdown-item o_hpe_option js_change_lang"
+          t-att-href="url_localized(lang_code=lg.code, prefetch_langs=True, force_default_lang=True)"
+          t-att-data-url_code="lg.url_code"
+          t-att-lang="lg.code.split('_')[0]"
+        >
+                    <i class="fa fa-check" aria-hidden="true" />
+                    <bdi t-out="lg.name.split('/').pop()" />
+                </a>
+            </div>
+        </div>
+    </template>
+
+    <!-- One centred line for a portal user; the language is in the menu. Priority 20: after
+         Odoo has put its language selector in the footer. -->
+    <template
+    id="portal_hpe_footer"
+    name="ESS Footer"
+    inherit_id="portal.frontend_layout"
+    priority="20"
+  >
+        <xpath expr="//div[hasclass('o_footer_copyright')]" position="before">
+            <div
+        t-if="hpe_account and not no_copyright"
+        class="o_footer_copyright o_hpe_footer"
+      >
+                <div class="container py-3 o_hpe_footer_line text-muted">
+                    <span>© <bdi t-out="res_company.name" /></span>
+                    <span aria-hidden="true" t-out="'·'" />
+                    <t t-call="web.brand_promotion" />
+                </div>
+            </div>
+        </xpath>
+        <xpath
+      expr="//div[hasclass('o_footer_copyright') and not(hasclass('o_hpe_footer'))]"
+      position="attributes"
+    >
+            <attribute name="t-if" add="not hpe_account" separator=" and " />
+        </xpath>
+    </template>
+
+    <template
+    id="portal_hpe_my_home_entry"
+    name="ESS Portal Entry on /my"
+    inherit_id="portal.portal_my_home"
+  >
+        <xpath expr="//div[@id='portal_common_category']" position="before">
+            <div
+        t-if="hpe_has_access"
+        id="portal_hpe_category"
+        class="o_portal_category row g-2 mt-3"
+      >
+                <t t-call="portal.portal_docs_entry">
+                    <t t-set="config_card" t-value="True" />
+                    <t t-set="title">Employee Self-Service</t>
+                    <t
+            t-set="text"
+          >Attendance, time off, requests and your HR information</t>
+                    <t t-set="url" t-value="'/my/ess'" />
+                </t>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- Portal users find both pages in the menu under their name (FR-010). -->
+    <template
+    id="portal_hpe_my_home_cards"
+    name="ESS Account Cards on /my"
+    inherit_id="portal.portal_my_home"
+    priority="40"
+  >
+        <xpath
+      expr="//t[@t-call='portal.portal_docs_entry'][t[@t-set='url'][contains(@t-value, '/my/addresses')]]"
+      position="attributes"
+    >
+            <attribute name="groups">base.group_user</attribute>
+        </xpath>
+        <xpath
+      expr="//t[@t-call='portal.portal_docs_entry'][t[@t-set='url'][contains(@t-value, '/my/security')]]"
+      position="attributes"
+    >
+            <attribute name="groups">base.group_user</attribute>
+        </xpath>
+    </template>
+
+    <!-- The block of the user on /my, in the side column and in the menu of the phone. The
+         data of a portal user is changed by HR or on "Addresses", not on /my/account. The
+         content is drawn before the layout: HrPortal.home gives hpe_header. -->
+    <template
+    id="portal_hpe_side_content"
+    name="ESS Account Block on /my"
+    inherit_id="portal.side_content"
+    priority="40"
+  >
+        <xpath expr="//h5[@t-out='user_id.name']" position="attributes">
+            <attribute
+        name="t-out"
+      >(hpe_header and hpe_header['name']) or user_id.name</attribute>
+        </xpath>
+        <xpath expr="//a[@href='/my/account']" position="attributes">
+            <attribute name="groups">base.group_user</attribute>
+        </xpath>
+    </template>
+
+    <!-- Show the notice on /my (the target of the "no access" redirect). -->
+    <template id="portal_my_home_hpe_notice" inherit_id="portal.portal_my_home">
+        <xpath expr="//div[@id='oe_structure_portal_my_home_1']" position="before">
+            <t t-call="hr_portal_eg.portal_hpe_notice" />
+        </xpath>
+    </template>
+</odoo>

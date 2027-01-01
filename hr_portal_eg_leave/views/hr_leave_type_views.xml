@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="hr_leave_type_view_form_hpe" model="ir.ui.view">
+        <field name="name">hr.leave.type.view.form.hpe</field>
+        <field name="model">hr.leave.type</field>
+        <field name="inherit_id" ref="hr_holidays.edit_holiday_status_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='configuration']" position="after">
+                <group name="hpe_portal" string="Employee Portal">
+                    <field name="hpe_portal_available" />
+                    <field name="hpe_past_days" invisible="not hpe_portal_available" />
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,458 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Every date is relative to the day of the installation, so the requests age
+     (gap G-L1-108): reload with "make demo". -->
+<odoo noupdate="1">
+    <!-- Hala (HR officer) approves for HR (gap G-L1-107). The group comes first: only
+         its members can be responsible for a type. -->
+    <record id="hr_holidays.group_hr_holidays_user" model="res.groups">
+        <field
+      name="user_ids"
+      eval="[Command.link(ref('hr_portal_eg.hpe_user_hala'))]"
+    />
+    </record>
+
+    <!-- The time off types of the demo portal: a short list for Egypt. The days are
+         examples; HR decides the real types and days (README of this addon).
+         No company and no country: Odoo would set the country of the installing
+         company, and employees in other countries would not be offered the type. -->
+    <record id="hpe_leave_type_annual" model="hr.leave.type">
+        <field name="name">Annual leave</field>
+        <field name="name@ar">إجازة سنوية</field>
+        <field name="sequence">1</field>
+        <field name="request_unit">day</field>
+        <field name="requires_allocation" eval="True" />
+        <field name="leave_validation_type">both</field>
+        <field
+      name="responsible_ids"
+      eval="[Command.link(ref('hr_portal_eg.hpe_user_hala'))]"
+    />
+        <field name="company_id" eval="False" />
+        <field name="country_id" eval="False" />
+    </record>
+    <record id="hpe_leave_type_casual" model="hr.leave.type">
+        <field name="name">Casual leave</field>
+        <field name="name@ar">إجازة عارضة</field>
+        <field name="sequence">2</field>
+        <field name="request_unit">half_day</field>
+        <field name="requires_allocation" eval="True" />
+        <field name="hpe_past_days">2</field>
+        <field name="leave_validation_type">manager</field>
+        <field name="company_id" eval="False" />
+        <field name="country_id" eval="False" />
+    </record>
+    <record id="hpe_leave_type_sick" model="hr.leave.type">
+        <field name="name">Sick leave</field>
+        <field name="name@ar">إجازة مرضية</field>
+        <field name="sequence">3</field>
+        <field name="request_unit">half_day</field>
+        <field name="requires_allocation" eval="False" />
+        <field name="leave_validation_type">hr</field>
+        <field name="support_document" eval="True" />
+        <field name="hpe_past_days">7</field>
+        <field
+      name="responsible_ids"
+      eval="[Command.link(ref('hr_portal_eg.hpe_user_hala'))]"
+    />
+        <field name="company_id" eval="False" />
+        <field name="country_id" eval="False" />
+    </record>
+    <record id="hpe_leave_type_unpaid" model="hr.leave.type">
+        <field name="name">Unpaid leave</field>
+        <field name="name@ar">إجازة بدون أجر</field>
+        <field name="sequence">4</field>
+        <field name="request_unit">half_day</field>
+        <field name="requires_allocation" eval="False" />
+        <field name="leave_validation_type">both</field>
+        <field name="unpaid" eval="True" />
+        <field
+      name="responsible_ids"
+      eval="[Command.link(ref('hr_portal_eg.hpe_user_hala'))]"
+    />
+        <field name="company_id" eval="False" />
+        <field name="country_id" eval="False" />
+    </record>
+    <record id="hpe_leave_type_maternity" model="hr.leave.type">
+        <field name="name">Maternity leave</field>
+        <field name="name@ar">إجازة وضع</field>
+        <field name="sequence">5</field>
+        <field name="request_unit">day</field>
+        <field name="requires_allocation" eval="True" />
+        <field name="leave_validation_type">hr</field>
+        <field
+      name="responsible_ids"
+      eval="[Command.link(ref('hr_portal_eg.hpe_user_hala'))]"
+    />
+        <field name="company_id" eval="False" />
+        <field name="country_id" eval="False" />
+    </record>
+    <record id="hpe_leave_type_hajj" model="hr.leave.type">
+        <field name="name">Hajj leave</field>
+        <field name="name@ar">إجازة حج</field>
+        <field name="sequence">6</field>
+        <field name="request_unit">day</field>
+        <field name="requires_allocation" eval="True" />
+        <field name="leave_validation_type">hr</field>
+        <field
+      name="responsible_ids"
+      eval="[Command.link(ref('hr_portal_eg.hpe_user_hala'))]"
+    />
+        <field name="company_id" eval="False" />
+        <field name="country_id" eval="False" />
+    </record>
+    <record id="hpe_leave_type_bereavement" model="hr.leave.type">
+        <field name="name">Bereavement leave</field>
+        <field name="name@ar">إجازة وفاة</field>
+        <field name="sequence">7</field>
+        <field name="request_unit">day</field>
+        <field name="requires_allocation" eval="False" />
+        <field name="leave_validation_type">hr</field>
+        <field
+      name="responsible_ids"
+      eval="[Command.link(ref('hr_portal_eg.hpe_user_hala'))]"
+    />
+        <field name="company_id" eval="False" />
+        <field name="country_id" eval="False" />
+    </record>
+    <record id="hpe_leave_type_authorization" model="hr.leave.type">
+        <field name="name">Authorization</field>
+        <field name="name@ar">إذن</field>
+        <field name="sequence">8</field>
+        <field name="request_unit">hour</field>
+        <field name="requires_allocation" eval="True" />
+        <field name="leave_validation_type">manager</field>
+        <field name="company_id" eval="False" />
+        <field name="country_id" eval="False" />
+    </record>
+    <!-- Every other type stays in Odoo as it is, but is not offered on the portal. -->
+    <function model="hr.leave.type" name="write">
+        <value
+      model="hr.leave.type"
+      eval="obj().with_context(active_test=False).search([('id', 'not in', [ref('hpe_leave_type_annual'), ref('hpe_leave_type_casual'), ref('hpe_leave_type_sick'), ref('hpe_leave_type_unpaid'), ref('hpe_leave_type_maternity'), ref('hpe_leave_type_hajj'), ref('hpe_leave_type_bereavement'), ref('hpe_leave_type_authorization')])]).ids"
+    />
+        <value eval="{'hpe_portal_available': False}" />
+    </function>
+
+    <!-- Allocations of the current year. The window also covers the two requests below
+         when they fall in the year before or after. -->
+    <record id="hpe_leave_alloc_mona_annual" model="hr.leave.allocation">
+        <field name="name">Annual leave (demo)</field>
+        <field name="holiday_status_id" ref="hpe_leave_type_annual" />
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_mona" />
+        <field name="number_of_days">14</field>
+        <field name="state">confirm</field>
+        <field
+      name="date_from"
+      eval="(DateTime.today() + relativedelta(days=-21)).strftime('%Y-01-01')"
+    />
+        <field
+      name="date_to"
+      eval="(DateTime.today() + relativedelta(days=21)).strftime('%Y-12-31')"
+    />
+    </record>
+    <record id="hpe_leave_alloc_mona_casual" model="hr.leave.allocation">
+        <field name="name">Casual leave (demo)</field>
+        <field name="holiday_status_id" ref="hpe_leave_type_casual" />
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_mona" />
+        <field name="number_of_days">7</field>
+        <field name="state">confirm</field>
+        <field
+      name="date_from"
+      eval="(DateTime.today() + relativedelta(days=-21)).strftime('%Y-01-01')"
+    />
+        <field
+      name="date_to"
+      eval="(DateTime.today() + relativedelta(days=21)).strftime('%Y-12-31')"
+    />
+    </record>
+    <record id="hpe_leave_alloc_youssef_annual" model="hr.leave.allocation">
+        <field name="name">Annual leave (demo)</field>
+        <field name="holiday_status_id" ref="hpe_leave_type_annual" />
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_youssef" />
+        <field name="number_of_days">14</field>
+        <field name="state">confirm</field>
+        <field
+      name="date_from"
+      eval="(DateTime.today() + relativedelta(days=-21)).strftime('%Y-01-01')"
+    />
+        <field
+      name="date_to"
+      eval="(DateTime.today() + relativedelta(days=21)).strftime('%Y-12-31')"
+    />
+    </record>
+    <record id="hpe_leave_alloc_youssef_casual" model="hr.leave.allocation">
+        <field name="name">Casual leave (demo)</field>
+        <field name="holiday_status_id" ref="hpe_leave_type_casual" />
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_youssef" />
+        <field name="number_of_days">7</field>
+        <field name="state">confirm</field>
+        <field
+      name="date_from"
+      eval="(DateTime.today() + relativedelta(days=-21)).strftime('%Y-01-01')"
+    />
+        <field
+      name="date_to"
+      eval="(DateTime.today() + relativedelta(days=21)).strftime('%Y-12-31')"
+    />
+    </record>
+    <record id="hpe_leave_alloc_mostafa_annual" model="hr.leave.allocation">
+        <field name="name">Annual leave (demo)</field>
+        <field name="holiday_status_id" ref="hpe_leave_type_annual" />
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_mostafa" />
+        <field name="number_of_days">14</field>
+        <field name="state">confirm</field>
+        <field
+      name="date_from"
+      eval="(DateTime.today() + relativedelta(days=-21)).strftime('%Y-01-01')"
+    />
+        <field
+      name="date_to"
+      eval="(DateTime.today() + relativedelta(days=21)).strftime('%Y-12-31')"
+    />
+    </record>
+    <record id="hpe_leave_alloc_mostafa_casual" model="hr.leave.allocation">
+        <field name="name">Casual leave (demo)</field>
+        <field name="holiday_status_id" ref="hpe_leave_type_casual" />
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_mostafa" />
+        <field name="number_of_days">7</field>
+        <field name="state">confirm</field>
+        <field
+      name="date_from"
+      eval="(DateTime.today() + relativedelta(days=-21)).strftime('%Y-01-01')"
+    />
+        <field
+      name="date_to"
+      eval="(DateTime.today() + relativedelta(days=21)).strftime('%Y-12-31')"
+    />
+    </record>
+    <record id="hpe_leave_alloc_ahmed_annual" model="hr.leave.allocation">
+        <field name="name">Annual leave (demo)</field>
+        <field name="holiday_status_id" ref="hpe_leave_type_annual" />
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_ahmed" />
+        <field name="number_of_days">14</field>
+        <field name="state">confirm</field>
+        <field
+      name="date_from"
+      eval="(DateTime.today() + relativedelta(days=-21)).strftime('%Y-01-01')"
+    />
+        <field
+      name="date_to"
+      eval="(DateTime.today() + relativedelta(days=21)).strftime('%Y-12-31')"
+    />
+    </record>
+    <record id="hpe_leave_alloc_ahmed_casual" model="hr.leave.allocation">
+        <field name="name">Casual leave (demo)</field>
+        <field name="holiday_status_id" ref="hpe_leave_type_casual" />
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_ahmed" />
+        <field name="number_of_days">7</field>
+        <field name="state">confirm</field>
+        <field
+      name="date_from"
+      eval="(DateTime.today() + relativedelta(days=-21)).strftime('%Y-01-01')"
+    />
+        <field
+      name="date_to"
+      eval="(DateTime.today() + relativedelta(days=21)).strftime('%Y-12-31')"
+    />
+    </record>
+    <!-- HR gives these two only to the employees who are entitled: one of each -->
+    <record id="hpe_leave_alloc_mona_maternity" model="hr.leave.allocation">
+        <field name="name">Maternity leave (demo)</field>
+        <field name="holiday_status_id" ref="hpe_leave_type_maternity" />
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_mona" />
+        <field name="number_of_days">120</field>
+        <field name="state">confirm</field>
+        <field
+      name="date_from"
+      eval="(DateTime.today() + relativedelta(days=-21)).strftime('%Y-01-01')"
+    />
+        <field
+      name="date_to"
+      eval="(DateTime.today() + relativedelta(days=21)).strftime('%Y-12-31')"
+    />
+    </record>
+    <record id="hpe_leave_alloc_mostafa_hajj" model="hr.leave.allocation">
+        <field name="name">Hajj leave (demo)</field>
+        <field name="holiday_status_id" ref="hpe_leave_type_hajj" />
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_mostafa" />
+        <field name="number_of_days">30</field>
+        <field name="state">confirm</field>
+        <field
+      name="date_from"
+      eval="(DateTime.today() + relativedelta(days=-21)).strftime('%Y-01-01')"
+    />
+        <field
+      name="date_to"
+      eval="(DateTime.today() + relativedelta(days=21)).strftime('%Y-12-31')"
+    />
+    </record>
+    <function model="hr.leave.allocation" name="action_approve">
+        <value eval="[ref('hpe_leave_alloc_mona_annual')]" />
+    </function>
+    <function model="hr.leave.allocation" name="action_approve">
+        <value eval="[ref('hpe_leave_alloc_mona_casual')]" />
+    </function>
+    <function model="hr.leave.allocation" name="action_approve">
+        <value eval="[ref('hpe_leave_alloc_youssef_annual')]" />
+    </function>
+    <function model="hr.leave.allocation" name="action_approve">
+        <value eval="[ref('hpe_leave_alloc_youssef_casual')]" />
+    </function>
+    <function model="hr.leave.allocation" name="action_approve">
+        <value eval="[ref('hpe_leave_alloc_mostafa_annual')]" />
+    </function>
+    <function model="hr.leave.allocation" name="action_approve">
+        <value eval="[ref('hpe_leave_alloc_mostafa_casual')]" />
+    </function>
+    <function model="hr.leave.allocation" name="action_approve">
+        <value eval="[ref('hpe_leave_alloc_ahmed_annual')]" />
+    </function>
+    <function model="hr.leave.allocation" name="action_approve">
+        <value eval="[ref('hpe_leave_alloc_ahmed_casual')]" />
+    </function>
+    <function model="hr.leave.allocation" name="action_approve">
+        <value eval="[ref('hpe_leave_alloc_mona_maternity')]" />
+    </function>
+    <function model="hr.leave.allocation" name="action_approve">
+        <value eval="[ref('hpe_leave_alloc_mostafa_hajj')]" />
+    </function>
+
+    <!-- 8 paid hours of authorizations in every month, apart from annual leave (spec 018,
+         D28). Odoo adds them at the end of a month and never above 8: unused hours are
+         not carried over. So the allocation starts one month before the first month
+         with hours; `lastcall` is what the form sets, without it this month is empty. -->
+    <record id="hpe_leave_plan_authorization" model="hr.leave.accrual.plan">
+        <field name="name">Authorizations: 8 hours a month</field>
+        <field name="company_id" eval="False" />
+        <field name="accrued_gain_time">end</field>
+    </record>
+    <record id="hpe_leave_plan_authorization_level" model="hr.leave.accrual.level">
+        <field name="accrual_plan_id" ref="hpe_leave_plan_authorization" />
+        <field name="added_value">8</field>
+        <field name="added_value_type">hour</field>
+        <field name="frequency">monthly</field>
+        <field name="first_day">1</field>
+        <field name="cap_accrued_time" eval="True" />
+        <field name="maximum_leave">8</field>
+    </record>
+    <record id="hpe_leave_alloc_mona_authorization" model="hr.leave.allocation">
+        <field name="name">Authorizations, 8 hours a month (demo)</field>
+        <field name="holiday_status_id" ref="hpe_leave_type_authorization" />
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_mona" />
+        <field name="allocation_type">accrual</field>
+        <field name="accrual_plan_id" ref="hpe_leave_plan_authorization" />
+        <field name="number_of_days">0</field>
+        <field name="state">confirm</field>
+        <field
+      name="date_from"
+      eval="(DateTime.today() + relativedelta(months=-1, day=1)).strftime('%Y-%m-%d')"
+    />
+        <field
+      name="lastcall"
+      eval="(DateTime.today() + relativedelta(months=-1, day=1)).strftime('%Y-%m-%d')"
+    />
+    </record>
+    <record id="hpe_leave_alloc_youssef_authorization" model="hr.leave.allocation">
+        <field name="name">Authorizations, 8 hours a month (demo)</field>
+        <field name="holiday_status_id" ref="hpe_leave_type_authorization" />
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_youssef" />
+        <field name="allocation_type">accrual</field>
+        <field name="accrual_plan_id" ref="hpe_leave_plan_authorization" />
+        <field name="number_of_days">0</field>
+        <field name="state">confirm</field>
+        <field
+      name="date_from"
+      eval="(DateTime.today() + relativedelta(months=-1, day=1)).strftime('%Y-%m-%d')"
+    />
+        <field
+      name="lastcall"
+      eval="(DateTime.today() + relativedelta(months=-1, day=1)).strftime('%Y-%m-%d')"
+    />
+    </record>
+    <record id="hpe_leave_alloc_mostafa_authorization" model="hr.leave.allocation">
+        <field name="name">Authorizations, 8 hours a month (demo)</field>
+        <field name="holiday_status_id" ref="hpe_leave_type_authorization" />
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_mostafa" />
+        <field name="allocation_type">accrual</field>
+        <field name="accrual_plan_id" ref="hpe_leave_plan_authorization" />
+        <field name="number_of_days">0</field>
+        <field name="state">confirm</field>
+        <field
+      name="date_from"
+      eval="(DateTime.today() + relativedelta(months=-1, day=1)).strftime('%Y-%m-%d')"
+    />
+        <field
+      name="lastcall"
+      eval="(DateTime.today() + relativedelta(months=-1, day=1)).strftime('%Y-%m-%d')"
+    />
+    </record>
+    <record id="hpe_leave_alloc_ahmed_authorization" model="hr.leave.allocation">
+        <field name="name">Authorizations, 8 hours a month (demo)</field>
+        <field name="holiday_status_id" ref="hpe_leave_type_authorization" />
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_ahmed" />
+        <field name="allocation_type">accrual</field>
+        <field name="accrual_plan_id" ref="hpe_leave_plan_authorization" />
+        <field name="number_of_days">0</field>
+        <field name="state">confirm</field>
+        <field
+      name="date_from"
+      eval="(DateTime.today() + relativedelta(months=-1, day=1)).strftime('%Y-%m-%d')"
+    />
+        <field
+      name="lastcall"
+      eval="(DateTime.today() + relativedelta(months=-1, day=1)).strftime('%Y-%m-%d')"
+    />
+    </record>
+    <function model="hr.leave.allocation" name="action_approve">
+        <value
+      eval="[ref('hpe_leave_alloc_mona_authorization'), ref('hpe_leave_alloc_youssef_authorization'), ref('hpe_leave_alloc_mostafa_authorization'), ref('hpe_leave_alloc_ahmed_authorization')]"
+    />
+    </function>
+    <function model="hr.leave.allocation" name="_process_accrual_plans">
+        <value
+      eval="[ref('hpe_leave_alloc_mona_authorization'), ref('hpe_leave_alloc_youssef_authorization'), ref('hpe_leave_alloc_mostafa_authorization'), ref('hpe_leave_alloc_ahmed_authorization')]"
+    />
+    </function>
+
+    <!-- Mona: a Wednesday and a Thursday about three weeks ago, approved, and about two
+         weeks ahead, pending. Both are working days of the Cairo calendar (Sun-Thu). -->
+    <record id="hpe_leave_mona_approved" model="hr.leave">
+        <field name="name">Family trip</field>
+        <field name="holiday_status_id" ref="hpe_leave_type_annual" />
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_mona" />
+        <field
+      name="request_date_from"
+      eval="(DateTime.today() + relativedelta(days=-21, weekday=2)).strftime('%Y-%m-%d')"
+    />
+        <field
+      name="request_date_to"
+      eval="(DateTime.today() + relativedelta(days=-21, weekday=2) + relativedelta(days=1)).strftime('%Y-%m-%d')"
+    />
+    </record>
+    <function
+    model="hr.leave"
+    name="_action_validate"
+    eval="[[ref('hpe_leave_mona_approved')], False]"
+  />
+    <record id="hpe_leave_mona_pending" model="hr.leave">
+        <field name="name">Wedding of a relative</field>
+        <field name="holiday_status_id" ref="hpe_leave_type_annual" />
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_mona" />
+        <field
+      name="request_date_from"
+      eval="(DateTime.today() + relativedelta(days=10, weekday=2)).strftime('%Y-%m-%d')"
+    />
+        <field
+      name="request_date_to"
+      eval="(DateTime.today() + relativedelta(days=10, weekday=2) + relativedelta(days=1)).strftime('%Y-%m-%d')"
+    />
+    </record>
+
+    <function model="res.company" name="write">
+        <value
+      eval="[ref('hr_portal_eg.hpe_company_nile_heights'), ref('hr_portal_eg.hpe_company_nile_heights_ksa')]"
+    />
+        <value
+      eval="{'hpe_annual_leave_type_id': ref('hpe_leave_type_annual'), 'hpe_authorization_type_id': ref('hpe_leave_type_authorization')}"
+    />
+    </function>
+</odoo>

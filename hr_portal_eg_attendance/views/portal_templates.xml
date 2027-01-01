@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Attendance page: status, the punch button, today and one week at a time. -->
+    <template id="portal_hpe_attendance" name="ESS: Attendance">
+        <t t-call="hr_portal_eg.portal_hpe_layout">
+            <section
+        class="o_hpe_page o_hpe_attendance"
+        t-att-data-hpe-state="hpe_att['state']"
+      >
+                <h2 class="h4 mb-3">Attendance</h2>
+                <p
+          t-foreach="hpe_att['missed']"
+          t-as="hpe_missed"
+          class="alert alert-warning"
+          t-out="hpe_missed"
+        />
+                <div class="o_hpe_columns">
+                    <div>
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <!-- The status is always shown, also without an allowed location (FR-006). -->
+                                <t t-if="hpe_att['state'] == 'checked_in'">
+                                    <p class="o_hpe_status o_hpe_status_in">
+                                        Checked in since <bdi
+                      t-out="hpe_att['since']"
+                    />
+                                    </p>
+                                    <p
+                    t-if="hpe_att['since_location']"
+                    class="text-muted mb-0"
+                  >
+                                        <bdi t-out="hpe_att['since_location']" />
+                                    </p>
+                                </t>
+                                <p
+                  t-else=""
+                  class="o_hpe_status"
+                  t-out="hpe_att['status']"
+                />
+                                <!-- The same order as the server: the reason first, then the location. -->
+                                <p
+                  t-if="hpe_att['refusal']"
+                  class="mt-2 mb-0 o_hpe_refusal"
+                  t-out="hpe_att['refusal']"
+                />
+                                <t t-elif="not hpe_att['can_punch']">
+                                    <t t-call="hr_portal_eg.portal_hpe_empty_state">
+                                        <t t-set="empty_title">No work location</t>
+                                        <t
+                      t-set="empty_message"
+                    >No work location is set for you. Please contact HR.</t>
+                                    </t>
+                                </t>
+                                <t t-else="">
+                                    <button
+                    type="button"
+                    class="btn btn-primary btn-lg w-100 o_hpe_punch mt-3"
+                    t-att-data-action="'check_out' if hpe_att['state'] == 'checked_in' else 'check_in'"
+                  >
+                                        <i
+                      class="fa fa-map-marker me-2"
+                      aria-hidden="true"
+                    />
+                                        <t
+                      t-if="hpe_att['state'] == 'checked_in'"
+                    >Check out</t>
+                                        <t t-else="">Check in</t>
+                                    </button>
+                                    <div
+                    class="alert d-none o_hpe_result"
+                    role="status"
+                    aria-live="polite"
+                  />
+                                    <p
+                    class="text-muted small mt-3 mb-1"
+                  >Your location is read only when you press the button.</p>
+                                    <p
+                    class="text-muted small mb-1"
+                  >A GPS position can be faked, so this check reduces mistakes but is not proof of presence.</p>
+                                    <p
+                    t-if="hpe_att['location_names']"
+                    class="text-muted small mb-0"
+                  >
+                                        Allowed locations: <bdi
+                      t-out="', '.join(hpe_att['location_names'])"
+                    />
+                                    </p>
+                                </t>
+                            </div>
+                        </div>
+                        <div t-if="hpe_att['today_rows']" class="card mb-3">
+                            <div class="card-body">
+                                <h3 class="o_hpe_section">Today</h3>
+                                <table class="table table-sm mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Check in</th>
+                                            <th>Check out</th>
+                                            <th>Hours</th>
+                                            <th>Location</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr
+                      t-foreach="hpe_att['today_rows']"
+                      t-as="row"
+                    >
+                                            <td t-out="row['check_in']" />
+                                            <td>
+                                                <t
+                          t-if="row['missed']"
+                        >Missing check-out</t>
+                                                <t
+                          t-else=""
+                          t-out="row['check_out'] or '-'"
+                        />
+                                            </td>
+                                            <td t-out="row['hours'] or '-'" />
+                                            <td>
+                                                <bdi t-out="row['location'] or ''" />
+                                                <div
+                          t-if="row['external']"
+                          class="small text-muted"
+                        >Off-site check-out</div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="card mb-3">
+                            <div class="card-body">
+<div t-if="hpe_att['has_history']" class="o_hpe_weeks">
+<div class="o_hpe_week_bar">
+<button
+                      type="button"
+                      class="o_hpe_round o_hpe_round_back o_hpe_week_move"
+                      data-step="1"
+                      aria-label="Previous week"
+                      t-att-aria-disabled="'false' if len(hpe_att['weeks']) > 1 else 'true'"
+                    />
+<div aria-live="polite">
+<div
+                        t-foreach="hpe_att['weeks']"
+                        t-as="week"
+                        t-att-class="'o_hpe_week_title' if week_first else 'o_hpe_week_title d-none'"
+                      >
+<h3 class="o_hpe_section" t-out="week['label']" />
+<span class="text-muted small" t-out="week['dates']" />
+</div>
+</div>
+<button
+                      type="button"
+                      class="o_hpe_round o_hpe_round_next o_hpe_week_move"
+                      data-step="-1"
+                      aria-label="Next week"
+                      aria-disabled="true"
+                    />
+</div>
+<div
+                    t-foreach="hpe_att['weeks']"
+                    t-as="week"
+                    t-att-class="'o_hpe_week' if week_first else 'o_hpe_week d-none'"
+                  >
+<ul class="list-unstyled o_hpe_rows mb-0">
+<li t-foreach="week['days']" t-as="day" class="o_hpe_day">
+<div>
+<span class="fw-bold" t-out="day['date']" />
+<div t-foreach="day['rows']" t-as="row" class="o_hpe_day_line">
+<t t-out="row['check_in']" />
+<t t-if="row['check_out']"> - <t t-out="row['check_out']" /></t>
+<t t-if="row['missed']"> · </t>
+<t t-if="row['missed']">Missing check-out</t>
+<t t-if="len(day['rows']) > 1 and row['hours']"> · <t t-out="row['hours']" /></t>
+<t t-if="row['location']"> · <bdi t-out="row['location']" /></t>
+<t t-if="row['external']"> · </t>
+<t t-if="row['external']">Off-site check-out</t>
+</div>
+<div t-if="day['absences']" class="o_hpe_day_line" t-out="', '.join(day['absences'])" />
+</div>
+<span
+                          t-if="day['status']"
+                          t-attf-class="o_hpe_day_status o_hpe_day_#{day['tone']}"
+                          t-out="day['status']"
+                        />
+<span t-else="" class="fw-bold" t-out="day['total'] or '-'" />
+</li>
+</ul>
+<div class="o_hpe_week_total"><div>Total</div><strong t-out="week['total']" /></div>
+</div>
+</div>
+                                <t t-else="">
+                                    <t t-call="hr_portal_eg.portal_hpe_empty_state">
+                                        <t t-set="empty_title">No attendance yet</t>
+                                        <t
+                      t-set="empty_message"
+                    >Your check-ins will be shown here.</t>
+                                    </t>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Escape and "Cancel" send nothing. The focus starts on "Cancel", so that
+                     pressing Enter twice does not check out (spec 018, D26). -->
+                <dialog
+          t-if="hpe_att['state'] == 'checked_in' and hpe_att['can_punch'] and hpe_att['confirm_check_out']"
+          class="o_hpe_confirm"
+          aria-labelledby="hpe_confirm_title"
+          aria-describedby="hpe_confirm_text"
+        >
+                    <form method="dialog">
+                        <h3 id="hpe_confirm_title" class="h5">Check out now?</h3>
+                        <p id="hpe_confirm_text">You cannot check in again today.<t
+                t-if="hpe_att['has_authorizations']"
+              > If you are out on an authorization and will come back today, do not check out.</t></p>
+                        <div class="o_hpe_confirm_buttons">
+                            <button
+                class="btn btn-outline-primary"
+                value="cancel"
+                autofocus="autofocus"
+              >Cancel</button>
+                            <button
+                class="btn btn-primary"
+                value="check_out"
+              >Check out</button>
+                        </div>
+                    </form>
+                </dialog>
+                <div class="d-none">
+                    <span
+            class="o_hpe_msg"
+            data-key="denied"
+          >Location permission is blocked. Allow location access for this site in your browser settings and try again.</span>
+                    <span
+            class="o_hpe_msg"
+            data-key="unavailable"
+          >Your location is not available right now. Move to an open area and try again.</span>
+                    <span
+            class="o_hpe_msg"
+            data-key="timeout"
+          >Getting your location took too long. Please try again.</span>
+                    <span
+            class="o_hpe_msg"
+            data-key="unsupported"
+          >This browser cannot share your location. Open this page in a modern browser.</span>
+                    <span
+            class="o_hpe_msg"
+            data-key="insecure"
+          >Location needs a secure connection (HTTPS). Please open the HTTPS address of this site.</span>
+                    <span
+            class="o_hpe_msg"
+            data-key="network"
+          >Could not reach the server. Check your connection and try again.</span>
+                    <span
+            class="o_hpe_msg"
+            data-key="sending"
+          >Checking your location...</span>
+                </div>
+            </section>
+        </t>
+    </template>
+</odoo>

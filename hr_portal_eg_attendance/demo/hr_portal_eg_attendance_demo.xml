@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="1">
+    <!-- Geofences of the demo locations (brief §13); Home keeps its geofence off. -->
+    <record id="hr_portal_eg.hpe_work_location_cairo_hq" model="hr.work.location">
+        <field name="hpe_latitude">30.0712</field>
+        <field name="hpe_longitude">31.0175</field>
+        <field name="hpe_radius_m">150</field>
+        <field name="hpe_max_accuracy_m">50</field>
+    </record>
+    <record id="hr_portal_eg.hpe_work_location_alexandria" model="hr.work.location">
+        <field name="hpe_latitude">31.2001</field>
+        <field name="hpe_longitude">29.9187</field>
+        <field name="hpe_radius_m">200</field>
+        <field name="hpe_max_accuracy_m">50</field>
+    </record>
+    <record id="hr_portal_eg.hpe_work_location_riyadh" model="hr.work.location">
+        <field name="hpe_latitude">24.7136</field>
+        <field name="hpe_longitude">46.6753</field>
+        <field name="hpe_radius_m">150</field>
+        <field name="hpe_max_accuracy_m">50</field>
+    </record>
+    <!-- A point in the city, not an address; the largest radius and accuracy, so that
+         check-in can be tried from anywhere in Minya. -->
+    <record id="hr_portal_eg.hpe_work_location_minya" model="hr.work.location">
+        <field name="hpe_latitude">28.1099</field>
+        <field name="hpe_longitude">30.7503</field>
+        <field name="hpe_radius_m">5000</field>
+        <field name="hpe_max_accuracy_m">500</field>
+    </record>
+    <record id="hr_portal_eg.hpe_employee_mostafa" model="hr.employee">
+        <field
+      name="hpe_extra_work_location_ids"
+      eval="[Command.link(ref('hr_portal_eg.hpe_work_location_minya'))]"
+    />
+    </record>
+
+    <!-- Given to nobody. HR sets it for one person to try the page on a Friday or at
+         night (specs/018-first-use-changes/quickstart.md, part 7). -->
+    <record id="hpe_calendar_any_time" model="resource.calendar">
+        <field name="name">Demo: every day, any time</field>
+        <field name="company_id" ref="hr_portal_eg.hpe_company_nile_heights" />
+        <field name="tz">Africa/Cairo</field>
+        <field
+      name="attendance_ids"
+      eval="[(5, 0, 0)] + [
+                (0, 0, {'name': '%s %s' % (day, period[0]), 'dayofweek': str(index), 'hour_from': period[1], 'hour_to': period[2], 'day_period': period[0].lower()})
+                for index, day in enumerate(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'])
+                for period in [('Morning', 0.0, 12.0), ('Afternoon', 12.0, 24.0)]
+            ]"
+    />
+    </record>
+
+    <!-- Hala (HR officer) manages all attendances in the backend. -->
+    <record id="hr_attendance.group_hr_attendance_user" model="res.groups">
+        <field
+      name="user_ids"
+      eval="[Command.link(ref('hr_portal_eg.hpe_user_hala'))]"
+    />
+    </record>
+
+    <!-- Closed portal attendances on the three previous working days (Sun-Thu),
+         08:55 to 17:05 Cairo time, stored in UTC. -->
+    <record id="hpe_attendance_mona_1" model="hr.attendance">
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_mona" />
+        <field
+      name="check_in"
+      eval="pytz.timezone('Africa/Cairo').localize(([DateTime.today() + relativedelta(days=-i) for i in range(1, 8) if (DateTime.today() + relativedelta(days=-i)).weekday() not in (4, 5)][0]).replace(hour=8, minute=55, second=0, microsecond=0)).astimezone(pytz.utc).strftime('%Y-%m-%d %H:%M:%S')"
+    />
+        <field
+      name="check_out"
+      eval="pytz.timezone('Africa/Cairo').localize(([DateTime.today() + relativedelta(days=-i) for i in range(1, 8) if (DateTime.today() + relativedelta(days=-i)).weekday() not in (4, 5)][0]).replace(hour=17, minute=5, second=0, microsecond=0)).astimezone(pytz.utc).strftime('%Y-%m-%d %H:%M:%S')"
+    />
+        <field name="in_mode">hpe_portal</field>
+        <field
+      name="hpe_in_work_location_id"
+      ref="hr_portal_eg.hpe_work_location_cairo_hq"
+    />
+    </record>
+    <record id="hpe_attendance_mona_2" model="hr.attendance">
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_mona" />
+        <field
+      name="check_in"
+      eval="pytz.timezone('Africa/Cairo').localize(([DateTime.today() + relativedelta(days=-i) for i in range(1, 8) if (DateTime.today() + relativedelta(days=-i)).weekday() not in (4, 5)][1]).replace(hour=8, minute=55, second=0, microsecond=0)).astimezone(pytz.utc).strftime('%Y-%m-%d %H:%M:%S')"
+    />
+        <field
+      name="check_out"
+      eval="pytz.timezone('Africa/Cairo').localize(([DateTime.today() + relativedelta(days=-i) for i in range(1, 8) if (DateTime.today() + relativedelta(days=-i)).weekday() not in (4, 5)][1]).replace(hour=17, minute=5, second=0, microsecond=0)).astimezone(pytz.utc).strftime('%Y-%m-%d %H:%M:%S')"
+    />
+        <field name="in_mode">hpe_portal</field>
+        <field
+      name="hpe_in_work_location_id"
+      ref="hr_portal_eg.hpe_work_location_cairo_hq"
+    />
+    </record>
+    <record id="hpe_attendance_mona_3" model="hr.attendance">
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_mona" />
+        <field
+      name="check_in"
+      eval="pytz.timezone('Africa/Cairo').localize(([DateTime.today() + relativedelta(days=-i) for i in range(1, 8) if (DateTime.today() + relativedelta(days=-i)).weekday() not in (4, 5)][2]).replace(hour=8, minute=55, second=0, microsecond=0)).astimezone(pytz.utc).strftime('%Y-%m-%d %H:%M:%S')"
+    />
+        <field
+      name="check_out"
+      eval="pytz.timezone('Africa/Cairo').localize(([DateTime.today() + relativedelta(days=-i) for i in range(1, 8) if (DateTime.today() + relativedelta(days=-i)).weekday() not in (4, 5)][2]).replace(hour=17, minute=5, second=0, microsecond=0)).astimezone(pytz.utc).strftime('%Y-%m-%d %H:%M:%S')"
+    />
+        <field name="in_mode">hpe_portal</field>
+        <field
+      name="hpe_in_work_location_id"
+      ref="hr_portal_eg.hpe_work_location_cairo_hq"
+    />
+    </record>
+    <record id="hpe_attendance_youssef_1" model="hr.attendance">
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_youssef" />
+        <field
+      name="check_in"
+      eval="pytz.timezone('Africa/Cairo').localize(([DateTime.today() + relativedelta(days=-i) for i in range(1, 8) if (DateTime.today() + relativedelta(days=-i)).weekday() not in (4, 5)][0]).replace(hour=8, minute=55, second=0, microsecond=0)).astimezone(pytz.utc).strftime('%Y-%m-%d %H:%M:%S')"
+    />
+        <field
+      name="check_out"
+      eval="pytz.timezone('Africa/Cairo').localize(([DateTime.today() + relativedelta(days=-i) for i in range(1, 8) if (DateTime.today() + relativedelta(days=-i)).weekday() not in (4, 5)][0]).replace(hour=17, minute=5, second=0, microsecond=0)).astimezone(pytz.utc).strftime('%Y-%m-%d %H:%M:%S')"
+    />
+        <field name="in_mode">hpe_portal</field>
+        <field
+      name="hpe_in_work_location_id"
+      ref="hr_portal_eg.hpe_work_location_alexandria"
+    />
+    </record>
+    <record id="hpe_attendance_youssef_2" model="hr.attendance">
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_youssef" />
+        <field
+      name="check_in"
+      eval="pytz.timezone('Africa/Cairo').localize(([DateTime.today() + relativedelta(days=-i) for i in range(1, 8) if (DateTime.today() + relativedelta(days=-i)).weekday() not in (4, 5)][1]).replace(hour=8, minute=55, second=0, microsecond=0)).astimezone(pytz.utc).strftime('%Y-%m-%d %H:%M:%S')"
+    />
+        <field
+      name="check_out"
+      eval="pytz.timezone('Africa/Cairo').localize(([DateTime.today() + relativedelta(days=-i) for i in range(1, 8) if (DateTime.today() + relativedelta(days=-i)).weekday() not in (4, 5)][1]).replace(hour=17, minute=5, second=0, microsecond=0)).astimezone(pytz.utc).strftime('%Y-%m-%d %H:%M:%S')"
+    />
+        <field name="in_mode">hpe_portal</field>
+        <field
+      name="hpe_in_work_location_id"
+      ref="hr_portal_eg.hpe_work_location_alexandria"
+    />
+    </record>
+    <record id="hpe_attendance_youssef_3" model="hr.attendance">
+        <field name="employee_id" ref="hr_portal_eg.hpe_employee_youssef" />
+        <field
+      name="check_in"
+      eval="pytz.timezone('Africa/Cairo').localize(([DateTime.today() + relativedelta(days=-i) for i in range(1, 8) if (DateTime.today() + relativedelta(days=-i)).weekday() not in (4, 5)][2]).replace(hour=8, minute=55, second=0, microsecond=0)).astimezone(pytz.utc).strftime('%Y-%m-%d %H:%M:%S')"
+    />
+        <field
+      name="check_out"
+      eval="pytz.timezone('Africa/Cairo').localize(([DateTime.today() + relativedelta(days=-i) for i in range(1, 8) if (DateTime.today() + relativedelta(days=-i)).weekday() not in (4, 5)][2]).replace(hour=17, minute=5, second=0, microsecond=0)).astimezone(pytz.utc).strftime('%Y-%m-%d %H:%M:%S')"
+    />
+        <field name="in_mode">hpe_portal</field>
+        <field
+      name="hpe_in_work_location_id"
+      ref="hr_portal_eg.hpe_work_location_alexandria"
+    />
+    </record>
+</odoo>

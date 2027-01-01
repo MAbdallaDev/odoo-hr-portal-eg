@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="hr_employee_view_form_hpe" model="ir.ui.view">
+        <field name="name">hr.employee.form.hpe</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_create_user']" position="before">
+                <field name="hpe_portal_enabled" invisible="1" />
+                <field name="hpe_portal_state" invisible="1" />
+                <field name="active" invisible="1" />
+                <button
+          name="action_hpe_grant_portal_access"
+          string="Grant Portal Access"
+          type="object"
+          invisible="hpe_portal_state == 'active' or not active"
+          groups="hr_portal_eg.group_hpe_officer"
+        />
+                <button
+          name="action_hpe_revoke_portal_access"
+          string="Revoke Portal Access"
+          type="object"
+          invisible="not hpe_portal_enabled"
+          confirm="Revoke the portal access of this employee? The employee will not be able to use Employee Self-Service."
+          groups="hr_portal_eg.group_hpe_officer"
+        />
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]/h1" position="after">
+                <h5 groups="hr.group_hr_user">
+                    <field name="hpe_name_ar" placeholder="Arabic Name" class="w-100" />
+                </h5>
+            </xpath>
+            <xpath expr="//group[@name='user']" position="inside">
+                <field
+          name="hpe_portal_state"
+          widget="badge"
+          decoration-success="hpe_portal_state == 'active'"
+          decoration-warning="hpe_portal_state == 'broken'"
+          groups="hr.group_hr_user"
+        />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr_employee_view_search_hpe" model="ir.ui.view">
+        <field name="name">hr.employee.search.hpe</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_filter" />
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='inactive']" position="after">
+                <filter
+          name="hpe_portal_granted"
+          string="Portal Access Granted"
+          domain="[('hpe_portal_enabled', '=', True)]"
+          groups="hr.group_hr_user"
+        />
+                <filter
+          name="hpe_portal_not_granted"
+          string="No Portal Access"
+          domain="[('hpe_portal_enabled', '=', False)]"
+          groups="hr.group_hr_user"
+        />
+                <filter
+          name="hpe_portal_attention"
+          string="Portal Access Needs Attention"
+          domain="[('hpe_portal_enabled', '=', True), '|', ('user_id', '=', False), ('user_id.active', '=', False)]"
+          groups="hr.group_hr_user"
+        />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr_employee_view_list_hpe_access" model="ir.ui.view">
+        <field name="name">hr.employee.list.hpe.access</field>
+        <field name="model">hr.employee</field>
+        <field name="arch" type="xml">
+            <list string="Portal Access">
+                <field name="name" />
+                <field name="department_id" />
+                <field name="job_id" />
+                <field name="company_id" groups="base.group_multi_company" />
+                <field name="work_email" />
+                <field name="user_id" widget="many2one_avatar_user" />
+                <field
+          name="hpe_portal_state"
+          widget="badge"
+          decoration-success="hpe_portal_state == 'active'"
+          decoration-warning="hpe_portal_state == 'broken'"
+        />
+                <field name="active" column_invisible="1" />
+            </list>
+        </field>
+    </record>
+
+    <record id="action_hpe_portal_access" model="ir.actions.act_window">
+        <field name="name">Portal Access</field>
+        <field name="res_model">hr.employee</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="hr_employee_view_list_hpe_access" />
+        <field name="search_view_id" ref="hr.view_employee_filter" />
+    </record>
+</odoo>

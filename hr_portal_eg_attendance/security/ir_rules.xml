@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="1">
+    <!-- Odoo has no company rule here, because only HR managers can change a location. Our
+         officers can too, so they see and change those of their own companies only. -->
+    <record id="rule_hr_work_location_hpe_officer_company" model="ir.rule">
+        <field name="name">Work location: portal officers, own companies</field>
+        <field name="model_id" ref="hr.model_hr_work_location" />
+        <field
+      name="groups"
+      eval="[Command.set([ref('hr_portal_eg.group_hpe_officer')])]"
+    />
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

@@ -1,0 +1,391 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- One label/value row of a definition list: label beside the value from 576 px. -->
+    <template id="portal_hpe_info_row" name="ESS Info Row">
+        <dt class="col-sm-4 text-muted"><t t-out="label" /></dt>
+        <dd class="col-sm-8">
+            <t t-if="value">
+                <bdi t-att-dir="'ltr' if ltr else None"><t t-out="value" /></bdi>
+            </t>
+            <span t-else="" class="text-muted">Not set</span>
+        </dd>
+    </template>
+
+    <template id="portal_hpe_profile" name="ESS Portal My Profile">
+        <t t-call="hr_portal_eg.portal_hpe_layout">
+            <section class="o_hpe_page o_hpe_profile" id="hpe_profile">
+                <h2 class="h4 mb-3">My Profile</h2>
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="o_hpe_profile_body">
+                            <div class="o_hpe_identity">
+                                <img
+                  t-if="profile['avatar']"
+                  class="o_hpe_avatar rounded-circle"
+                  t-att-src="profile['avatar']"
+                  alt=""
+                />
+                                <dl class="o_hpe_info mb-0">
+                                    <dt class="visually-hidden">Name</dt>
+                                    <dd><bdi t-out="profile['name']" /></dd>
+                                    <dt class="visually-hidden">Job title</dt>
+                                    <dd><bdi t-out="profile['job_title']" /></dd>
+                                </dl>
+                            </div>
+                            <dl class="o_hpe_info row mb-0">
+                                <t t-call="hr_portal_eg.portal_hpe_info_row">
+                                    <t t-set="label">Company</t>
+                                    <t t-set="value" t-value="profile['company']" />
+                                </t>
+                                <t t-call="hr_portal_eg.portal_hpe_info_row">
+                                    <t t-set="label">Department</t>
+                                    <t t-set="value" t-value="profile['department']" />
+                                </t>
+                                <t t-call="hr_portal_eg.portal_hpe_info_row">
+                                    <t t-set="label">Work location</t>
+                                    <t
+                    t-set="value"
+                    t-value="profile['work_location']"
+                  />
+                                </t>
+                                <t t-call="hr_portal_eg.portal_hpe_info_row">
+                                    <t t-set="label">Work email</t>
+                                    <t t-set="value" t-value="profile['work_email']" />
+                                </t>
+                                <t t-call="hr_portal_eg.portal_hpe_info_row">
+                                    <t t-set="label">Work phone</t>
+                                    <t t-set="value" t-value="profile['work_phone']" />
+                                    <t t-set="ltr" t-value="True" />
+                                </t>
+                                <t t-call="hr_portal_eg.portal_hpe_info_row">
+                                    <t t-set="label">Work mobile</t>
+                                    <t
+                    t-set="value"
+                    t-value="profile['mobile_phone']"
+                  />
+                                    <t t-set="ltr" t-value="True" />
+                                </t>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+                <p
+          class="text-muted small"
+        >These details are managed by HR. To change them, please contact HR.</p>
+            </section>
+        </t>
+    </template>
+
+    <!-- The contract as one sheet: the page and the PDF call this template, so that both
+         always say the same. `sheet`: _hpe_contract_sheet_values(); `logo_src`: an address. -->
+    <template id="portal_hpe_contract_sheet" name="ESS Contract Sheet">
+        <t t-set="contract" t-value="sheet['contract']" />
+        <div class="card o_hpe_sheet">
+            <div class="o_hpe_sheet_head">
+                <div class="o_hpe_sheet_logo">
+                    <img t-if="logo_src" t-att-src="logo_src" alt="" />
+                    <span
+            t-else=""
+            class="o_hpe_sheet_mark"
+            aria-hidden="true"
+            t-out="sheet['initials']"
+          />
+                </div>
+                <div class="o_hpe_sheet_company"><bdi t-out="sheet['company']" /></div>
+                <div class="o_hpe_sheet_date">
+                    <div>Date of issue</div>
+                    <bdi dir="ltr" t-out="sheet['issue_date']" />
+                </div>
+            </div>
+            <h3 class="o_hpe_sheet_title">Employment contract details</h3>
+            <section class="o_hpe_sheet_part" id="hpe_contract_parties">
+                <h4 class="o_hpe_section">1. Parties</h4>
+                <dl class="o_hpe_info row mb-0">
+                <t t-call="hr_portal_eg.portal_hpe_info_row">
+                    <t t-set="label">Employer</t>
+                    <t t-set="value" t-value="sheet['company']" />
+                </t>
+                <t t-call="hr_portal_eg.portal_hpe_info_row">
+                    <t t-set="label">Employee</t>
+                    <t t-set="value" t-value="sheet['employee']" />
+                </t>
+                </dl>
+            </section>
+            <section class="o_hpe_sheet_part" id="hpe_contract_job">
+                <h4 class="o_hpe_section">2. Job</h4>
+                <dl class="o_hpe_info row mb-0">
+                <t t-call="hr_portal_eg.portal_hpe_info_row">
+                    <t t-set="label">Job title</t>
+                    <t t-set="value" t-value="contract['job_title']" />
+                </t>
+                <t t-call="hr_portal_eg.portal_hpe_info_row">
+                    <t t-set="label">Department</t>
+                    <t t-set="value" t-value="contract['department']" />
+                </t>
+                <t t-call="hr_portal_eg.portal_hpe_info_row">
+                    <t t-set="label">Manager</t>
+                    <t t-set="value" t-value="contract['manager']" />
+                </t>
+                <t t-call="hr_portal_eg.portal_hpe_info_row">
+                    <t t-set="label">Work location</t>
+                    <t t-set="value" t-value="contract['work_location']" />
+                </t>
+                </dl>
+            </section>
+            <section class="o_hpe_sheet_part" id="hpe_contract_contract">
+                <h4 class="o_hpe_section">3. Contract period</h4>
+                <dl class="o_hpe_info row mb-0">
+                <t t-call="hr_portal_eg.portal_hpe_info_row">
+                    <t t-set="label">Contract type</t>
+                    <t t-set="value" t-value="contract['contract_type']" />
+                </t>
+                <dt class="col-sm-4 text-muted">Status</dt>
+                <dd class="col-sm-8">
+                    <span
+              t-attf-class="badge #{'text-bg-success' if contract['contract_status'] == 'active' else ('text-bg-warning' if contract['contract_status'] == 'upcoming' else 'text-bg-secondary')}"
+              t-out="contract['contract_status_label']"
+            />
+                </dd>
+                <t t-call="hr_portal_eg.portal_hpe_info_row">
+                    <t t-set="label">Start date</t>
+                    <t t-set="value" t-value="contract['contract_start']" />
+                    <t t-set="ltr" t-value="True" />
+                </t>
+                <dt class="col-sm-4 text-muted">End date</dt>
+                <dd class="col-sm-8">
+                    <bdi
+              t-if="contract['contract_end']"
+              dir="ltr"
+              t-out="contract['contract_end']"
+            />
+                    <t t-elif="contract['contract_start']">Open-ended</t>
+                    <span t-else="" class="text-muted">Not set</span>
+                </dd>
+                <t t-call="hr_portal_eg.portal_hpe_info_row">
+                    <t t-set="label">Trial period end</t>
+                    <t t-set="value" t-value="contract['trial_end']" />
+                    <t t-set="ltr" t-value="True" />
+                </t>
+                </dl>
+            </section>
+            <section class="o_hpe_sheet_part" id="hpe_contract_schedule">
+                <h4 class="o_hpe_section">4. Working hours</h4>
+                <p t-if="contract['schedule_hours_per_week']" class="text-muted mb-2">
+                    <bdi dir="ltr" t-out="contract['schedule_hours_per_week']" />
+                    <t t-translation="on">hours per week</t>
+                </p>
+                <p
+          t-if="not contract['schedule_rows'] and contract['schedule_name']"
+          class="mb-0"
+        >
+                    <bdi t-out="contract['schedule_name']" />
+                </p>
+                <table
+          t-if="contract['schedule_rows']"
+          class="table table-bordered o_hpe_week mb-0"
+        >
+                    <thead>
+                        <tr>
+                            <th scope="col">Day</th>
+                            <th scope="col">Hours</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="contract['schedule_rows']" t-as="row">
+                            <th scope="row" t-out="row['day']" />
+                            <td>
+                                <bdi dir="ltr" t-out="row['hours']" />
+                                <t t-if="row['second_hours']">
+                                    <span>or</span>
+                                    <bdi dir="ltr" t-out="row['second_hours']" />
+                                </t>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+            <section
+        class="o_hpe_sheet_part"
+        id="hpe_contract_wage"
+        t-if="contract.get('wage')"
+      >
+                <h4 class="o_hpe_section">5. Wage</h4>
+                <dl class="o_hpe_info row mb-0">
+                <t t-call="hr_portal_eg.portal_hpe_info_row">
+                    <t t-set="label">Monthly gross wage</t>
+                    <t t-set="value" t-value="contract['wage']" />
+                    <t t-set="ltr" t-value="True" />
+                </t>
+                </dl>
+            </section>
+            <p
+        class="o_hpe_sheet_note"
+      >For information only. Taken from HR data; it does not replace the signed contract.</p>
+        </div>
+    </template>
+
+    <template id="portal_hpe_contract" name="ESS Portal My Contract">
+        <t t-call="hr_portal_eg.portal_hpe_layout">
+            <section class="o_hpe_page o_hpe_contract" id="hpe_contract">
+                <t t-if="not sheet['contract']['has_version']">
+                    <h2 class="h4 mb-3">My Contract</h2>
+                    <t t-call="hr_portal_eg.portal_hpe_empty_state">
+                        <t t-set="empty_title">No contract information</t>
+                        <t
+              t-set="empty_message"
+            >HR has not recorded your job and contract details yet.</t>
+                    </t>
+                </t>
+                <t t-else="">
+                    <div class="o_hpe_sheet_bar">
+                        <h2 class="h4 mb-0">My Contract</h2>
+                        <a class="btn btn-primary" href="/my/ess/contract/pdf">
+                            <i
+                class="fa fa-download me-2"
+                aria-hidden="true"
+              />Download PDF</a>
+                    </div>
+                    <t t-call="hr_portal_eg.portal_hpe_contract_sheet">
+                        <t
+              t-set="logo_src"
+              t-value="sheet['has_logo'] and '/logo.png?company=%s' % sheet['company_id']"
+            />
+                    </t>
+                </t>
+            </section>
+        </t>
+    </template>
+
+    <!-- The page that wkhtmltopdf turns into the PDF (research D19). Its engine knows no CSS
+         variables, no grid, no logical properties and no isolation of <bdi>: so it has its own
+         small style, loads nothing, and uses equal spaces on both sides. -->
+    <template id="report_hpe_contract" name="ESS Contract PDF">
+        &lt;!DOCTYPE html&gt;
+        <html t-att-lang="html_lang" t-att-dir="html_dir">
+            <head>
+                <meta charset="utf-8" />
+                <title>Employment contract details</title>
+                <style>
+                    * { box-sizing: border-box; }
+                    body { margin: 0; padding: 0 8mm; color: #212529; font-family: "Noto Sans", "Noto Sans Arabic", "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif; font-size: 14px; line-height: 1.6; }
+                    bdi { display: inline-block; }
+                    bdi[dir="ltr"] { direction: ltr; }
+                    .o_hpe_sheet_head { display: table; width: 100%; border-bottom: 3px solid #714b67; }
+                    .o_hpe_sheet_head > div { display: table-cell; padding-bottom: 12px; vertical-align: middle; }
+                    .o_hpe_sheet_logo { width: 66px; }
+                    .o_hpe_sheet_logo img { max-width: 56px; max-height: 46px; }
+                    .o_hpe_sheet_mark { display: inline-block; width: 46px; height: 46px; line-height: 46px; border-radius: 8px; background: #f3edf1; color: #714b67; font-weight: bold; text-align: center; }
+                    .o_hpe_sheet_company { font-size: 18px; font-weight: bold; }
+                    .o_hpe_sheet_date { width: 130px; color: #6c757d; font-size: 12px; text-align: center; }
+                    h3 { margin: 20px 0 14px; font-size: 23px; text-align: center; }
+                    h4 { margin: 18px 0 4px; color: #714b67; font-size: 15px; }
+                    p { margin: 0 0 6px; }
+                    dl { margin: 0; font-size: 0; }
+                    dt, dd { display: inline-block; margin: 0; padding: 5px 0; border-bottom: 1px solid #e9ecef; font-size: 14px; vertical-align: top; }
+                    dt { width: 36%; color: #6c757d; }
+                    dd { width: 64%; font-weight: bold; }
+                    .text-muted { color: #6c757d; font-weight: normal; }
+                    .badge { display: inline-block; padding: 0 10px; border-radius: 4px; background: #e9ecef; }
+                    .text-bg-success { background: #d1e7dd; color: #0a3622; }
+                    .text-bg-warning { background: #fff3cd; color: #664d03; }
+                    table { width: 100%; border-collapse: collapse; }
+                    th, td { padding: 5px 10px; border: 1px solid #dee2e6; font-weight: normal; text-align: start; }
+                    thead th { background: #f3edf1; font-weight: bold; }
+                    tbody th { width: 25%; }
+                    tr, dt, dd, .o_hpe_sheet_note { page-break-inside: avoid; }
+                    h4 { page-break-after: avoid; }
+                    <t t-if="fonts">
+                    <t
+              t-foreach="fonts"
+              t-as="font"
+            >@font-face { font-family: "Cairo"; font-weight: <t
+                t-out="font[0]"
+              />; src: url("<t t-out="font[1]" />") format("truetype"); }</t>
+                    body, dt, dd { font-family: "Cairo", sans-serif; }
+                    h3, h4 { font-weight: bold; }
+                    /* Its spaces have no size: with the new font the engine makes them wide */
+                    dl { font-family: sans-serif; }
+                    </t>
+                    .o_hpe_sheet_note { margin-top: 22px; padding: 9px 12px; border: 1px solid #dee2e6; background: #f8f9fa; color: #6c757d; font-size: 12px; text-align: center; }
+                </style>
+            </head>
+            <body>
+                <t t-call="hr_portal_eg.portal_hpe_contract_sheet" />
+            </body>
+        </html>
+    </template>
+
+    <template id="portal_hpe_department" name="ESS Portal My Department">
+        <t t-call="hr_portal_eg.portal_hpe_layout">
+            <section class="o_hpe_page o_hpe_department" id="hpe_department">
+                <h2 class="h4 mb-3">My Department</h2>
+                <t t-if="not department['department']">
+                    <t t-call="hr_portal_eg.portal_hpe_empty_state">
+                        <t t-set="empty_title">No department</t>
+                        <t
+              t-set="empty_message"
+            >You are not assigned to a department yet.</t>
+                    </t>
+                </t>
+                <div t-else="" class="o_hpe_columns o_hpe_columns_side">
+                    <div>
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <dl class="o_hpe_info row mb-0">
+                                    <t t-call="hr_portal_eg.portal_hpe_info_row">
+                                        <t t-set="label">Department</t>
+                                        <t
+                      t-set="value"
+                      t-value="department['department']"
+                    />
+                                    </t>
+                                    <t t-call="hr_portal_eg.portal_hpe_info_row">
+                                        <t t-set="label">Manager</t>
+                                        <t
+                      t-set="value"
+                      t-value="department['manager']"
+                    />
+                                    </t>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="card mb-3">
+                            <div class="card-body pb-2">
+                                <h3 class="o_hpe_section mb-0">Colleagues</h3>
+                            </div>
+                            <ul
+                class="list-group list-group-flush"
+                id="hpe_department_members"
+              >
+                                <li
+                  class="list-group-item"
+                  t-foreach="department['members']"
+                  t-as="member"
+                >
+                                    <span class="fw-bold">
+                                        <bdi t-out="member['name']" />
+                                    </span>
+                                    <span
+                    t-if="member['is_me']"
+                    class="badge text-bg-primary ms-2"
+                  >You</span>
+                                    <br />
+                                    <span class="text-muted small">
+                                        <bdi t-out="member['job_title']" />
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                        <p t-if="department['truncated']" class="text-muted small">
+                            <t t-translation="on">Showing <t
+                  t-out="len(department['members'])"
+                /> of <t t-out="department['total']" /> colleagues.</t>
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </t>
+    </template>
+</odoo>

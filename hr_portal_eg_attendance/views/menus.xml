@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <menuitem
+    id="menu_hpe_work_locations"
+    name="Work Locations"
+    parent="hr_portal_eg.menu_hpe_root"
+    action="hr.hr_work_location_action"
+    sequence="10"
+    groups="hr_portal_eg.group_hpe_officer"
+  />
+</odoo>

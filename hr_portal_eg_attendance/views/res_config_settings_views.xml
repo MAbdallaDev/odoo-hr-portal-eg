@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="res_config_settings_view_form_hpe" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.hpe.attendance</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="hr_portal_eg.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='hr_portal_eg']" position="inside">
+                <block title="Attendance" name="hpe_attendance_block">
+                    <setting
+            id="hpe_location_retention_setting"
+            string="Location retention"
+            company_dependent="1"
+            help="Clear the stored coordinates and IP address of attendances older than this number of days. 0 keeps them."
+          >
+                        <field name="hpe_location_retention_days" />
+                    </setting>
+                    <setting
+            id="hpe_check_in_early_setting"
+            string="Check-in before work"
+            company_dependent="1"
+            help="Employees can check in from this number of minutes before their work starts until it ends (0 to 720)."
+          >
+                        <field name="hpe_check_in_early_minutes" />
+                    </setting>
+                    <setting
+            id="hpe_several_check_ins_setting"
+            company_dependent="1"
+            help="Employees can check in again after a check-out on the same day. Switched off, they can check in and out once a day."
+          >
+                        <field name="hpe_several_check_ins" />
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

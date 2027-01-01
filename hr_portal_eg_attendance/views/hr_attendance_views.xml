@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="hr_attendance_view_form_hpe" model="ir.ui.view">
+        <field name="name">hr.attendance.view.form.hpe</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.hr_attendance_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/*[1]" position="before">
+                <div
+          name="hpe_missed"
+          class="alert alert-warning"
+          role="alert"
+          invisible="out_mode != 'technical' or in_mode == 'technical'"
+        >The employee did not check out. This day counts no hours. Please enter the real check-out time.</div>
+            </xpath>
+            <xpath expr="//group[@name='check_in_group']" position="after">
+                <group
+          name="hpe_in_group"
+          string="Portal check-in"
+          invisible="in_mode != 'hpe_portal'"
+        >
+                    <field name="hpe_in_work_location_id" />
+                    <field name="hpe_in_distance_m" />
+                    <field name="hpe_in_accuracy_m" />
+                </group>
+            </xpath>
+            <xpath expr="//group[@name='check_out_group']" position="after">
+                <group
+          name="hpe_out_group"
+          string="Portal check-out"
+          invisible="out_mode != 'hpe_portal'"
+        >
+                    <field name="hpe_out_external" invisible="not hpe_out_external" />
+                    <field
+            name="hpe_out_work_location_id"
+            invisible="hpe_out_external"
+          />
+                    <field name="hpe_out_distance_m" />
+                    <field name="hpe_out_accuracy_m" />
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr_attendance_view_list_hpe" model="ir.ui.view">
+        <field name="name">hr.attendance.view.list.hpe</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.view_attendance_tree" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='in_mode']" position="after">
+                <field name="hpe_in_work_location_id" optional="hide" />
+                <field name="hpe_in_distance_m" optional="hide" />
+                <field name="hpe_out_external" optional="show" />
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Forgotten check-outs: ended by the portal without hours, or still open since
+         an earlier day. Odoo's own absence records have "technical" in both modes. -->
+    <record id="hr_attendance_view_filter_hpe" model="ir.ui.view">
+        <field name="name">hr.attendance.view.filter.hpe</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.hr_attendance_view_filter" />
+        <field name="arch" type="xml">
+            <filter name="auto_check" position="after">
+                <filter
+          string="Missing check-out"
+          name="hpe_missed_check_out"
+          domain="['|', '&amp;', ('out_mode', '=', 'technical'), ('in_mode', '!=', 'technical'), '&amp;', ('check_out', '=', False), ('date', '&lt;', 'today')]"
+        />
+                <filter
+          string="Off-site check-out"
+          name="hpe_out_external"
+          domain="[('hpe_out_external', '=', True)]"
+        />
+            </filter>
+        </field>
+    </record>
+</odoo>

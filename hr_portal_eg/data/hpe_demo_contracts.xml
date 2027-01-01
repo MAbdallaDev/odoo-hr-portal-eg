@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- oca-hooks:disable=xml-duplicate-record-id -->
+<odoo noupdate="1">
+    <!-- Before Ahmed: Odoo gives the new manager to every member who has none. -->
+    <record id="hpe_department_sales" model="hr.department">
+        <field name="manager_id" ref="hpe_employee_karim" />
+    </record>
+    <record id="hpe_employee_mona" model="hr.employee">
+        <field name="contract_type_id" ref="hr.contract_type_permanent" />
+    </record>
+    <record id="hpe_employee_youssef" model="hr.employee">
+        <field name="contract_type_id" ref="hr.contract_type_temporary" />
+        <field
+      name="contract_date_end"
+      eval="(DateTime.today() + relativedelta(months=6)).strftime('%Y-%m-%d')"
+    />
+        <field
+      name="trial_date_end"
+      eval="(DateTime.today() + relativedelta(months=1)).strftime('%Y-%m-%d')"
+    />
+    </record>
+    <record id="hpe_employee_ahmed" model="hr.employee">
+        <field name="contract_type_id" ref="hr.contract_type_full_time" />
+        <field name="parent_id" eval="False" />
+    </record>
+    <record id="hpe_version_mona_old" model="hr.version">
+        <field name="employee_id" ref="hpe_employee_mona" />
+        <field name="date_version">2020-01-01</field>
+        <field name="job_title">Junior Sales Representative</field>
+        <field name="department_id" ref="hpe_department_sales" />
+        <field name="company_id" ref="hpe_company_nile_heights" />
+        <field name="wage">7311</field>
+    </record>
+    <record id="hpe_calendar_cairo_second" model="resource.calendar">
+        <field name="name">Cairo late start Sun, Thu 10:00-18:00</field>
+        <field name="company_id" ref="hpe_company_nile_heights" />
+        <field name="tz">Africa/Cairo</field>
+        <field
+      name="attendance_ids"
+      eval="[(5, 0, 0)] + [
+                (0, 0, {'name': '%s %s' % (day[1], period[0]), 'dayofweek': day[0], 'hour_from': period[1], 'hour_to': period[2], 'day_period': period[0].lower()})
+                for day in [('6', 'Sunday'), ('3', 'Thursday')]
+                for period in [('Morning', 10.0, 14.0), ('Afternoon', 14.0, 18.0)]
+            ]"
+    />
+    </record>
+    <record id="hpe_calendar_cairo" model="resource.calendar">
+        <field name="hpe_second_calendar_id" ref="hpe_calendar_cairo_second" />
+    </record>
+</odoo>
